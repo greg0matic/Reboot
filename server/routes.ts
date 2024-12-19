@@ -53,30 +53,12 @@ export function registerRoutes(app: Express): Server {
     try {
         console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
         
-        // Format and combine system prompts with clear sections
+        // Simple combination of system prompt and custom instructions
         const formatInstructions = (basePrompt: string, customPrompt?: string) => {
-          const parts = [
-            "SYSTEM ROLE AND IDENTITY:",
-            basePrompt,
-          ];
-          
-          if (customPrompt?.trim()) {
-            parts.push(
-              "\nBEHAVIOR AND INTERACTION GUIDELINES:",
-              "The following instructions define how you should interact and respond:",
-              customPrompt.trim()
-            );
+          if (!customPrompt?.trim()) {
+            return basePrompt;
           }
-          
-          // Add emphasis on processing all instructions equally
-          parts.push(
-            "\nIMPORTANT NOTE:",
-            "- Process and follow ALL instructions with equal priority",
-            "- Do not fixate on any single instruction",
-            "- Maintain context across the entire conversation"
-          );
-          
-          return parts.join('\n');
+          return `${basePrompt}\n\n${customPrompt.trim()}`;
         };
 
         // Prepare messages with properly formatted system prompt
@@ -109,11 +91,10 @@ export function registerRoutes(app: Express): Server {
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: messages,
-              temperature: 0.7, // Higher temperature for more dynamic instruction processing
-              max_tokens: 2500, // Further increased token limit
-              presence_penalty: 0.0, // Removed presence penalty to prevent instruction fixation
-              frequency_penalty: 0.0, // Removed frequency penalty to allow natural responses
-              top_p: 1.0, // Maximum top_p for complete instruction consideration
+              temperature: 0.7,
+              max_tokens: 2000,
+              presence_penalty: 0.5,
+              frequency_penalty: 0.5
             }, {
               signal: abortController.signal
             });
