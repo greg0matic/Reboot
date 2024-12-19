@@ -34,24 +34,22 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   return (
     <div className="flex flex-col h-full bg-white">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
-        <div className="min-h-full">
+        <div className="min-h-full bg-white">
           {messages.map((message, i) => (
             <div
               key={i}
               className={`${
-                message.role === 'assistant' ? 'bg-[#444654]' : ''
+                message.role === 'assistant' ? 'bg-gray-50' : ''
               }`}
             >
-              <div className="max-w-3xl mx-auto px-4 py-3">
-                <div className={`flex gap-4 ${message.role === 'assistant' ? 'text-gray-100' : 'text-gray-900'}`}>
+              <div className="max-w-3xl mx-auto px-4 py-2">
+                <div className={`flex gap-4 ${message.role === 'assistant' ? 'text-gray-800' : 'text-gray-900'}`}>
                   <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-gray-100 ${
                     message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
                   }`}>
                     {message.role === 'assistant' ? 'AL' : 'You'}
                   </div>
-                  <div className={`flex-1 prose prose-p:leading-relaxed prose-pre:bg-[#2A2B32] ${
-                    message.role === 'assistant' ? 'prose-invert' : ''
-                  }`}>
+                  <div className={`flex-1 prose prose-p:leading-relaxed prose-pre:bg-gray-100`}>
                     {message.content}
                   </div>
                 </div>
