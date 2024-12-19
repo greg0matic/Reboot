@@ -68,14 +68,15 @@ export function MobileFrame({
 
   return (
     <div className="flex flex-col items-center justify-center p-4">
-      <Card 
-        className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
-        style={{
-          width: preset.width,
-          height: preset.height,
-          borderRadius: preset.borderRadius,
-        }}
-      >
+      <div className="relative">
+        <Card 
+          className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
+          style={{
+            width: preset.width,
+            height: preset.height,
+            borderRadius: preset.borderRadius,
+          }}
+        >
         {/* Notch */}
         {preset.notchWidth && (
           <div 
@@ -93,39 +94,35 @@ export function MobileFrame({
             {children}
           </div>
         </div>
-
-        {/* Scroll Controls - Outside the frame */}
-        <div className="absolute right-[-32px] top-0 h-full w-8 flex flex-col items-center">
-          <button 
-            className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md"
-            onClick={() => {
-              const content = document.querySelector('.mobile-frame-content');
-              if (content) {
-                content.scrollTop -= 200;
-              }
-            }}
-          >
-            ▲
-          </button>
-          <div className="flex-1 w-2 bg-gray-200 mx-auto"></div>
-          <button 
-            className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md"
-            onClick={() => {
-              const content = document.querySelector('.mobile-frame-content');
-              if (content) {
-                content.scrollTop += 200;
-              }
-            }}
-          >
-            ▼
-          </button>
-        </div>
-
-        {/* Home Indicator */}
-        {preset.hasHomeIndicator && (
-          <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-black rounded-full z-[1]" />
-        )}
       </Card>
+      
+      {/* Scroll Controls - Outside the frame */}
+      <div className="absolute right-[-32px] top-0 h-full w-8 flex flex-col items-center">
+        <button 
+          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md"
+          onClick={() => {
+            const content = document.querySelector('.mobile-frame-content');
+            if (content) {
+              content.scrollTop -= 200;
+            }
+          }}
+        >
+          ▲
+        </button>
+        <div className="flex-1 w-2 bg-gray-200 mx-auto"></div>
+        <button 
+          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md"
+          onClick={() => {
+            const content = document.querySelector('.mobile-frame-content');
+            if (content) {
+              content.scrollTop += 200;
+            }
+          }}
+        >
+          ▼
+        </button>
+      </div>
     </div>
+  </div>
   );
 }
