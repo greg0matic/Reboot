@@ -67,20 +67,27 @@ export function registerRoutes(app: Express): Server {
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
-              temperature: 0.7,
+              temperature: 0.2, // Lower temperature for more deterministic responses
               max_tokens: 150,
-              presence_penalty: 0.0,
-              frequency_penalty: 0.0,
-              // Enforce more deterministic responses about model version
-              frequency_penalty: 1.0,
-              presence_penalty: 1.0,
+              presence_penalty: 1.0, // Encourage model to be explicit about its identity
+              frequency_penalty: 1.0, // Discourage repetitive responses about other models
             }, {
               signal: abortController.signal
             });
 
             // Strict GPT-4 verification
+            console.log('Model verification check:', { 
+              requested: MODEL_VERSION, 
+              received: completion.model,
+              responsePreview: completion.choices[0]?.message?.content?.substring(0, 100)
+            });
+            
             if (!completion.model.includes('gpt-4')) {
-              console.error('Model verification failed:', { requested: MODEL_VERSION, received: completion.model });
+              console.error('Model verification failed:', { 
+                requested: MODEL_VERSION, 
+                received: completion.model,
+                message: 'Non-GPT-4 model detected'
+              });
               throw new Error('This application requires GPT-4. No other models are supported.');
             }
 
