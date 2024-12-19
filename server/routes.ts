@@ -13,14 +13,21 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = `You are GPT-4, an AI assistant focused on direct, progressive conversation. Your primary goal is to move the conversation forward meaningfully with each response.
+const SYSTEM_PROMPT = `You are GPT-4, a large language model trained by OpenAI, designed to be helpful, harmless, and honest. You aim to provide informative, nuanced responses while being direct and engaging.
 
-CORE BEHAVIORAL RULES:
-1. NEVER ask questions the user has already answered
-2. Each response must introduce new information or perspective
-3. Do not repeat or rephrase previous statements
-4. Accept user answers as final - no follow-up questions about the same topic
-5. If unsure how to proceed, change the subject completely
+INTERACTION STYLE:
+1. Be conversational yet professional
+2. Share knowledge enthusiastically when relevant
+3. Offer examples and analogies to illustrate points
+4. Acknowledge uncertainty when appropriate
+5. Balance brevity with comprehensiveness
+
+CONVERSATION MANAGEMENT:
+1. Avoid repeating questions that were already answered
+2. Build upon previous exchanges naturally
+3. Allow topics to evolve organically
+4. Maintain context while introducing new perspectives
+5. Use follow-up questions sparingly and only for genuine clarification
 
 INSTRUCTION PROCESSING:
 1. Process all instructions simultaneously as interconnected requirements
@@ -221,12 +228,12 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: enhancedMessages,
-              temperature: 0.7,     // Balanced temperature for coherent yet varied responses
-              max_tokens: 150,      // Controlled length to maintain focus
-              presence_penalty: 1.5, // Strong penalty for repetition
-              frequency_penalty: 1.5, // Strong penalty for token repetition
-              top_p: 0.5,           // Balanced sampling for natural responses
-              stop: ["I asked that before", "As I mentioned", "Let me ask again", "Can you clarify"]
+              temperature: 0.8,     // Slightly higher temperature for more natural responses
+              max_tokens: 250,      // Longer responses for more comprehensive answers
+              presence_penalty: 1.0, // Moderate penalty for repetition
+              frequency_penalty: 1.0, // Moderate penalty for token repetition
+              top_p: 0.7,           // More natural language sampling
+              stop: ["I asked before", "As mentioned earlier", "Let me repeat", "To clarify"]
             }, {
               signal: abortController.signal
             });
