@@ -13,7 +13,7 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = `You are a helpful assistant that provides clear, concise responses. Be direct and to the point while maintaining accuracy and helpfulness. Avoid unnecessary elaboration or verbosity. If you're uncertain about something, say so. Keep responses focused and practical.`;
+const SYSTEM_PROMPT = "You are a helpful assistant.";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -30,7 +30,7 @@ const verifyGPT4Response = (response: string): boolean => {
 export function registerRoutes(app: Express): Server {
   app.post('/api/chat', async (req, res) => {
     const { prompt, message, history = [] } = req.body;
-    
+
     if (!process.env.OPENAI_API_KEY) {
       return res.status(500).json({ error: 'OpenAI API key is not configured' });
     }
@@ -40,281 +40,80 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-        // Extract topics and questions from previous exchanges
-        const conversationMemory = {
-          topics: new Set<string>(),
-          questions: new Set<string>(),
-          answers: new Set<string>(),
-          lastTopics: [] as string[]
-        };
+      console.log('Processing chat request:', { 
+        prompt: prompt?.substring(0, 50) + '...', 
+        message,
+        historyLength: history.length
+      });
 
-        // Process conversation history
-        history.forEach((msg: any) => {
-          const content = msg.content.toLowerCase();
-          
-          // Extract topics using key phrases and entities
-          const topics = content.match(/\b(about|regarding|discussing|talk about|mentioned)\s+([a-z]+(?:\s+[a-z]+){0,2})\b/gi) || [];
-          topics.forEach(topic => conversationMemory.topics.add(topic));
+      // Build messages array
+      const messages = [
+        { role: "system", content: prompt ? `${SYSTEM_PROMPT}\n\n${prompt}` : SYSTEM_PROMPT }
+      ];
 
-          // Track questions and answers
-          if (msg.role === 'assistant' && content.includes('?')) {
-            conversationMemory.questions.add(content);
-          } else if (msg.role === 'user') {
-            conversationMemory.answers.add(content);
-          }
+      // Add conversation history
+      messages.push(
+        ...history.map((msg: any) => ({
+          role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
+          content: msg.content
+        }))
+      );
 
-          // Keep track of recent topics (last 3)
-          const extracted = topics[0];
-          if (extracted) {
-            conversationMemory.lastTopics.push(extracted);
-            if (conversationMemory.lastTopics.length > 3) {
-              conversationMemory.lastTopics.shift();
-            }
-          }
-        });
-
-        // Function to detect conversation loops and repetition
-        const isRepetitive = (response: string) => {
-          const normalized = response.toLowerCase();
-          
-          // Check for repeated questions
-          if (normalized.includes('?')) {
-            for (const question of conversationMemory.questions) {
-              // Check semantic similarity
-              const similarityScore = calculateSimilarity(normalized, question);
-              if (similarityScore > 0.6) return true;
-            }
-          }
-
-          // Check if we're revisiting old topics
-          for (const topic of conversationMemory.lastTopics) {
-            if (normalized.includes(topic)) return true;
-          }
-
-          return false;
-        };
-
-        // Simple cosine similarity implementation
-        const calculateSimilarity = (str1: string, str2: string): number => {
-          const words1 = str1.split(/\s+/);
-          const words2 = str2.split(/\s+/);
-          const intersection = words1.filter(word => words2.includes(word));
-          return intersection.length / Math.sqrt(words1.length * words2.length);
-        };
-
-        console.log('Processing chat request:', { 
-          prompt: prompt?.substring(0, 50) + '...', 
-          message,
-          historyLength: history.length,
-          uniqueQuestions: conversationMemory.questions.size,
-          uniqueTopics: conversationMemory.topics.size
-        });
-
-        // Build conversation history including system instructions
-        const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-          { 
-            role: "system", 
-            content: SYSTEM_PROMPT
-          }
-        ];
-
-        // Validate and combine instructions
-        if (prompt?.trim()) {
-          // Log the instructions being processed
-          console.log('Processing instructions:', {
-            systemPrompt: SYSTEM_PROMPT.substring(0, 100) + '...',
-            userInstructions: prompt.trim().substring(0, 100) + '...'
-          });
-
-          messages[0].content = `${SYSTEM_PROMPT}
-
-CUSTOM INSTRUCTIONS TO INTEGRATE:
-${prompt.trim()}
-
-CRITICAL INTEGRATION REQUIREMENTS:
-1. The above custom instructions are NOT separate from the core guidelines
-2. Process ALL instructions as ONE unified system of behavior
-3. No instruction takes precedence - balance ALL requirements equally
-4. Maintain conversation progression while following ALL guidelines
-5. NEVER create loops or repetitive patterns in responses
-
-CONVERSATION TRACKING:
-1. Each response must be unique and progress the conversation
-2. Previous topics and questions cannot be revisited
-3. User responses are final - do not re-ask or rephrase questions
-4. If detecting a pattern, immediately change the conversation direction
-5. Focus on forward progression in every response
-
-EXECUTION REMINDER:
-You are processing these instructions as a single, unified directive set.
-Your responses must demonstrate progress and avoid any form of repetition or loops.`;
-        }
-
-        // Add conversation history
-        messages.push(
-          ...history.map((msg: any) => ({
-            role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
-            content: msg.content
-          }))
-        );
-
-        // Add current message
-        messages.push({ role: "user", content: message });
-
-        // Function to handle API call with retry
-        const makeOpenAIRequest = async (retryCount = 0) => {
-          try {
-            const abortController = new AbortController();
-            const timeoutId = setTimeout(() => abortController.abort(), 15000);
-
-            // Pre-request validation
-            console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
-            if (!MODEL_VERSION.includes('gpt-4')) {
-              throw new Error('Only GPT-4 is supported for this application.');
-            }
-
-            // Add conversation state to system message
-            const enhancedMessages = [
-              {
-                role: "system",
-                content: `${messages[0].content}\n\nCONVERSATION STATE:\n` +
-                  `Previous topics: ${Array.from(conversationMemory.topics).join(', ')}\n` +
-                  `Answered questions: ${Array.from(conversationMemory.answers).join(', ')}\n\n` +
-                  `CRITICAL: Do not revisit these topics or questions. Generate a completely new direction for the conversation.`
-              },
-              ...messages.slice(1)
-            ];
-
-            const completion = await openai.chat.completions.create({
-              model: MODEL_VERSION,
-              messages: enhancedMessages,
-              temperature: 0.7,     // Standard ChatGPT temperature
-              max_tokens: 150,      // Encourage more concise responses
-              presence_penalty: 0.6, // Standard presence penalty
-              frequency_penalty: 0.6, // Standard frequency penalty
-              top_p: 1,            // Standard top_p value
-              stop: null           // Remove explicit stops for more natural flow
-            }, {
-              signal: abortController.signal
-            });
-
-            // Post-request validation
-            console.log('Model verification check:', { 
-              requested: MODEL_VERSION, 
-              received: completion.model,
-              responsePreview: completion.choices[0]?.message?.content?.substring(0, 100)
-            });
-            
-            if (!completion.model.includes('gpt-4')) {
-              console.error('Model verification failed:', { 
-                requested: MODEL_VERSION, 
-                received: completion.model,
-                message: 'Non-GPT-4 model detected'
-              });
-              throw new Error('This application requires GPT-4. No other models are supported.');
-            }
-
-            clearTimeout(timeoutId);
-
-            if (!completion.choices?.[0]?.message?.content) {
-              throw new Error('No response content received from OpenAI');
-            }
-
-            if (!completion.choices?.[0]?.message?.content) {
-              throw new Error('No response content received from OpenAI');
-            }
-
-            let responseContent = completion.choices[0].message.content;
-            
-            // Verify model identification for version queries
-            const isVersionQuery = message.toLowerCase().includes('version') || 
-                                 message.toLowerCase().includes('what are you') ||
-                                 message.toLowerCase().includes('which model');
-            
-            if (isVersionQuery && !verifyGPT4Response(responseContent)) {
-              console.error('Response claims to be non-GPT-4:', responseContent);
-              throw new Error('Invalid model identification in response');
-            }
-
-            // Check for repetitive responses
-            let attempts = 0;
-            const maxAttempts = 3;
-            
-            while (isRepetitive(responseContent) && attempts < maxAttempts) {
-              console.log(`Detected repetitive response (attempt ${attempts + 1}/${maxAttempts}):`, 
-                responseContent.substring(0, 100));
-              
-              // Retry with increased randomness and explicit anti-loop instruction
-              const retryCompletion = await openai.chat.completions.create({
-                model: MODEL_VERSION,
-                messages: [
-                  ...messages,
-                  {
-                    role: 'system',
-                    content: 'CRITICAL: Previous response was too similar to earlier ones. Generate a completely different response that progresses the conversation in a new direction. Do not repeat previous questions or topics.'
-                  }
-                ],
-                temperature: 1.0,
-                max_tokens: 2000,
-                presence_penalty: 2.0,  // Maximum penalty for repetition
-                frequency_penalty: 2.0,  // Maximum penalty for repeated tokens
-                top_p: 0.9
-              });
-              
-              responseContent = retryCompletion.choices[0].message.content;
-              attempts++;
-            }
-
-            if (attempts === maxAttempts && isRepetitive(responseContent)) {
-              console.warn('Failed to generate non-repetitive response after max attempts');
-            }
-
-            const response = {
-              response: responseContent,
-              model: completion.model
-            };
-            
-            console.log('OpenAI response received:', {
-              model: completion.model,
-              response: response.response.substring(0, 50) + '...'
-            });
-            return response;
-          } catch (error: any) {
-            console.error('OpenAI API Error:', {
-              status: error.status,
-              message: error.message,
-              type: error.type,
-              code: error.code
-            });
-            
-            // Handle rate limiting
-            if (error.status === 429 && retryCount < 2) {
-              const delay = (retryCount + 1) * 1000;
-              console.log(`Rate limited. Retrying in ${delay}ms...`);
-              await new Promise(resolve => setTimeout(resolve, delay));
-              return makeOpenAIRequest(retryCount + 1);
-            }
-            
-            throw error;
-          }
-        };
+      // Add current message
+      messages.push({ role: "user", content: message });
 
       try {
-        const response = await makeOpenAIRequest();
-        console.log('Successful API response:', {
-          model: response.model,
-          responsePreview: response.response.substring(0, 100)
+        const abortController = new AbortController();
+        const timeoutId = setTimeout(() => abortController.abort(), 15000);
+
+        console.log('Making OpenAI request with model:', MODEL_VERSION);
+
+        const completion = await openai.chat.completions.create({
+          model: MODEL_VERSION,
+          messages: messages as any,
+          temperature: 0.7,
+          max_tokens: 150,
+          presence_penalty: 0.6,
+          frequency_penalty: 0.6,
+          top_p: 1,
+        }, {
+          signal: abortController.signal
         });
-        res.json(response);
+
+        clearTimeout(timeoutId);
+
+        if (!completion.choices?.[0]?.message?.content) {
+          throw new Error('No response content received from OpenAI');
+        }
+
+        const responseContent = completion.choices[0].message.content;
+
+        // Verify model identification for version queries
+        const isVersionQuery = message.toLowerCase().includes('version') || 
+                             message.toLowerCase().includes('what are you') ||
+                             message.toLowerCase().includes('which model');
+
+        if (isVersionQuery && !verifyGPT4Response(responseContent)) {
+          throw new Error('Invalid model identification in response');
+        }
+
+        console.log('OpenAI response received:', {
+          model: completion.model,
+          response: responseContent.substring(0, 50) + '...'
+        });
+
+        res.json({ 
+          response: responseContent,
+          model: completion.model
+        });
       } catch (error: any) {
-        console.error('Final OpenAI API Error:', {
+        console.error('OpenAI API Error:', {
           status: error.status,
           message: error.message,
           type: error.type,
-          code: error.code,
-          stack: error.stack
+          code: error.code
         });
-        
+
         let errorMessage = 'Failed to get response from OpenAI';
         let statusCode = 500;
 
@@ -339,54 +138,46 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
   app.post('/api/templates', (req, res) => {
     try {
       const { name, description, content } = req.body;
-      
-      console.log('Received template data:', { name, description, contentLength: content?.length });
-      
+
       if (!name?.trim() || !description?.trim() || !content?.trim()) {
-        console.log('Validation failed:', { name, description, contentLength: content?.length });
         return res.status(400).json({ error: 'Name, description, and content are required' });
       }
-      
+
       const template = {
         id: Date.now().toString(),
         name: name.trim(),
         description: description.trim(),
         content: content.trim()
       };
-      
+
       // Initialize global templates array if it doesn't exist
       if (!global.customTemplates) {
         global.customTemplates = [];
       }
-      
-      // Add new template
+
       global.customTemplates.push(template);
-      console.log('Template saved successfully:', template.id);
-      
       res.status(201).json(template);
     } catch (error) {
       console.error('Error saving template:', error);
-      res.status(500).json({ error: 'Failed to save template. Please try again.' });
+      res.status(500).json({ error: 'Failed to save template' });
     }
   });
 
   app.get('/api/templates', (_req, res) => {
     try {
-      // Combine default templates with custom templates
       const allTemplates = [
         ...(global.customTemplates || []),
         ...defaultTemplates
       ];
-      
       res.json(allTemplates);
     } catch (error) {
       console.error('Error fetching templates:', error);
       res.status(500).json({ error: 'Failed to fetch templates' });
     }
   });
+
   app.delete('/api/templates', (_req, res) => {
     try {
-      // Reset custom templates
       global.customTemplates = [];
       res.json({ message: 'All custom templates deleted successfully' });
     } catch (error) {
@@ -395,24 +186,21 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
     }
   });
 
-  // Add endpoint for deleting individual templates
   app.delete('/api/templates/:id', (req, res) => {
     try {
       const templateId = req.params.id;
-      
-      // Initialize if not exists
+
       if (!global.customTemplates) {
         global.customTemplates = [];
       }
-      
-      // Find and remove the template
+
       const initialLength = global.customTemplates.length;
       global.customTemplates = global.customTemplates.filter(t => t.id !== templateId);
-      
+
       if (global.customTemplates.length === initialLength) {
         return res.status(404).json({ error: 'Template not found' });
       }
-      
+
       res.json({ message: 'Template deleted successfully' });
     } catch (error) {
       console.error('Error deleting template:', error);
@@ -420,12 +208,11 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
     }
   });
 
-
   // Flow management endpoints
   app.post('/api/flows', async (req, res) => {
     try {
       const { name, description, nodes: flowNodes } = req.body;
-      
+
       if (!name || !flowNodes?.length) {
         return res.status(400).json({ error: 'Name and nodes are required' });
       }
@@ -466,7 +253,7 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
           nodes: true,
         },
       });
-      
+
       res.json(allFlows);
     } catch (error) {
       console.error('Error fetching flows:', error);
