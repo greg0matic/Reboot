@@ -67,22 +67,23 @@ export function registerRoutes(app: Express): Server {
       // Initialize session context if not exists
       if (!req.session.chatContext) {
         req.session.chatContext = {
-          messages: [
-            { role: "system" as const, content: SYSTEM_PROMPT }
-          ],
+          messages: [],
           hasInitialPrompt: false
         };
       }
 
-      // Add initial prompt only once per session
+      // Reset messages array with combined system prompt if we have custom instructions
       if (prompt?.trim() && !req.session.chatContext.hasInitialPrompt) {
-        req.session.chatContext.messages.push(
-          { role: "user" as const, content: prompt.trim() },
-          { 
-            role: "assistant" as const, 
-            content: "I understand your instructions and will proceed accordingly. How can I help you?" 
-          }
-        );
+        const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${prompt.trim()}`;
+        req.session.chatContext.messages = [
+          { role: "system" as const, content: combinedSystemPrompt }
+        ];
+        req.session.chatContext.hasInitialPrompt = true;
+      } else if (!req.session.chatContext.hasInitialPrompt) {
+        // Use default system prompt if no custom instructions
+        req.session.chatContext.messages = [
+          { role: "system" as const, content: SYSTEM_PROMPT }
+        ];
         req.session.chatContext.hasInitialPrompt = true;
       }
 
