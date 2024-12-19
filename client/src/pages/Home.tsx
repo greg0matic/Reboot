@@ -82,13 +82,13 @@ export default function Home() {
 
   return (
     <div className="h-screen w-full flex">
-      <div className="flex-1 bg-[#343541]">
+      <div className="w-1/2 bg-[#343541]">
         <ChatInterface
           messages={chatHistory}
           onSendMessage={handleSendMessage}
         />
       </div>
-      <div className="w-[300px] border-l border-[#2A2B32] bg-[#202123]">
+      <div className="w-1/2 border-l border-[#2A2B32] bg-[#202123]">
         <textarea
           value={prompt}
           onChange={(e) => handlePromptChange(e.target.value)}
