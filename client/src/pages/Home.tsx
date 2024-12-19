@@ -34,16 +34,32 @@ Assistant: The main navigation is at the bottom of the screen. You can tap the i
     setChatHistory(prev => [...prev, newMessage]);
 
     try {
+      console.log('Sending message to API:', { prompt, message });
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt, message })
       });
       
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API error:', response.status, errorText);
+        setChatHistory(prev => [...prev, { 
+          role: 'assistant', 
+          content: `Error: Failed to get response from AI assistant. Status: ${response.status}` 
+        }]);
+        return;
+      }
+
       const data = await response.json();
+      console.log('Received response:', data);
       setChatHistory(prev => [...prev, { role: 'assistant', content: data.response }]);
     } catch (error) {
       console.error('Failed to get response:', error);
+      setChatHistory(prev => [...prev, { 
+        role: 'assistant', 
+        content: 'Error: Failed to connect to the AI assistant. Please try again.' 
+      }]);
     }
   };
 
