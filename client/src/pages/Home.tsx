@@ -5,7 +5,24 @@ import { PromptEditor } from '@/components/PromptEditor';
 import { ChatInterface } from '@/components/ChatInterface';
 
 export default function Home() {
-  const [prompt, setPrompt] = useState('');
+  const DEFAULT_PROMPT = `You are an AI assistant helping users with their mobile app.
+
+Key Instructions:
+- Be concise and clear in your responses
+- Focus on providing actionable information
+- Maintain a helpful and professional tone
+
+Context:
+The user is interacting with a mobile app simulation. Your responses should be formatted appropriately for the mobile interface.
+
+Example interaction style:
+User: How do I navigate the app?
+Assistant: The main navigation is at the bottom of the screen. You can tap the icons to switch between different sections:
+- Home 🏠
+- Search 🔍
+- Profile 👤`;
+
+  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
   const [chatHistory, setChatHistory] = useState<Array<{role: string, content: string}>>([]);
 
   const handlePromptChange = (newPrompt: string) => {
