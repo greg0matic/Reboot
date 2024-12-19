@@ -26,10 +26,10 @@ export function PromptEditor({ value, onChange }: PromptEditorProps) {
   return (
     <Card className="h-full rounded-none">
       <CardHeader>
-        <CardTitle>ChatGPT Prompt Engineering</CardTitle>
+        <CardTitle>System Instructions</CardTitle>
         <CardDescription>
-          Customize how the AI assistant behaves by editing the system prompt below.
-          This prompt sets the context and behavior for all interactions.
+          Edit the instructions below to customize how the AI assistant behaves.
+          You can save your instructions as a template for future use.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -44,7 +44,7 @@ export function PromptEditor({ value, onChange }: PromptEditorProps) {
           extensions={[markdown()]}
           onChange={handleChange}
           className="border rounded-md"
-          placeholder="Enter your system prompt here..."
+          placeholder="Enter your instructions here..."
         />
       </CardContent>
     </Card>
