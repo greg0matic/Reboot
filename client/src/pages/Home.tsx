@@ -3,6 +3,7 @@ import { SplitLayout } from '@/components/SplitLayout';
 import { MobileFrame } from '@/components/MobileFrame';
 import { PromptEditor } from '@/components/PromptEditor';
 import { ChatInterface } from '@/components/ChatInterface';
+import { ConversationFlowDesigner } from '@/components/ConversationFlowDesigner';
 
 export default function Home() {
   const DEFAULT_PROMPT = `You are an AI assistant helping users with their mobile app.
@@ -65,22 +66,36 @@ Assistant: The main navigation is at the bottom of the screen. You can tap the i
 
   return (
     <div className="h-screen w-full bg-background">
-      <SplitLayout>
-        <div className="h-full flex items-center justify-center p-4">
-          <MobileFrame>
-            <ChatInterface
-              messages={chatHistory}
-              onSendMessage={handleSendMessage}
+      <div className="grid grid-cols-[1fr,400px] h-full">
+        <SplitLayout>
+          <div className="h-full flex items-center justify-center p-4">
+            <MobileFrame>
+              <ChatInterface
+                messages={chatHistory}
+                onSendMessage={handleSendMessage}
+              />
+            </MobileFrame>
+          </div>
+          <div className="h-full">
+            <ConversationFlowDesigner
+              onSaveFlow={(nodes) => {
+                console.log('Saving flow:', nodes);
+                // TODO: Implement flow saving
+              }}
+              onTestFlow={(nodes) => {
+                console.log('Testing flow:', nodes);
+                // TODO: Implement flow testing
+              }}
             />
-          </MobileFrame>
-        </div>
-        <div className="h-full">
+          </div>
+        </SplitLayout>
+        <div className="h-full border-l">
           <PromptEditor
             value={prompt}
             onChange={handlePromptChange}
           />
         </div>
-      </SplitLayout>
+      </div>
     </div>
   );
 }
