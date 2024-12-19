@@ -14,7 +14,7 @@ declare global {
 // Initialize OpenAI client
 // Enforce GPT-4 usage
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = "You are a helpful AI assistant powered by GPT-4. When asked about your version or capabilities, always accurately state that you are running on GPT-4.";
+const SYSTEM_PROMPT = "You are a helpful AI assistant powered by GPT-4. When asked about your version or capabilities, always accurately state that you are running on GPT-4. Do not mention any other model versions.";
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
@@ -47,6 +47,10 @@ export function registerRoutes(app: Express): Server {
             const timeoutId = setTimeout(() => abortController.abort(), 15000);
 
             console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
+            if (!MODEL_VERSION.includes('gpt-4')) {
+              throw new Error('Only GPT-4 is supported for this application.');
+            }
+
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
@@ -60,6 +64,7 @@ export function registerRoutes(app: Express): Server {
 
             // Verify we're using GPT-4
             if (!completion.model.includes('gpt-4')) {
+              console.error('Model verification failed:', { requested: MODEL_VERSION, received: completion.model });
               throw new Error('Unexpected model version used. GPT-4 is required.');
             }
 
