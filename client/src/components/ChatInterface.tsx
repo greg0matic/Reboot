@@ -31,14 +31,14 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         {messages.map((message, i) => (
           <div
             key={i}
-            className={`mb-4 ${
-              message.role === 'user' ? 'text-right' : 'text-left'
+            className={`mb-6 flex ${
+              message.role === 'user' ? 'justify-end' : 'justify-start'
             }`}
           >
             <div
-              className={`inline-block max-w-[80%] rounded-lg px-4 py-2 ${
+              className={`relative group max-w-[80%] rounded-lg px-4 py-3 ${
                 message.role === 'user'
-                  ? 'bg-primary text-primary-foreground ml-auto'
+                  ? 'bg-primary text-primary-foreground'
                   : 'bg-secondary text-secondary-foreground'
               }`}
             >
@@ -53,10 +53,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type a message..."
+            placeholder="Enter your instructions here..."
             className="flex-1"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit(e);
+              }
+            }}
           />
-          <Button type="submit" size="icon">
+          <Button type="submit" variant="secondary" size="icon">
             <Send className="h-4 w-4" />
           </Button>
         </div>
