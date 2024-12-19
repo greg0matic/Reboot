@@ -30,7 +30,7 @@ export function registerRoutes(app: Express): Server {
 
       // Make the API call to OpenAI
       const completion = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-3.5-turbo",
         messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
         temperature: 0.7,
         max_tokens: 1000,
