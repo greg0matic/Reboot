@@ -73,10 +73,42 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
+        // Track previous questions to detect loops
+        const previousQuestions = new Set(
+          history
+            .filter((msg: any) => msg.role === 'assistant')
+            .map((msg: any) => msg.content.toLowerCase())
+        );
+
+        // Function to detect if a response is too similar to previous ones
+        const isRepetitive = (response: string) => {
+          const normalized = response.toLowerCase();
+          for (const prev of previousQuestions) {
+            // Check for substantial overlap in content
+            const overlap = [...prev].filter(char => normalized.includes(char)).length;
+            if (overlap / prev.length > 0.7) { // 70% similarity threshold
+              return true;
+            }
+            
+            // Check for question pattern repetition
+            if (normalized.includes('?') && prev.includes('?')) {
+              const questionPattern = normalized.match(/\b(what|how|when|where|why|who|which|can|could|would|will|do|does|did|is|are|was|were)\b/gi);
+              const prevPattern = prev.match(/\b(what|how|when|where|why|who|which|can|could|would|will|do|does|did|is|are|was|were)\b/gi);
+              
+              if (questionPattern && prevPattern && 
+                  JSON.stringify(questionPattern) === JSON.stringify(prevPattern)) {
+                return true;
+              }
+            }
+          }
+          return false;
+        };
+
         console.log('Processing chat request:', { 
           prompt: prompt?.substring(0, 50) + '...', 
           message,
-          historyLength: history.length
+          historyLength: history.length,
+          uniqueQuestions: previousQuestions.size
         });
 
         // Build conversation history including system instructions
@@ -181,9 +213,9 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
               throw new Error('No response content received from OpenAI');
             }
 
-            const responseContent = completion.choices[0].message.content;
+            let responseContent = completion.choices[0].message.content;
             
-            // Only verify responses to version-related queries
+            // Verify model identification for version queries
             const isVersionQuery = message.toLowerCase().includes('version') || 
                                  message.toLowerCase().includes('what are you') ||
                                  message.toLowerCase().includes('which model');
@@ -191,6 +223,39 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
             if (isVersionQuery && !verifyGPT4Response(responseContent)) {
               console.error('Response claims to be non-GPT-4:', responseContent);
               throw new Error('Invalid model identification in response');
+            }
+
+            // Check for repetitive responses
+            let attempts = 0;
+            const maxAttempts = 3;
+            
+            while (isRepetitive(responseContent) && attempts < maxAttempts) {
+              console.log(`Detected repetitive response (attempt ${attempts + 1}/${maxAttempts}):`, 
+                responseContent.substring(0, 100));
+              
+              // Retry with increased randomness and explicit anti-loop instruction
+              const retryCompletion = await openai.chat.completions.create({
+                model: MODEL_VERSION,
+                messages: [
+                  ...messages,
+                  {
+                    role: 'system',
+                    content: 'CRITICAL: Previous response was too similar to earlier ones. Generate a completely different response that progresses the conversation in a new direction. Do not repeat previous questions or topics.'
+                  }
+                ],
+                temperature: 1.0,
+                max_tokens: 2000,
+                presence_penalty: 2.0,  // Maximum penalty for repetition
+                frequency_penalty: 2.0,  // Maximum penalty for repeated tokens
+                top_p: 0.9
+              });
+              
+              responseContent = retryCompletion.choices[0].message.content;
+              attempts++;
+            }
+
+            if (attempts === maxAttempts && isRepetitive(responseContent)) {
+              console.warn('Failed to generate non-repetitive response after max attempts');
             }
 
             const response = {
