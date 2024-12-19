@@ -86,36 +86,11 @@ export function MobileFrame({
             }}
           />
         )}
-        
+
         {/* Content */}
-        <div className="w-full h-full overflow-hidden relative flex">
-          <div className="flex-1 overflow-hidden">
+        <div className="w-full h-full overflow-hidden relative">
+          <div className="absolute inset-0 overflow-auto">
             {children}
-          </div>
-          <div className="w-8 flex flex-col items-center absolute right-[-32px] h-full">
-            <button 
-              className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md"
-              onClick={() => {
-                const content = document.querySelector('.chat-content');
-                if (content) {
-                  content.scrollTop -= 200;
-                }
-              }}
-            >
-              ▲
-            </button>
-            <div className="flex-1 w-2 bg-gray-200 mx-auto"></div>
-            <button 
-              className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md"
-              onClick={() => {
-                const content = document.querySelector('.chat-content');
-                if (content) {
-                  content.scrollTop += 200;
-                }
-              }}
-            >
-              ▼
-            </button>
           </div>
         </div>
 

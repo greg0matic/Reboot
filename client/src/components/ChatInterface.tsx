@@ -26,8 +26,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex flex-col h-full text-gray-100">
-      <div className="flex-1 overflow-auto chat-content">
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-auto">
         {messages.map((message, i) => (
           <div
             key={i}
@@ -36,13 +36,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             }`}
           >
             <div className="max-w-3xl mx-auto px-4 py-6">
-              <div className="flex gap-4 text-gray-800">
-                <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-white ${
+              <div className="flex gap-4 text-gray-100">
+                <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 ${
                   message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
                 }`}>
-                  {message.role === 'assistant' ? 'AL' : 'You'}
+                  {message.role === 'assistant' ? 'AI' : 'You'}
                 </div>
-                <div className="flex-1 prose prose-p:leading-relaxed prose-pre:bg-gray-100 py-2">
+                <div className="flex-1 prose prose-invert prose-p:leading-relaxed prose-pre:bg-[#2A2B32]">
                   {message.content}
                 </div>
               </div>
