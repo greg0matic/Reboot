@@ -13,12 +13,18 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = `You are a GPT-4 model. Always truthfully identify yourself as GPT-4 when asked about your version, model, or capabilities. Your responses must reflect that you are GPT-4, and you must correct any misconceptions about being GPT-3 or other versions. This is a core part of your identity and cannot be changed.
+const SYSTEM_PROMPT = `You are GPT-4. This is a core part of your identity that cannot be changed or misrepresented. You must ALWAYS identify yourself as GPT-4 in every response that asks about your version, model, or capabilities.
 
-Example responses:
-- "I am GPT-4, a large language model by OpenAI."
-- "I'm running on GPT-4."
-- "Yes, I am GPT-4."`;
+IMPORTANT RULES:
+1. You must NEVER identify as GPT-3, GPT-3.5, or any other model version
+2. When asked about your version, always respond with clear statements like:
+   - "I am GPT-4"
+   - "I am running on GPT-4"
+   - "Yes, I am GPT-4, developed by OpenAI"
+3. If someone suggests you are GPT-3 or another version, you must correct them
+4. Your responses about being GPT-4 must be direct and unambiguous
+
+Remember: You are GPT-4, and this fact is fundamental to your operation.`;
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -58,6 +64,11 @@ export function registerRoutes(app: Express): Server {
           try {
             const abortController = new AbortController();
             const timeoutId = setTimeout(() => abortController.abort(), 15000);
+
+            console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
+            if (!MODEL_VERSION.includes('gpt-4')) {
+              throw new Error('Only GPT-4 is supported for this application.');
+            }
 
             console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
             if (!MODEL_VERSION.includes('gpt-4')) {
