@@ -77,16 +77,7 @@ Assistant: The main navigation is at the bottom of the screen. You can tap the i
             </MobileFrame>
           </div>
           <div className="h-full">
-            <ConversationFlowDesigner
-              onSaveFlow={(nodes) => {
-                console.log('Saving flow:', nodes);
-                // TODO: Implement flow saving
-              }}
-              onTestFlow={(nodes) => {
-                console.log('Testing flow:', nodes);
-                // TODO: Implement flow testing
-              }}
-            />
+            <ConversationFlowDesigner />
           </div>
         </SplitLayout>
         <div className="h-full border-l">
