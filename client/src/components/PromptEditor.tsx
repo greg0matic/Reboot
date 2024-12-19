@@ -13,11 +13,15 @@ interface PromptEditorProps {
 
 export function PromptEditor({ value, onChange }: PromptEditorProps) {
   const handleChange = useCallback((val: string) => {
-    onChange(val);
+    requestAnimationFrame(() => {
+      onChange(val);
+    });
   }, [onChange]);
 
   const handleTemplateSelect = (template: PromptTemplate) => {
-    onChange(template.content);
+    requestAnimationFrame(() => {
+      onChange(template.content);
+    });
   };
 
   return (
