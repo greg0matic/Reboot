@@ -20,7 +20,7 @@ interface DevicePreset {
   name: string;
 }
 
-const devicePresets: Record<DeviceType, DevicePreset> = {
+export const devicePresets: Record<DeviceType, DevicePreset> = {
   'iphone-14': {
     width: '375px',
     height: '812px',
@@ -67,23 +67,7 @@ export function MobileFrame({
   const preset = devicePresets[deviceType];
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 p-4">
-      <Select
-        value={deviceType}
-        onValueChange={(value) => onDeviceChange?.(value as DeviceType)}
-      >
-        <SelectTrigger className="w-[180px]">
-          <SelectValue placeholder="Select device" />
-        </SelectTrigger>
-        <SelectContent>
-          {Object.entries(devicePresets).map(([key, preset]) => (
-            <SelectItem key={key} value={key}>
-              {preset.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
+    <div className="flex flex-col items-center justify-center p-4">
       <Card 
         className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
         style={{
