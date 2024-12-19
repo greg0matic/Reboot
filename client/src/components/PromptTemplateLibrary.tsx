@@ -59,17 +59,23 @@ export function PromptTemplateLibrary({
   // Save template mutation
   const saveTemplate = useMutation({
     mutationFn: async (template: Omit<PromptTemplate, 'id'>) => {
+      if (!template.name.trim() || !template.description.trim() || !template.content.trim()) {
+        throw new Error('All fields are required');
+      }
+
       const response = await fetch('/api/templates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(template),
       });
       
+      const data = await response.json();
+      
       if (!response.ok) {
-        throw new Error('Failed to save template');
+        throw new Error(data.error || 'Failed to save template');
       }
       
-      return response.json();
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/templates'] });
@@ -80,10 +86,10 @@ export function PromptTemplateLibrary({
         description: 'Template saved successfully',
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: 'Error',
-        description: 'Failed to save template',
+        description: error.message || 'Failed to save template',
         variant: 'destructive',
       });
     },
