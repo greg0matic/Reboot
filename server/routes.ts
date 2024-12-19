@@ -153,6 +153,31 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Add endpoint for deleting individual templates
+  app.delete('/api/templates/:id', (req, res) => {
+    try {
+      const templateId = req.params.id;
+      
+      // Initialize if not exists
+      if (!global.customTemplates) {
+        global.customTemplates = [];
+      }
+      
+      // Find and remove the template
+      const initialLength = global.customTemplates.length;
+      global.customTemplates = global.customTemplates.filter(t => t.id !== templateId);
+      
+      if (global.customTemplates.length === initialLength) {
+        return res.status(404).json({ error: 'Template not found' });
+      }
+      
+      res.json({ message: 'Template deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting template:', error);
+      res.status(500).json({ error: 'Failed to delete template' });
+    }
+  });
+
 
   // Flow management endpoints
   app.post('/api/flows', async (req, res) => {
