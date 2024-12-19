@@ -65,11 +65,7 @@ export function registerRoutes(app: Express): Server {
             const abortController = new AbortController();
             const timeoutId = setTimeout(() => abortController.abort(), 15000);
 
-            console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
-            if (!MODEL_VERSION.includes('gpt-4')) {
-              throw new Error('Only GPT-4 is supported for this application.');
-            }
-
+            // Pre-request validation
             console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
             if (!MODEL_VERSION.includes('gpt-4')) {
               throw new Error('Only GPT-4 is supported for this application.');
@@ -77,7 +73,10 @@ export function registerRoutes(app: Express): Server {
 
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
-              messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
+              messages: [
+                { role: "system", content: SYSTEM_PROMPT },
+                ...messages
+              ],
               temperature: 0.2, // Lower temperature for more deterministic responses
               max_tokens: 150,
               presence_penalty: 1.0, // Encourage model to be explicit about its identity
@@ -86,7 +85,7 @@ export function registerRoutes(app: Express): Server {
               signal: abortController.signal
             });
 
-            // Strict GPT-4 verification
+            // Post-request validation
             console.log('Model verification check:', { 
               requested: MODEL_VERSION, 
               received: completion.model,
@@ -108,10 +107,18 @@ export function registerRoutes(app: Express): Server {
               throw new Error('No response content received from OpenAI');
             }
 
+            if (!completion.choices?.[0]?.message?.content) {
+              throw new Error('No response content received from OpenAI');
+            }
+
             const responseContent = completion.choices[0].message.content;
             
-            // Verify the response doesn't claim to be GPT-3
-            if (!verifyGPT4Response(responseContent)) {
+            // Only verify responses to version-related queries
+            const isVersionQuery = message.toLowerCase().includes('version') || 
+                                 message.toLowerCase().includes('what are you') ||
+                                 message.toLowerCase().includes('which model');
+            
+            if (isVersionQuery && !verifyGPT4Response(responseContent)) {
               console.error('Response claims to be non-GPT-4:', responseContent);
               throw new Error('Invalid model identification in response');
             }
