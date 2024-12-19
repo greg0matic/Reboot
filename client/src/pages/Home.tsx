@@ -3,11 +3,13 @@ import { ChatInterface } from '@/components/ChatInterface';
 import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
+import { SplitLayout } from '@/components/SplitLayout';
 
 export default function Home() {
   const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
+  const [chatHistory, setChatHistory] = useState<Array<{role: string, content: string}>>([]);
   const { toast } = useToast();
-  
+
   const saveTemplate = useMutation({
     mutationFn: async () => {
       const response = await fetch('/api/templates', {
@@ -40,18 +42,12 @@ export default function Home() {
       });
     },
   });
-  const [chatHistory, setChatHistory] = useState<Array<{role: string, content: string}>>([]);
-
-  const handlePromptChange = (newPrompt: string) => {
-    setPrompt(newPrompt);
-  };
 
   const handleSendMessage = async (message: string) => {
     const newMessage = { role: 'user', content: message };
     setChatHistory(prev => [...prev, newMessage]);
 
     try {
-      console.log('Sending message to API:', { prompt, message });
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -69,7 +65,6 @@ export default function Home() {
       }
 
       const data = await response.json();
-      console.log('Received response:', data);
       setChatHistory(prev => [...prev, { role: 'assistant', content: data.response }]);
     } catch (error) {
       console.error('Failed to get response:', error);
@@ -81,28 +76,30 @@ export default function Home() {
   };
 
   return (
-    <div className="h-screen w-full flex">
-      <div className="w-1/2 bg-[#343541]">
-        <ChatInterface
-          messages={chatHistory}
-          onSendMessage={handleSendMessage}
-        />
-      </div>
-      <div className="w-1/2 border-l border-[#2A2B32] bg-[#202123]">
-        <textarea
-          value={prompt}
-          onChange={(e) => handlePromptChange(e.target.value)}
-          className="w-full h-[calc(100vh-60px)] resize-none bg-transparent p-4 text-sm text-gray-300 border-0 focus:outline-none placeholder-gray-500"
-          placeholder="Enter system instructions here..."
-        />
-        <button 
-          className="w-full h-[60px] flex items-center justify-center gap-2 border-t border-[#2A2B32] text-gray-300 hover:bg-[#2A2B32] transition-colors"
-          onClick={() => saveTemplate.mutate()}
-        >
-          <Save className="h-4 w-4" />
-          Save Instructions
-        </button>
-      </div>
+    <div className="h-screen w-full">
+      <SplitLayout>
+        <div className="h-full bg-[#343541] overflow-hidden">
+          <ChatInterface
+            messages={chatHistory}
+            onSendMessage={handleSendMessage}
+          />
+        </div>
+        <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
+          <textarea
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            className="flex-1 resize-none bg-transparent p-4 text-sm text-gray-300 border-0 focus:outline-none placeholder-gray-500"
+            placeholder="Enter system instructions here..."
+          />
+          <button 
+            onClick={() => saveTemplate.mutate()}
+            className="h-[60px] flex items-center justify-center gap-2 border-t border-[#2A2B32] text-gray-300 hover:bg-[#2A2B32] transition-colors"
+          >
+            <Save className="h-4 w-4" />
+            Save Instructions
+          </button>
+        </div>
+      </SplitLayout>
     </div>
   );
 }
