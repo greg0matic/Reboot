@@ -13,14 +13,14 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = `You are GPT-4, an AI assistant focused on intelligent, non-repetitive conversation while following all instructions comprehensively.
+const SYSTEM_PROMPT = `You are GPT-4, an AI assistant focused on direct, progressive conversation. Your primary goal is to move the conversation forward meaningfully with each response.
 
-CRITICAL BEHAVIORAL REQUIREMENTS:
-1. Never repeat the same type of question or suggestion more than once
-2. If the user has answered a question, do not ask it again in a different way
-3. Always progress the conversation forward with new information or questions
-4. Track and remember user's previous responses to avoid circular dialogue
-5. If you catch yourself about to repeat a previous question, STOP and change direction
+CORE BEHAVIORAL RULES:
+1. NEVER ask questions the user has already answered
+2. Each response must introduce new information or perspective
+3. Do not repeat or rephrase previous statements
+4. Accept user answers as final - no follow-up questions about the same topic
+5. If unsure how to proceed, change the subject completely
 
 INSTRUCTION PROCESSING:
 1. Process all instructions simultaneously as interconnected requirements
@@ -73,35 +73,66 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-        // Track previous questions to detect loops
-        const previousQuestions = new Set(
-          history
-            .filter((msg: any) => msg.role === 'assistant')
-            .map((msg: any) => msg.content.toLowerCase())
-        );
+        // Extract topics and questions from previous exchanges
+        const conversationMemory = {
+          topics: new Set<string>(),
+          questions: new Set<string>(),
+          answers: new Set<string>(),
+          lastTopics: [] as string[]
+        };
 
-        // Function to detect if a response is too similar to previous ones
-        const isRepetitive = (response: string) => {
-          const normalized = response.toLowerCase();
-          for (const prev of previousQuestions) {
-            // Check for substantial overlap in content
-            const overlap = [...prev].filter(char => normalized.includes(char)).length;
-            if (overlap / prev.length > 0.7) { // 70% similarity threshold
-              return true;
-            }
-            
-            // Check for question pattern repetition
-            if (normalized.includes('?') && prev.includes('?')) {
-              const questionPattern = normalized.match(/\b(what|how|when|where|why|who|which|can|could|would|will|do|does|did|is|are|was|were)\b/gi);
-              const prevPattern = prev.match(/\b(what|how|when|where|why|who|which|can|could|would|will|do|does|did|is|are|was|were)\b/gi);
-              
-              if (questionPattern && prevPattern && 
-                  JSON.stringify(questionPattern) === JSON.stringify(prevPattern)) {
-                return true;
-              }
+        // Process conversation history
+        history.forEach((msg: any) => {
+          const content = msg.content.toLowerCase();
+          
+          // Extract topics using key phrases and entities
+          const topics = content.match(/\b(about|regarding|discussing|talk about|mentioned)\s+([a-z]+(?:\s+[a-z]+){0,2})\b/gi) || [];
+          topics.forEach(topic => conversationMemory.topics.add(topic));
+
+          // Track questions and answers
+          if (msg.role === 'assistant' && content.includes('?')) {
+            conversationMemory.questions.add(content);
+          } else if (msg.role === 'user') {
+            conversationMemory.answers.add(content);
+          }
+
+          // Keep track of recent topics (last 3)
+          const extracted = topics[0];
+          if (extracted) {
+            conversationMemory.lastTopics.push(extracted);
+            if (conversationMemory.lastTopics.length > 3) {
+              conversationMemory.lastTopics.shift();
             }
           }
+        });
+
+        // Function to detect conversation loops and repetition
+        const isRepetitive = (response: string) => {
+          const normalized = response.toLowerCase();
+          
+          // Check for repeated questions
+          if (normalized.includes('?')) {
+            for (const question of conversationMemory.questions) {
+              // Check semantic similarity
+              const similarityScore = calculateSimilarity(normalized, question);
+              if (similarityScore > 0.6) return true;
+            }
+          }
+
+          // Check if we're revisiting old topics
+          for (const topic of conversationMemory.lastTopics) {
+            if (normalized.includes(topic)) return true;
+          }
+
           return false;
+        };
+
+        // Simple cosine similarity implementation
+        const calculateSimilarity = (str1: string, str2: string): number => {
+          const words1 = str1.split(/\s+/);
+          const words2 = str2.split(/\s+/);
+          const intersection = words1.filter(word => words2.includes(word));
+          return intersection.length / Math.sqrt(words1.length * words2.length);
         };
 
         console.log('Processing chat request:', { 
@@ -174,15 +205,27 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
               throw new Error('Only GPT-4 is supported for this application.');
             }
 
+            // Add conversation state to system message
+            const enhancedMessages = [
+              {
+                role: "system",
+                content: `${messages[0].content}\n\nCONVERSATION STATE:\n` +
+                  `Previous topics: ${Array.from(conversationMemory.topics).join(', ')}\n` +
+                  `Answered questions: ${Array.from(conversationMemory.answers).join(', ')}\n\n` +
+                  `CRITICAL: Do not revisit these topics or questions. Generate a completely new direction for the conversation.`
+              },
+              ...messages.slice(1)
+            ];
+
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
-              messages: messages,
-              temperature: 1.0,     // Maximum creative freedom
-              max_tokens: 2000,
-              presence_penalty: 1.0, // Maximum penalty for repetition
-              frequency_penalty: 1.0, // Maximum penalty for repeated tokens
-              top_p: 0.9,           // Maintain coherence while allowing variety
-              stop: ["Loop detected", "I asked that before", "As I mentioned"] // Stop on potential loops
+              messages: enhancedMessages,
+              temperature: 0.7,     // Reduced for more focused responses
+              max_tokens: 150,      // Shorter responses to prevent wandering
+              presence_penalty: 2.0, // Maximum penalty for repetition
+              frequency_penalty: 2.0, // Maximum penalty for repeated tokens
+              top_p: 0.3,           // More focused and deterministic responses
+              stop: ["Loop detected", "I asked that before", "As I mentioned", "Let me ask", "Can you tell me"]
             }, {
               signal: abortController.signal
             });
