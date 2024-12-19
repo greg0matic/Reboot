@@ -1,12 +1,5 @@
 import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -69,6 +62,7 @@ export function MobileFrame({
   return (
     <div className="flex items-center justify-center p-4">
       <div className="relative flex items-start">
+        {/* Phone Frame */}
         <Card 
           className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
           style={{
@@ -89,23 +83,21 @@ export function MobileFrame({
           )}
 
           {/* Content Container */}
-          <div className="w-full h-full overflow-hidden">
-            <div 
-              className="h-full overflow-hidden mobile-frame-content"
-              style={{
-                width: `calc(${preset.width} - 28px)`, // Account for border
-                height: `calc(${preset.height} - 28px)`, // Account for border
-              }}
-            >
-              {children}
-            </div>
+          <div 
+            className="w-full h-full"
+            style={{
+              width: `calc(${preset.width} - 28px)`,
+              height: `calc(${preset.height} - 28px)`,
+            }}
+          >
+            {children}
           </div>
         </Card>
         
         {/* Scroll Controls - Outside the frame */}
-        <div className="ml-2 h-[calc(100%-28px)] flex flex-col items-center justify-between">
+        <div className="ml-4 h-[calc(100%-28px)] flex flex-col items-center justify-between">
           <button 
-            className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md shadow-md cursor-pointer"
+            className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
             onClick={() => {
               const content = document.querySelector('.mobile-frame-content');
               if (content) {
@@ -117,7 +109,7 @@ export function MobileFrame({
           </button>
           <div className="flex-1 w-2 bg-gray-200 mx-auto my-2 rounded-full"/>
           <button 
-            className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md shadow-md cursor-pointer"
+            className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
             onClick={() => {
               const content = document.querySelector('.mobile-frame-content');
               if (content) {
