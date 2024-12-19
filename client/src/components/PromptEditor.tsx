@@ -19,9 +19,8 @@ export function PromptEditor({ value, onChange }: PromptEditorProps) {
   }, [onChange]);
 
   const handleTemplateSelect = (template: PromptTemplate) => {
-    requestAnimationFrame(() => {
-      onChange(template.content);
-    });
+    console.log('Applying template:', template);
+    onChange(template.content);
   };
 
   return (
