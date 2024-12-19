@@ -95,28 +95,33 @@ export function registerRoutes(app: Express): Server {
     try {
       const { name, description, content } = req.body;
       
-      if (!name || !description || !content) {
+      console.log('Received template data:', { name, description, contentLength: content?.length });
+      
+      if (!name?.trim() || !description?.trim() || !content?.trim()) {
+        console.log('Validation failed:', { name, description, contentLength: content?.length });
         return res.status(400).json({ error: 'Name, description, and content are required' });
       }
       
       const template = {
         id: Date.now().toString(),
-        name,
-        description,
-        content
+        name: name.trim(),
+        description: description.trim(),
+        content: content.trim()
       };
       
-      // For now, we'll store templates in memory
-      // In a real app, this would be stored in a database
+      // Initialize global templates array if it doesn't exist
       if (!global.customTemplates) {
         global.customTemplates = [];
       }
+      
+      // Add new template
       global.customTemplates.push(template);
+      console.log('Template saved successfully:', template.id);
       
       res.status(201).json(template);
     } catch (error) {
       console.error('Error saving template:', error);
-      res.status(500).json({ error: 'Failed to save template' });
+      res.status(500).json({ error: 'Failed to save template. Please try again.' });
     }
   });
 
