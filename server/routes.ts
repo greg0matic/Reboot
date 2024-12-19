@@ -41,7 +41,7 @@ export function registerRoutes(app: Express): Server {
       const makeOpenAIRequest = async (retryCount = 0) => {
         try {
           const completion = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",
+            model: "gpt-4",
             messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
             temperature: 0.7,
             max_tokens: 1000,
@@ -230,7 +230,7 @@ export function registerRoutes(app: Express): Server {
         if (node.type === 'assistant') {
           // Get AI response for assistant nodes
           const completion = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",
+            model: "gpt-4",
             messages: [
               { role: "system", content: "You are a helpful AI assistant." },
               { role: "user", content: node.content }
