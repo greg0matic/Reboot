@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, ArrowRight, Save, Play } from 'lucide-react';
+import { PlusCircle, ArrowRight, Save, Play, List } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface ConversationNode {
   id: string;
@@ -12,14 +16,104 @@ interface ConversationNode {
   next?: string;
 }
 
-interface ConversationFlowDesignerProps {
-  onSaveFlow: (nodes: ConversationNode[]) => void;
-  onTestFlow: (nodes: ConversationNode[]) => void;
+interface ConversationFlow {
+  id: number;
+  name: string;
+  description: string;
+  nodes: {
+    id: number;
+    type: 'user' | 'assistant';
+    content: string;
+    order: number;
+  }[];
 }
 
-export function ConversationFlowDesigner({ onSaveFlow, onTestFlow }: ConversationFlowDesignerProps) {
+export function ConversationFlowDesigner() {
   const [nodes, setNodes] = useState<ConversationNode[]>([]);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
+  const [isSaveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [isTestDialogOpen, setTestDialogOpen] = useState(false);
+  const [flowName, setFlowName] = useState('');
+  const [flowDescription, setFlowDescription] = useState('');
+  const [selectedFlow, setSelectedFlow] = useState<string>('');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch saved flows
+  const { data: flows = [] } = useQuery<ConversationFlow[]>({
+    queryKey: ['/api/flows'],
+  });
+
+  // Save flow mutation
+  const saveFlow = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/flows', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: flowName,
+          description: flowDescription,
+          nodes: nodes.map(node => ({
+            type: node.type,
+            content: node.content,
+          })),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save flow');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/flows'] });
+      setSaveDialogOpen(false);
+      setFlowName('');
+      setFlowDescription('');
+      toast({
+        title: 'Success',
+        description: 'Flow saved successfully',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Test flow mutation
+  const testFlow = useMutation({
+    mutationFn: async (flowId: string) => {
+      const response = await fetch(`/api/flows/${flowId}/test`, {
+        method: 'POST',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to test flow');
+      }
+
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setTestDialogOpen(false);
+      toast({
+        title: 'Flow Test Results',
+        description: 'Check the console for test results',
+      });
+      console.log('Flow test results:', data.responses);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
 
   const addNode = (type: 'user' | 'assistant') => {
     const newNode: ConversationNode = {
@@ -37,10 +131,26 @@ export function ConversationFlowDesigner({ onSaveFlow, onTestFlow }: Conversatio
     ));
   };
 
-  const linkNodes = (fromId: string, toId: string) => {
-    setNodes(nodes.map(node =>
-      node.id === fromId ? { ...node, next: toId } : node
-    ));
+  const handleSaveFlow = () => {
+    if (!flowName.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Flow name is required',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (!nodes.length) {
+      toast({
+        title: 'Error',
+        description: 'Add at least one node to the flow',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    saveFlow.mutate();
   };
 
   return (
@@ -52,7 +162,7 @@ export function ConversationFlowDesigner({ onSaveFlow, onTestFlow }: Conversatio
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onSaveFlow(nodes)}
+              onClick={() => setSaveDialogOpen(true)}
             >
               <Save className="h-4 w-4 mr-2" />
               Save Flow
@@ -60,7 +170,7 @@ export function ConversationFlowDesigner({ onSaveFlow, onTestFlow }: Conversatio
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onTestFlow(nodes)}
+              onClick={() => setTestDialogOpen(true)}
             >
               <Play className="h-4 w-4 mr-2" />
               Test Flow
@@ -124,6 +234,76 @@ export function ConversationFlowDesigner({ onSaveFlow, onTestFlow }: Conversatio
           </ScrollArea>
         </div>
       </CardContent>
+
+      {/* Save Flow Dialog */}
+      <Dialog open={isSaveDialogOpen} onOpenChange={setSaveDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Save Conversation Flow</DialogTitle>
+            <DialogDescription>
+              Give your flow a name and description to save it
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Input
+                placeholder="Flow name"
+                value={flowName}
+                onChange={(e) => setFlowName(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Input
+                placeholder="Flow description (optional)"
+                value={flowDescription}
+                onChange={(e) => setFlowDescription(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={handleSaveFlow}>
+              Save Flow
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Test Flow Dialog */}
+      <Dialog open={isTestDialogOpen} onOpenChange={setTestDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Test Conversation Flow</DialogTitle>
+            <DialogDescription>
+              Select a flow to test
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <Select
+              value={selectedFlow}
+              onValueChange={setSelectedFlow}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select a flow" />
+              </SelectTrigger>
+              <SelectContent>
+                {flows.map((flow) => (
+                  <SelectItem key={flow.id} value={flow.id.toString()}>
+                    {flow.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => testFlow.mutate(selectedFlow)}
+              disabled={!selectedFlow}
+            >
+              Start Test
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

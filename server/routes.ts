@@ -2,6 +2,9 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
+import { db } from "@db";
+import { flows, nodes, type InsertFlow, type InsertNode } from "@db/schema";
+import { eq } from "drizzle-orm";
 
 // Add type declaration for global customTemplates
 declare global {
@@ -137,6 +140,105 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       console.error('Error fetching templates:', error);
       res.status(500).json({ error: 'Failed to fetch templates' });
+    }
+  });
+
+  // Flow management endpoints
+  app.post('/api/flows', async (req, res) => {
+    try {
+      const { name, description, nodes: flowNodes } = req.body;
+      
+      if (!name || !flowNodes?.length) {
+        return res.status(400).json({ error: 'Name and nodes are required' });
+      }
+
+      // Start a transaction
+      const flow = await db.transaction(async (tx) => {
+        // Create the flow
+        const [newFlow] = await tx.insert(flows).values({
+          name,
+          description,
+        }).returning();
+
+        // Create the nodes
+        const nodePromises = flowNodes.map((node: any, index: number) => {
+          return tx.insert(nodes).values({
+            flowId: newFlow.id,
+            type: node.type,
+            content: node.content,
+            order: index,
+          });
+        });
+
+        await Promise.all(nodePromises);
+        return newFlow;
+      });
+
+      res.status(201).json(flow);
+    } catch (error) {
+      console.error('Error saving flow:', error);
+      res.status(500).json({ error: 'Failed to save flow' });
+    }
+  });
+
+  app.get('/api/flows', async (_req, res) => {
+    try {
+      const allFlows = await db.query.flows.findMany({
+        with: {
+          nodes: true,
+        },
+      });
+      
+      res.json(allFlows);
+    } catch (error) {
+      console.error('Error fetching flows:', error);
+      res.status(500).json({ error: 'Failed to fetch flows' });
+    }
+  });
+
+  app.post('/api/flows/:id/test', async (req, res) => {
+    try {
+      const flowId = parseInt(req.params.id);
+      const flow = await db.query.flows.findFirst({
+        where: eq(flows.id, flowId),
+        with: {
+          nodes: true,
+        },
+      });
+
+      if (!flow) {
+        return res.status(404).json({ error: 'Flow not found' });
+      }
+
+      // Sort nodes by order
+      const sortedNodes = flow.nodes.sort((a, b) => a.order - b.order);
+      const responses: string[] = [];
+
+      // Process each node in sequence
+      for (const node of sortedNodes) {
+        if (node.type === 'assistant') {
+          // Get AI response for assistant nodes
+          const completion = await openai.chat.completions.create({
+            model: "gpt-3.5-turbo",
+            messages: [
+              { role: "system", content: "You are a helpful AI assistant." },
+              { role: "user", content: node.content }
+            ],
+            temperature: 0.7,
+            max_tokens: 1000,
+          });
+
+          responses.push(completion.choices[0]?.message?.content || '');
+        } else {
+          // For user nodes, just include the content
+          responses.push(node.content);
+        }
+      }
+
+      res.json({ responses });
+    } catch (error) {
+      console.error('Error testing flow:', error);
+      res.status(500).json({ error: 'Failed to test flow' });
     }
   });
 
