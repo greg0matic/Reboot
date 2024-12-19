@@ -46,9 +46,9 @@ export function registerRoutes(app: Express): Server {
           const completion = await openai.chat.completions.create({
             model: "gpt-4",  // Using GPT-4 for higher quality responses
             messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
-            temperature: 0.5,        // Lower temperature for faster, more focused responses
-            max_tokens: 150,         // Reduced token limit for faster responses
-            presence_penalty: 0.0,   // Reduced penalties for faster processing
+            temperature: 0.7,        // Balanced temperature for GPT-4's capabilities
+            max_tokens: 150,         // Keeping token limit for faster responses
+            presence_penalty: 0.0,   // Standard penalties for GPT-4
             frequency_penalty: 0.0,
           }, {
             signal: abortController.signal
@@ -264,7 +264,7 @@ export function registerRoutes(app: Express): Server {
         if (node.type === 'assistant') {
           // Get AI response for assistant nodes
           const completion = await openai.chat.completions.create({
-            model: "gpt-4",
+            model: "gpt-4",  // Using GPT-4 consistently across all endpoints
             messages: [
               { role: "system", content: "You are a helpful AI assistant." },
               { role: "user", content: node.content }
