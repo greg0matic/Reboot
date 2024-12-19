@@ -99,7 +99,7 @@ export function MobileFrame({
           <button 
             className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
             onClick={() => {
-              const content = document.querySelector('.mobile-frame-content');
+              const content = document.querySelector('.mobile-frame-content')?.parentElement;
               if (content) {
                 content.scrollTop -= 100;
               }
@@ -111,7 +111,7 @@ export function MobileFrame({
           <button 
             className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
             onClick={() => {
-              const content = document.querySelector('.mobile-frame-content');
+              const content = document.querySelector('.mobile-frame-content')?.parentElement;
               if (content) {
                 content.scrollTop += 100;
               }
