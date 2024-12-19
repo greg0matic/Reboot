@@ -13,7 +13,7 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = "You are a helpful assistant.";
+const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -46,18 +46,24 @@ export function registerRoutes(app: Express): Server {
         historyLength: history.length
       });
 
-      // Build messages array
-      const messages = [
-        { role: "system", content: prompt ? `${SYSTEM_PROMPT}\n\n${prompt}` : SYSTEM_PROMPT }
-      ];
+      // Build messages array exactly like ChatGPT
+      const messages = [];
+      
+      // Add system message
+      messages.push({ role: "system", content: SYSTEM_PROMPT });
+      
+      // Add custom instructions if provided (separate from system message)
+      if (prompt?.trim()) {
+        messages.push({ role: "system", content: prompt.trim() });
+      }
 
       // Add conversation history
-      messages.push(
-        ...history.map((msg: any) => ({
+      if (history?.length > 0) {
+        messages.push(...history.map((msg: any) => ({
           role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
           content: msg.content
-        }))
-      );
+        })));
+      }
 
       // Add current message
       messages.push({ role: "user", content: message });
