@@ -42,7 +42,7 @@ const verifyGPT4Response = (response: string): boolean => {
 
 export function registerRoutes(app: Express): Server {
   app.post('/api/chat', async (req, res) => {
-    const { prompt, message } = req.body;
+    const { prompt, message, history = [] } = req.body;
     
     if (!process.env.OPENAI_API_KEY) {
       return res.status(500).json({ error: 'OpenAI API key is not configured' });
@@ -53,35 +53,38 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-        console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
-        
-        // Enhanced instruction processing
-        const formatInstructions = (basePrompt: string, customPrompt?: string) => {
-          if (!customPrompt?.trim()) {
-            return basePrompt;
-          }
-          return `${basePrompt}
-
-CUSTOM INSTRUCTIONS TO FOLLOW AS A COMPLETE SET:
-${customPrompt.trim()}
-
-REMINDER: Process all instructions above as a unified set of guidelines. Do not fixate on individual instructions or create loops. Maintain natural conversation while incorporating all requirements.`;
-        };
-
-        // Prepare messages with properly formatted system prompt
-        const combinedSystemPrompt = formatInstructions(SYSTEM_PROMPT, prompt);
-        
-        // Debug logging for prompt verification
-        console.log('Sending combined prompt to OpenAI:', {
-          systemPromptLength: combinedSystemPrompt.length,
-          customPromptLength: prompt?.length || 0,
-          promptSections: combinedSystemPrompt.split('===').length - 1
+        console.log('Processing chat request:', { 
+          prompt: prompt?.substring(0, 50) + '...', 
+          message,
+          historyLength: history.length
         });
-        
+
+        // Build conversation history including system instructions
         const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-          { role: "system", content: combinedSystemPrompt },
-          { role: "user", content: message }
+          { 
+            role: "system", 
+            content: SYSTEM_PROMPT
+          }
         ];
+
+        // Add custom instructions if provided
+        if (prompt?.trim()) {
+          messages.push({
+            role: "system",
+            content: `Instructions: ${prompt.trim()}`
+          });
+        }
+
+        // Add conversation history
+        messages.push(
+          ...history.map((msg: any) => ({
+            role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
+            content: msg.content
+          }))
+        );
+
+        // Add current message
+        messages.push({ role: "user", content: message });
 
         // Function to handle API call with retry
         const makeOpenAIRequest = async (retryCount = 0) => {
