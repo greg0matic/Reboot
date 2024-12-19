@@ -19,7 +19,7 @@ export const flows = pgTable("flows", {
 export const nodes = pgTable("nodes", {
   id: serial("id").primaryKey(),
   flowId: integer("flow_id").references(() => flows.id).notNull(),
-  type: text("type", { enum: ['user', 'assistant'] }).notNull(),
+  type: text("type", { enum: ['user', 'assistant', 'system'] }).notNull(),
   content: text("content").notNull(),
   nextNodeId: integer("next_node_id"),
   order: integer("order").notNull(),
