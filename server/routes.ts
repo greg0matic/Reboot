@@ -1,14 +1,28 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
+import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
 import { db } from "@db";
 import { flows, nodes, type InsertFlow, type InsertNode } from "@db/schema";
 import { eq } from "drizzle-orm";
+import MemoryStore from "memorystore";
 
-// Add type declaration for global customTemplates
+const SessionStore = MemoryStore(session);
+
+// Add type declarations for global customTemplates and session
 declare global {
   var customTemplates: PromptTemplate[];
+}
+
+// Extend express-session types
+declare module 'express-session' {
+  interface SessionData {
+    chatContext: {
+      messages: OpenAI.Chat.ChatCompletionMessageParam[];
+      hasInitialPrompt: boolean;
+    };
+  }
 }
 
 // Initialize OpenAI client with strict GPT-4 enforcement
@@ -28,8 +42,18 @@ const verifyGPT4Response = (response: string): boolean => {
 };
 
 export function registerRoutes(app: Express): Server {
+  // Configure session middleware
+  app.use(session({
+    cookie: { maxAge: 86400000 }, // 24 hours
+    store: new SessionStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    }),
+    resave: false,
+    saveUninitialized: false,
+    secret: 'your-secret-key' // In production, use environment variable
+  }));
   app.post('/api/chat', async (req, res) => {
-    const { prompt, message, history = [] } = req.body;
+    const { prompt, message } = req.body;
 
     if (!process.env.OPENAI_API_KEY) {
       return res.status(500).json({ error: 'OpenAI API key is not configured' });
@@ -40,57 +64,39 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      console.log('Processing chat request:', { 
-        prompt: prompt?.substring(0, 50) + '...', 
-        message,
-        historyLength: history.length
-      });
-
-      // Log incoming state
-      console.log('Chat request state:', {
-        hasPrompt: Boolean(prompt?.trim()),
-        historyLength: history?.length,
-        currentMessage: message
-      });
-
-      // Build messages array with context-aware structure
-      const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-        { role: "system", content: SYSTEM_PROMPT }
-      ];
-
-      // Process and validate conversation history
-      if (history?.length > 0) {
-        // Convert history to proper message format and validate
-        const validHistory = history.reduce((acc: OpenAI.Chat.ChatCompletionMessageParam[], msg: any) => {
-          if (msg && 
-              typeof msg === 'object' && 
-              ['user', 'assistant'].includes(msg.role) &&
-              typeof msg.content === 'string' &&
-              msg.content.trim()) {
-            acc.push({
-              role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
-              content: msg.content.trim()
-            });
-          }
-          return acc;
-        }, []);
-
-        // Add valid history messages
-        messages.push(...validHistory);
-      } else if (prompt?.trim()) {
-        // Only add instructions if this is the start of a new conversation
-        messages.push(
-          { role: "user", content: prompt.trim() }
-        );
+      // Initialize session context if not exists
+      if (!req.session.chatContext) {
+        req.session.chatContext = {
+          messages: [
+            { role: "system" as const, content: SYSTEM_PROMPT }
+          ],
+          hasInitialPrompt: false
+        };
       }
 
-      // Add current message to continue the conversation
-      messages.push({ role: "user", content: message.trim() });
+      // Add initial prompt only once per session
+      if (prompt?.trim() && !req.session.chatContext.hasInitialPrompt) {
+        req.session.chatContext.messages.push(
+          { role: "user" as const, content: prompt.trim() },
+          { 
+            role: "assistant" as const, 
+            content: "I understand your instructions and will proceed accordingly. How can I help you?" 
+          }
+        );
+        req.session.chatContext.hasInitialPrompt = true;
+      }
 
-      // Log final message array
-      console.log('Final messages array:', 
-        messages.map(m => ({ role: m.role, contentLength: m.content.length }))
-      );
+      // Add new message to context
+      req.session.chatContext.messages.push({
+        role: "user" as const,
+        content: message.trim()
+      });
+
+      console.log('Chat context:', {
+        messageCount: req.session.chatContext.messages.length,
+        hasInitialPrompt: req.session.chatContext.hasInitialPrompt,
+        lastMessage: message.trim()
+      });
 
       try {
         const abortController = new AbortController();
@@ -98,34 +104,43 @@ export function registerRoutes(app: Express): Server {
 
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
-        console.log('Making OpenAI request with model:', MODEL_VERSION);
-
         const completion = await openai.chat.completions.create({
           model: MODEL_VERSION,
-          messages: messages,
+          messages: req.session.chatContext.messages,
           temperature: 0.7,
           max_tokens: 150,
-          presence_penalty: 1,  // Increase presence penalty to avoid repetition
-          frequency_penalty: 1,  // Increase frequency penalty to encourage diversity
+          presence_penalty: 0.6,
+          frequency_penalty: 0.6,
           top_p: 1,
         }, {
           signal: abortController.signal
         });
 
-        console.log('OpenAI completion details:', {
-          model: completion.model,
-          promptTokens: completion.usage?.prompt_tokens,
-          completionTokens: completion.usage?.completion_tokens,
-          responseContent: completion.choices[0]?.message?.content?.substring(0, 50) + '...'
-        });
-
-        clearTimeout(timeoutId);
-
-        if (!completion.choices?.[0]?.message?.content) {
+        const responseContent = completion.choices[0]?.message?.content;
+        if (!responseContent) {
           throw new Error('No response content received from OpenAI');
         }
 
-        const responseContent = completion.choices[0].message.content;
+        // Add assistant's response to the context
+        req.session.chatContext.messages.push({
+          role: "assistant" as const,
+          content: responseContent
+        });
+
+        // Save session to persist context
+        await new Promise<void>((resolve, reject) => {
+          req.session.save((err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
+
+        console.log('Chat response:', {
+          totalMessages: req.session.chatContext.messages.length,
+          responseLength: responseContent.length
+        });
+
+        clearTimeout(timeoutId);
 
         // Verify model identification for version queries
         const isVersionQuery = message.toLowerCase().includes('version') || 
