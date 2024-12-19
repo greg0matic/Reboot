@@ -139,7 +139,8 @@ export function registerRoutes(app: Express): Server {
           prompt: prompt?.substring(0, 50) + '...', 
           message,
           historyLength: history.length,
-          uniqueQuestions: previousQuestions.size
+          uniqueQuestions: conversationMemory.questions.size,
+          uniqueTopics: conversationMemory.topics.size
         });
 
         // Build conversation history including system instructions
