@@ -53,18 +53,33 @@ export function registerRoutes(app: Express): Server {
     try {
         console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
         
-        // Format and combine system prompts
+        // Format and combine system prompts with clear sections
         const formatInstructions = (basePrompt: string, customPrompt?: string) => {
-          const parts = [basePrompt];
+          const parts = [
+            "=== Core System Instructions ===",
+            basePrompt,
+          ];
+          
           if (customPrompt?.trim()) {
-            parts.push('\n---\nCustom Instructions:\n' + customPrompt.trim());
+            parts.push(
+              "\n=== Custom User Instructions ===",
+              customPrompt.trim(),
+              "\n=== End Instructions ==="
+            );
           }
-          return parts.join('\n');
+          
+          return parts.join('\n\n');
         };
 
         // Prepare messages with properly formatted system prompt
         const combinedSystemPrompt = formatInstructions(SYSTEM_PROMPT, prompt);
-        console.log('Combined prompt:', combinedSystemPrompt);
+        
+        // Debug logging for prompt verification
+        console.log('Sending combined prompt to OpenAI:', {
+          systemPromptLength: combinedSystemPrompt.length,
+          customPromptLength: prompt?.length || 0,
+          promptSections: combinedSystemPrompt.split('===').length - 1
+        });
         
         const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
           { role: "system", content: combinedSystemPrompt },
@@ -86,10 +101,11 @@ export function registerRoutes(app: Express): Server {
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: messages,
-              temperature: 0.3, // Slightly higher temperature for better instruction following
-              max_tokens: 1000, // Increased token limit for fuller responses
-              presence_penalty: 0.3, // Lower presence penalty to better follow instructions
-              frequency_penalty: 0.2 // Lower frequency penalty to allow consistent instruction following
+              temperature: 0.4, // Balanced temperature for instruction following while maintaining coherence
+              max_tokens: 2000, // Significantly increased token limit to ensure full instruction processing
+              presence_penalty: 0.2, // Reduced presence penalty to allow natural instruction following
+              frequency_penalty: 0.1, // Minimal frequency penalty to maintain instruction consistency
+              top_p: 0.95 // High top_p for better instruction adherence
             }, {
               signal: abortController.signal
             });
