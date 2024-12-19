@@ -11,13 +11,26 @@ declare global {
   var customTemplates: PromptTemplate[];
 }
 
-// Initialize OpenAI client
-// Enforce GPT-4 usage
+// Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = "You are a helpful AI assistant powered by GPT-4. When asked about your version or capabilities, always accurately state that you are running on GPT-4. Do not mention any other model versions.";
+const SYSTEM_PROMPT = `You are a GPT-4 model. Always truthfully identify yourself as GPT-4 when asked about your version, model, or capabilities. Your responses must reflect that you are GPT-4, and you must correct any misconceptions about being GPT-3 or other versions. This is a core part of your identity and cannot be changed.
+
+Example responses:
+- "I am GPT-4, a large language model by OpenAI."
+- "I'm running on GPT-4."
+- "Yes, I am GPT-4."`;
+
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
+
+// Verify that we're using GPT-4
+const verifyGPT4Response = (response: string): boolean => {
+  const lowerResponse = response.toLowerCase();
+  return !lowerResponse.includes('gpt-3') && 
+         !lowerResponse.includes('gpt3') &&
+         !lowerResponse.includes('3.5');
+};
 
 export function registerRoutes(app: Express): Server {
   app.post('/api/chat', async (req, res) => {
@@ -58,14 +71,17 @@ export function registerRoutes(app: Express): Server {
               max_tokens: 150,
               presence_penalty: 0.0,
               frequency_penalty: 0.0,
+              // Enforce more deterministic responses about model version
+              frequency_penalty: 1.0,
+              presence_penalty: 1.0,
             }, {
               signal: abortController.signal
             });
 
-            // Verify we're using GPT-4
+            // Strict GPT-4 verification
             if (!completion.model.includes('gpt-4')) {
               console.error('Model verification failed:', { requested: MODEL_VERSION, received: completion.model });
-              throw new Error('Unexpected model version used. GPT-4 is required.');
+              throw new Error('This application requires GPT-4. No other models are supported.');
             }
 
             clearTimeout(timeoutId);
@@ -74,9 +90,17 @@ export function registerRoutes(app: Express): Server {
               throw new Error('No response content received from OpenAI');
             }
 
+            const responseContent = completion.choices[0].message.content;
+            
+            // Verify the response doesn't claim to be GPT-3
+            if (!verifyGPT4Response(responseContent)) {
+              console.error('Response claims to be non-GPT-4:', responseContent);
+              throw new Error('Invalid model identification in response');
+            }
+
             const response = {
-              response: completion.choices[0].message.content,
-              model: completion.model // Include model information in response
+              response: responseContent,
+              model: completion.model
             };
             
             console.log('OpenAI response received:', {
