@@ -88,10 +88,12 @@ export function MobileFrame({
           />
         )}
 
-        {/* Content */}
-        <div className="w-full h-full overflow-hidden">
-          <div className="absolute inset-0 overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] mobile-frame-content">
-            {children}
+        {/* Content Container */}
+        <div className="w-full h-full overflow-hidden flex">
+          <div className="flex-1">
+            <div className="h-full overflow-hidden mobile-frame-content">
+              {children}
+            </div>
           </div>
         </div>
       </Card>
@@ -103,19 +105,19 @@ export function MobileFrame({
           onClick={() => {
             const content = document.querySelector('.mobile-frame-content');
             if (content) {
-              content.scrollTop -= 200;
+              content.scrollTop -= 100;
             }
           }}
         >
           ▲
         </button>
-        <div className="flex-1 w-2 bg-gray-200 mx-auto my-2"></div>
+        <div className="flex-1 w-2 bg-gray-200 mx-auto my-2 rounded-full"></div>
         <button 
           className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md shadow-md"
           onClick={() => {
             const content = document.querySelector('.mobile-frame-content');
             if (content) {
-              content.scrollTop += 200;
+              content.scrollTop += 100;
             }
           }}
         >
