@@ -84,7 +84,7 @@ export function MobileFrame({
 
           {/* Content Container */}
           <div 
-            className="w-full h-full"
+            className="w-full h-full overflow-hidden"
             style={{
               width: `calc(${preset.width} - 28px)`,
               height: `calc(${preset.height} - 28px)`,
