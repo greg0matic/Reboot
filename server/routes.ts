@@ -44,7 +44,7 @@ export function registerRoutes(app: Express): Server {
           const timeoutId = setTimeout(() => abortController.abort(), 15000);
 
           const completion = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",  // Using a faster model
+            model: "gpt-4",  // Using GPT-4 for higher quality responses
             messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
             temperature: 0.5,        // Lower temperature for faster, more focused responses
             max_tokens: 150,         // Reduced token limit for faster responses
