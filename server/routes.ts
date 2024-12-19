@@ -53,21 +53,10 @@ export function registerRoutes(app: Express): Server {
         currentMessage: message
       });
 
-      // Build messages array starting with system message
+      // Build messages array with context-aware structure
       const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
         { role: "system", content: SYSTEM_PROMPT }
       ];
-
-      // If there are custom instructions, add them to the conversation context
-      // but not as a system message to avoid resetting the context
-      if (prompt?.trim()) {
-        messages.push(
-          { role: "user", content: "Here are your instructions:" },
-          { role: "assistant", content: "I understand. I will follow these instructions:" },
-          { role: "user", content: prompt.trim() },
-          { role: "assistant", content: "I will proceed with those instructions. What would you like to discuss?" }
-        );
-      }
 
       // Process and validate conversation history
       if (history?.length > 0) {
@@ -88,6 +77,11 @@ export function registerRoutes(app: Express): Server {
 
         // Add valid history messages
         messages.push(...validHistory);
+      } else if (prompt?.trim()) {
+        // Only add instructions if this is the start of a new conversation
+        messages.push(
+          { role: "user", content: prompt.trim() }
+        );
       }
 
       // Add current message to continue the conversation
@@ -101,6 +95,8 @@ export function registerRoutes(app: Express): Server {
       try {
         const abortController = new AbortController();
         const timeoutId = setTimeout(() => abortController.abort(), 15000);
+
+        console.log('Making OpenAI request with model:', MODEL_VERSION);
 
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
