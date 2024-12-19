@@ -27,46 +27,49 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <ScrollArea className="flex-1 p-4 h-[calc(100vh-180px)]">
+      <div className="flex-1 overflow-auto p-4">
         {messages.map((message, i) => (
           <div
             key={i}
-            className={`mb-6 flex ${
-              message.role === 'user' ? 'justify-end' : 'justify-start'
+            className={`py-8 first:pt-4 last:pb-4 ${
+              message.role === 'assistant' ? 'bg-muted/50' : ''
             }`}
           >
-            <div
-              className={`relative group max-w-[80%] rounded-lg px-4 py-3 ${
-                message.role === 'user'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-secondary-foreground'
-              }`}
-            >
-              {message.content}
+            <div className="max-w-3xl mx-auto flex gap-4">
+              <div className="w-6 h-6 rounded-full bg-primary flex-shrink-0" />
+              <div className="flex-1 prose prose-sm">
+                {message.content}
+              </div>
             </div>
           </div>
         ))}
-      </ScrollArea>
+      </div>
 
-      <form onSubmit={handleSubmit} className="p-4 border-t">
-        <div className="flex gap-2">
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Enter your instructions here..."
-            className="flex-1"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit(e);
-              }
-            }}
-          />
-          <Button type="submit" variant="secondary" size="icon">
-            <Send className="h-4 w-4" />
-          </Button>
-        </div>
-      </form>
+      <div className="border-t p-4">
+        <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
+          <div className="relative">
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Message ChatGPT..."
+              className="w-full resize-none bg-background rounded-lg border pl-4 pr-12 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+              rows={1}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSubmit(e);
+                }
+              }}
+            />
+            <button 
+              type="submit"
+              className="absolute right-2 bottom-2.5 p-1 rounded-lg hover:bg-muted/50 transition-colors"
+            >
+              <Send className="h-5 w-5" />
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

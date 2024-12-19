@@ -1,29 +1,45 @@
 import { useState } from 'react';
-import { SplitLayout } from '@/components/SplitLayout';
-import { MobileFrame } from '@/components/MobileFrame';
-import { PromptEditor } from '@/components/PromptEditor';
 import { ChatInterface } from '@/components/ChatInterface';
-import { ConversationFlowDesigner } from '@/components/ConversationFlowDesigner';
+import { Save } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { useMutation } from '@tanstack/react-query';
 
 export default function Home() {
-  const DEFAULT_PROMPT = `You are an AI assistant helping users with their mobile app.
+  const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
+  const { toast } = useToast();
+  
+  const saveTemplate = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Custom Instructions',
+          description: 'Saved custom instructions',
+          content: prompt,
+        }),
+      });
 
-Key Instructions:
-- Be concise and clear in your responses
-- Focus on providing actionable information
-- Maintain a helpful and professional tone
+      if (!response.ok) {
+        throw new Error('Failed to save instructions');
+      }
 
-Context:
-The user is interacting with a mobile app simulation. Your responses should be formatted appropriately for the mobile interface.
-
-Example interaction style:
-User: How do I navigate the app?
-Assistant: The main navigation is at the bottom of the screen. You can tap the icons to switch between different sections:
-- Home 🏠
-- Search 🔍
-- Profile 👤`;
-
-  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Success',
+        description: 'Instructions saved successfully',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
   const [chatHistory, setChatHistory] = useState<Array<{role: string, content: string}>>([]);
 
   const handlePromptChange = (newPrompt: string) => {
@@ -65,22 +81,27 @@ Assistant: The main navigation is at the bottom of the screen. You can tap the i
   };
 
   return (
-    <div className="h-screen w-full bg-background">
-      <div className="grid grid-cols-[1fr,400px] h-full">
-        <div className="flex items-center justify-center p-4">
-          <MobileFrame>
-            <ChatInterface
-              messages={chatHistory}
-              onSendMessage={handleSendMessage}
-            />
-          </MobileFrame>
-        </div>
-        <div className="h-full border-l overflow-auto">
-          <PromptEditor
-            value={prompt}
-            onChange={handlePromptChange}
-          />
-        </div>
+    <div className="h-screen w-full bg-background flex">
+      <div className="flex-1">
+        <ChatInterface
+          messages={chatHistory}
+          onSendMessage={handleSendMessage}
+        />
+      </div>
+      <div className="w-[300px] border-l bg-muted/50">
+        <textarea
+          value={prompt}
+          onChange={(e) => handlePromptChange(e.target.value)}
+          className="w-full h-[calc(100vh-60px)] resize-none bg-transparent p-4 text-sm border-0 focus:outline-none"
+          placeholder="Enter system instructions here..."
+        />
+        <button 
+          className="w-full h-[60px] flex items-center justify-center gap-2 border-t hover:bg-accent/50 transition-colors"
+          onClick={() => saveTemplate.mutate()}
+        >
+          <Save className="h-4 w-4" />
+          Save Instructions
+        </button>
       </div>
     </div>
   );
