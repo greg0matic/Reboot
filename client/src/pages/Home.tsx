@@ -67,20 +67,15 @@ Assistant: The main navigation is at the bottom of the screen. You can tap the i
   return (
     <div className="h-screen w-full bg-background">
       <div className="grid grid-cols-[1fr,400px] h-full">
-        <SplitLayout>
-          <div className="h-full flex items-center justify-center p-4">
-            <MobileFrame>
-              <ChatInterface
-                messages={chatHistory}
-                onSendMessage={handleSendMessage}
-              />
-            </MobileFrame>
-          </div>
-          <div className="h-full">
-            <ConversationFlowDesigner />
-          </div>
-        </SplitLayout>
-        <div className="h-full border-l">
+        <div className="flex items-center justify-center p-4">
+          <MobileFrame>
+            <ChatInterface
+              messages={chatHistory}
+              onSendMessage={handleSendMessage}
+            />
+          </MobileFrame>
+        </div>
+        <div className="h-full border-l overflow-auto">
           <PromptEditor
             value={prompt}
             onChange={handlePromptChange}
