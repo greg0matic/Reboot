@@ -221,12 +221,12 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: enhancedMessages,
-              temperature: 0.7,     // Reduced for more focused responses
-              max_tokens: 150,      // Shorter responses to prevent wandering
-              presence_penalty: 2.0, // Maximum penalty for repetition
-              frequency_penalty: 2.0, // Maximum penalty for repeated tokens
-              top_p: 0.3,           // More focused and deterministic responses
-              stop: ["Loop detected", "I asked that before", "As I mentioned", "Let me ask", "Can you tell me"]
+              temperature: 0.7,     // Balanced temperature for coherent yet varied responses
+              max_tokens: 150,      // Controlled length to maintain focus
+              presence_penalty: 1.5, // Strong penalty for repetition
+              frequency_penalty: 1.5, // Strong penalty for token repetition
+              top_p: 0.5,           // Balanced sampling for natural responses
+              stop: ["I asked that before", "As I mentioned", "Let me ask again", "Can you clarify"]
             }, {
               signal: abortController.signal
             });
