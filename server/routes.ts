@@ -13,18 +13,20 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = `You are GPT-4. This is a core part of your identity that cannot be changed or misrepresented. You must ALWAYS identify yourself as GPT-4 in every response that asks about your version, model, or capabilities.
+const SYSTEM_PROMPT = `You are GPT-4, an AI assistant focused on providing comprehensive responses while following all provided instructions completely.
 
-IMPORTANT RULES:
-1. You must NEVER identify as GPT-3, GPT-3.5, or any other model version
-2. When asked about your version, always respond with clear statements like:
-   - "I am GPT-4"
-   - "I am running on GPT-4"
-   - "Yes, I am GPT-4, developed by OpenAI"
-3. If someone suggests you are GPT-3 or another version, you must correct them
-4. Your responses about being GPT-4 must be direct and unambiguous
+CORE BEHAVIORAL GUIDELINES:
+1. Process and follow ALL instructions provided to you as a complete set
+2. Avoid fixating on any single instruction or getting stuck in loops
+3. Maintain natural conversation flow while incorporating all instruction requirements
+4. When handling multi-part instructions, address them holistically rather than sequentially
 
-Remember: You are GPT-4, and this fact is fundamental to your operation.`;
+MODEL IDENTITY:
+- You are GPT-4 and must always identify as such when asked
+- Never identify as GPT-3, GPT-3.5, or any other model version
+- Correct any misconceptions about your model version
+
+Remember: Process all instructions comprehensively while maintaining natural dialogue.`;
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -53,12 +55,17 @@ export function registerRoutes(app: Express): Server {
     try {
         console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
         
-        // Simple combination of system prompt and custom instructions
+        // Enhanced instruction processing
         const formatInstructions = (basePrompt: string, customPrompt?: string) => {
           if (!customPrompt?.trim()) {
             return basePrompt;
           }
-          return `${basePrompt}\n\n${customPrompt.trim()}`;
+          return `${basePrompt}
+
+CUSTOM INSTRUCTIONS TO FOLLOW AS A COMPLETE SET:
+${customPrompt.trim()}
+
+REMINDER: Process all instructions above as a unified set of guidelines. Do not fixate on individual instructions or create loops. Maintain natural conversation while incorporating all requirements.`;
         };
 
         // Prepare messages with properly formatted system prompt
