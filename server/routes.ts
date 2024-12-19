@@ -1,6 +1,12 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
+import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
+
+// Add type declaration for global customTemplates
+declare global {
+  var customTemplates: PromptTemplate[];
+}
 
 // Initialize OpenAI client
 const openai = new OpenAI({
@@ -81,6 +87,51 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       console.error('Unexpected error:', error);
       res.status(500).json({ error: 'An unexpected error occurred' });
+    }
+  });
+
+  // Template management endpoints
+  app.post('/api/templates', (req, res) => {
+    try {
+      const { name, description, content } = req.body;
+      
+      if (!name || !description || !content) {
+        return res.status(400).json({ error: 'Name, description, and content are required' });
+      }
+      
+      const template = {
+        id: Date.now().toString(),
+        name,
+        description,
+        content
+      };
+      
+      // For now, we'll store templates in memory
+      // In a real app, this would be stored in a database
+      if (!global.customTemplates) {
+        global.customTemplates = [];
+      }
+      global.customTemplates.push(template);
+      
+      res.status(201).json(template);
+    } catch (error) {
+      console.error('Error saving template:', error);
+      res.status(500).json({ error: 'Failed to save template' });
+    }
+  });
+
+  app.get('/api/templates', (_req, res) => {
+    try {
+      // Combine default templates with custom templates
+      const allTemplates = [
+        ...(global.customTemplates || []),
+        ...defaultTemplates
+      ];
+      
+      res.json(allTemplates);
+    } catch (error) {
+      console.error('Error fetching templates:', error);
+      res.status(500).json({ error: 'Failed to fetch templates' });
     }
   });
 
