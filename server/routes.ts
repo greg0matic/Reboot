@@ -108,11 +108,11 @@ export function registerRoutes(app: Express): Server {
         const completion = await openai.chat.completions.create({
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
-          temperature: 0.7,
-          max_tokens: 150,
-          presence_penalty: 0.6,
-          frequency_penalty: 0.6,
-          top_p: 1,
+          temperature: 0.5,  // Lower temperature for more focused responses
+          max_tokens: 100,   // Reduce max tokens for shorter responses
+          presence_penalty: 1.0,  // Increase presence penalty to discourage covering multiple topics
+          frequency_penalty: 0.8,  // Slightly increase frequency penalty
+          top_p: 0.9,  // Slightly reduce top_p for more focused token selection
         }, {
           signal: abortController.signal
         });
