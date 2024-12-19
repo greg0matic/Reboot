@@ -29,53 +29,67 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
-      
-      // Prepare the messages array with system prompt and user message
-      const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-        { role: "system", content: prompt || "You are a helpful AI assistant." },
-        { role: "user", content: message }
-      ];
+        console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
+        
+        // Prepare the messages array with system prompt and user message
+        const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+          { role: "system", content: prompt || "You are a helpful AI assistant powered by GPT-4." },
+          { role: "user", content: message }
+        ];
 
-      // Function to handle API call with retry
-      const makeOpenAIRequest = async (retryCount = 0) => {
-        try {
-          const abortController = new AbortController();
-          const timeoutId = setTimeout(() => abortController.abort(), 15000);
+        // Function to handle API call with retry
+        const makeOpenAIRequest = async (retryCount = 0) => {
+          try {
+            const abortController = new AbortController();
+            const timeoutId = setTimeout(() => abortController.abort(), 15000);
 
-          const completion = await openai.chat.completions.create({
-            model: "gpt-4",  // Using GPT-4 for higher quality responses
-            messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
-            temperature: 0.7,        // Balanced temperature for GPT-4's capabilities
-            max_tokens: 150,         // Keeping token limit for faster responses
-            presence_penalty: 0.0,   // Standard penalties for GPT-4
-            frequency_penalty: 0.0,
-          }, {
-            signal: abortController.signal
-          });
+            console.log('Making OpenAI request with model: gpt-4');
+            const completion = await openai.chat.completions.create({
+              model: "gpt-4",
+              messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
+              temperature: 0.7,
+              max_tokens: 150,
+              presence_penalty: 0.0,
+              frequency_penalty: 0.0,
+            }, {
+              signal: abortController.signal
+            });
 
-          clearTimeout(timeoutId);
+            clearTimeout(timeoutId);
 
-          const response = {
-            response: completion.choices[0]?.message?.content || 'No response generated'
-          };
-          
-          console.log('OpenAI response received:', { response: response.response.substring(0, 50) + '...' });
-          return response;
-        } catch (error: any) {
-          console.error('OpenAI API Error:', error);
-          
-          // Handle rate limiting
-          if (error.status === 429 && retryCount < 2) {
-            const delay = (retryCount + 1) * 1000; // Exponential backoff
-            console.log(`Rate limited. Retrying in ${delay}ms...`);
-            await new Promise(resolve => setTimeout(resolve, delay));
-            return makeOpenAIRequest(retryCount + 1);
+            if (!completion.choices?.[0]?.message?.content) {
+              throw new Error('No response content received from OpenAI');
+            }
+
+            const response = {
+              response: completion.choices[0].message.content,
+              model: completion.model // Include model information in response
+            };
+            
+            console.log('OpenAI response received:', {
+              model: completion.model,
+              response: response.response.substring(0, 50) + '...'
+            });
+            return response;
+          } catch (error: any) {
+            console.error('OpenAI API Error:', {
+              status: error.status,
+              message: error.message,
+              type: error.type,
+              code: error.code
+            });
+            
+            // Handle rate limiting
+            if (error.status === 429 && retryCount < 2) {
+              const delay = (retryCount + 1) * 1000;
+              console.log(`Rate limited. Retrying in ${delay}ms...`);
+              await new Promise(resolve => setTimeout(resolve, delay));
+              return makeOpenAIRequest(retryCount + 1);
+            }
+            
+            throw error;
           }
-          
-          throw error;
-        }
-      };
+        };
 
       try {
         const response = await makeOpenAIRequest();
