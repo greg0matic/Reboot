@@ -61,11 +61,17 @@ export default function Home() {
     setChatHistory(prev => [...prev, newMessage]);
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, message })
+        body: JSON.stringify({ prompt, message }),
+        signal: controller.signal
       });
+      
+      clearTimeout(timeoutId);
       
       if (!response.ok) {
         const errorText = await response.text();
@@ -79,11 +85,15 @@ export default function Home() {
 
       const data = await response.json();
       setChatHistory(prev => [...prev, { role: 'assistant', content: data.response }]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to get response:', error);
+      const errorMessage = error.name === 'AbortError' 
+        ? 'The request took too long. Please try a shorter message.'
+        : 'Error: Failed to connect to the AI assistant. Please try again.';
+      
       setChatHistory(prev => [...prev, { 
         role: 'assistant', 
-        content: 'Error: Failed to connect to the AI assistant. Please try again.' 
+        content: errorMessage
       }]);
     }
   };

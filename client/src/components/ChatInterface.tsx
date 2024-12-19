@@ -16,11 +16,17 @@ interface ChatInterfaceProps {
 
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim()) {
-      onSendMessage(input);
+      setIsLoading(true);
+      try {
+        await onSendMessage(input);
+      } finally {
+        setIsLoading(false);
+      }
       setInput('');
     }
   };
@@ -75,7 +81,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               type="submit"
               className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-[#2A2B32] transition-colors text-gray-400 hover:text-gray-300"
             >
-              <Send className="h-5 w-5" />
+              {isLoading ? (
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-400 border-t-transparent" />
+              ) : (
+                <Send className="h-5 w-5" />
+              )}
             </button>
           </div>
         </form>

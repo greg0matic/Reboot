@@ -44,7 +44,10 @@ export function registerRoutes(app: Express): Server {
             model: "gpt-4",
             messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
             temperature: 0.7,
-            max_tokens: 1000,
+            max_tokens: 250,
+            timeout: 15000, // 15 second timeout
+            presence_penalty: 0.1,
+            frequency_penalty: 0.1,
           });
 
           const response = {
