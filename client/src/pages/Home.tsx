@@ -4,10 +4,12 @@ import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
 import { SplitLayout } from '@/components/SplitLayout';
+import { MobileFrame, type DeviceType } from '@/components/MobileFrame';
 
 export default function Home() {
   const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
   const [chatHistory, setChatHistory] = useState<Array<{role: string, content: string}>>([]);
+  const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
   const { toast } = useToast();
 
   const saveTemplate = useMutation({
@@ -79,10 +81,15 @@ export default function Home() {
     <div className="h-screen w-full bg-[#343541]">
       <SplitLayout>
         <div className="h-full overflow-hidden flex items-center justify-center">
-          <ChatInterface
-            messages={chatHistory}
-            onSendMessage={handleSendMessage}
-          />
+          <MobileFrame
+            deviceType={currentDevice}
+            onDeviceChange={setCurrentDevice}
+          >
+            <ChatInterface
+              messages={chatHistory}
+              onSendMessage={handleSendMessage}
+            />
+          </MobileFrame>
         </div>
         <div className="h-full flex flex-col items-center justify-center bg-[#202123] border-l border-[#2A2B32]">
           <textarea
