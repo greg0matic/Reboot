@@ -3,6 +3,7 @@ import { ChatInterface } from '@/components/ChatInterface';
 import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
 import CodeMirror from '@uiw/react-codemirror';
 import { markdown } from '@codemirror/lang-markdown';
 import { vscodeDark } from '@uiw/codemirror-theme-vscode';
@@ -102,7 +103,7 @@ export default function Home() {
           </MobileFrame>
         </div>
         <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
-          <div className="p-4 border-b border-[#2A2B32]">
+          <div className="p-4 border-b border-[#2A2B32] flex items-center gap-4">
             <Select
               value={currentDevice}
               onValueChange={(value) => setCurrentDevice(value as DeviceType)}
@@ -118,6 +119,34 @@ export default function Home() {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setChatHistory([]);
+                toast({
+                  title: 'Chat Reset',
+                  description: 'The chat history has been cleared',
+                });
+              }}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4 mr-2"
+              >
+                <path d="M21 12a9 9 0 0 1-9 9" />
+                <path d="M3 12a9 9 0 0 1 9-9" />
+                <path d="m17 21-5-5" />
+                <path d="m7 3 5 5" />
+              </svg>
+              Reset Chat
+            </Button>
           </div>
           <div className="flex-1 p-4">
             <textarea
