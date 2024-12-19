@@ -333,9 +333,20 @@ Your responses must demonstrate progress and avoid any form of repetition or loo
 
       try {
         const response = await makeOpenAIRequest();
+        console.log('Successful API response:', {
+          model: response.model,
+          responsePreview: response.response.substring(0, 100)
+        });
         res.json(response);
       } catch (error: any) {
-        console.error('Final OpenAI API Error:', error);
+        console.error('Final OpenAI API Error:', {
+          status: error.status,
+          message: error.message,
+          type: error.type,
+          code: error.code,
+          stack: error.stack
+        });
+        
         let errorMessage = 'Failed to get response from OpenAI';
         let statusCode = 500;
 
