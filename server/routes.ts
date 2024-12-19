@@ -142,6 +142,17 @@ export function registerRoutes(app: Express): Server {
       res.status(500).json({ error: 'Failed to fetch templates' });
     }
   });
+  app.delete('/api/templates', (_req, res) => {
+    try {
+      // Reset custom templates
+      global.customTemplates = [];
+      res.json({ message: 'All custom templates deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting templates:', error);
+      res.status(500).json({ error: 'Failed to delete templates' });
+    }
+  });
+
 
   // Flow management endpoints
   app.post('/api/flows', async (req, res) => {

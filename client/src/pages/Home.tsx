@@ -116,13 +116,58 @@ export default function Home() {
               </SelectContent>
             </Select>
           </div>
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            className="flex-1 resize-none bg-transparent p-4 text-sm text-gray-300 border-0 focus:outline-none placeholder-gray-500"
-            placeholder="Enter system instructions here..."
-          />
-          <div className="h-[60px] grid grid-cols-2 border-t border-[#2A2B32]">
+          <div className="flex-1 p-4">
+            <textarea
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="w-full h-full resize-none bg-[#2A2B32] rounded-lg p-4 text-sm text-gray-300 border border-[#4A4B52] focus:outline-none focus:border-[#6A6B72] focus:ring-1 focus:ring-[#6A6B72] placeholder-gray-500 transition-colors"
+              placeholder="Enter your instructions here...&#10;&#10;These instructions will guide how the AI responds in the chat."
+            />
+          </div>
+          <div className="h-[60px] grid grid-cols-3 border-t border-[#2A2B32]">
+            <button
+              onClick={async () => {
+                try {
+                  const response = await fetch('/api/templates', {
+                    method: 'DELETE',
+                  });
+                  if (response.ok) {
+                    setPrompt('You are a helpful AI assistant.');
+                    toast({
+                      title: 'Success',
+                      description: 'All custom templates deleted successfully',
+                    });
+                  } else {
+                    throw new Error('Failed to delete templates');
+                  }
+                } catch (error) {
+                  toast({
+                    title: 'Error',
+                    description: 'Failed to delete templates',
+                    variant: 'destructive',
+                  });
+                }
+              }}
+              className="flex items-center justify-center gap-2 text-gray-300 hover:bg-[#2A2B32] transition-colors border-r border-[#2A2B32]"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+              >
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                <line x1="10" y1="11" x2="10" y2="17" />
+                <line x1="14" y1="11" x2="14" y2="17" />
+              </svg>
+              Delete All
+            </button>
             <button 
               onClick={() => saveTemplate.mutate()}
               className="flex items-center justify-center gap-2 text-gray-300 hover:bg-[#2A2B32] transition-colors border-r border-[#2A2B32]"
