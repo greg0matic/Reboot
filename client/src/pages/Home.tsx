@@ -91,7 +91,7 @@ export default function Home() {
   return (
     <div className="h-screen w-full bg-[#343541]">
       <SplitLayout>
-        <div className="h-full overflow-hidden flex items-center justify-center">
+        <div className="h-full overflow-hidden flex items-center justify-center bg-gray-100">
           <MobileFrame
             deviceType={currentDevice}
             onDeviceChange={setCurrentDevice}

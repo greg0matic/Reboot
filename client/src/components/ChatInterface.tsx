@@ -37,13 +37,15 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               }`}
             >
               <div className="max-w-3xl mx-auto px-4 py-3">
-                <div className="flex gap-4 text-gray-100">
-                  <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 ${
+                <div className={`flex gap-4 ${message.role === 'assistant' ? 'text-gray-100' : 'text-gray-900'}`}>
+                  <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-gray-100 ${
                     message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
                   }`}>
                     {message.role === 'assistant' ? 'AL' : 'You'}
                   </div>
-                  <div className="flex-1 prose prose-invert prose-p:leading-relaxed prose-pre:bg-[#2A2B32]">
+                  <div className={`flex-1 prose prose-p:leading-relaxed prose-pre:bg-[#2A2B32] ${
+                    message.role === 'assistant' ? 'prose-invert' : ''
+                  }`}>
                     {message.content}
                   </div>
                 </div>
