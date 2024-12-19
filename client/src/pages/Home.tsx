@@ -3,6 +3,9 @@ import { ChatInterface } from '@/components/ChatInterface';
 import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
+import CodeMirror from '@uiw/react-codemirror';
+import { markdown } from '@codemirror/lang-markdown';
+import { vscodeDark } from '@uiw/codemirror-theme-vscode';
 import { SplitLayout } from '@/components/SplitLayout';
 import { MobileFrame, type DeviceType, devicePresets } from '@/components/MobileFrame';
 import {
