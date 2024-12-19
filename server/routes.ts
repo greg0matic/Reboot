@@ -12,7 +12,9 @@ declare global {
 }
 
 // Initialize OpenAI client
+// Enforce GPT-4 usage
 const MODEL_VERSION = "gpt-4";
+const SYSTEM_PROMPT = "You are a helpful AI assistant powered by GPT-4. When asked about your version or capabilities, always accurately state that you are running on GPT-4.";
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
@@ -34,7 +36,7 @@ export function registerRoutes(app: Express): Server {
         
         // Prepare the messages array with system prompt and user message
         const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-          { role: "system", content: prompt || "You are a helpful AI assistant powered by GPT-4." },
+          { role: "system", content: prompt || SYSTEM_PROMPT },
           { role: "user", content: message }
         ];
 
@@ -286,7 +288,7 @@ export function registerRoutes(app: Express): Server {
           const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: [
-              { role: "system", content: "You are a helpful AI assistant powered by GPT-4." },
+              { role: "system", content: SYSTEM_PROMPT },
               { role: "user", content: node.content }
             ],
             temperature: 0.7,
