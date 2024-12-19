@@ -76,15 +76,15 @@ export default function Home() {
   };
 
   return (
-    <div className="h-screen w-full">
+    <div className="h-screen w-full bg-[#343541]">
       <SplitLayout>
-        <div className="h-full bg-[#343541] overflow-hidden">
+        <div className="h-full overflow-hidden flex items-center justify-center">
           <ChatInterface
             messages={chatHistory}
             onSendMessage={handleSendMessage}
           />
         </div>
-        <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
+        <div className="h-full flex flex-col items-center justify-center bg-[#202123] border-l border-[#2A2B32]">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
