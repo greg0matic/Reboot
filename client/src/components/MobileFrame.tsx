@@ -84,7 +84,7 @@ export function MobileFrame({
 
           {/* Content Container */}
           <div 
-            className="w-full h-full overflow-hidden"
+            className="w-full h-full overflow-hidden [&::-webkit-scrollbar]:hidden"
             style={{
               width: `calc(${preset.width} - 28px)`,
               height: `calc(${preset.height} - 28px)`,
@@ -99,7 +99,7 @@ export function MobileFrame({
           <button 
             className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
             onClick={() => {
-              const content = document.querySelector('.mobile-frame-content')?.parentElement;
+              const content = document.querySelector('.mobile-frame-content');
               if (content) {
                 content.scrollTop -= 100;
               }
@@ -111,7 +111,7 @@ export function MobileFrame({
           <button 
             className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
             onClick={() => {
-              const content = document.querySelector('.mobile-frame-content')?.parentElement;
+              const content = document.querySelector('.mobile-frame-content');
               if (content) {
                 content.scrollTop += 100;
               }
