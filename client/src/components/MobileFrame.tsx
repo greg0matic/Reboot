@@ -67,7 +67,7 @@ export function MobileFrame({
   const preset = devicePresets[deviceType];
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center justify-center gap-4 p-4">
       <Select
         value={deviceType}
         onValueChange={(value) => onDeviceChange?.(value as DeviceType)}
