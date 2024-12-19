@@ -29,8 +29,10 @@ export function PromptTemplateLibrary({
   const [selectedTemplate, setSelectedTemplate] = useState<PromptTemplate | null>(null);
 
   const handleTemplateSelect = (templateId: string) => {
+    console.log('Template selected:', templateId);
     const template = defaultTemplates.find((t) => t.id === templateId);
     if (template) {
+      console.log('Found template:', template);
       setSelectedTemplate(template);
     }
   };
