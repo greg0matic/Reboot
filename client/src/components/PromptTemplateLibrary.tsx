@@ -58,6 +58,35 @@ export function PromptTemplateLibrary({
   });
 
   // Save template mutation
+  // Delete template mutation
+  const deleteTemplate = useMutation({
+    mutationFn: async (templateId: string) => {
+      const response = await fetch(`/api/templates/${templateId}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete template');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/templates'] });
+      toast({
+        title: 'Success',
+        description: 'Template deleted successfully',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
   const saveTemplate = useMutation({
     mutationFn: async (template: Omit<PromptTemplate, 'id'>) => {
       if (!template.name.trim() || !template.description.trim() || !template.content.trim()) {
@@ -140,8 +169,23 @@ export function PromptTemplateLibrary({
               </SelectTrigger>
               <SelectContent>
                 {templates.map((template: PromptTemplate) => (
-                  <SelectItem key={template.id} value={template.id}>
-                    {template.name}
+                  <SelectItem key={template.id} value={template.id} className="flex justify-between items-center pr-8">
+                    <span>{template.name}</span>
+                    {!template.id.startsWith('default-') && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="ml-2 h-6 px-2 text-destructive"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.confirm('Are you sure you want to delete this template?')) {
+                            deleteTemplate.mutate(template.id);
+                          }
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    )}
                   </SelectItem>
                 ))}
               </SelectContent>
