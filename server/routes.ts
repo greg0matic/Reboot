@@ -12,6 +12,7 @@ declare global {
 }
 
 // Initialize OpenAI client
+const MODEL_VERSION = "gpt-4";
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
@@ -43,9 +44,9 @@ export function registerRoutes(app: Express): Server {
             const abortController = new AbortController();
             const timeoutId = setTimeout(() => abortController.abort(), 15000);
 
-            console.log('Making OpenAI request with model: gpt-4');
+            console.log(`Making OpenAI request with model: ${MODEL_VERSION}`);
             const completion = await openai.chat.completions.create({
-              model: "gpt-4",
+              model: MODEL_VERSION,
               messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
               temperature: 0.7,
               max_tokens: 150,
@@ -54,6 +55,11 @@ export function registerRoutes(app: Express): Server {
             }, {
               signal: abortController.signal
             });
+
+            // Verify we're using GPT-4
+            if (!completion.model.includes('gpt-4')) {
+              throw new Error('Unexpected model version used. GPT-4 is required.');
+            }
 
             clearTimeout(timeoutId);
 
@@ -278,9 +284,9 @@ export function registerRoutes(app: Express): Server {
         if (node.type === 'assistant') {
           // Get AI response for assistant nodes
           const completion = await openai.chat.completions.create({
-            model: "gpt-4",  // Using GPT-4 consistently across all endpoints
+            model: MODEL_VERSION,
             messages: [
-              { role: "system", content: "You are a helpful AI assistant." },
+              { role: "system", content: "You are a helpful AI assistant powered by GPT-4." },
               { role: "user", content: node.content }
             ],
             temperature: 0.7,
