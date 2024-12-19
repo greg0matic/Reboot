@@ -1,11 +1,17 @@
 import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Plus, Save } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import {
   Select,
@@ -14,8 +20,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { defaultTemplates, type PromptTemplate } from '@/lib/defaultTemplates';
+import type { PromptTemplate } from '@/lib/defaultTemplates';
 
 interface PromptTemplateLibraryProps {
   onSelectTemplate: (template: PromptTemplate) => void;
@@ -27,12 +42,57 @@ export function PromptTemplateLibrary({
   currentPrompt,
 }: PromptTemplateLibraryProps) {
   const [selectedTemplate, setSelectedTemplate] = useState<PromptTemplate | null>(null);
+  const [isNewTemplateDialogOpen, setNewTemplateDialogOpen] = useState(false);
+  const [newTemplate, setNewTemplate] = useState({
+    name: '',
+    description: '',
+    content: '',
+  });
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch templates
+  const { data: templates = [] as PromptTemplate[] } = useQuery<PromptTemplate[]>({
+    queryKey: ['/api/templates'],
+  });
+
+  // Save template mutation
+  const saveTemplate = useMutation({
+    mutationFn: async (template: Omit<PromptTemplate, 'id'>) => {
+      const response = await fetch('/api/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(template),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save template');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/templates'] });
+      setNewTemplateDialogOpen(false);
+      setNewTemplate({ name: '', description: '', content: '' });
+      toast({
+        title: 'Success',
+        description: 'Template saved successfully',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to save template',
+        variant: 'destructive',
+      });
+    },
+  });
 
   const handleTemplateSelect = (templateId: string) => {
-    console.log('Template selected:', templateId);
-    const template = defaultTemplates.find((t) => t.id === templateId);
+    const template = templates.find((t: PromptTemplate) => t.id === templateId);
     if (template) {
-      console.log('Found template:', template);
       setSelectedTemplate(template);
     }
   };
@@ -41,6 +101,19 @@ export function PromptTemplateLibrary({
     if (selectedTemplate) {
       onSelectTemplate(selectedTemplate);
     }
+  };
+
+  const handleSaveCurrentAsTemplate = () => {
+    setNewTemplate({
+      name: '',
+      description: '',
+      content: currentPrompt,
+    });
+    setNewTemplateDialogOpen(true);
+  };
+
+  const handleSaveNewTemplate = () => {
+    saveTemplate.mutate(newTemplate);
   };
 
   return (
@@ -53,18 +126,30 @@ export function PromptTemplateLibrary({
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <Select onValueChange={handleTemplateSelect}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select a template" />
-            </SelectTrigger>
-            <SelectContent>
-              {defaultTemplates.map((template) => (
-                <SelectItem key={template.id} value={template.id}>
-                  {template.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <Select onValueChange={handleTemplateSelect}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a template" />
+              </SelectTrigger>
+              <SelectContent>
+                {templates.map((template: PromptTemplate) => (
+                  <SelectItem key={template.id} value={template.id}>
+                    {template.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleSaveCurrentAsTemplate}
+              title="Save current prompt as template"
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
 
           {selectedTemplate && (
             <>
@@ -83,6 +168,39 @@ export function PromptTemplateLibrary({
           )}
         </div>
       </CardContent>
+
+      <Dialog open={isNewTemplateDialogOpen} onOpenChange={setNewTemplateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Save as Template</DialogTitle>
+            <DialogDescription>
+              Create a new template from your current prompt
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Input
+                placeholder="Template name"
+                value={newTemplate.name}
+                onChange={(e) => setNewTemplate({ ...newTemplate, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Textarea
+                placeholder="Template description"
+                value={newTemplate.description}
+                onChange={(e) => setNewTemplate({ ...newTemplate, description: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={handleSaveNewTemplate}>
+              <Save className="h-4 w-4 mr-2" />
+              Save Template
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
