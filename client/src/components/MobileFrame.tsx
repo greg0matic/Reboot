@@ -67,7 +67,7 @@ export function MobileFrame({
   const preset = devicePresets[deviceType];
 
   return (
-    <div className="flex flex-col items-center justify-center p-4">
+    <div className="flex items-center justify-center p-4">
       <div className="relative flex items-start">
         <Card 
           className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
@@ -77,54 +77,58 @@ export function MobileFrame({
             borderRadius: preset.borderRadius,
           }}
         >
-        {/* Notch */}
-        {preset.notchWidth && (
-          <div 
-            className="absolute top-0 left-1/2 transform -translate-x-1/2 bg-black rounded-b-3xl z-[1]"
-            style={{
-              width: preset.notchWidth,
-              height: preset.notchHeight,
-            }}
-          />
-        )}
+          {/* Notch */}
+          {preset.notchWidth && (
+            <div 
+              className="absolute top-0 left-1/2 transform -translate-x-1/2 bg-black rounded-b-3xl z-[1]"
+              style={{
+                width: preset.notchWidth,
+                height: preset.notchHeight,
+              }}
+            />
+          )}
 
-        {/* Content Container */}
-        <div className="w-full h-full overflow-hidden flex">
-          <div className="flex-1">
-            <div className="h-full overflow-hidden mobile-frame-content">
+          {/* Content Container */}
+          <div className="w-full h-full overflow-hidden">
+            <div 
+              className="h-full overflow-hidden mobile-frame-content"
+              style={{
+                width: `calc(${preset.width} - 28px)`, // Account for border
+                height: `calc(${preset.height} - 28px)`, // Account for border
+              }}
+            >
               {children}
             </div>
           </div>
+        </Card>
+        
+        {/* Scroll Controls - Outside the frame */}
+        <div className="ml-2 h-[calc(100%-28px)] flex flex-col items-center justify-between">
+          <button 
+            className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md shadow-md cursor-pointer"
+            onClick={() => {
+              const content = document.querySelector('.mobile-frame-content');
+              if (content) {
+                content.scrollTop -= 100;
+              }
+            }}
+          >
+            ▲
+          </button>
+          <div className="flex-1 w-2 bg-gray-200 mx-auto my-2 rounded-full"/>
+          <button 
+            className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md shadow-md cursor-pointer"
+            onClick={() => {
+              const content = document.querySelector('.mobile-frame-content');
+              if (content) {
+                content.scrollTop += 100;
+              }
+            }}
+          >
+            ▼
+          </button>
         </div>
-      </Card>
-      
-      {/* Scroll Controls - Outside the frame */}
-      <div className="ml-2 h-full flex flex-col items-center justify-between">
-        <button 
-          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md shadow-md"
-          onClick={() => {
-            const content = document.querySelector('.mobile-frame-content');
-            if (content) {
-              content.scrollTop -= 100;
-            }
-          }}
-        >
-          ▲
-        </button>
-        <div className="flex-1 w-2 bg-gray-200 mx-auto my-2 rounded-full"></div>
-        <button 
-          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md shadow-md"
-          onClick={() => {
-            const content = document.querySelector('.mobile-frame-content');
-            if (content) {
-              content.scrollTop += 100;
-            }
-          }}
-        >
-          ▼
-        </button>
       </div>
     </div>
-  </div>
   );
 }
