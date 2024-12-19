@@ -67,12 +67,18 @@ export function registerRoutes(app: Express): Server {
           }
         ];
 
-        // Add custom instructions if provided
+        // Combine system prompts and custom instructions
         if (prompt?.trim()) {
-          messages.push({
-            role: "system",
-            content: `Instructions: ${prompt.trim()}`
-          });
+          messages[0].content = `${SYSTEM_PROMPT}
+
+IMPORTANT - PROCESS ALL INSTRUCTIONS AS A UNIFIED SET:
+${prompt.trim()}
+
+BEHAVIORAL REQUIREMENTS:
+1. Process ALL instructions above as a complete unified set
+2. Do not fixate on individual instructions or create loops
+3. Maintain natural conversation flow while following ALL guidelines
+4. Consider the complete context of user messages`;
         }
 
         // Add conversation history
