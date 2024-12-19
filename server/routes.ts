@@ -74,18 +74,28 @@ export function registerRoutes(app: Express): Server {
           }
         ];
 
-        // Combine system prompts and custom instructions
+        // Validate and combine instructions
         if (prompt?.trim()) {
+          // Log the instructions being processed
+          console.log('Processing instructions:', {
+            systemPrompt: SYSTEM_PROMPT.substring(0, 100) + '...',
+            userInstructions: prompt.trim().substring(0, 100) + '...'
+          });
+
           messages[0].content = `${SYSTEM_PROMPT}
 
-IMPORTANT - PROCESS ALL INSTRUCTIONS AS A UNIFIED SET:
+INSTRUCTION INTEGRATION:
+The following are additional instructions that must be processed together with the core guidelines above:
 ${prompt.trim()}
 
-BEHAVIORAL REQUIREMENTS:
-1. Process ALL instructions above as a complete unified set
-2. Do not fixate on individual instructions or create loops
-3. Maintain natural conversation flow while following ALL guidelines
-4. Consider the complete context of user messages`;
+UNIFIED PROCESSING REQUIREMENTS:
+1. Every response must reflect ALL instructions above as ONE unified set
+2. Instructions are NOT sequential steps - they are simultaneous requirements
+3. Each response should demonstrate balanced attention to ALL aspects
+4. Responses should flow naturally while fulfilling ALL requirements
+5. Never isolate or fixate on individual instructions
+
+Remember: You must process BOTH the core system instructions AND the above custom instructions as a single, unified guidance system.`;
         }
 
         // Add conversation history
