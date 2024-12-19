@@ -26,33 +26,39 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-background">
-      <div className="flex-1 overflow-auto p-4">
+    <div className="flex flex-col h-full text-gray-100">
+      <div className="flex-1 overflow-auto">
         {messages.map((message, i) => (
           <div
             key={i}
-            className={`py-8 first:pt-4 last:pb-4 ${
-              message.role === 'assistant' ? 'bg-muted/50' : ''
+            className={`${
+              message.role === 'assistant' ? 'bg-[#444654]' : ''
             }`}
           >
-            <div className="max-w-3xl mx-auto flex gap-4">
-              <div className="w-6 h-6 rounded-full bg-primary flex-shrink-0" />
-              <div className="flex-1 prose prose-sm">
-                {message.content}
+            <div className="max-w-3xl mx-auto px-4 py-6">
+              <div className="flex gap-4 text-gray-100">
+                <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 ${
+                  message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
+                }`}>
+                  {message.role === 'assistant' ? 'AI' : 'You'}
+                </div>
+                <div className="flex-1 prose prose-invert prose-p:leading-relaxed prose-pre:bg-[#2A2B32]">
+                  {message.content}
+                </div>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="border-t p-4">
+      <div className="border-t border-[#2A2B32] px-4 py-3">
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
           <div className="relative">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Message ChatGPT..."
-              className="w-full resize-none bg-background rounded-lg border pl-4 pr-12 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder="Send a message..."
+              className="w-full resize-none bg-[#40414F] rounded-lg pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-100 placeholder-gray-500"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -63,7 +69,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             />
             <button 
               type="submit"
-              className="absolute right-2 bottom-2.5 p-1 rounded-lg hover:bg-muted/50 transition-colors"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-[#2A2B32] transition-colors text-gray-400 hover:text-gray-300"
             >
               <Send className="h-5 w-5" />
             </button>
