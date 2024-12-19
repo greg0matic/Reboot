@@ -15,7 +15,13 @@ export function registerRoutes(app: Express): Server {
       return res.status(500).json({ error: 'OpenAI API key is not configured' });
     }
 
+    if (!message) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
     try {
+      console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
+      
       // Prepare the messages array with system prompt and user message
       const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
         { role: "system", content: prompt || "You are a helpful AI assistant." },
@@ -35,12 +41,12 @@ export function registerRoutes(app: Express): Server {
         response: completion.choices[0]?.message?.content || 'No response generated'
       };
       
+      console.log('OpenAI response received:', { response: response.response.substring(0, 50) + '...' });
       res.json(response);
     } catch (error: any) {
       console.error('OpenAI API Error:', error);
-      res.status(500).json({ 
-        error: error.message || 'Failed to get response from OpenAI'
-      });
+      const errorMessage = error.response?.data?.error?.message || error.message || 'Failed to get response from OpenAI';
+      res.status(500).json({ error: errorMessage });
     }
   });
 
