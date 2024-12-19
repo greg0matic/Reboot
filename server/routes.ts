@@ -40,15 +40,21 @@ export function registerRoutes(app: Express): Server {
       // Function to handle API call with retry
       const makeOpenAIRequest = async (retryCount = 0) => {
         try {
+          const abortController = new AbortController();
+          const timeoutId = setTimeout(() => abortController.abort(), 15000);
+
           const completion = await openai.chat.completions.create({
             model: "gpt-3.5-turbo",  // Using a faster model
             messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
             temperature: 0.5,        // Lower temperature for faster, more focused responses
-            max_tokens: 500,         // Increased token limit
+            max_tokens: 150,         // Reduced token limit for faster responses
             presence_penalty: 0.0,   // Reduced penalties for faster processing
             frequency_penalty: 0.0,
-            timeout: 15000,         // 15 second timeout
+          }, {
+            signal: abortController.signal
           });
+
+          clearTimeout(timeoutId);
 
           const response = {
             response: completion.choices[0]?.message?.content || 'No response generated'
