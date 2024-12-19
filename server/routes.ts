@@ -41,12 +41,13 @@ export function registerRoutes(app: Express): Server {
       const makeOpenAIRequest = async (retryCount = 0) => {
         try {
           const completion = await openai.chat.completions.create({
-            model: "gpt-4",
+            model: "gpt-3.5-turbo",  // Using a faster model
             messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
-            temperature: 0.7,
-            max_tokens: 250,
-            presence_penalty: 0.1,
-            frequency_penalty: 0.1,
+            temperature: 0.5,        // Lower temperature for faster, more focused responses
+            max_tokens: 500,         // Increased token limit
+            presence_penalty: 0.0,   // Reduced penalties for faster processing
+            frequency_penalty: 0.0,
+            timeout: 15000,         // 15 second timeout
           });
 
           const response = {
