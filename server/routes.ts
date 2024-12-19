@@ -53,40 +53,44 @@ export function registerRoutes(app: Express): Server {
         currentMessage: message
       });
 
-      // Build messages array with a single combined system message
-      const messages = [
-        {
-          role: "system",
-          content: prompt?.trim() 
-            ? `${SYSTEM_PROMPT}\n\nAdditional Instructions: ${prompt.trim()}`
-            : SYSTEM_PROMPT
-        }
+      // Build messages array starting with system message
+      const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+        { role: "system", content: SYSTEM_PROMPT }
       ];
 
-      // Add verified conversation history
+      // If there are custom instructions, add them to the conversation context
+      // but not as a system message to avoid resetting the context
+      if (prompt?.trim()) {
+        messages.push(
+          { role: "user", content: "Here are your instructions:" },
+          { role: "assistant", content: "I understand. I will follow these instructions:" },
+          { role: "user", content: prompt.trim() },
+          { role: "assistant", content: "I will proceed with those instructions. What would you like to discuss?" }
+        );
+      }
+
+      // Process and validate conversation history
       if (history?.length > 0) {
-        const validHistory = history
-          .filter((msg: any) => 
-            msg && 
-            typeof msg === 'object' && 
-            ['user', 'assistant'].includes(msg.role) &&
-            typeof msg.content === 'string' &&
-            msg.content.trim()
-          )
-          .map((msg: any) => ({
-            role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
-            content: msg.content.trim()
-          }));
+        // Convert history to proper message format and validate
+        const validHistory = history.reduce((acc: OpenAI.Chat.ChatCompletionMessageParam[], msg: any) => {
+          if (msg && 
+              typeof msg === 'object' && 
+              ['user', 'assistant'].includes(msg.role) &&
+              typeof msg.content === 'string' &&
+              msg.content.trim()) {
+            acc.push({
+              role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
+              content: msg.content.trim()
+            });
+          }
+          return acc;
+        }, []);
 
-        console.log('Processed history:', {
-          originalLength: history.length,
-          validLength: validHistory.length
-        });
-
+        // Add valid history messages
         messages.push(...validHistory);
       }
 
-      // Add current message
+      // Add current message to continue the conversation
       messages.push({ role: "user", content: message.trim() });
 
       // Log final message array
@@ -102,11 +106,11 @@ export function registerRoutes(app: Express): Server {
 
         const completion = await openai.chat.completions.create({
           model: MODEL_VERSION,
-          messages: messages as any,
+          messages: messages,
           temperature: 0.7,
           max_tokens: 150,
-          presence_penalty: 0,
-          frequency_penalty: 0,
+          presence_penalty: 1,  // Increase presence penalty to avoid repetition
+          frequency_penalty: 1,  // Increase frequency penalty to encourage diversity
           top_p: 1,
         }, {
           signal: abortController.signal
