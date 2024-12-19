@@ -26,8 +26,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex flex-col h-full relative">
-      <ScrollArea className="flex-1 p-4 overflow-y-auto">
+    <div className="flex flex-col h-full">
+      <ScrollArea className="flex-1 p-4">
         {messages.map((message, i) => (
           <div
             key={i}
