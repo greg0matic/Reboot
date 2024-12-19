@@ -53,9 +53,13 @@ export function registerRoutes(app: Express): Server {
     try {
         console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
         
-        // Prepare the messages array with system prompt and user message
+        // Combine system prompts and prepare messages
+        const combinedSystemPrompt = prompt 
+          ? `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${prompt}`
+          : SYSTEM_PROMPT;
+          
         const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-          { role: "system", content: prompt || SYSTEM_PROMPT },
+          { role: "system", content: combinedSystemPrompt },
           { role: "user", content: message }
         ];
 
@@ -73,10 +77,7 @@ export function registerRoutes(app: Express): Server {
 
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
-              messages: [
-                { role: "system", content: SYSTEM_PROMPT },
-                ...messages
-              ],
+              messages: messages,
               temperature: 0.2, // Lower temperature for more deterministic responses
               max_tokens: 150,
               presence_penalty: 1.0, // Encourage model to be explicit about its identity
