@@ -46,27 +46,53 @@ export function registerRoutes(app: Express): Server {
         historyLength: history.length
       });
 
-      // Build messages array exactly like ChatGPT
-      const messages = [];
-      
-      // Add system message
-      messages.push({ role: "system", content: SYSTEM_PROMPT });
-      
-      // Add custom instructions if provided (separate from system message)
-      if (prompt?.trim()) {
-        messages.push({ role: "system", content: prompt.trim() });
-      }
+      // Log incoming state
+      console.log('Chat request state:', {
+        hasPrompt: Boolean(prompt?.trim()),
+        historyLength: history?.length,
+        currentMessage: message
+      });
 
-      // Add conversation history
+      // Build messages array with a single combined system message
+      const messages = [
+        {
+          role: "system",
+          content: prompt?.trim() 
+            ? `${SYSTEM_PROMPT}\n\nAdditional Instructions: ${prompt.trim()}`
+            : SYSTEM_PROMPT
+        }
+      ];
+
+      // Add verified conversation history
       if (history?.length > 0) {
-        messages.push(...history.map((msg: any) => ({
-          role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
-          content: msg.content
-        })));
+        const validHistory = history
+          .filter((msg: any) => 
+            msg && 
+            typeof msg === 'object' && 
+            ['user', 'assistant'].includes(msg.role) &&
+            typeof msg.content === 'string' &&
+            msg.content.trim()
+          )
+          .map((msg: any) => ({
+            role: msg.role as OpenAI.Chat.ChatCompletionMessageParam["role"],
+            content: msg.content.trim()
+          }));
+
+        console.log('Processed history:', {
+          originalLength: history.length,
+          validLength: validHistory.length
+        });
+
+        messages.push(...validHistory);
       }
 
       // Add current message
-      messages.push({ role: "user", content: message });
+      messages.push({ role: "user", content: message.trim() });
+
+      // Log final message array
+      console.log('Final messages array:', 
+        messages.map(m => ({ role: m.role, contentLength: m.content.length }))
+      );
 
       try {
         const abortController = new AbortController();
@@ -79,11 +105,18 @@ export function registerRoutes(app: Express): Server {
           messages: messages as any,
           temperature: 0.7,
           max_tokens: 150,
-          presence_penalty: 0.6,
-          frequency_penalty: 0.6,
+          presence_penalty: 0,
+          frequency_penalty: 0,
           top_p: 1,
         }, {
           signal: abortController.signal
+        });
+
+        console.log('OpenAI completion details:', {
+          model: completion.model,
+          promptTokens: completion.usage?.prompt_tokens,
+          completionTokens: completion.usage?.completion_tokens,
+          responseContent: completion.choices[0]?.message?.content?.substring(0, 50) + '...'
         });
 
         clearTimeout(timeoutId);
