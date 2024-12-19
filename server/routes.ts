@@ -53,11 +53,19 @@ export function registerRoutes(app: Express): Server {
     try {
         console.log('Processing chat request:', { prompt: prompt?.substring(0, 50) + '...', message });
         
-        // Combine system prompts and prepare messages
-        const combinedSystemPrompt = prompt 
-          ? `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${prompt}`
-          : SYSTEM_PROMPT;
-          
+        // Format and combine system prompts
+        const formatInstructions = (basePrompt: string, customPrompt?: string) => {
+          const parts = [basePrompt];
+          if (customPrompt?.trim()) {
+            parts.push('\n---\nCustom Instructions:\n' + customPrompt.trim());
+          }
+          return parts.join('\n');
+        };
+
+        // Prepare messages with properly formatted system prompt
+        const combinedSystemPrompt = formatInstructions(SYSTEM_PROMPT, prompt);
+        console.log('Combined prompt:', combinedSystemPrompt);
+        
         const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
           { role: "system", content: combinedSystemPrompt },
           { role: "user", content: message }
@@ -78,10 +86,10 @@ export function registerRoutes(app: Express): Server {
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: messages,
-              temperature: 0.2, // Lower temperature for more deterministic responses
-              max_tokens: 150,
-              presence_penalty: 1.0, // Encourage model to be explicit about its identity
-              frequency_penalty: 1.0, // Discourage repetitive responses about other models
+              temperature: 0.3, // Slightly higher temperature for better instruction following
+              max_tokens: 1000, // Increased token limit for fuller responses
+              presence_penalty: 0.3, // Lower presence penalty to better follow instructions
+              frequency_penalty: 0.2 // Lower frequency penalty to allow consistent instruction following
             }, {
               signal: abortController.signal
             });
