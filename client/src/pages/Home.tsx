@@ -4,7 +4,14 @@ import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
 import { SplitLayout } from '@/components/SplitLayout';
-import { MobileFrame, type DeviceType } from '@/components/MobileFrame';
+import { MobileFrame, type DeviceType, devicePresets } from '@/components/MobileFrame';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function Home() {
   const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
@@ -91,7 +98,24 @@ export default function Home() {
             />
           </MobileFrame>
         </div>
-        <div className="h-full flex flex-col items-center justify-center bg-[#202123] border-l border-[#2A2B32]">
+        <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
+          <div className="p-4 border-b border-[#2A2B32]">
+            <Select
+              value={currentDevice}
+              onValueChange={(value) => setCurrentDevice(value as DeviceType)}
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select device" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(devicePresets).map(([key, preset]) => (
+                  <SelectItem key={key} value={key}>
+                    {preset.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
