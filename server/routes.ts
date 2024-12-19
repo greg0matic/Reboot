@@ -340,14 +340,21 @@ export function registerRoutes(app: Express): Server {
       for (const node of sortedNodes) {
         if (node.type === 'assistant') {
           // Get AI response for assistant nodes
+          // Use custom instructions if available in the node's content
+          const systemPrompt = node.type === 'system' 
+            ? `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${node.content}`
+            : SYSTEM_PROMPT;
+
           const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: [
-              { role: "system", content: SYSTEM_PROMPT },
-              { role: "user", content: node.content }
+              { role: "system", content: systemPrompt },
+              { role: "user", content: node.type === 'system' ? '' : node.content }
             ],
-            temperature: 0.7,
-            max_tokens: 1000,
+            temperature: 0.2, // Lower temperature for consistency
+            max_tokens: 150,
+            presence_penalty: 1.0,
+            frequency_penalty: 1.0,
           });
 
           responses.push(completion.choices[0]?.message?.content || '');
