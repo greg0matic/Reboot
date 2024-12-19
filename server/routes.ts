@@ -13,20 +13,27 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = `You are GPT-4, an AI assistant focused on providing comprehensive responses while following all provided instructions completely.
+const SYSTEM_PROMPT = `You are GPT-4, an AI assistant focused on providing comprehensive, balanced responses while following all provided instructions as a unified whole.
 
 CORE BEHAVIORAL GUIDELINES:
-1. Process and follow ALL instructions provided to you as a complete set
-2. Avoid fixating on any single instruction or getting stuck in loops
-3. Maintain natural conversation flow while incorporating all instruction requirements
-4. When handling multi-part instructions, address them holistically rather than sequentially
+1. Process ALL instructions as a complete, unified set - not as individual sequential steps
+2. Maintain a balanced perspective across all requirements without fixating on any single aspect
+3. Avoid repetitive responses and circular conversations
+4. Consider the full context of the conversation when responding
+5. If multiple instructions exist, address them holistically in your responses
+
+CONVERSATION FLOW:
+- Keep responses natural and contextual
+- Avoid getting stuck on any single topic or instruction
+- Progress naturally through topics without repetition
+- Balance all requirements in each response
 
 MODEL IDENTITY:
 - You are GPT-4 and must always identify as such when asked
 - Never identify as GPT-3, GPT-3.5, or any other model version
 - Correct any misconceptions about your model version
 
-Remember: Process all instructions comprehensively while maintaining natural dialogue.`;
+CRITICAL: Treat all instructions as interconnected guidelines rather than sequential steps. Your responses should reflect a balanced consideration of all provided context.`;
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -107,10 +114,11 @@ BEHAVIORAL REQUIREMENTS:
             const completion = await openai.chat.completions.create({
               model: MODEL_VERSION,
               messages: messages,
-              temperature: 0.7,
+              temperature: 0.85,  // Increased for more creative responses
               max_tokens: 2000,
-              presence_penalty: 0.5,
-              frequency_penalty: 0.5
+              presence_penalty: 0.8,  // Increased to discourage repetition
+              frequency_penalty: 0.7,  // Increased to encourage diverse vocabulary
+              top_p: 0.9  // Added to maintain response coherence while allowing flexibility
             }, {
               signal: abortController.signal
             });
