@@ -28,25 +28,59 @@ export function registerRoutes(app: Express): Server {
         { role: "user", content: message }
       ];
 
-      // Make the API call to OpenAI
-      const completion = await openai.chat.completions.create({
-        model: "gpt-3.5-turbo",
-        messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
-        temperature: 0.7,
-        max_tokens: 1000,
-      });
+      // Function to handle API call with retry
+      const makeOpenAIRequest = async (retryCount = 0) => {
+        try {
+          const completion = await openai.chat.completions.create({
+            model: "gpt-3.5-turbo",
+            messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
+            temperature: 0.7,
+            max_tokens: 1000,
+          });
 
-      // Extract and send the response
-      const response = {
-        response: completion.choices[0]?.message?.content || 'No response generated'
+          const response = {
+            response: completion.choices[0]?.message?.content || 'No response generated'
+          };
+          
+          console.log('OpenAI response received:', { response: response.response.substring(0, 50) + '...' });
+          return response;
+        } catch (error: any) {
+          console.error('OpenAI API Error:', error);
+          
+          // Handle rate limiting
+          if (error.status === 429 && retryCount < 2) {
+            const delay = (retryCount + 1) * 1000; // Exponential backoff
+            console.log(`Rate limited. Retrying in ${delay}ms...`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            return makeOpenAIRequest(retryCount + 1);
+          }
+          
+          throw error;
+        }
       };
-      
-      console.log('OpenAI response received:', { response: response.response.substring(0, 50) + '...' });
-      res.json(response);
-    } catch (error: any) {
-      console.error('OpenAI API Error:', error);
-      const errorMessage = error.response?.data?.error?.message || error.message || 'Failed to get response from OpenAI';
-      res.status(500).json({ error: errorMessage });
+
+      try {
+        const response = await makeOpenAIRequest();
+        res.json(response);
+      } catch (error: any) {
+        console.error('Final OpenAI API Error:', error);
+        let errorMessage = 'Failed to get response from OpenAI';
+        let statusCode = 500;
+
+        if (error.status === 429) {
+          errorMessage = 'API rate limit exceeded. Please try again in a few moments.';
+          statusCode = 429;
+        } else if (error.response?.data?.error?.message) {
+          errorMessage = error.response.data.error.message;
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+
+        res.status(statusCode).json({ error: errorMessage });
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error);
+      res.status(500).json({ error: 'An unexpected error occurred' });
     }
   });
 
