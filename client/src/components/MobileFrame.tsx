@@ -68,7 +68,7 @@ export function MobileFrame({
 
   return (
     <div className="flex flex-col items-center justify-center p-4">
-      <div className="relative">
+      <div className="relative flex items-start">
         <Card 
           className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
           style={{
@@ -97,9 +97,9 @@ export function MobileFrame({
       </Card>
       
       {/* Scroll Controls - Outside the frame */}
-      <div className="absolute right-[-32px] top-0 h-full w-8 flex flex-col items-center">
+      <div className="ml-2 h-full flex flex-col items-center justify-between">
         <button 
-          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md"
+          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-t-md shadow-md"
           onClick={() => {
             const content = document.querySelector('.mobile-frame-content');
             if (content) {
@@ -109,9 +109,9 @@ export function MobileFrame({
         >
           ▲
         </button>
-        <div className="flex-1 w-2 bg-gray-200 mx-auto"></div>
+        <div className="flex-1 w-2 bg-gray-200 mx-auto my-2"></div>
         <button 
-          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md"
+          className="w-8 h-8 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-b-md shadow-md"
           onClick={() => {
             const content = document.querySelector('.mobile-frame-content');
             if (content) {
