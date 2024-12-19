@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import {
   PanelGroup,
-  Panel as ResizablePanel,
+  Panel,
   PanelResizeHandle,
 } from "react-resizable-panels";
 
@@ -15,21 +15,21 @@ export function SplitLayout({ children }: SplitLayoutProps) {
       direction="horizontal"
       className="h-full"
     >
-      <ResizablePanel
+      <Panel
         defaultSize={50}
         minSize={30}
       >
         {children[0]}
-      </ResizablePanel>
+      </Panel>
 
       <PanelResizeHandle className="w-2 bg-border hover:bg-primary/50 transition-colors" />
 
-      <ResizablePanel
+      <Panel
         defaultSize={50}
         minSize={30}
       >
         {children[1]}
-      </ResizablePanel>
+      </Panel>
     </PanelGroup>
   );
 }
