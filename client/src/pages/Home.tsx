@@ -91,13 +91,54 @@ export default function Home() {
             className="flex-1 resize-none bg-transparent p-4 text-sm text-gray-300 border-0 focus:outline-none placeholder-gray-500"
             placeholder="Enter system instructions here..."
           />
-          <button 
-            onClick={() => saveTemplate.mutate()}
-            className="h-[60px] flex items-center justify-center gap-2 border-t border-[#2A2B32] text-gray-300 hover:bg-[#2A2B32] transition-colors"
-          >
-            <Save className="h-4 w-4" />
-            Save Instructions
-          </button>
+          <div className="h-[60px] grid grid-cols-2 border-t border-[#2A2B32]">
+            <button 
+              onClick={() => saveTemplate.mutate()}
+              className="flex items-center justify-center gap-2 text-gray-300 hover:bg-[#2A2B32] transition-colors border-r border-[#2A2B32]"
+            >
+              <Save className="h-4 w-4" />
+              Save
+            </button>
+            <button
+              onClick={() => {
+                const exportData = {
+                  instructions: prompt,
+                  history: chatHistory,
+                  exportDate: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `prompt-export-${new Date().toLocaleDateString().replace(/\//g, '-')}.json`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                toast({
+                  title: 'Success',
+                  description: 'Prompt and chat history exported successfully',
+                });
+              }}
+              className="flex items-center justify-center gap-2 text-gray-300 hover:bg-[#2A2B32] transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Export
+            </button>
+          </div>
         </div>
       </SplitLayout>
     </div>
