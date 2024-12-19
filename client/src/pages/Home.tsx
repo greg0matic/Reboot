@@ -81,22 +81,22 @@ export default function Home() {
   };
 
   return (
-    <div className="h-screen w-full bg-background flex">
-      <div className="flex-1">
+    <div className="h-screen w-full flex">
+      <div className="flex-1 bg-[#343541]">
         <ChatInterface
           messages={chatHistory}
           onSendMessage={handleSendMessage}
         />
       </div>
-      <div className="w-[300px] border-l bg-muted/50">
+      <div className="w-[300px] border-l border-[#2A2B32] bg-[#202123]">
         <textarea
           value={prompt}
           onChange={(e) => handlePromptChange(e.target.value)}
-          className="w-full h-[calc(100vh-60px)] resize-none bg-transparent p-4 text-sm border-0 focus:outline-none"
+          className="w-full h-[calc(100vh-60px)] resize-none bg-transparent p-4 text-sm text-gray-300 border-0 focus:outline-none placeholder-gray-500"
           placeholder="Enter system instructions here..."
         />
         <button 
-          className="w-full h-[60px] flex items-center justify-center gap-2 border-t hover:bg-accent/50 transition-colors"
+          className="w-full h-[60px] flex items-center justify-center gap-2 border-t border-[#2A2B32] text-gray-300 hover:bg-[#2A2B32] transition-colors"
           onClick={() => saveTemplate.mutate()}
         >
           <Save className="h-4 w-4" />
