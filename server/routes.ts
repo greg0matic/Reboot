@@ -136,22 +136,36 @@ export function registerRoutes(app: Express): Server {
 
     // Verify OpenAI API key with a test request
     try {
+      console.log('Testing OpenAI API connection with key:', process.env.OPENAI_API_KEY ? 'Present' : 'Missing');
       const testResponse = await openai.chat.completions.create({
         model: MODEL_VERSION,
         messages: [{ role: 'user', content: 'test' }],
         max_tokens: 5
       });
-      console.log('OpenAI API test successful:', { model: testResponse.model });
+      console.log('OpenAI API test successful:', { 
+        model: testResponse.model,
+        organization: testResponse.organization || 'Not specified'
+      });
     } catch (error: any) {
       console.error('OpenAI API test failed:', {
+        name: error.name,
         status: error.status,
         message: error.message,
-        type: error.type
+        type: error.type,
+        stack: error.stack,
+        response: error.response?.data
       });
-      if (error.status === 401) {
+      
+      if (error.status === 401 || error.message?.includes('auth')) {
         return res.status(503).json({ error: 'Invalid or expired OpenAI API key' });
       }
-      throw error;
+      if (error.status === 429) {
+        return res.status(503).json({ error: 'OpenAI API rate limit exceeded or insufficient quota' });
+      }
+      return res.status(503).json({ 
+        error: 'Failed to connect to OpenAI API',
+        details: error.message
+      });
     }
 
     if (!message) {
