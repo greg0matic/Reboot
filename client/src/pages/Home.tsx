@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 import { ChatInterface } from '@/components/ChatInterface';
 import { Save } from 'lucide-react';
@@ -15,15 +15,75 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  options?: Array<{ label: string; value: string; }>;
+}
+
+interface OptionPattern {
+  regex: RegExp;
+  process: (match: RegExpMatchArray) => string;
+}
+
+const optionPatterns: OptionPattern[] = [
+  {
+    regex: /bubble:\s*"([^"]+)"/gi,
+    process: (match: RegExpMatchArray): string => match[1]?.trim() ?? ''
+  },
+  {
+    regex: /(?:^|\n)(?:\d+\.)\s*([^\n]+)/gm,
+    process: (match: RegExpMatchArray): string => 
+      match[1]?.trim() ?? match[0].replace(/^\d+\.\s*/, '').trim()
+  },
+  {
+    regex: /(?:click|select|choose|pick)(?: on| from)?\s+["']([^"']+)["']/gi,
+    process: (match: RegExpMatchArray): string => match[1]?.trim() ?? ''
+  },
+  {
+    regex: /\[([^\]]+)\]/g,
+    process: (match: RegExpMatchArray): string => match[1]?.trim() ?? ''
+  }
+];
+
 export default function Home() {
-  const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
-  const [chatHistory, setChatHistory] = useState<Array<{
-    role: 'user' | 'assistant';
-    content: string;
-    options?: Array<{ label: string; value: string; }>;
-  }>>([]);
+  // Define all state hooks at the top level
+  const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
+  const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const { toast } = useToast();
+
+  // Check session status on mount
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const response = await fetch('/api/session/status');
+        const data = await response.json();
+        
+        if (!data.active) {
+          console.error('Session not active, reinitializing...');
+          await fetch('/api/reset', { method: 'POST' });
+        }
+        
+        setInitialized(true);
+      } catch (error) {
+        console.error('Failed to check session:', error);
+        setInitialized(true); // Still set initialized to prevent infinite loading
+      }
+    };
+
+    checkSession();
+  }, []);
+
+  // Show loading state until session is checked
+  if (!initialized) {
+    return (
+      <div className="h-screen w-full bg-[#343541] flex items-center justify-center">
+        <div className="animate-pulse text-white">Loading...</div>
+      </div>
+    );
+  }
 
   const saveTemplate = useMutation({
     mutationFn: async () => {
@@ -59,14 +119,24 @@ export default function Home() {
   });
 
   const handleSendMessage = async (message: string) => {
+    // Prevent sending empty messages
+    if (!message.trim()) return;
+    
+    // Update UI immediately
     setChatHistory(prev => [...prev, { role: 'user' as const, content: message }]);
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+
       const response = await fetch('/api/chat', {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt, message }),
       });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -79,57 +149,40 @@ export default function Home() {
       }
 
       const data = await response.json();
-      let responseMessage = { 
-        role: 'assistant' as const, 
+      const responseMessage: ChatMessage = { 
+        role: 'assistant',
         content: data.response 
       };
 
-      // Option detection patterns
-      const optionPatterns = [
-        // Explicit bubble format
-        {
-          pattern: /bubble:\s*"([^"]+)"/gi,
-          process: (_match: string, group: string) => group.trim()
-        },
-        // Numbered options (e.g., "1. Option")
-        {
-          pattern: /(?:^|\n)(?:\d+\.)\s*([^\n]+)/gm,
-          process: (match: string) => match.replace(/^\d+\.\s*/, '').trim()
-        },
-        // Click/Select instructions
-        {
-          pattern: /(?:click|select|choose|pick)(?: on| from)?\s+["']([^"']+)["']/gi,
-          process: (_match: string, group: string) => group.trim()
-        },
-        // Options in brackets
-        {
-          pattern: /\[([^\]]+)\]/g,
-          process: (_match: string, group: string) => group.trim()
-        }
-      ];
+      
 
       const options: Array<{ label: string; value: string }> = [];
 
       // Extract options using all patterns
-      for (const { pattern, process } of optionPatterns) {
-        const matches = Array.from(data.response.matchAll(pattern.pattern) || []);
-        matches.forEach(match => {
-          const processed = process(match[0], match[1]);
+      for (const { regex, process } of optionPatterns) {
+        const matches = [...data.response.matchAll(regex)];
+        for (const match of matches) {
+          const processed = process(match);
           if (processed && !options.some(opt => opt.value === processed)) {
             options.push({ label: processed, value: processed });
           }
-        });
+        }
       }
 
       // Add options to response if any were found
-      if (options.length > 0) {
-        console.log('Found clickable options:', options);
-        responseMessage.options = options;
-      } else {
-        console.log('No clickable options detected in response');
-      }
+      const responseWithOptions: ChatMessage = { 
+        ...responseMessage,
+        options: options.length > 0 ? options : undefined
+      };
 
-      setChatHistory(prev => [...prev, responseMessage]);
+      console.log(
+        options.length > 0 
+          ? 'Found clickable options:' 
+          : 'No clickable options detected in response',
+        options
+      );
+
+      setChatHistory(prev => [...prev, responseWithOptions]);
     } catch (error: any) {
       console.error('Failed to get response:', error);
       const errorMessage = error.name === 'AbortError' 
