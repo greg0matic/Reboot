@@ -83,7 +83,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             </div>
           </div>
         )}
-        <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
+        <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
               value={input}
