@@ -64,13 +64,11 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      // Initialize session context if not exists
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          hasInitialPrompt: false
-        };
-      }
+      // Always reset context when a new chat starts or instructions change
+      req.session.chatContext = {
+        messages: [],
+        hasInitialPrompt: false
+      };
 
       // Reset messages array with combined system prompt if we have custom instructions
       if (prompt?.trim()) {

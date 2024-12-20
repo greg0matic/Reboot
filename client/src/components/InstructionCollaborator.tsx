@@ -71,9 +71,11 @@ export function InstructionCollaborator({
         }
 
         setDraftInstructions(instructions);
+        // Automatically save the imported instructions
+        onSaveInstructions(instructions);
         toast({
           title: 'Success',
-          description: 'Instructions imported successfully',
+          description: 'Instructions imported and applied successfully',
         });
         setIsViewingDraft(true);
       } catch (error) {
