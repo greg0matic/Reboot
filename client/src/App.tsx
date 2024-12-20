@@ -93,46 +93,10 @@ function App() {
     <>
       {/* Loading overlay */}
       {appState === 'loading' && (
-        <div style={{ 
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          width: '100vw',
-          height: '100vh',
-          backgroundColor: '#343541',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999
-        }}>
-          <div style={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            alignItems: 'center', 
-            gap: '3rem',
-            transform: 'scale(1)' // Force scale
-          }}>
-            <div style={{
-              position: 'relative',
-              width: '160px',
-              height: '160px',
-              transform: 'scale(1.5)',
-              transformOrigin: 'center',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <svg 
-                width="160" 
-                height="160" 
-                viewBox="0 0 160 160" 
-                style={{
-                  animation: 'spin 1s linear infinite',
-                  transformOrigin: 'center'
-                }}
-              >
+        <div className="loading-overlay">
+          <div className="loading-container">
+            <div className="loading-spinner">
+              <svg viewBox="0 0 160 160">
                 <circle
                   cx="80"
                   cy="80"
@@ -153,14 +117,7 @@ function App() {
                 />
               </svg>
             </div>
-            <div style={{ 
-              color: 'white', 
-              fontSize: '1.25rem',
-              fontWeight: 500,
-              letterSpacing: '0.1em',
-              textAlign: 'center',
-              marginTop: '1rem'
-            }}>
+            <div className="loading-text">
               Initializing...
             </div>
           </div>
@@ -169,20 +126,7 @@ function App() {
       
       {/* Error state */}
       {appState === 'error' && (
-        <div style={{ 
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          width: '100vw',
-          height: '100vh',
-          backgroundColor: '#343541',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999
-        }}>
+        <div className="loading-overlay">
           <Card className="w-full max-w-md mx-4">
             <CardContent className="pt-6">
               <div className="flex mb-4 gap-2">
