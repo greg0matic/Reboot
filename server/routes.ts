@@ -29,6 +29,25 @@ declare module 'express-session' {
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
 const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
+const truncateContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
+  const MAX_MESSAGES = 10;
+  const MAX_TOKENS = 4000; // Approximate token limit
+  
+  // Keep track of system message
+  const systemMessage = messages.find(m => m.role === 'system');
+  let workingMessages = messages.filter(m => m.role !== 'system');
+  
+  // Roughly estimate tokens (4 chars ≈ 1 token)
+  let totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil((msg.content?.length || 0) / 4), 0);
+  
+  // Trim messages if exceeding limits while preserving recent context
+  while ((workingMessages.length > MAX_MESSAGES || totalTokens > MAX_TOKENS) && workingMessages.length > 2) {
+    workingMessages = workingMessages.slice(1);
+    totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil((msg.content?.length || 0) / 4), 0);
+  }
+  
+  return systemMessage ? [systemMessage, ...workingMessages] : workingMessages;
+};
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -112,16 +131,25 @@ export function registerRoutes(app: Express): Server {
         req.session.chatContext.hasInitialPrompt = true;
       }
 
-      // Function to truncate context if it gets too large
-      const truncateContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
+      // Function to manage chat context
+      const manageContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
         const MAX_MESSAGES = 10;
-        if (messages.length > MAX_MESSAGES) {
-          // Keep system message and last few messages
-          const systemMessage = messages.find(m => m.role === 'system');
-          const recentMessages = messages.slice(-MAX_MESSAGES + 1);
-          return systemMessage ? [systemMessage, ...recentMessages] : recentMessages;
+        const MAX_TOKENS = 4000; // Approximate token limit
+        
+        // Keep track of system message
+        const systemMessage = messages.find(m => m.role === 'system');
+        let workingMessages = messages.filter(m => m.role !== 'system');
+        
+        // Roughly estimate tokens (4 chars ≈ 1 token)
+        let totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil(msg.content.length / 4), 0);
+        
+        // Trim messages if exceeding limits while preserving recent context
+        while ((workingMessages.length > MAX_MESSAGES || totalTokens > MAX_TOKENS) && workingMessages.length > 2) {
+          workingMessages = workingMessages.slice(1);
+          totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil(msg.content.length / 4), 0);
         }
-        return messages;
+        
+        return systemMessage ? [systemMessage, ...workingMessages] : workingMessages;
       };
 
       // Add new message to context
@@ -143,29 +171,70 @@ export function registerRoutes(app: Express): Server {
       try {
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
-        const completionPromise = openai.chat.completions.create({
-          model: MODEL_VERSION,
-          messages: req.session.chatContext.messages,
-          temperature: 0.5,  // Lower temperature for more focused responses
-          max_tokens: 800,   // Increased token limit for longer instructions
-          presence_penalty: 0.2,  // Reduced to maintain consistency
-          frequency_penalty: 0.2,
-          top_p: 0.95,      // Slightly increased for better response variety
-        });
+        // Update messages context before making the request
+        req.session.chatContext.messages = manageContext(req.session.chatContext.messages);
 
-        // Implement longer timeout for initial request
+        // Create timeout promise
         const timeoutPromise = new Promise((_, reject) => {
           setTimeout(() => {
             reject(new Error('Request took too long. The instruction may be too complex. Try breaking it into smaller parts.'));
           }, 45000); // Extended to 45 second timeout for longer instructions
         });
 
-        let completion;
+        // Create completion promise
+        const completionPromise = openai.chat.completions.create({
+          model: MODEL_VERSION,
+          messages: req.session.chatContext.messages,
+          temperature: 0.7,  // Increased for more natural responses
+          max_tokens: 800,   // Maintained token limit
+          presence_penalty: 0.3,  // Adjusted for better context awareness
+          frequency_penalty: 0.3,
+          top_p: 0.95,      // Maintained for response variety
+        });
+
         try {
           // Log the request length for debugging
-          console.log('Request context length:', req.session.chatContext.messages.reduce((acc, msg) => acc + msg.content.length, 0));
+          console.log('Request context length:', req.session.chatContext.messages.reduce((acc, msg) => acc + (msg.content?.length || 0), 0));
           
-          completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
+          const completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
+          const responseContent = completion.choices[0]?.message?.content;
+          
+          if (!responseContent) {
+            throw new Error('No response content received from OpenAI');
+          }
+
+          // Verify model identification for version queries
+          const isVersionQuery = message.toLowerCase().includes('version') || 
+                              message.toLowerCase().includes('what are you') ||
+                              message.toLowerCase().includes('which model');
+
+          if (isVersionQuery && !verifyGPT4Response(responseContent)) {
+            throw new Error('Invalid model identification in response');
+          }
+
+          // Add assistant's response to the context
+          req.session.chatContext.messages.push({
+            role: "assistant" as const,
+            content: responseContent
+          });
+
+          // Save session to persist context
+          await new Promise<void>((resolve, reject) => {
+            req.session.save((err) => {
+              if (err) reject(err);
+              else resolve();
+            });
+          });
+
+          console.log('Chat response:', {
+            totalMessages: req.session.chatContext.messages.length,
+            responseLength: responseContent.length
+          });
+
+          return res.json({ 
+            response: responseContent,
+            model: completion.model
+          });
         } catch (error: any) {
           console.error('OpenAI API Error:', {
             message: error.message,
@@ -173,26 +242,21 @@ export function registerRoutes(app: Express): Server {
             code: error.code
           });
 
-          if (error.message.includes('Request took too long')) {
-            // For timeout errors, suggest breaking down the instruction
-            throw new Error('The instruction is too long for processing. Please try breaking it into smaller, more focused instructions.');
+          let errorMessage = 'Failed to get response from OpenAI';
+          let statusCode = 500;
+
+          if (error.message?.includes('Request took too long')) {
+            errorMessage = 'The instruction is too long for processing. Please try breaking it into smaller, more focused instructions.';
+          } else if (error.code === 'context_length_exceeded') {
+            errorMessage = 'The instruction is too long. Please try a shorter version focusing on key points.';
+          } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+            errorMessage = 'The request was interrupted. Please try again with a shorter response or wait a moment.';
           }
-          
-          // For other errors, provide more specific feedback
-          if (error.code === 'context_length_exceeded') {
-            throw new Error('The instruction is too long. Please try a shorter version focusing on key points.');
-          }
-          
-          // Check if the error is due to a signal abort
-          if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-            console.error('Request aborted:', error);
-            throw new Error('The request was interrupted. Please try again with a shorter response or wait a moment.');
-          }
-          
-          throw new Error('Failed to process your instruction. Please try again with a simpler version.');
+
+          return res.status(statusCode).json({ error: errorMessage });
         }
-        
-        const responseContent = completion.choices[0]?.message?.content;
+
+        const systemMessage = req.session.chatContext.messages.find(m => m.role === 'system');
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
         }
@@ -418,9 +482,12 @@ export function registerRoutes(app: Express): Server {
         if (node.type === 'assistant') {
           // Get AI response for assistant nodes
           // Use custom instructions if available in the node's content
-          const systemPrompt = node.type === 'system' 
-            ? `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${node.content}`
-            : SYSTEM_PROMPT;
+          // Determine the system prompt based on node type and content
+          const systemPrompt = SYSTEM_PROMPT + (
+            node.content && node.type === 'system'
+              ? `\n\nAdditional Instructions:\n${node.content}`
+              : ''
+          );
 
           const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
