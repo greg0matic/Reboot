@@ -73,12 +73,13 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Reset messages array with combined system prompt if we have custom instructions
-      if (prompt?.trim() && !req.session.chatContext.hasInitialPrompt) {
+      if (prompt?.trim()) {
+        // Always update system prompt when new instructions are provided
         const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${prompt.trim()}`;
-        req.session.chatContext.messages = [
-          { role: "system" as const, content: combinedSystemPrompt }
-        ];
-        req.session.chatContext.hasInitialPrompt = true;
+        req.session.chatContext = {
+          messages: [{ role: "system" as const, content: combinedSystemPrompt }],
+          hasInitialPrompt: true
+        };
       } else if (!req.session.chatContext.hasInitialPrompt) {
         // Use default system prompt if no custom instructions
         req.session.chatContext.messages = [
