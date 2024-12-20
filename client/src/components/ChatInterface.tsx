@@ -86,13 +86,14 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           className={`
                             group relative inline-flex items-center 
                             px-4 py-2 
-                            bg-blue-500 hover:bg-blue-600 active:bg-blue-700
+                            bg-teal-500 hover:bg-teal-600 active:bg-teal-700
                             text-sm font-medium text-white 
                             rounded-full transition-all duration-200 
-                            border border-blue-400 hover:border-blue-500 active:border-blue-600
+                            border border-teal-400 hover:border-teal-500 active:border-teal-600
                             shadow-sm hover:shadow-md 
-                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500 
+                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-500 
                             transform hover:-translate-y-0.5 active:translate-y-0
+                            cursor-pointer select-none
                           `}
                         >
                           <span className="relative">
