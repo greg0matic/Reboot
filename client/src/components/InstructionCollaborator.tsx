@@ -38,16 +38,34 @@ export function InstructionCollaborator({
     setMessages(prev => [...prev, newMessage]);
     setInput('');
 
-    // Simulate AI response
-    // In a real implementation, this would call an API
-    const response = await new Promise<string>(resolve => {
-      setTimeout(() => {
-        resolve("I'll help you refine those instructions. How about we start by...");
-      }, 1000);
-    });
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: input,
+          prompt: `You are an AI assistant specifically focused on helping users refine and improve their AI chat instructions. When users provide instructions about using chat bubbles or interactive elements, analyze their instructions and provide specific, actionable feedback. Respond with clear suggestions for improvement, examples, and ask clarifying questions when needed.
 
-    // Add AI response
-    setMessages(prev => [...prev, { role: 'assistant', content: response }]);
+Current instructions being refined:
+${currentInstructions}`,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get AI response');
+      }
+
+      const data = await response.json();
+      setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to get AI response. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleImportInstructions = (event: React.ChangeEvent<HTMLInputElement>) => {
