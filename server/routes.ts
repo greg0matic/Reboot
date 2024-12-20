@@ -143,7 +143,6 @@ export function registerRoutes(app: Express): Server {
           presence_penalty: 0.7,  // Slightly reduce presence penalty for more natural responses
           frequency_penalty: 0.5,  // Reduce frequency penalty
           top_p: 0.9,  // Keep top_p for focused token selection
-          signal: controller.signal,
         });
 
         const completion = await Promise.race([completionPromise, timeoutPromise]);
