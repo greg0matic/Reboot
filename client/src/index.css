@@ -18,15 +18,18 @@
 }
 
 /* Loading state management */
-@keyframes spinner {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
+/* Hide all content except loader during initialization */
 body.initializing {
-  overflow: hidden;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 body.initializing > div:not([style*="position: fixed"]) {
-  display: none;
+  display: none !important;
 }
