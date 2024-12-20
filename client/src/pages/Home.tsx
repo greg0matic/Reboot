@@ -218,21 +218,69 @@ export default function Home() {
         </div>
         <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
           <div className="p-4 border-b border-[#2A2B32] flex items-center gap-4">
-            <Select
-              value={currentDevice}
-              onValueChange={(value) => setCurrentDevice(value as DeviceType)}
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Select device" />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(devicePresets).map(([key, preset]) => (
-                  <SelectItem key={key} value={key}>
-                    {preset.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex gap-4 items-center">
+              <Select
+                value={currentDevice}
+                onValueChange={(value) => setCurrentDevice(value as DeviceType)}
+              >
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select device" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(devicePresets).map(([key, preset]) => (
+                    <SelectItem key={key} value={key}>
+                      {preset.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    const response = await fetch('/api/reset', {
+                      method: 'POST',
+                    });
+                    if (!response.ok) {
+                      throw new Error('Failed to reset application');
+                    }
+                    setPrompt('You are a helpful AI assistant.');
+                    setChatHistory([]);
+                    toast({
+                      title: 'Success',
+                      description: 'Application has been reset successfully',
+                    });
+                  } catch (error) {
+                    console.error('Reset error:', error);
+                    toast({
+                      title: 'Error',
+                      description: 'Failed to reset application',
+                      variant: 'destructive',
+                    });
+                  }
+                }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4 mr-2"
+                >
+                  <path d="M21 12a9 9 0 0 0-9-9" />
+                  <path d="M3 12a9 9 0 0 1 9-9" />
+                  <path d="m17 3-5 5" />
+                  <path d="m7 21 5-5" />
+                  <path d="M21 12a9 9 0 0 1-9 9" />
+                  <path d="M3 12a9 9 0 0 0 9 9" />
+                </svg>
+                Reset App
+              </Button>
+            </div>
             <Button
               variant="outline"
               size="sm"
