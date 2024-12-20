@@ -55,8 +55,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     }`}>
                       {message.role === 'assistant' ? 'AL' : 'You'}
                     </div>
-                    <div className={`flex-1 prose prose-p:leading-relaxed prose-pre:bg-gray-100`}>
-                      {message.content}
+                    <div className="flex-1 whitespace-pre-wrap break-words">
+                      <div className="prose prose-p:leading-relaxed prose-pre:bg-gray-100 max-w-none">
+                        {message.content}
+                      </div>
                     </div>
                   </div>
                 </div>
