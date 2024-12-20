@@ -127,10 +127,9 @@ export function registerRoutes(app: Express): Server {
       try {
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
-        const controller = new AbortController();
+        let timeoutId: NodeJS.Timeout;
         const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => {
-            controller.abort();
+          timeoutId = setTimeout(() => {
             reject(new Error('Request timeout'));
           }, 30000); // 30 second timeout
         });
@@ -138,18 +137,26 @@ export function registerRoutes(app: Express): Server {
         const completionPromise = openai.chat.completions.create({
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
-          temperature: 0.5,  // Lower temperature for more focused responses
-          max_tokens: 1000,  // Increased token limit for longer responses
-          presence_penalty: 0.7,  // Slightly reduce presence penalty for more natural responses
-          frequency_penalty: 0.5,  // Reduce frequency penalty
-          top_p: 0.9,  // Keep top_p for focused token selection
+          temperature: 0.7,  // Slightly higher temperature for more varied responses
+          max_tokens: 1000,  // Keep high token limit for detailed responses
+          presence_penalty: 0.5,  // Balanced presence penalty
+          frequency_penalty: 0.3,  // Lower frequency penalty for more natural responses
+          top_p: 0.9,  // Keep focused token selection
         });
 
-        const completion = await Promise.race([completionPromise, timeoutPromise]);
+        const completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
+        clearTimeout(timeoutId);
+        
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
         }
+
+        console.log('Received response from OpenAI:', {
+          messageCount: req.session.chatContext.messages.length,
+          responseLength: responseContent.length,
+          preview: responseContent.substring(0, 100)
+        });
 
         // Add assistant's response to the context
         req.session.chatContext.messages.push({
