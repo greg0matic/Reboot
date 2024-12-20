@@ -136,6 +136,26 @@ export function registerRoutes(app: Express): Server {
     if (!message) {
       return res.status(400).json({ error: 'Message is required' });
     }
+    
+    // Ensure chat context exists
+    if (!req.session.chatContext) {
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false,
+        updatePrompt: function(prompt: string) {
+          if (!prompt) return;
+          if (!this.prompts.includes(prompt)) {
+            this.prompts.push(prompt);
+          }
+          const combinedPrompt = this.prompts.join('\n\nAdditional Instructions:\n');
+          const systemMessage = createSystemMessage(combinedPrompt);
+          const existingMessages = this.messages.filter(m => m.role !== 'system');
+          this.messages = [systemMessage, ...existingMessages];
+          this.hasInitialPrompt = true;
+        }
+      };
+    }
 
     try {
       console.log('Chat request received:', {

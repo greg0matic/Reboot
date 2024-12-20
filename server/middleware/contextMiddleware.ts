@@ -1,6 +1,6 @@
 import { type Request, type Response, type NextFunction } from "express";
 import type { SessionData } from "express-session";
-import type { ChatCompletionMessageParam } from "openai/resources/chat";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
 
@@ -92,7 +92,18 @@ export function contextMiddleware(req: Request, res: Response, next: NextFunctio
     req.session.chatContext = {
       messages: [],
       prompts: [],
-      hasInitialPrompt: false
+      hasInitialPrompt: false,
+      updatePrompt: function(prompt: string) {
+        if (!prompt) return;
+        if (!this.prompts.includes(prompt)) {
+          this.prompts.push(prompt);
+        }
+        const combinedPrompt = this.prompts.join('\n\nAdditional Instructions:\n');
+        const systemMessage = createSystemMessage(combinedPrompt);
+        const existingMessages = this.messages.filter(m => m.role !== 'system');
+        this.messages = [systemMessage, ...existingMessages];
+        this.hasInitialPrompt = true;
+      }
     };
   }
 
