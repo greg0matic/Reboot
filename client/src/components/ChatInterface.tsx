@@ -73,8 +73,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 <button
                   key={index}
                   onClick={() => {
-                    handleSubmit(new Event('click') as any);
-                    setInput(option.value);
+                    onSendMessage(option.value);
                   }}
                   className="px-4 py-2 bg-gray-300 hover:bg-gray-400 active:bg-gray-500 rounded-full text-sm text-gray-700 transition-colors shadow-sm"
                 >
