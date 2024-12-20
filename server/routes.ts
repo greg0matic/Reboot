@@ -573,31 +573,75 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post('/api/reset', (req, res) => {
+  app.post('/api/reset', async (req, res) => {
     try {
-      if (req.session) {
-        // Clear all session data
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
-        
+      // Ensure session exists
+      if (!req.session) {
+        console.error('No session object in reset request');
+        return res.status(500).json({ 
+          error: 'Session middleware failure',
+          details: 'No session object found during reset'
+        });
+      }
+
+      // Clear and reinitialize session data
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false
+      };
+      
+      // Force save and wait for completion
+      await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
-            console.error('Error saving reset session:', err);
-            return res.status(500).json({ error: 'Failed to reset application state' });
+            console.error('Failed to save reset session:', {
+              error: err.message,
+              sessionID: req.sessionID,
+              timestamp: new Date().toISOString()
+            });
+            reject(err);
+          } else {
+            console.log('Session reset successfully:', {
+              sessionID: req.sessionID,
+              timestamp: new Date().toISOString()
+            });
+            resolve();
           }
-          console.log('Session reset successfully');
-          res.json({ message: 'Application state reset successfully' });
         });
-      } else {
-        console.log('No active session to reset');
-        res.json({ message: 'Application state reset successfully' });
+      });
+
+      // Verify session state after reset
+      const verifySession = await new Promise<boolean>((resolve) => {
+        req.session.reload((err) => {
+          if (err) {
+            console.error('Failed to verify reset session:', err);
+            resolve(false);
+          } else {
+            resolve(!!req.session.chatContext);
+          }
+        });
+      });
+
+      if (!verifySession) {
+        throw new Error('Failed to verify session state after reset');
       }
-    } catch (error) {
-      console.error('Reset error:', error);
-      res.status(500).json({ error: 'Failed to reset application state' });
+
+      res.json({ 
+        message: 'Application state reset successfully',
+        sessionID: req.sessionID,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error: any) {
+      console.error('Reset error:', {
+        error: error.message,
+        stack: error.stack,
+        sessionID: req.sessionID
+      });
+      res.status(500).json({ 
+        error: 'Failed to reset application state',
+        details: error.message
+      });
     }
   });
 
