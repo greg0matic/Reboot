@@ -126,12 +126,11 @@ export default function Home() {
         .trim();
 
       // If we found bubble options, add them to the message
-      const options = bubbleOptions.length > 0 ? bubbleOptions : undefined;
-
+      // Only add options if we found any
       setChatHistory(prev => [...prev, {
         role: 'assistant',
         content: cleanContent,
-        options: options.length > 0 ? options : undefined
+        options: bubbleOptions.length > 0 ? bubbleOptions : undefined
       }]);
     } catch (error: any) {
       console.error('Chat error:', error);
