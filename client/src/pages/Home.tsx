@@ -153,13 +153,7 @@ export default function Home() {
     }
   };
 
-  if (!initialized) {
-    return (
-      <div className="h-screen w-full bg-[#343541] flex items-center justify-center">
-        <div className="animate-pulse text-white">Loading...</div>
-      </div>
-    );
-  }
+  // Remove loading state since it's handled by App.tsx
 
   const handleReset = async () => {
     try {
