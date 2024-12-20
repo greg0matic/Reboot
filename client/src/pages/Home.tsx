@@ -87,26 +87,33 @@ export default function Home() {
         content: data.response 
       };
 
-      // Add response options based on different contexts
+      // Enhanced context-aware option detection
       const lowerResponse = data.response.toLowerCase();
       const lowerMessage = message.toLowerCase();
       
+      // Check if the response contains a question
+      const questionMatch = data.response.match(/(?:\?|(?:could you|can you|please|would you).+?)\s*$/i);
+      const hasQuestion = !!questionMatch;
+      
       // Enhanced option detection and processing
       const optionPatterns = [
+        // Direct questions with options
+        {
+          pattern: /(?:would you like|do you prefer|which|what|how about)\s+(?:a\s+)?([^?.]+?)(?:\sor\s|\?)/gi,
+          process: (match: string) => {
+            const options = match.split(/\s+or\s+|\s*,\s*/).map(opt => opt.trim());
+            return options.filter(opt => opt.length > 0 && !opt.match(/^(would|do|you|like|prefer|which|what|how|about)$/i));
+          }
+        },
         // Lists with numbers, bullets, or dashes
         {
-          pattern: /(?:\d+\.|•|-)\s+([^\n]+)/g,
+          pattern: /(?:^|\n)(?:\d+\.|•|-)\s+([^\n]+)/g,
           process: (match: string) => match.replace(/^\d+\.|•|-\s+/, '').trim()
         },
-        // Options in quotes
+        // Options in quotes or brackets
         {
-          pattern: /"([^"]+)"/g,
-          process: (match: string) => match.replace(/"/g, '').trim()
-        },
-        // Options in brackets
-        {
-          pattern: /\[([^\]]+)\]/g,
-          process: (match: string) => match.replace(/[\[\]]/g, '').trim()
+          pattern: /["'\[\(]([^\]"\)\n]+)["'\]\)]/g,
+          process: (match: string) => match.replace(/["'\[\(\]\)]/g, '').trim()
         },
         // Choices separated by slashes
         {
