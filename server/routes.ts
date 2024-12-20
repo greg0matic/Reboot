@@ -423,6 +423,26 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Add reset endpoint to clear session and context
+  app.post('/api/reset', (req, res) => {
+    try {
+      if (req.session) {
+        req.session.destroy((err) => {
+          if (err) {
+            console.error('Error destroying session:', err);
+            return res.status(500).json({ error: 'Failed to reset application state' });
+          }
+          res.json({ message: 'Application state reset successfully' });
+        });
+      } else {
+        res.json({ message: 'Application state reset successfully' });
+      }
+    } catch (error) {
+      console.error('Reset error:', error);
+      res.status(500).json({ error: 'Failed to reset application state' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
