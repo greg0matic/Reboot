@@ -130,28 +130,44 @@ export function registerRoutes(app: Express): Server {
         const completionPromise = openai.chat.completions.create({
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
-          temperature: 0.7,
-          max_tokens: 500,  // Reduced token limit to prevent timeouts
-          presence_penalty: 0.3,
-          frequency_penalty: 0.3,
-          top_p: 0.9,
+          temperature: 0.5,  // Lower temperature for more focused responses
+          max_tokens: 800,   // Increased token limit for longer instructions
+          presence_penalty: 0.2,  // Reduced to maintain consistency
+          frequency_penalty: 0.2,
+          top_p: 0.95,      // Slightly increased for better response variety
         });
 
+        // Implement longer timeout for initial request
         const timeoutPromise = new Promise((_, reject) => {
           setTimeout(() => {
-            reject(new Error('Request took too long. Please try a shorter message or wait a moment and try again.'));
-          }, 15000); // Reduced to 15 second timeout
+            reject(new Error('Request took too long. The instruction may be too complex. Try breaking it into smaller parts.'));
+          }, 45000); // Extended to 45 second timeout for longer instructions
         });
 
         let completion;
         try {
+          // Log the request length for debugging
+          console.log('Request context length:', req.session.chatContext.messages.reduce((acc, msg) => acc + msg.content.length, 0));
+          
           completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
         } catch (error: any) {
+          console.error('OpenAI API Error:', {
+            message: error.message,
+            type: error.type,
+            code: error.code
+          });
+
           if (error.message.includes('Request took too long')) {
-            throw error;
+            // For timeout errors, suggest breaking down the instruction
+            throw new Error('The instruction is too long for processing. Please try breaking it into smaller, more focused instructions.');
           }
-          console.error('OpenAI completion error:', error);
-          throw new Error('Failed to get AI response. Please try again with a shorter message.');
+          
+          // For other errors, provide more specific feedback
+          if (error.code === 'context_length_exceeded') {
+            throw new Error('The instruction is too long. Please try a shorter version focusing on key points.');
+          }
+          
+          throw new Error('Failed to process your instruction. Please try again with a simpler version.');
         }
         
         const responseContent = completion.choices[0]?.message?.content;
