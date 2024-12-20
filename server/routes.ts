@@ -3,27 +3,14 @@ import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
-import { db } from "@db";
-import { flows, nodes } from "@db/schema";
-import { eq } from "drizzle-orm";
+import { contextMiddleware } from "./middleware/contextMiddleware";
 import MemoryStore from "memorystore";
 
 const SessionStore = MemoryStore(session);
 
-// Add type declarations for global customTemplates and session
+// Add type declarations for global customTemplates
 declare global {
   var customTemplates: PromptTemplate[];
-}
-
-// Extend express-session types
-declare module 'express-session' {
-  interface SessionData {
-    chatContext: {
-      messages: OpenAI.Chat.ChatCompletionMessageParam[];
-      hasInitialPrompt: boolean;
-      currentPrompt?: string;
-    };
-  }
 }
 
 // Initialize OpenAI client with strict GPT-4 enforcement
@@ -137,20 +124,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   app.use(sessionMiddleware);
-
-  app.use((req, res, next) => {
-    if (req.session && typeof req.session.save === 'function') {
-      const originalSave = req.session.save;
-      req.session.save = function(callback) {
-        console.log('Saving session...', {
-          hasContext: !!req.session.chatContext,
-          messageCount: req.session.chatContext?.messages?.length || 0
-        });
-        return originalSave.call(this, callback);
-      };
-    }
-    next();
-  });
+  app.use(contextMiddleware);
 
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
@@ -164,28 +138,9 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      // Initialize chat context if needed
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          hasInitialPrompt: false,
-          currentPrompt: ''
-        };
-      }
-
-      // Update context if prompt changed or not initialized
-      if (!req.session.chatContext.hasInitialPrompt || req.session.chatContext.currentPrompt !== prompt) {
-        const existingMessages = req.session.chatContext.messages.filter(msg => msg.role !== 'system');
-        req.session.chatContext = {
-          messages: existingMessages,
-          hasInitialPrompt: true,
-          currentPrompt: prompt || ''
-        };
-        console.log('Chat context updated:', {
-          messageCount: existingMessages.length,
-          hasPrompt: !!prompt,
-          promptLength: prompt?.length || 0
-        });
+      // Update prompt if changed
+      if (prompt !== req.session.chatContext.currentPrompt) {
+        req.session.chatContext.updatePrompt(prompt);
       }
 
       // Add user message
@@ -195,11 +150,11 @@ export function registerRoutes(app: Express): Server {
       };
       req.session.chatContext.messages.push(userMessage);
 
-      // Process messages for the API call
-      const processedMessages = truncateContext(
-        req.session.chatContext.messages,
-        req.session.chatContext.currentPrompt || ''
-      );
+      console.log('Processing chat request:', {
+        messageCount: req.session.chatContext.messages.length,
+        hasSystemMessage: req.session.chatContext.messages[0].role === 'system',
+        systemMessageLength: req.session.chatContext.messages[0].content.length
+      });
 
       // Setup request timeout
       const controller = new AbortController();
@@ -209,7 +164,7 @@ export function registerRoutes(app: Express): Server {
         const completion = await Promise.race([
           openai.chat.completions.create({
             model: MODEL_VERSION,
-            messages: processedMessages,
+            messages: req.session.chatContext.messages.slice(-10), // Keep last 10 messages for context
             temperature: 0.5,
             max_tokens: 1000,
             presence_penalty: 0.8,
@@ -235,11 +190,9 @@ export function registerRoutes(app: Express): Server {
         };
         req.session.chatContext.messages.push(assistantMessage);
 
-        await new Promise<void>((resolve, reject) => {
-          req.session.save((err) => {
-            if (err) reject(err);
-            else resolve();
-          });
+        console.log('Chat completion successful:', {
+          messageCount: req.session.chatContext.messages.length,
+          responseLength: responseContent.length
         });
 
         return res.json({ 
