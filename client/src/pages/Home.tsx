@@ -138,11 +138,9 @@ export default function Home() {
       // Extract bubble options and clean content
       const bubbleOptions = extractBubbleOptions(data.response);
       
-      // Clean the content by removing bubble lines and option objects
+      // Remove the bubbles JSON object from the content
       const cleanContent = data.response
-        .split('\n')
-        .filter(line => !line.includes('bubble:') && !line.includes("'text':"))
-        .join('\n')
+        .replace(/\{"bubbles":\s*\[[^\]]+\]}/g, '')
         .trim();
 
       console.log('Parsed response:', {
