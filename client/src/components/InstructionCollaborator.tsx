@@ -50,6 +50,43 @@ export function InstructionCollaborator({
     setMessages(prev => [...prev, { role: 'assistant', content: response }]);
   };
 
+  const handleImportInstructions = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        let instructions = '';
+        
+        // Try parsing as JSON first
+        try {
+          const jsonContent = JSON.parse(content);
+          // Handle OpenAI format
+          instructions = jsonContent.instructions || jsonContent.prompt || jsonContent.content || content;
+        } catch {
+          // If not JSON, use as plain text
+          instructions = content;
+        }
+
+        setDraftInstructions(instructions);
+        toast({
+          title: 'Success',
+          description: 'Instructions imported successfully',
+        });
+        setIsViewingDraft(true);
+      } catch (error) {
+        toast({
+          title: 'Error',
+          description: 'Failed to import instructions',
+          variant: 'destructive',
+        });
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleSaveInstructions = () => {
     if (draftInstructions.trim()) {
       onSaveInstructions(draftInstructions);
@@ -64,7 +101,7 @@ export function InstructionCollaborator({
   return (
     <div className="flex flex-col h-full bg-[#202123]">
       <div className="flex-1 overflow-hidden">
-        <ScrollArea className="h-full">
+        <ScrollArea className="h-[calc(100vh-250px)]">
           {messages.map((message, i) => (
             <div
               key={i}
@@ -113,6 +150,34 @@ export function InstructionCollaborator({
         </form>
 
         <div className="flex gap-2 mt-4">
+          <input
+            type="file"
+            accept=".txt,.json"
+            onChange={handleImportInstructions}
+            className="hidden"
+            id="instruction-file-input"
+          />
+          <Button
+            variant="outline"
+            className="flex-1"
+            onClick={() => document.getElementById('instruction-file-input')?.click()}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4 mr-2"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Import
+          </Button>
           <Button
             variant="outline"
             className="flex-1"
@@ -126,7 +191,7 @@ export function InstructionCollaborator({
             onClick={handleSaveInstructions}
           >
             <Save className="h-4 w-4 mr-2" />
-            Save Instructions
+            Save
           </Button>
         </div>
 
