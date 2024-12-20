@@ -145,54 +145,50 @@ export function registerRoutes(app: Express): Server {
       });
       console.log('OpenAI API test successful:', { 
         model: testResponse.model,
-        organization: testResponse.organization || 'Not specified'
+        object: testResponse.object,
+        usage: testResponse.usage,
+        created: testResponse.created
       });
-      console.log('Successfully connected to OpenAI API');
+      console.log('API Response Details:', JSON.stringify(testResponse, null, 2));
     } catch (error: any) {
-      console.error('OpenAI API test failed:', {
+      console.error('OpenAI API test failed. Full error details:', {
         name: error.name,
         status: error.status,
         message: error.message,
         type: error.type,
-        stack: error.stack,
-        response: error.response?.data
+        code: error.code,
+        param: error.param,
+        headers: error.response?.headers,
+        data: error.response?.data,
       });
-      
-      if (error.status === 401 || error.message?.includes('auth')) {
-        return res.status(503).json({ error: 'Invalid or expired OpenAI API key' });
-      }
-      if (error.status === 429) {
-        const rateLimitError = error.response?.data?.error || {};
+        
+      if (error.response?.status === 429) {
+        const rateLimitError = error.response.data?.error || {};
         console.error('Rate limit details:', {
           type: rateLimitError.type,
           code: rateLimitError.code,
           param: rateLimitError.param,
-          details: rateLimitError.message,
-          rawError: error.response?.data
+          message: rateLimitError.message
         });
-        
-        // Check if it's a quota issue vs rate limit
+          
+        // Check if it's a quota issue
         const isQuotaError = rateLimitError.code === 'insufficient_quota' || 
                             rateLimitError.type === 'insufficient_quota' ||
                             error.message?.toLowerCase().includes('quota') ||
                             rateLimitError.message?.toLowerCase().includes('quota');
-                            
+          
         if (isQuotaError) {
-          console.error('Quota exceeded:', {
-            message: rateLimitError.message,
-            organization: error.response?.headers?.['openai-organization'],
-            limit: error.response?.headers?.['x-ratelimit-limit-requests'],
-            remaining: error.response?.headers?.['x-ratelimit-remaining-requests'],
-            reset: error.response?.headers?.['x-ratelimit-reset-requests']
+          console.error('API Quota exceeded. Details:', {
+            organization: error.response.headers?.['openai-organization'],
+            limit: error.response.headers?.['x-ratelimit-limit-requests'],
+            remaining: error.response.headers?.['x-ratelimit-remaining-requests'],
+            reset: error.response.headers?.['x-ratelimit-reset-requests']
+          });
+          return res.status(429).json({ 
+            error: 'OpenAI API quota exceeded. Please check your usage limits.',
+            quota_error: true
           });
         }
-                            
-        return res.status(503).json({ 
-          error: isQuotaError ? 
-            'Your API key has exceeded its quota. Please check your usage at https://platform.openai.com/account/usage' :
-            'Rate limit exceeded. Please try again in a few seconds',
-          details: process.env.NODE_ENV === 'development' ? rateLimitError.message : undefined
-        });
       }
       
       // Log full error details for debugging
