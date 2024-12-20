@@ -31,7 +31,6 @@ function App() {
 
   useEffect(() => {
     document.body.classList.add('initializing');
-    
     let isMounted = true;
     let retryCount = 0;
     const MAX_RETRIES = 3;
@@ -55,7 +54,6 @@ function App() {
 
         if (isMounted) {
           setAppState('initialized');
-          
           requestAnimationFrame(() => {
             if (isMounted) {
               document.body.classList.remove('initializing');
@@ -79,10 +77,8 @@ function App() {
       }
     };
 
-    // Start initialization immediately
     initialize();
 
-    // Cleanup function
     return () => {
       isMounted = false;
       document.body.classList.remove('initializing');
@@ -91,7 +87,6 @@ function App() {
 
   return (
     <>
-      {/* Loading overlay */}
       {appState === 'loading' && (
         <div className="loading-overlay">
           <div className="loading-container">
@@ -124,7 +119,6 @@ function App() {
         </div>
       )}
       
-      {/* Error state */}
       {appState === 'error' && (
         <div className="loading-overlay">
           <Card className="w-full max-w-md mx-4">
@@ -141,7 +135,6 @@ function App() {
         </div>
       )}
       
-      {/* Main app */}
       {appState === 'initialized' && (
         <Switch>
           <Route path="/" component={Home} />
