@@ -4,7 +4,7 @@ import OpenAI from "openai";
 import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
 import { db } from "@db";
-import { flows, nodes, type InsertFlow, type InsertNode } from "@db/schema";
+import { flows, nodes } from "@db/schema";
 import { eq } from "drizzle-orm";
 import MemoryStore from "memorystore";
 
@@ -29,23 +29,25 @@ declare module 'express-session' {
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
 const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
+
 const truncateContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
   const MAX_MESSAGES = 10;
-  const MAX_TOKENS = 4000; // Approximate token limit
-  
-  // Keep track of system message
+  const MAX_TOKENS = 4000;
+
   const systemMessage = messages.find(m => m.role === 'system');
   let workingMessages = messages.filter(m => m.role !== 'system');
-  
-  // Roughly estimate tokens (4 chars ≈ 1 token)
-  let totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil((msg.content?.length || 0) / 4), 0);
-  
-  // Trim messages if exceeding limits while preserving recent context
+
+  let totalTokens = workingMessages.reduce((acc, msg) => 
+    acc + Math.ceil((msg.content?.toString().length || 0) / 4), 0
+  );
+
   while ((workingMessages.length > MAX_MESSAGES || totalTokens > MAX_TOKENS) && workingMessages.length > 2) {
     workingMessages = workingMessages.slice(1);
-    totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil((msg.content?.length || 0) / 4), 0);
+    totalTokens = workingMessages.reduce((acc, msg) => 
+      acc + Math.ceil((msg.content?.toString().length || 0) / 4), 0
+    );
   }
-  
+
   return systemMessage ? [systemMessage, ...workingMessages] : workingMessages;
 };
 
@@ -53,7 +55,6 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-// Verify that we're using GPT-4
 const verifyGPT4Response = (response: string): boolean => {
   const lowerResponse = response.toLowerCase();
   return !lowerResponse.includes('gpt-3') && 
@@ -62,16 +63,16 @@ const verifyGPT4Response = (response: string): boolean => {
 };
 
 export function registerRoutes(app: Express): Server {
-  // Configure session middleware
   app.use(session({
-    cookie: { maxAge: 86400000 }, // 24 hours
+    cookie: { maxAge: 86400000 },
     store: new SessionStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
+      checkPeriod: 86400000
     }),
     resave: false,
     saveUninitialized: false,
-    secret: 'your-secret-key' // In production, use environment variable
+    secret: 'your-secret-key'
   }));
+
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
 
@@ -84,9 +85,6 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      console.log('Processing chat message with context:', req.session.chatContext ? 'Exists' : 'New');
-      
-      // Initialize chat context if it doesn't exist
       if (!req.session.chatContext) {
         req.session.chatContext = {
           messages: [],
@@ -94,186 +92,116 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
-      // Only reset context if instructions have changed
       if (prompt?.trim() && (!req.session.chatContext.currentPrompt || req.session.chatContext.currentPrompt !== prompt)) {
-        // Clean up the instruction text
-        const cleanInstructions = prompt.trim()
-          // Remove markdown headers
+        let instructions = prompt;
+        try {
+          const parsed = JSON.parse(prompt);
+          if (typeof parsed === 'object') {
+            const extractContent = (obj: any): string => {
+              if (typeof obj === 'string') return obj;
+              if (Array.isArray(obj)) return obj.map(extractContent).join('\n');
+              if (typeof obj === 'object') {
+                return Object.values(obj)
+                  .map(val => extractContent(val))
+                  .join('\n');
+              }
+              return String(obj);
+            };
+            instructions = extractContent(parsed);
+          }
+        } catch {
+          // Use prompt as-is if not JSON
+          instructions = prompt;
+        }
+
+        const cleanInstructions = instructions
+          .trim()
           .replace(/#+\s*.*?\n/g, '')
-          // Remove numbered list markers and their associated bold text
           .replace(/\d+\.\s*\*\*(.*?)\*\*:/g, '$1:')
-          // Remove remaining bold text
           .replace(/\*\*(.*?)\*\*/g, '$1')
-          // Remove list markers
           .replace(/^[-*]\d+\.\s+/gm, '')
-          // Clean up multiple colons
           .replace(/::+/g, ':')
-          // Remove extra whitespace
           .split('\n')
-          .map(line => line.trim())
-          .filter(line => line) // Remove empty lines
+          .map((line: string) => line.trim())
+          .filter((line: string) => line)
           .join('\n');
 
-        console.log('Processed instructions:', cleanInstructions);
-
-        // Update system prompt and store current prompt
         const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${cleanInstructions}`;
         req.session.chatContext = {
-          messages: [{ role: "system" as const, content: combinedSystemPrompt }],
+          messages: [{ role: "system", content: combinedSystemPrompt }],
           hasInitialPrompt: true,
           currentPrompt: prompt
         };
       } else if (!req.session.chatContext.hasInitialPrompt) {
-        // Use default system prompt if no custom instructions
         req.session.chatContext.messages = [
-          { role: "system" as const, content: SYSTEM_PROMPT }
+          { role: "system", content: SYSTEM_PROMPT }
         ];
         req.session.chatContext.hasInitialPrompt = true;
       }
 
-      // Function to manage chat context
-      const manageContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
-        const MAX_MESSAGES = 10;
-        const MAX_TOKENS = 4000; // Approximate token limit
-        
-        // Keep track of system message
-        const systemMessage = messages.find(m => m.role === 'system');
-        let workingMessages = messages.filter(m => m.role !== 'system');
-        
-        // Roughly estimate tokens (4 chars ≈ 1 token)
-        let totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil(msg.content.length / 4), 0);
-        
-        // Trim messages if exceeding limits while preserving recent context
-        while ((workingMessages.length > MAX_MESSAGES || totalTokens > MAX_TOKENS) && workingMessages.length > 2) {
-          workingMessages = workingMessages.slice(1);
-          totalTokens = workingMessages.reduce((acc, msg) => acc + Math.ceil(msg.content.length / 4), 0);
-        }
-        
-        return systemMessage ? [systemMessage, ...workingMessages] : workingMessages;
-      };
-
-      // Add new message to context
       req.session.chatContext.messages.push({
-        role: "user" as const,
+        role: "user",
         content: message.trim()
       });
 
-      // Truncate context if needed
       req.session.chatContext.messages = truncateContext(req.session.chatContext.messages);
 
-      console.log('Chat context:', {
-        messageCount: req.session.chatContext.messages.length,
-        hasInitialPrompt: req.session.chatContext.hasInitialPrompt,
-        lastMessage: message.trim(),
-        totalContextSize: req.session.chatContext.messages.reduce((acc, msg) => acc + (msg.content?.length || 0), 0)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      const completionPromise = openai.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: req.session.chatContext.messages,
+        temperature: 0.7,
+        max_tokens: 800,
+        presence_penalty: 0.3,
+        frequency_penalty: 0.3,
+        top_p: 0.95,
+        signal: controller.signal,
       });
 
       try {
-        console.log('Making OpenAI request with model:', MODEL_VERSION);
+        const completion = await Promise.race([completionPromise, timeoutPromise()]) as OpenAI.Chat.ChatCompletion;
+        clearTimeout(timeoutId);
 
-        // Update messages context before making the request
-        req.session.chatContext.messages = manageContext(req.session.chatContext.messages);
-
-        // Create timeout promise
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => {
-            reject(new Error('Request took too long. The instruction may be too complex. Try breaking it into smaller parts.'));
-          }, 45000); // Extended to 45 second timeout for longer instructions
-        });
-
-        // Create completion promise
-        const completionPromise = openai.chat.completions.create({
-          model: MODEL_VERSION,
-          messages: req.session.chatContext.messages,
-          temperature: 0.7,  // Increased for more natural responses
-          max_tokens: 800,   // Maintained token limit
-          presence_penalty: 0.3,  // Adjusted for better context awareness
-          frequency_penalty: 0.3,
-          top_p: 0.95,      // Maintained for response variety
-        });
-
-        try {
-          // Log the request length for debugging
-          console.log('Request context length:', req.session.chatContext.messages.reduce((acc, msg) => acc + (msg.content?.length || 0), 0));
-          
-          const completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
-          const responseContent = completion.choices[0]?.message?.content;
-          
-          if (!responseContent) {
-            throw new Error('No response content received from OpenAI');
-          }
-
-          // Verify model identification for version queries
-          const isVersionQuery = message.toLowerCase().includes('version') || 
-                              message.toLowerCase().includes('what are you') ||
-                              message.toLowerCase().includes('which model');
-
-          if (isVersionQuery && !verifyGPT4Response(responseContent)) {
-            throw new Error('Invalid model identification in response');
-          }
-
-          // Add assistant's response to the context
-          req.session.chatContext.messages.push({
-            role: "assistant" as const,
-            content: responseContent
-          });
-
-          // Save session to persist context
-          await new Promise<void>((resolve, reject) => {
-            req.session.save((err) => {
-              if (err) reject(err);
-              else resolve();
-            });
-          });
-
-          console.log('Chat response:', {
-            totalMessages: req.session.chatContext.messages.length,
-            responseLength: responseContent.length
-          });
-
-          return res.json({ 
-            response: responseContent,
-            model: completion.model
-          });
-        } catch (error: any) {
-          console.error('OpenAI API Error:', {
-            message: error.message,
-            type: error.type,
-            code: error.code
-          });
-
-          let errorMessage = 'Failed to get response from OpenAI';
-          let statusCode = 500;
-
-          if (error.message?.includes('Request took too long')) {
-            errorMessage = 'The instruction is too long for processing. Please try breaking it into smaller, more focused instructions.';
-          } else if (error.code === 'context_length_exceeded') {
-            errorMessage = 'The instruction is too long. Please try a shorter version focusing on key points.';
-          } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-            errorMessage = 'The request was interrupted. Please try again with a shorter response or wait a moment.';
-          }
-
-          return res.status(statusCode).json({ error: errorMessage });
-        }
-
-        const systemMessage = req.session.chatContext.messages.find(m => m.role === 'system');
+        const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
         }
 
-        console.log('Received response from OpenAI:', {
-          messageCount: req.session.chatContext.messages.length,
-          responseLength: responseContent.length,
-          preview: responseContent.substring(0, 100)
-        });
+        const isVersionQuery = message.toLowerCase().includes('version') || 
+                           message.toLowerCase().includes('what are you') ||
+                           message.toLowerCase().includes('which model');
 
-        // Add assistant's response to the context
+        if (isVersionQuery && !verifyGPT4Response(responseContent)) {
+          throw new Error('Invalid model identification in response');
+        }
+
+        // Process response for clickable options
+        const options = [];
+        const questionMatch = responseContent.match(/(?:\?|(?:could you|can you|please|would you).+?)\s*$/i);
+        const hasQuestion = !!questionMatch;
+
+        if (hasQuestion) {
+          const optionMatches = responseContent.match(/(?:^|\n)(?:\d+\.|•|-)\s+([^\n]+)/g) || [];
+          const quotedOptions = responseContent.match(/["']([^"']+)["']/g) || [];
+
+          optionMatches.forEach(match => {
+            const clean = match.replace(/^\d+\.|•|-\s+/, '').trim();
+            options.push({ label: clean, value: clean });
+          });
+
+          quotedOptions.forEach(match => {
+            const clean = match.replace(/["']/g, '').trim();
+            options.push({ label: clean, value: clean });
+          });
+        }
+
         req.session.chatContext.messages.push({
-          role: "assistant" as const,
+          role: "assistant",
           content: responseContent
         });
 
-        // Save session to persist context
         await new Promise<void>((resolve, reject) => {
           req.session.save((err) => {
             if (err) reject(err);
@@ -281,54 +209,32 @@ export function registerRoutes(app: Express): Server {
           });
         });
 
-        console.log('Chat response:', {
-          totalMessages: req.session.chatContext.messages.length,
-          responseLength: responseContent.length
-        });
-
-        // Verify model identification for version queries
-        const isVersionQuery = message.toLowerCase().includes('version') || 
-                             message.toLowerCase().includes('what are you') ||
-                             message.toLowerCase().includes('which model');
-
-        if (isVersionQuery && !verifyGPT4Response(responseContent)) {
-          throw new Error('Invalid model identification in response');
-        }
-
-        console.log('OpenAI response received:', {
-          model: completion.model,
-          response: responseContent.substring(0, 50) + '...'
-        });
-
-        res.json({ 
+        return res.json({ 
           response: responseContent,
-          model: completion.model
-        });
-      } catch (error: any) {
-        console.error('OpenAI API Error:', {
-          status: error.status,
-          message: error.message,
-          type: error.type,
-          code: error.code
+          model: completion.model,
+          options: options.length > 0 ? options : undefined
         });
 
+      } catch (error: any) {
         let errorMessage = 'Failed to get response from OpenAI';
         let statusCode = 500;
 
-        if (error.status === 429) {
-          errorMessage = 'API rate limit exceeded. Please try again in a few moments.';
-          statusCode = 429;
-        } else if (error.response?.data?.error?.message) {
+        if (error.message?.includes('Request took too long')) {
+          errorMessage = 'The instruction is too long for processing. Please try breaking it into smaller, more focused instructions.';
+        } else if (error.code === 'context_length_exceeded') {
+          errorMessage = 'The instruction is too long. Please try a shorter version focusing on key points.';
+        } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+          errorMessage = 'The request was interrupted. Please try again with a shorter response or wait a moment.';
+        } else if (error.response?.data?.error?.message){
           errorMessage = error.response.data.error.message;
-        } else if (error.message) {
-          errorMessage = error.message;
+          statusCode = error.response.status;
         }
 
-        res.status(statusCode).json({ error: errorMessage });
+        return res.status(statusCode).json({ error: errorMessage });
       }
     } catch (error) {
       console.error('Unexpected error:', error);
-      res.status(500).json({ error: 'An unexpected error occurred' });
+      return res.status(500).json({ error: 'An unexpected error occurred' });
     }
   });
 
@@ -348,7 +254,6 @@ export function registerRoutes(app: Express): Server {
         content: content.trim()
       };
 
-      // Initialize global templates array if it doesn't exist
       if (!global.customTemplates) {
         global.customTemplates = [];
       }
@@ -415,15 +320,12 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).json({ error: 'Name and nodes are required' });
       }
 
-      // Start a transaction
       const flow = await db.transaction(async (tx) => {
-        // Create the flow
         const [newFlow] = await tx.insert(flows).values({
           name,
           description,
         }).returning();
 
-        // Create the nodes
         const nodePromises = flowNodes.map((node: any, index: number) => {
           return tx.insert(nodes).values({
             flowId: newFlow.id,
@@ -473,29 +375,22 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ error: 'Flow not found' });
       }
 
-      // Sort nodes by order
       const sortedNodes = flow.nodes.sort((a, b) => a.order - b.order);
       const responses: string[] = [];
 
-      // Process each node in sequence
       for (const node of sortedNodes) {
         if (node.type === 'assistant') {
-          // Get AI response for assistant nodes
-          // Use custom instructions if available in the node's content
-          // Determine the system prompt based on node type and content
-          const systemPrompt = SYSTEM_PROMPT + (
-            node.content && node.type === 'system'
-              ? `\n\nAdditional Instructions:\n${node.content}`
-              : ''
-          );
+          const systemPrompt = node.content 
+            ? `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${node.content}`
+            : SYSTEM_PROMPT;
 
           const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: [
               { role: "system", content: systemPrompt },
-              { role: "user", content: node.type === 'system' ? '' : node.content }
+              { role: "user", content: node.content }
             ],
-            temperature: 0.2, // Lower temperature for consistency
+            temperature: 0.2,
             max_tokens: 150,
             presence_penalty: 1.0,
             frequency_penalty: 1.0,
@@ -503,7 +398,6 @@ export function registerRoutes(app: Express): Server {
 
           responses.push(completion.choices[0]?.message?.content || '');
         } else {
-          // For user nodes, just include the content
           responses.push(node.content);
         }
       }
@@ -517,4 +411,12 @@ export function registerRoutes(app: Express): Server {
 
   const httpServer = createServer(app);
   return httpServer;
+}
+
+function timeoutPromise(): Promise<never> {
+  return new Promise((_, reject) => {
+    setTimeout(() => {
+      reject(new Error('Request took too long. The instruction may be too complex. Try breaking it into smaller parts.'));
+    }, 45000);
+  });
 }
