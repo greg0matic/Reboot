@@ -9,8 +9,10 @@ declare module 'express-session' {
   interface SessionData {
     chatContext: {
       messages: ChatCompletionMessageParam[];
-      currentPrompt: string;
+      prompts: string[];
       hasInitialPrompt: boolean;
+    } & {
+      updatePrompt(prompt: string): void;
     };
   }
 }
@@ -77,30 +79,38 @@ export function contextMiddleware(req: Request, res: Response, next: NextFunctio
     console.log('Initializing new chat context');
     req.session.chatContext = {
       messages: [],
-      currentPrompt: '',
+      prompts: [],
       hasInitialPrompt: false
     };
   }
 
   // Add helper methods to session
   req.session.chatContext.updatePrompt = function(newPrompt: string) {
-    console.log('Updating chat context prompt:', {
-      oldPrompt: this.currentPrompt?.length || 0,
-      newPrompt: newPrompt?.length || 0
-    });
+    if (!newPrompt) return;
 
-    // Update system message
-    const systemMessage = createSystemMessage(newPrompt);
+    // Don't add duplicate prompts
+    if (!this.prompts.includes(newPrompt)) {
+      console.log('Adding new prompt to context:', {
+        existingPrompts: this.prompts.length,
+        newPromptLength: newPrompt.length
+      });
+
+      this.prompts.push(newPrompt);
+    }
+
+    // Combine all prompts and update system message
+    const combinedPrompt = this.prompts.join('\n\nAdditional Instructions:\n');
+    const systemMessage = createSystemMessage(combinedPrompt);
     const existingMessages = this.messages.filter(m => m.role !== 'system');
     
     this.messages = [systemMessage, ...existingMessages];
-    this.currentPrompt = newPrompt;
     this.hasInitialPrompt = true;
 
     console.log('Context updated:', {
       messageCount: this.messages.length,
       systemMessageLength: systemMessage.content.length,
-      hasSystemMessage: this.messages[0].role === 'system'
+      hasSystemMessage: this.messages[0].role === 'system',
+      activePrompts: this.prompts.length
     });
   };
 
