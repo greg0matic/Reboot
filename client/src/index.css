@@ -23,54 +23,10 @@
   100% { transform: rotate(360deg); }
 }
 
-.loading-overlay {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease-out;
-  z-index: 9999;
-  background-color: #343541;
-}
-
 body.initializing {
   overflow: hidden;
 }
 
-body.initializing > div:not(.loading-overlay) {
+body.initializing > div:not([style*="position: fixed"]) {
   display: none;
-}
-
-body.initializing .loading-overlay {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.loading-spinner {
-  width: 120px !important;
-  height: 120px !important;
-  position: relative !important;
-  display: block !important;
-  transform: scale(1) !important;
-}
-
-.loading-spinner::before,
-.loading-spinner::after {
-  content: '' !important;
-  position: absolute !important;
-  border-radius: 50% !important;
-  width: 120px !important;
-  height: 120px !important;
-  top: 0 !important;
-  left: 0 !important;
-  box-sizing: border-box !important;
-}
-
-.loading-spinner::before {
-  border: 8px solid rgba(255, 255, 255, 0.2) !important;
-}
-
-.loading-spinner::after {
-  border: 8px solid transparent !important;
-  border-top-color: white !important;
-  animation: spinner 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite !important;
-  will-change: transform !important;
 }

@@ -8,20 +8,61 @@ import { useToast } from "@/hooks/use-toast";
 // Layout wrapper to ensure consistent background and sizing
 // Base layout component for consistent styling
 const Layout = ({ children }: { children: React.ReactNode }) => (
-  <div className="loading-overlay fixed inset-0 bg-[#343541] flex items-center justify-center">
+  <div style={{ 
+    position: 'fixed',
+    inset: 0,
+    backgroundColor: '#343541',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 1,
+    zIndex: 9999
+  }}>
     {children}
   </div>
 );
 
 const LoadingSpinner = () => (
-  <div className="loading-spinner" style={{ transform: 'scale(1)' }}></div>
+  <div style={{ 
+    width: '120px',
+    height: '120px',
+    position: 'relative',
+    transform: 'scale(1)'
+  }}>
+    <div style={{
+      position: 'absolute',
+      width: '120px',
+      height: '120px',
+      borderRadius: '50%',
+      border: '8px solid rgba(255, 255, 255, 0.2)'
+    }} />
+    <div style={{
+      position: 'absolute',
+      width: '120px',
+      height: '120px',
+      borderRadius: '50%',
+      border: '8px solid transparent',
+      borderTopColor: 'white',
+      animation: 'spinner 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite'
+    }} />
+  </div>
 );
 
 const InitializationLoader = () => (
   <Layout>
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      alignItems: 'center', 
+      gap: '2rem' 
+    }}>
       <LoadingSpinner />
-      <div style={{ color: 'white', fontSize: '1.125rem', fontWeight: 500, letterSpacing: '0.05em' }}>
+      <div style={{ 
+        color: 'white', 
+        fontSize: '1.125rem', 
+        fontWeight: 500, 
+        letterSpacing: '0.05em' 
+      }}>
         Initializing...
       </div>
     </div>
