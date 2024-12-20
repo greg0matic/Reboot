@@ -50,7 +50,7 @@ function formatInstructions(rawPrompt: string): string {
 }
 
 function createSystemPrompt(instructions?: string): string {
-  const basePrompt = `${SYSTEM_PROMPT}\n\nYou MUST follow these core directives for EVERY response:\n1. Maintain consistent behavior throughout the entire conversation\n2. Always acknowledge and incorporate previous context\n3. Be direct and specific in your responses`;
+  const basePrompt = `${SYSTEM_PROMPT}\n\nYou MUST follow these core directives for EVERY response:\n1. Maintain consistent behavior throughout the entire conversation\n2. Always acknowledge and incorporate previous context\n3. Be direct and specific in your responses\n4. When presenting options or choices:\n     - Format them as clear, clickable options\n     - Use the word \"bubble\" or \"click\" to indicate interactive elements\n     - Present each option on a new line with a clear label\n5. ALWAYS make choices interactive when possible`;
 
   if (!instructions?.trim()) {
     return basePrompt;
