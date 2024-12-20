@@ -5,9 +5,6 @@ import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import CodeMirror from '@uiw/react-codemirror';
-import { markdown } from '@codemirror/lang-markdown';
-import { vscodeDark } from '@uiw/codemirror-theme-vscode';
 import { SplitLayout } from '@/components/SplitLayout';
 import { MobileFrame, type DeviceType, devicePresets } from '@/components/MobileFrame';
 import {
@@ -70,7 +67,7 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt, message }),
       });
-      
+
       if (!response.ok) {
         const errorText = await response.text();
         console.error('API error:', response.status, errorText);
@@ -87,128 +84,58 @@ export default function Home() {
         content: data.response 
       };
 
-      // Enhanced context-aware option detection
-      const lowerResponse = data.response.toLowerCase();
-      const lowerMessage = message.toLowerCase();
-      
-      // Check if the response contains a question
-      const questionMatch = data.response.match(/(?:\?|(?:could you|can you|please|would you).+?)\s*$/i);
-      const hasQuestion = !!questionMatch;
-      
-      // Enhanced option detection and processing
+      // Option detection patterns
       const optionPatterns = [
-        // Direct questions with options
+        // Explicit bubble format
         {
-          pattern: /(?:would you like|do you prefer|which|what|how about|click|select|choose from)\s+(?:a\s+)?([^?.]+?)(?:\sor\s|\?)/gi,
-          process: (match: string) => {
-            const options = match.split(/\s+or\s+|\s*,\s*/).map(opt => opt.trim());
-            return options.filter(opt => opt.length > 0 && !opt.match(/^(would|do|you|like|prefer|which|what|how|about|click|select|choose|from)$/i));
-          }
+          pattern: /bubble:\s*"([^"]+)"/gi,
+          process: (_match: string, group: string) => group.trim()
         },
-        // Lists with numbers, bullets, or dashes
+        // Numbered options (e.g., "1. Option")
         {
-          pattern: /(?:^|\n)(?:\d+\.|•|-)\s+([^\n]+)/g,
-          process: (match: string) => match.replace(/^\d+\.|•|-\s+/, '').trim()
+          pattern: /(?:^|\n)(?:\d+\.)\s*([^\n]+)/gm,
+          process: (match: string) => match.replace(/^\d+\.\s*/, '').trim()
         },
-        // Options in quotes, brackets, or special formatting
+        // Click/Select instructions
         {
-          pattern: /["'\[\(「]([^\]"\)\n」]+)["'\]\)」]/g,
-          process: (match: string) => match.replace(/["'\[\(\]\)「」]/g, '').trim()
+          pattern: /(?:click|select|choose|pick)(?: on| from)?\s+["']([^"']+)["']/gi,
+          process: (_match: string, group: string) => group.trim()
         },
-        // Explicit bubble options
+        // Options in brackets
         {
           pattern: /\[([^\]]+)\]/g,
-          process: (match: string) => match.replace(/[\[\]]/g, '').trim()
-        },
-        // Colon-separated options
-        {
-          pattern: /(?:options|choices|bubbles):\s*([^.!?\n]+)/gi,
-          process: (match: string) => match.split(/\s*[,;]\s*/).map(opt => opt.trim())
-        },
+          process: (_match: string, group: string) => group.trim()
+        }
       ];
 
-      // Special cases for common interaction patterns
-      const specialPatterns = {
-        confirmation: {
-          trigger: ['yes', 'no', 'confirm', 'agree', 'disagree'],
-          options: [
-            { label: 'Yes', value: 'Yes' },
-            { label: 'No', value: 'No' }
-          ]
-        },
-        size: {
-          trigger: ['size', 'dimension', 'how big', 'how small'],
-          options: [
-            { label: 'Small', value: 'Small' },
-            { label: 'Medium', value: 'Medium' },
-            { label: 'Large', value: 'Large' }
-          ]
-        },
-        preference: {
-          trigger: ['prefer', 'choice', 'select', 'choose', 'options', 'would you like', 'which', 'what', 'how about', 'or', '/', 'bubble', 'click'],
-          processResponse: true
-        },
-        // Add more explicit bubble detection
-        bubbles: {
-          trigger: ['Here are your options', 'You can choose', 'Select from', 'Pick one', 'Choose from', 'Click'],
-          processResponse: true
-        }
-      };
+      const options: Array<{ label: string; value: string }> = [];
 
-      // Debug logging for option detection
-      console.log('Analyzing response for options:', {
-        hasQuestion: hasQuestion,
-        responseContent: data.response,
-        detectedTriggers: Object.entries(specialPatterns)
-          .filter(([_, pattern]) => 
-            pattern.trigger.some(t => 
-              data.response.toLowerCase().includes(t.toLowerCase()) || 
-              message.toLowerCase().includes(t.toLowerCase())
-            )
-          )
-          .map(([key]) => key)
-      });
-
-      // Check for special patterns first
-      const specialCase = Object.entries(specialPatterns).find(([_, pattern]) => 
-        pattern.trigger.some(t => lowerResponse.includes(t) || lowerMessage.includes(t))
-      );
-
-      if (specialCase) {
-        const [caseType, pattern] = specialCase;
-        if (pattern.options) {
-          responseMessage.options = pattern.options;
-        } else if (pattern.processResponse) {
-          const options: Array<{ label: string; value: string }> = [];
-          
-          // Process the response using all patterns
-          for (const { pattern: regex, process } of optionPatterns) {
-            const matches = Array.from(data.response.matchAll(regex));
-            matches.forEach(match => {
-              const processed = process(match[0]);
-              // Handle both single items and arrays of items
-              const items = Array.isArray(processed) ? processed : [processed];
-              items.forEach(item => {
-                if (item && !options.some(opt => opt.value === item)) {
-                  options.push({ label: item, value: item });
-                }
-              });
-            });
+      // Extract options using all patterns
+      for (const { pattern, process } of optionPatterns) {
+        const matches = Array.from(data.response.matchAll(pattern.pattern) || []);
+        matches.forEach(match => {
+          const processed = process(match[0], match[1]);
+          if (processed && !options.some(opt => opt.value === processed)) {
+            options.push({ label: processed, value: processed });
           }
-
-          if (options.length > 0) {
-            responseMessage.options = options;
-          }
-        }
+        });
       }
-      
+
+      // Add options to response if any were found
+      if (options.length > 0) {
+        console.log('Found clickable options:', options);
+        responseMessage.options = options;
+      } else {
+        console.log('No clickable options detected in response');
+      }
+
       setChatHistory(prev => [...prev, responseMessage]);
     } catch (error: any) {
       console.error('Failed to get response:', error);
       const errorMessage = error.name === 'AbortError' 
         ? 'The request took too long. Please try a shorter message.'
         : 'Error: Failed to connect to the AI assistant. Please try again.';
-      
+
       setChatHistory(prev => [...prev, { 
         role: 'assistant', 
         content: errorMessage
