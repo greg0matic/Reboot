@@ -8,24 +8,21 @@ import { useToast } from "@/hooks/use-toast";
 // Layout wrapper to ensure consistent background and sizing
 // Base layout component for consistent styling
 const Layout = ({ children }: { children: React.ReactNode }) => (
-  <div className="loading-overlay fixed inset-0 bg-[#343541] flex items-center justify-center" style={{ zIndex: 9999 }}>
+  <div className="loading-overlay fixed inset-0 bg-[#343541] flex items-center justify-center">
     {children}
   </div>
 );
 
-// Loading spinner component with simplified animation
 const LoadingSpinner = () => (
-  <div className="relative">
-    <div className="w-24 h-24">
-      <div className="w-24 h-24 rounded-full absolute border-8 border-solid border-white border-opacity-20"></div>
-      <div className="w-24 h-24 rounded-full absolute border-8 border-solid border-white border-t-transparent animate-spin"></div>
-    </div>
+  <div className="w-32 h-32 relative">
+    <div className="w-full h-full rounded-full absolute border-8 border-solid border-white/20"></div>
+    <div className="w-full h-full rounded-full absolute border-8 border-solid border-white border-t-transparent animate-spin"></div>
   </div>
 );
 
 const InitializationLoader = () => (
   <Layout>
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex flex-col items-center gap-6 scale-150">
       <LoadingSpinner />
       <div className="text-white text-base font-medium tracking-wide">Initializing...</div>
     </div>
@@ -53,65 +50,46 @@ function App() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Add initializing class to body
     document.body.classList.add('initializing');
     
     let isMounted = true;
-    let initializeTimeout: NodeJS.Timeout | null = null;
     let retryCount = 0;
     const MAX_RETRIES = 3;
     const RETRY_DELAY = 1000;
+    const MIN_LOADING_TIME = 2000;
 
     const initialize = async () => {
       if (!isMounted) return;
 
       try {
-        // First session check
-        const response = await fetch('/api/session/status');
-        if (!response.ok) throw new Error('Failed to check session status');
+        const sessionResponse = await fetch('/api/session/status');
+        if (!sessionResponse.ok) throw new Error('Session check failed');
 
-        const data = await response.json();
-        if (!data.active || !data.hasContext) {
-          // Reset session if needed
-          const resetResponse = await fetch('/api/reset', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-          });
-
-          if (!resetResponse.ok) throw new Error('Failed to initialize session');
-
-          // Verify reset was successful
-          const verifyResponse = await fetch('/api/session/status');
-          const verifyData = await verifyResponse.json();
-          if (!verifyData.active || !verifyData.hasContext) {
-            throw new Error('Session initialization verification failed');
-          }
+        const sessionData = await sessionResponse.json();
+        if (!sessionData.active || !sessionData.hasContext) {
+          const resetResponse = await fetch('/api/reset', { method: 'POST' });
+          if (!resetResponse.ok) throw new Error('Reset failed');
         }
 
-        // Ensure loading state is visible for at least 1 second
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
+        await new Promise(resolve => setTimeout(resolve, MIN_LOADING_TIME));
+
         if (isMounted) {
-          // Set app state first
           setAppState('initialized');
           
-          // Brief delay before removing initializing class for smooth transition
-          setTimeout(() => {
+          requestAnimationFrame(() => {
             if (isMounted) {
               document.body.classList.remove('initializing');
             }
-          }, 100);
+          });
         }
       } catch (error) {
         console.error('Initialization error:', error);
         
         if (retryCount < MAX_RETRIES && isMounted) {
           retryCount++;
-          console.log(`Retrying initialization (${retryCount}/${MAX_RETRIES})...`);
-          initializeTimeout = setTimeout(initialize, RETRY_DELAY);
+          setTimeout(initialize, RETRY_DELAY);
         } else if (isMounted) {
           setAppState('error');
-          document.body.style.overflow = '';
           toast({
             title: 'Error',
             description: 'Failed to initialize application',
@@ -128,9 +106,6 @@ function App() {
     return () => {
       isMounted = false;
       document.body.classList.remove('initializing');
-      if (initializeTimeout) {
-        clearTimeout(initializeTimeout);
-      }
     };
   }, [toast]);
 

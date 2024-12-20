@@ -24,31 +24,26 @@
 }
 
 .animate-spin {
-  animation: spinner 0.8s linear infinite;
+  animation: spinner 1s linear infinite;
   will-change: transform;
 }
 
-/* Hide content during initialization */
 body.initializing {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
-/* Force hide all content except loader */
 body.initializing > div:not(.loading-overlay) {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+  display: none;
 }
 
-/* Ensure loading overlay is visible */
 .loading-overlay {
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+  z-index: 9999;
 }
 
 body.initializing .loading-overlay {
-  opacity: 1 !important;
-  visibility: visible !important;
-  z-index: 9999 !important;
+  opacity: 1;
+  pointer-events: auto;
 }
