@@ -23,20 +23,31 @@ interface ChatMessage {
 
 function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
   try {
-    // Find the last JSON object in the response
-    const lastBraceIndex = content.lastIndexOf('{"bubbles":');
-    if (lastBraceIndex === -1) return [];
+    const lines = content.split('\n');
+    const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
-    const jsonStr = content.slice(lastBraceIndex);
-    const parsed = JSON.parse(jsonStr);
+    for (const line of lines) {
+      // Match single-quoted JSON-like objects
+      const matches = line.match(/\{.*?'text':\s*'([^']+)',\s*'value':\s*'([^']+)'.*?\}/g);
+      if (matches) {
+        for (const match of matches) {
+          // Extract text and value using regex
+          const textMatch = match.match(/'text':\s*'([^']+)'/);
+          const valueMatch = match.match(/'value':\s*'([^']+)'/);
+          const styleMatch = match.match(/'style':\s*'([^']+)'/);
+          
+          if (textMatch && valueMatch) {
+            bubbles.push({
+              label: textMatch[1].trim(),
+              value: valueMatch[1].trim(),
+              style: styleMatch ? styleMatch[1] : 'default'
+            });
+          }
+        }
+      }
+    }
 
-    if (!Array.isArray(parsed.bubbles)) return [];
-
-    return parsed.bubbles.map(bubble => ({
-      label: bubble.label.trim(),
-      value: bubble.value.trim(),
-      style: bubble.style || 'default'
-    }));
+    return bubbles;
   } catch (error) {
     console.warn('Failed to parse bubble options:', error);
     return [];
@@ -112,11 +123,12 @@ export default function Home() {
       // Extract bubble options and clean content
       const bubbleOptions = extractBubbleOptions(data.response);
       
-      // Extract content without the JSON bubbles object
-      const lastBraceIndex = data.response.lastIndexOf('{"bubbles":');
-      const cleanContent = lastBraceIndex === -1 
-        ? data.response.trim()
-        : data.response.slice(0, lastBraceIndex).trim();
+      // Clean the content by removing lines containing option objects
+      const cleanContent = data.response
+        .split('\n')
+        .filter(line => !line.includes("{") || !line.includes("'text':"))
+        .join('\n')
+        .trim();
 
       console.log('Parsed response:', {
         content: cleanContent,
