@@ -171,19 +171,27 @@ export function registerRoutes(app: Express): Server {
     // Verify OpenAI API key with a test request
     try {
       console.log('Testing OpenAI API connection with key:', process.env.OPENAI_API_KEY ? 'Present' : 'Missing');
+      console.log('OpenAI configuration:', {
+        model: MODEL_VERSION,
+        timeout: openai.timeout,
+        maxRetries: openai.maxRetries,
+        apiKeyLength: process.env.OPENAI_API_KEY?.length
+      });
+        
       const testResponse = await openai.chat.completions.create({
         model: MODEL_VERSION,
         messages: [{ role: 'user', content: 'test' }],
         max_tokens: 5,
         temperature: 0.7
       });
+        
       console.log('OpenAI API test successful:', { 
         model: testResponse.model,
         object: testResponse.object,
         usage: testResponse.usage,
-        created: testResponse.created
+        created: testResponse.created,
+        connectionTime: new Date().toISOString()
       });
-      console.log('API Response Details:', JSON.stringify(testResponse, null, 2));
     } catch (error: any) {
       console.error('OpenAI API test failed. Full error details:', {
         name: error.name,
