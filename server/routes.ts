@@ -171,16 +171,47 @@ export function registerRoutes(app: Express): Server {
   // Session status check endpoint
   app.get('/api/session/status', (req, res) => {
     try {
+      if (!req.session) {
+        console.error('No session object in request');
+        return res.status(500).json({ 
+          error: 'Session middleware failure',
+          details: 'No session object found'
+        });
+      }
+
       const sessionStatus = {
-        active: !!req.session,
+        active: true,
         hasContext: !!req.session.chatContext,
-        messageCount: req.session.chatContext?.messages?.length || 0
+        messageCount: req.session.chatContext?.messages?.length || 0,
+        sessionID: req.sessionID,
+        lastAccessed: req.session.cookie.lastAccessed,
+        maxAge: req.session.cookie.maxAge,
+        expires: req.session.cookie.expires
       };
+
       console.log('Session status:', sessionStatus);
-      res.json(sessionStatus);
-    } catch (error) {
-      console.error('Session status check failed:', error);
-      res.status(500).json({ error: 'Failed to check session status' });
+
+      // Force session save after status check
+      req.session.save((err) => {
+        if (err) {
+          console.error('Failed to save session after status check:', err);
+          return res.status(500).json({ 
+            error: 'Session save failure',
+            details: err.message
+          });
+        }
+        res.json(sessionStatus);
+      });
+    } catch (error: any) {
+      console.error('Session status check failed:', {
+        error: error.message,
+        stack: error.stack,
+        sessionID: req.sessionID
+      });
+      res.status(500).json({ 
+        error: 'Failed to check session status',
+        details: error.message
+      });
     }
   });
 
