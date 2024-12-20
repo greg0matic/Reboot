@@ -323,7 +323,37 @@ export function registerRoutes(app: Express): Server {
 
       } catch (error: any) {
         clearTimeout(timeoutId);
-        throw error;
+        console.error('Chat error:', {
+        name: error.name,
+        message: error.message,
+        code: error.code,
+        stack: error.stack
+      });
+
+      let errorMessage = 'Failed to get response from OpenAI';
+      let statusCode = 500;
+
+      if (!process.env.OPENAI_API_KEY) {
+        errorMessage = 'OpenAI API key is not configured';
+        statusCode = 503;
+      } else if (error.message?.includes('Request took too long')) {
+        errorMessage = 'The request took too long. Please try a shorter message.';
+        statusCode = 408;
+      } else if (error.code === 'context_length_exceeded') {
+        errorMessage = 'The conversation is too long. Please try starting a new one.';
+        statusCode = 413;
+      } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+        errorMessage = 'The request was interrupted. Please try again.';
+        statusCode = 408;
+      } else if (error.response?.status === 401) {
+        errorMessage = 'Failed to authenticate with OpenAI API';
+        statusCode = 503;
+      }
+
+      return res.status(statusCode).json({ 
+        error: errorMessage,
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
       }
 
     } catch (error: any) {
