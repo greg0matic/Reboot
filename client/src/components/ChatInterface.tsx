@@ -56,7 +56,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       const parsed = JSON.parse(match[0]);
       if (!Array.isArray(parsed.bubbles)) return [];
 
-      return parsed.bubbles.map(bubble => ({
+      return parsed.bubbles.map((bubble: any) => ({
         label: bubble.text,
         value: bubble.value,
         style: 'default'
@@ -67,68 +67,68 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   }
 
-
   return (
     <div className="flex flex-col h-full bg-white">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full bg-white space-y-2">
-          {messages.map((message, i) => (
-            <div key={i}>
-              <div className={`${message.role === 'assistant' ? 'bg-gray-50' : ''}`}>
-                <div className="max-w-3xl mx-auto px-4 py-2">
-                  <div className={`flex gap-4`}>
-                    <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-white ${
-                      message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
-                    }`}>
-                      {message.role === 'assistant' ? 'AL' : 'You'}
-                    </div>
-                    <div className="flex-1 whitespace-pre-wrap text-gray-900">
-                      {message.content}
+          {messages.map((message, i) => {
+            // Extract bubble options from message content if they exist
+            const options = message.options || extractBubbleOptions(message.content);
+            
+            return (
+              <div key={i}>
+                <div className={`${message.role === 'assistant' ? 'bg-gray-50' : ''}`}>
+                  <div className="max-w-3xl mx-auto px-4 py-2">
+                    <div className={`flex gap-4`}>
+                      <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-white ${
+                        message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
+                      }`}>
+                        {message.role === 'assistant' ? 'AL' : 'You'}
+                      </div>
+                      <div className="flex-1 whitespace-pre-wrap text-gray-900">
+                        {message.content.replace(/\{"bubbles":\s*\[[^\]]+\]}/g, '').trim()}
+                      </div>
                     </div>
                   </div>
                 </div>
+                {message.role === 'assistant' && options && options.length > 0 && (
+                  <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
+                    <div className="pl-12">
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {options.map((option, index) => (
+                          <button
+                            key={index}
+                            onClick={() => {
+                              const button = document.activeElement as HTMLElement;
+                              button?.blur();
+                              onSendMessage(option.value);
+                            }}
+                            className={`
+                              group relative inline-flex items-center 
+                              px-4 py-2 
+                              bg-teal-500 hover:bg-teal-600 active:bg-teal-700
+                              text-sm font-medium text-white 
+                              rounded-full transition-all duration-200 
+                              border border-teal-400 hover:border-teal-500 active:border-teal-600
+                              shadow-sm hover:shadow-md 
+                              focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-500 
+                              transform hover:-translate-y-0.5 active:translate-y-0
+                              cursor-pointer select-none
+                            `}
+                          >
+                            <span className="relative">
+                              {option.label}
+                            </span>
+                            <span className="absolute inset-0 rounded-full bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-              {message.role === 'assistant' && Array.isArray(message.options) && message.options.length > 0 && (
-                <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
-                  <div className="pl-12">
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {message.options.map((option, index) => (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            console.log('Bubble clicked:', {
-                              label: option.label,
-                              value: option.value
-                            });
-                            const button = document.activeElement as HTMLElement;
-                            button?.blur();
-                            onSendMessage(option.value);
-                          }}
-                          className={`
-                            group relative inline-flex items-center 
-                            px-4 py-2 
-                            bg-teal-500 hover:bg-teal-600 active:bg-teal-700
-                            text-sm font-medium text-white 
-                            rounded-full transition-all duration-200 
-                            border border-teal-400 hover:border-teal-500 active:border-teal-600
-                            shadow-sm hover:shadow-md 
-                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-500 
-                            transform hover:-translate-y-0.5 active:translate-y-0
-                            cursor-pointer select-none
-                          `}
-                        >
-                          <span className="relative">
-                            {option.label}
-                          </span>
-                          <span className="absolute inset-0 rounded-full bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
           <div ref={messagesEndRef} />
         </div>
       </div>
