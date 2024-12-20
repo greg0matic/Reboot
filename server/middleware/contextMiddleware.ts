@@ -57,12 +57,13 @@ You MUST follow these core directives:
 2. ALWAYS acknowledge and incorporate previous context
 3. BE direct and specific in your responses
 4. WHEN presenting choices or options:
-   - Format your response with a "bubbles" JSON array at the end of your message, like this:
-     {"bubbles": ["Option 1", "Option 2", "Option 3"]}
-   - Always provide 2-4 relevant options when possible
-5. ALWAYS make choices interactive by including a bubbles array
-6. NEVER forget or contradict previous context
-7. STAY focused on the current conversation thread`;
+   - Format your response with a "bubbles" JSON object at the end of your message, like this:
+     {"bubbles": [{"label": "Option 1", "value": "Option 1", "style": "default"}, {"label": "Option 2", "value": "Option 2", "style": "default"}]}
+    - Always provide 2-4 relevant options when possible
+    - The "style" field should be "default" for standard blue styling
+ 5. ALWAYS make choices interactive by including a bubbles array
+ 6. NEVER forget or contradict previous context
+ 7. STAY focused on the current conversation thread`;
 
   if (!instructions?.trim()) {
     return { role: 'system' as const, content: basePrompt };
