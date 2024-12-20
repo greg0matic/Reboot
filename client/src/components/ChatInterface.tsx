@@ -47,37 +47,44 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
+  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Look for lines starting with "bubble:" or that contain bubble options
       const lines = content.split('\n');
-      const bubbles: Array<{ label: string; value: string }> = [];
+      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
       for (const line of lines) {
-        // Try to match bubble: "text" format
-        const bubbleMatch = line.match(/bubble:\s*"([^"]+)"/);
-        if (bubbleMatch) {
-          const text = bubbleMatch[1].trim();
-          bubbles.push({ label: text, value: text });
-          continue;
-        }
-
-        // Try to parse any JSON-like object in the line
-        const jsonMatch = line.match(/\{[^}]+\}/g);
-        if (jsonMatch) {
-          for (const match of jsonMatch) {
-            try {
-              const parsed = JSON.parse(match);
+        try {
+          // Try to match {'text': '...', 'value': '...', 'style': '...'} format
+          if (line.includes("'text'")) {
+            const match = line.match(/\{[^}]+\}/);
+            if (match) {
+              // Convert single quotes to double quotes for valid JSON
+              const jsonStr = match[0].replace(/'/g, '"');
+              const parsed = JSON.parse(jsonStr);
               if (parsed.text && parsed.value) {
                 bubbles.push({
                   label: parsed.text.trim(),
-                  value: parsed.value.trim()
+                  value: parsed.value.trim(),
+                  style: parsed.style || 'default'
                 });
               }
-            } catch (e) {
-              // Skip invalid JSON
             }
           }
+          // Try to match bubble: "text" format
+          else if (line.includes('bubble:')) {
+            const bubbleMatch = line.match(/bubble:\s*"([^"]+)"/);
+            if (bubbleMatch) {
+              const text = bubbleMatch[1].trim();
+              bubbles.push({ 
+                label: text, 
+                value: text,
+                style: 'default'
+              });
+            }
+          }
+        } catch (e) {
+          console.warn('Failed to parse line:', line, e);
+          // Continue to next line
         }
       }
 
