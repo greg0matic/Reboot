@@ -89,7 +89,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="p-4 border-t border-[#2A2B32]">
+      <div className="p-4 border-t bg-white">
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
