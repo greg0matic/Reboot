@@ -17,6 +17,20 @@
   }
 }
 
+/* Loading state management */
+@keyframes spinner {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spinner 1s linear infinite;
+}
+
 /* Hide content during initialization */
 body.initializing {
   overflow: hidden;
@@ -24,4 +38,12 @@ body.initializing {
 
 body.initializing > div:not(.fixed) {
   display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+/* Ensure loading overlay is visible */
+body.initializing .loading-overlay {
+  opacity: 1;
+  display: flex;
 }
