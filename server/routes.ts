@@ -127,25 +127,32 @@ export function registerRoutes(app: Express): Server {
       try {
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
-        let timeoutId: NodeJS.Timeout;
-        const timeoutPromise = new Promise((_, reject) => {
-          timeoutId = setTimeout(() => {
-            reject(new Error('Request timeout'));
-          }, 30000); // 30 second timeout
-        });
-
         const completionPromise = openai.chat.completions.create({
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
-          temperature: 0.7,  // Slightly higher temperature for more varied responses
-          max_tokens: 1000,  // Keep high token limit for detailed responses
-          presence_penalty: 0.5,  // Balanced presence penalty
-          frequency_penalty: 0.3,  // Lower frequency penalty for more natural responses
-          top_p: 0.9,  // Keep focused token selection
+          temperature: 0.7,
+          max_tokens: 500,  // Reduced token limit to prevent timeouts
+          presence_penalty: 0.3,
+          frequency_penalty: 0.3,
+          top_p: 0.9,
         });
 
-        const completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
-        clearTimeout(timeoutId);
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => {
+            reject(new Error('Request took too long. Please try a shorter message or wait a moment and try again.'));
+          }, 15000); // Reduced to 15 second timeout
+        });
+
+        let completion;
+        try {
+          completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.ChatCompletion;
+        } catch (error: any) {
+          if (error.message.includes('Request took too long')) {
+            throw error;
+          }
+          console.error('OpenAI completion error:', error);
+          throw new Error('Failed to get AI response. Please try again with a shorter message.');
+        }
         
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
