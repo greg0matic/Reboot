@@ -89,7 +89,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     
     // Create system message with all accumulated prompts
     const combinedPrompt = context.prompts.join('\n\nAdditional Instructions:\n');
-    const systemMessage = createSystemMessage(combinedPrompt);
+    const systemMessage = { role: 'system' as const, content: formatInstructions(combinedPrompt) };
     
     // Preserve existing conversation while updating system message
     if (context.messages.length > 0) {
