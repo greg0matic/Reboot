@@ -125,23 +125,16 @@ export function registerRoutes(app: Express): Server {
       });
 
       try {
-        // Create a new AbortController with a longer timeout
-        const abortController = new AbortController();
-        const timeoutId = setTimeout(() => abortController.abort(), 30000); // 30 second timeout
-
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
         const completion = await openai.chat.completions.create({
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
           temperature: 0.5,  // Lower temperature for more focused responses
-          max_tokens: 500,   // Increased token limit for complete responses
-          presence_penalty: 1.0,  // Increase presence penalty to discourage covering multiple topics
-          frequency_penalty: 0.8,  // Slightly increase frequency penalty
-          top_p: 0.9,  // Slightly reduce top_p for more focused token selection
-        }, {
-          signal: abortController.signal,
-          timeout: 25000, // 25 second timeout for the API call itself
+          max_tokens: 1000,  // Increased token limit for longer responses
+          presence_penalty: 0.7,  // Slightly reduce presence penalty for more natural responses
+          frequency_penalty: 0.5,  // Reduce frequency penalty
+          top_p: 0.9,  // Keep top_p for focused token selection
         });
 
         const responseContent = completion.choices[0]?.message?.content;
