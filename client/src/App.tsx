@@ -8,21 +8,23 @@ import { useToast } from "@/hooks/use-toast";
 // Layout wrapper to ensure consistent background and sizing
 // Base layout component for consistent styling
 const Layout = ({ children }: { children: React.ReactNode }) => (
-  <div className="fixed inset-0 bg-[#343541] flex items-center justify-center" style={{ zIndex: 9999 }}>
+  <div className="loading-overlay fixed inset-0 bg-[#343541] flex items-center justify-center" style={{ zIndex: 9999 }}>
     {children}
   </div>
 );
 
-// Loading spinner component
+// Loading spinner component with improved animation
 const LoadingSpinner = () => (
-  <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white" />
+  <div className="relative">
+    <div className="animate-spin rounded-full h-16 w-16 border-4 border-white/20 border-t-white" />
+  </div>
 );
 
 const InitializationLoader = () => (
   <Layout>
     <div className="flex flex-col items-center gap-4">
       <LoadingSpinner />
-      <div className="text-white text-sm">Initializing...</div>
+      <div className="text-white text-sm font-medium">Initializing...</div>
     </div>
   </Layout>
 );
@@ -83,12 +85,19 @@ function App() {
           }
         }
 
-        // Brief delay to ensure smooth transition
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // Ensure loading state is visible for at least 1 second
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
         if (isMounted) {
+          // Set app state first
           setAppState('initialized');
-          document.body.classList.remove('initializing');
+          
+          // Brief delay before removing initializing class for smooth transition
+          setTimeout(() => {
+            if (isMounted) {
+              document.body.classList.remove('initializing');
+            }
+          }, 100);
         }
       } catch (error) {
         console.error('Initialization error:', error);
