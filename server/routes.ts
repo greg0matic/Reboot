@@ -116,8 +116,14 @@ export function registerRoutes(app: Express): Server {
   const memoryStore = new SessionStore({
     checkPeriod: 24 * 60 * 60 * 1000, // Prune expired entries every 24h
     ttl: 24 * 60 * 60 * 1000, // Session TTL (24h)
-    stale: false,
-    touchAfter: 2 * 60 * 1000, // Only touch session every 2 minutes
+    noPromise: true, // Disable promise interface for better error handling
+    stale: true, // Keep stale sessions
+    touchAfter: 0, // Touch session on every request
+    retry: {
+      retries: 3,
+      minTimeout: 100,
+      maxTimeout: 1000,
+    }
   });
 
   memoryStore.on('error', function(error) {
@@ -129,16 +135,21 @@ export function registerRoutes(app: Express): Server {
     secret: process.env.SESSION_SECRET || 'your-secret-key',
     name: 'sessionId',
     cookie: { 
-      maxAge: 24 * 60 * 60 * 1000,
+      maxAge: 365 * 24 * 60 * 60 * 1000, // 1 year
       secure: false, // Allow non-HTTPS for development
       httpOnly: true,
       sameSite: 'lax',
       path: '/'
     },
-    resave: true, // Save session for screenshot mode
+    resave: true, // Always save session
     saveUninitialized: true, // Create session immediately
     rolling: true, // Refresh cookie expiry on each response
-    unset: 'destroy'
+    proxy: true // Trust proxy
+  });
+
+  // Error handler for session store
+  memoryStore.on('error', (error) => {
+    console.error('Session store error:', error);
   });
 
   // Log session store events for debugging
