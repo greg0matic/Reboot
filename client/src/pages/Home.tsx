@@ -129,17 +129,18 @@ export default function Home() {
 
       const data = await response.json();
       
-      const lastBraceIndex = data.response.lastIndexOf('{');
+      // Extract bubble options and clean content
       let cleanContent = data.response;
       let options = [];
       
-      if (lastBraceIndex !== -1) {
+      const matches = data.response.match(/(.*?)(\{.*\})\s*$/s);
+      if (matches) {
         try {
-          const jsonStr = data.response.slice(lastBraceIndex);
+          const [_, messageContent, jsonStr] = matches;
           const parsed = JSON.parse(jsonStr);
-          if (Array.isArray(parsed.bubbles)) {
+          if (parsed.bubbles && Array.isArray(parsed.bubbles)) {
             options = parsed.bubbles;
-            cleanContent = data.response.slice(0, lastBraceIndex).trim();
+            cleanContent = messageContent.trim();
           }
         } catch (e) {
           console.warn('Failed to parse bubble options:', e);
