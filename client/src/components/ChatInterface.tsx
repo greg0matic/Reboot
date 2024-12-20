@@ -7,6 +7,7 @@ import { Send } from 'lucide-react';
 interface ResponseOption {
   label: string;
   value: string;
+  style?: 'default' | string;
 }
 
 interface Message {
