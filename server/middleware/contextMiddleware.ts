@@ -95,28 +95,31 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
 export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
-    // Initialize context if not exists
-    if (!req.session.chatContext) {
+    // Initialize or reset context if needed
+    if (!req.session.chatContext || req.session.chatContext.messages === undefined) {
       console.log('Initializing new chat context');
       req.session.chatContext = {
         messages: [],
         prompts: [],
         hasInitialPrompt: false
       };
+      
+      // Save the initialized session
+      if (typeof req.session.save === 'function') {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Error saving initialized session:', err);
+          }
+        });
+      }
     }
 
-    // Ensure context is saved
-    const originalEnd = res.end;
-    res.end = function(chunk?: any, encoding?: any, callback?: any): void {
-      if (req.session && typeof req.session.save === 'function') {
-        req.session.save((err) => {
-          if (err) console.error('Error saving session:', err);
-          originalEnd.call(this, chunk, encoding, callback);
-        });
-      } else {
-        originalEnd.call(this, chunk, encoding, callback);
-      }
-    };
+    // Log current session state
+    console.log('Session state:', {
+      hasContext: !!req.session.chatContext,
+      messageCount: req.session.chatContext?.messages?.length || 0,
+      promptCount: req.session.chatContext?.prompts?.length || 0
+    });
 
     next();
   } catch (error) {

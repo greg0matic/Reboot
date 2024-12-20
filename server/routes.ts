@@ -443,14 +443,19 @@ export function registerRoutes(app: Express): Server {
   app.post('/api/reset', (req, res) => {
     try {
       if (req.session) {
-        req.session.destroy((err) => {
+        // Clear all session data
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
+        
+        req.session.save((err) => {
           if (err) {
-            console.error('Error destroying session:', err);
+            console.error('Error saving reset session:', err);
             return res.status(500).json({ error: 'Failed to reset application state' });
           }
-          // Force session regeneration
-          req.session = null;
-          console.log('Application state reset successfully');
+          console.log('Session reset successfully');
           res.json({ message: 'Application state reset successfully' });
         });
       } else {
