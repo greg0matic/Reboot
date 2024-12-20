@@ -156,8 +156,9 @@ export function registerRoutes(app: Express): Server {
         max_tokens: 800,
         presence_penalty: 0.3,
         frequency_penalty: 0.3,
-        top_p: 0.95,
-        signal: controller.signal,
+        top_p: 0.95
+      }, {
+        signal: controller.signal
       });
 
       try {
@@ -216,6 +217,8 @@ export function registerRoutes(app: Express): Server {
         });
 
       } catch (error: any) {
+        console.error('OpenAI API Error:', error);
+        
         let errorMessage = 'Failed to get response from OpenAI';
         let statusCode = 500;
 
@@ -225,9 +228,11 @@ export function registerRoutes(app: Express): Server {
           errorMessage = 'The instruction is too long. Please try a shorter version focusing on key points.';
         } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
           errorMessage = 'The request was interrupted. Please try again with a shorter response or wait a moment.';
-        } else if (error.response?.data?.error?.message){
-          errorMessage = error.response.data.error.message;
-          statusCode = error.response.status;
+        } else if (error.error?.message) {
+          errorMessage = error.error.message;
+          statusCode = error.status || 500;
+        } else if (error.message) {
+          errorMessage = error.message;
         }
 
         return res.status(statusCode).json({ error: errorMessage });
