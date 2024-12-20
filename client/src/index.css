@@ -17,13 +17,17 @@
   }
 }
 
-/* Loading state management */
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-/* Hide all content except loader during initialization */
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
 body.initializing {
   overflow: hidden !important;
   margin: 0 !important;
@@ -32,4 +36,9 @@ body.initializing {
 
 body.initializing > div:not([style*="position: fixed"]) {
   display: none !important;
+}
+
+/* Apply a z-index to ensure loading overlay is always on top */
+body.initializing > div[style*="position: fixed"] {
+  z-index: 9999 !important;
 }
