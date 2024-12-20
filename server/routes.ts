@@ -21,6 +21,7 @@ declare module 'express-session' {
     chatContext: {
       messages: OpenAI.Chat.ChatCompletionMessageParam[];
       hasInitialPrompt: boolean;
+      currentPrompt?: string;
     };
   }
 }
@@ -64,16 +65,18 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      console.log('Initializing chat context with prompt:', prompt ? 'Present' : 'Not present');
+      console.log('Processing chat message with context:', req.session.chatContext ? 'Exists' : 'New');
       
-      // Always reset context when a new chat starts or instructions change
-      req.session.chatContext = {
-        messages: [],
-        hasInitialPrompt: false
-      };
+      // Initialize chat context if it doesn't exist
+      if (!req.session.chatContext) {
+        req.session.chatContext = {
+          messages: [],
+          hasInitialPrompt: false
+        };
+      }
 
-      // Reset messages array with combined system prompt if we have custom instructions
-      if (prompt?.trim()) {
+      // Only reset context if instructions have changed
+      if (prompt?.trim() && (!req.session.chatContext.currentPrompt || req.session.chatContext.currentPrompt !== prompt)) {
         // Clean up the instruction text
         const cleanInstructions = prompt.trim()
           // Remove markdown headers
@@ -94,11 +97,12 @@ export function registerRoutes(app: Express): Server {
 
         console.log('Processed instructions:', cleanInstructions);
 
-        // Always update system prompt when new instructions are provided
+        // Update system prompt and store current prompt
         const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${cleanInstructions}`;
         req.session.chatContext = {
           messages: [{ role: "system" as const, content: combinedSystemPrompt }],
-          hasInitialPrompt: true
+          hasInitialPrompt: true,
+          currentPrompt: prompt
         };
       } else if (!req.session.chatContext.hasInitialPrompt) {
         // Use default system prompt if no custom instructions
