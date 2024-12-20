@@ -19,31 +19,36 @@
 
 /* Loading state management */
 @keyframes spinner {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .animate-spin {
-  animation: spinner 1s linear infinite;
+  animation: spinner 0.8s linear infinite;
+  will-change: transform;
 }
 
 /* Hide content during initialization */
 body.initializing {
-  overflow: hidden;
+  overflow: hidden !important;
 }
 
-body.initializing > div:not(.fixed) {
-  display: none;
-  opacity: 0;
-  transition: opacity 0.3s ease-in-out;
+/* Force hide all content except loader */
+body.initializing > div:not(.loading-overlay) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
 }
 
 /* Ensure loading overlay is visible */
+.loading-overlay {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
 body.initializing .loading-overlay {
-  opacity: 1;
-  display: flex;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 9999 !important;
 }

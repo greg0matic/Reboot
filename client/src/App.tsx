@@ -13,18 +13,21 @@ const Layout = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-// Loading spinner component with improved animation
+// Loading spinner component with simplified animation
 const LoadingSpinner = () => (
   <div className="relative">
-    <div className="animate-spin rounded-full h-16 w-16 border-4 border-white/20 border-t-white" />
+    <div className="w-24 h-24">
+      <div className="w-24 h-24 rounded-full absolute border-8 border-solid border-white border-opacity-20"></div>
+      <div className="w-24 h-24 rounded-full absolute border-8 border-solid border-white border-t-transparent animate-spin"></div>
+    </div>
   </div>
 );
 
 const InitializationLoader = () => (
   <Layout>
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-6">
       <LoadingSpinner />
-      <div className="text-white text-sm font-medium">Initializing...</div>
+      <div className="text-white text-base font-medium tracking-wide">Initializing...</div>
     </div>
   </Layout>
 );
