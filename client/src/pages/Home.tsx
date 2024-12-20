@@ -62,8 +62,7 @@ export default function Home() {
   });
 
   const handleSendMessage = async (message: string) => {
-    const newMessage = { role: 'user', content: message };
-    setChatHistory(prev => [...prev, newMessage]);
+    setChatHistory(prev => [...prev, { role: 'user' as const, content: message }]);
 
     try {
       const controller = new AbortController();
@@ -90,7 +89,7 @@ export default function Home() {
 
       const data = await response.json();
       let responseMessage = { 
-        role: 'assistant', 
+        role: 'assistant' as const, 
         content: data.response 
       };
 
