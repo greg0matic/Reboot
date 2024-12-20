@@ -129,11 +129,22 @@ export default function Home() {
 
       const data = await response.json();
       
-      const options = extractBubbleOptions(data.response);
       const lastBraceIndex = data.response.lastIndexOf('{');
-      const cleanContent = lastBraceIndex !== -1 && options.length > 0
-        ? data.response.slice(0, lastBraceIndex).trim()
-        : data.response;
+      let cleanContent = data.response;
+      let options = [];
+      
+      if (lastBraceIndex !== -1) {
+        try {
+          const jsonStr = data.response.slice(lastBraceIndex);
+          const parsed = JSON.parse(jsonStr);
+          if (Array.isArray(parsed.bubbles)) {
+            options = parsed.bubbles;
+            cleanContent = data.response.slice(0, lastBraceIndex).trim();
+          }
+        } catch (e) {
+          console.warn('Failed to parse bubble options:', e);
+        }
+      }
 
       setChatHistory(prev => [...prev, {
         role: 'assistant',
