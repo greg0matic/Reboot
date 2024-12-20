@@ -67,9 +67,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 </div>
               </div>
               {message.role === 'assistant' && message.options && (
-                <div className="max-w-3xl mx-auto px-4 py-2">
+                <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
                   <div className="pl-12">
-                    <div className="space-y-2">
+                    <div className="space-y-2 mt-2 border-t border-gray-100 pt-2">
                       {message.options.map((option, index) => (
                         <button
                           key={index}

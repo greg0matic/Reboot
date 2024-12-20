@@ -134,7 +134,7 @@ export function registerRoutes(app: Express): Server {
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
           temperature: 0.5,  // Lower temperature for more focused responses
-          max_tokens: 100,   // Reduce max tokens for shorter responses
+          max_tokens: 500,   // Increased token limit for complete responses
           presence_penalty: 1.0,  // Increase presence penalty to discourage covering multiple topics
           frequency_penalty: 0.8,  // Slightly increase frequency penalty
           top_p: 0.9,  // Slightly reduce top_p for more focused token selection
