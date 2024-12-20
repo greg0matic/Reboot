@@ -69,12 +69,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               {message.role === 'assistant' && message.options && (
                 <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
                   <div className="pl-12">
-                    <div className="space-y-2 mt-2 border-t border-gray-100 pt-2">
+                    <div className="flex flex-wrap gap-2 mt-3">
                       {message.options.map((option, index) => (
                         <button
                           key={index}
                           onClick={() => onSendMessage(option.value)}
-                          className="w-full text-left px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-lg text-sm text-gray-700 transition-colors shadow-sm border border-gray-200 hover:border-gray-300 active:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-50"
+                          className="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 active:bg-gray-100 text-sm font-medium text-gray-700 rounded-full transition-all duration-200 border border-gray-200 hover:border-gray-300 active:border-gray-400 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500"
                         >
                           {option.label}
                         </button>
