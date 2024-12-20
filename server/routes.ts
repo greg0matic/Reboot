@@ -64,6 +64,8 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
+      console.log('Initializing chat context with prompt:', prompt ? 'Present' : 'Not present');
+      
       // Always reset context when a new chat starts or instructions change
       req.session.chatContext = {
         messages: [],
