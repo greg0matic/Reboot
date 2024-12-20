@@ -1,0 +1,146 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Send, Save } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+interface InstructionCollaboratorProps {
+  onSaveInstructions: (instructions: string) => void;
+  currentInstructions: string;
+}
+
+export function InstructionCollaborator({
+  onSaveInstructions,
+  currentInstructions,
+}: InstructionCollaboratorProps) {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      role: 'assistant',
+      content: "Hi! I'm here to help you develop the perfect instructions for your AI assistant. What kind of behavior would you like to define?",
+    },
+  ]);
+  const [input, setInput] = useState('');
+  const [draftInstructions, setDraftInstructions] = useState(currentInstructions);
+  const [isViewingDraft, setIsViewingDraft] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    // Add user message
+    const newMessage: Message = { role: 'user', content: input };
+    setMessages(prev => [...prev, newMessage]);
+    setInput('');
+
+    // Simulate AI response
+    // In a real implementation, this would call an API
+    const response = await new Promise<string>(resolve => {
+      setTimeout(() => {
+        resolve("I'll help you refine those instructions. How about we start by...");
+      }, 1000);
+    });
+
+    // Add AI response
+    setMessages(prev => [...prev, { role: 'assistant', content: response }]);
+  };
+
+  const handleSaveInstructions = () => {
+    if (draftInstructions.trim()) {
+      onSaveInstructions(draftInstructions);
+      toast({
+        title: 'Success',
+        description: 'Instructions saved successfully',
+      });
+      setIsViewingDraft(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-[#202123]">
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          {messages.map((message, i) => (
+            <div
+              key={i}
+              className={`p-4 ${
+                message.role === 'assistant' ? 'bg-[#2A2B32]' : ''
+              }`}
+            >
+              <div className={`flex gap-4 text-gray-300`}>
+                <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 ${
+                  message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
+                }`}>
+                  {message.role === 'assistant' ? 'AI' : 'You'}
+                </div>
+                <div className="flex-1 whitespace-pre-wrap">
+                  {message.content}
+                </div>
+              </div>
+            </div>
+          ))}
+        </ScrollArea>
+      </div>
+
+      <div className="p-4 border-t border-[#2A2B32]">
+        <form onSubmit={handleSubmit}>
+          <div className="relative">
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Discuss instructions here..."
+              className="w-full resize-none bg-[#40414F] rounded-lg pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-100 placeholder-gray-500"
+              rows={1}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSubmit(e);
+                }
+              }}
+            />
+            <button
+              type="submit"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-[#2A2B32] transition-colors text-gray-400 hover:text-gray-300"
+            >
+              <Send className="h-5 w-5" />
+            </button>
+          </div>
+        </form>
+
+        <div className="flex gap-2 mt-4">
+          <Button
+            variant="outline"
+            className="flex-1"
+            onClick={() => setIsViewingDraft(!isViewingDraft)}
+          >
+            {isViewingDraft ? 'Back to Chat' : 'View Draft'}
+          </Button>
+          <Button
+            variant="default"
+            className="flex-1"
+            onClick={handleSaveInstructions}
+          >
+            <Save className="h-4 w-4 mr-2" />
+            Save Instructions
+          </Button>
+        </div>
+
+        {isViewingDraft && (
+          <div className="mt-4">
+            <textarea
+              value={draftInstructions}
+              onChange={(e) => setDraftInstructions(e.target.value)}
+              className="w-full h-[200px] resize-none bg-[#2A2B32] rounded-lg p-4 text-sm text-gray-300 border border-[#4A4B52] focus:outline-none focus:border-[#6A6B72] focus:ring-1 focus:ring-[#6A6B72]"
+              placeholder="Current draft of instructions..."
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

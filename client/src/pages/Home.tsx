@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 import { ChatInterface } from '@/components/ChatInterface';
 import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -172,12 +173,10 @@ export default function Home() {
               Reset Chat
             </Button>
           </div>
-          <div className="flex-1 p-4">
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              className="w-full h-full resize-none bg-[#2A2B32] rounded-lg p-4 text-sm text-gray-300 border border-[#4A4B52] focus:outline-none focus:border-[#6A6B72] focus:ring-1 focus:ring-[#6A6B72] placeholder-gray-500 transition-colors"
-              placeholder="Enter your instructions here...&#10;&#10;These instructions will guide how the AI responds in the chat."
+          <div className="flex-1">
+            <InstructionCollaborator
+              currentInstructions={prompt}
+              onSaveInstructions={setPrompt}
             />
           </div>
           <div className="h-[60px] grid grid-cols-3 border-t border-[#2A2B32]">
