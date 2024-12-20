@@ -74,8 +74,19 @@ export function registerRoutes(app: Express): Server {
 
       // Reset messages array with combined system prompt if we have custom instructions
       if (prompt?.trim()) {
+        // Clean up the instruction text
+        const cleanInstructions = prompt.trim()
+          .replace(/#+\s*.*?\n/g, '') // Remove markdown headers
+          .replace(/\*\*.*?\*\*/g, '') // Remove bold text (often used for section titles)
+          .replace(/^[-*]\s+/gm, '') // Remove list markers
+          .split('\n')
+          .filter(line => line.trim()) // Remove empty lines
+          .join('\n');
+
+        console.log('Processed instructions:', cleanInstructions);
+
         // Always update system prompt when new instructions are provided
-        const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${prompt.trim()}`;
+        const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${cleanInstructions}`;
         req.session.chatContext = {
           messages: [{ role: "system" as const, content: combinedSystemPrompt }],
           hasInitialPrompt: true
