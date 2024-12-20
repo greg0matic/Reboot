@@ -135,10 +135,23 @@ export function registerRoutes(app: Express): Server {
       sameSite: 'lax',
       path: '/'
     },
-    resave: false, // Don't save session if unmodified
-    saveUninitialized: false, // Don't create session until something stored
+    resave: true, // Save session for screenshot mode
+    saveUninitialized: true, // Create session immediately
     rolling: true, // Refresh cookie expiry on each response
     unset: 'destroy'
+  });
+
+  // Log session store events for debugging
+  memoryStore.on('set', function(sid) {
+    console.log('Session set:', sid);
+  });
+  
+  memoryStore.on('get', function(sid) {
+    console.log('Session get:', sid);
+  });
+  
+  memoryStore.on('destroy', function(sid) {
+    console.log('Session destroy:', sid);
   });
 
   app.use(sessionMiddleware);
@@ -165,7 +178,19 @@ export function registerRoutes(app: Express): Server {
 
     if (!process.env.OPENAI_API_KEY) {
       console.error('OpenAI API key is missing');
-      return res.status(503).json({ error: 'OpenAI API key is not configured' });
+      return res.status(503).json({ 
+        error: 'OpenAI API key is not configured',
+        message: 'Please check the API key configuration.'
+      });
+    }
+
+    // Validate the API key format
+    if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
+      console.error('Invalid OpenAI API key format');
+      return res.status(503).json({ 
+        error: 'Invalid OpenAI API key format',
+        message: 'The API key appears to be malformed.'
+      });
     }
 
     // Verify OpenAI API key with a test request
