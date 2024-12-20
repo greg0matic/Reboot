@@ -8,17 +8,14 @@ import { useToast } from "@/hooks/use-toast";
 // Layout wrapper to ensure consistent background and sizing
 // Base layout component for consistent styling
 const Layout = ({ children }: { children: React.ReactNode }) => (
-  <div className="fixed inset-0 bg-[#343541] flex items-center justify-center z-50">
+  <div className="fixed inset-0 bg-[#343541] flex items-center justify-center" style={{ zIndex: 9999 }}>
     {children}
   </div>
 );
 
 // Loading spinner component
 const LoadingSpinner = () => (
-  <div className="relative w-16 h-16">
-    <div className="absolute w-16 h-16 border-4 border-white opacity-20 rounded-full"></div>
-    <div className="absolute w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-[spin_1s_linear_infinite]"></div>
-  </div>
+  <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white" />
 );
 
 const InitializationLoader = () => (
@@ -51,8 +48,8 @@ function App() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Prevent any initial flash of content
-    document.body.style.overflow = 'hidden';
+    // Add initializing class to body
+    document.body.classList.add('initializing');
     
     let isMounted = true;
     let initializeTimeout: NodeJS.Timeout | null = null;
@@ -91,7 +88,7 @@ function App() {
         
         if (isMounted) {
           setAppState('initialized');
-          document.body.style.overflow = '';
+          document.body.classList.remove('initializing');
         }
       } catch (error) {
         console.error('Initialization error:', error);
@@ -115,10 +112,10 @@ function App() {
     // Start initialization immediately
     initialize();
 
-    // Cleanup
+    // Cleanup function
     return () => {
       isMounted = false;
-      document.body.style.overflow = '';
+      document.body.classList.remove('initializing');
       if (initializeTimeout) {
         clearTimeout(initializeTimeout);
       }
