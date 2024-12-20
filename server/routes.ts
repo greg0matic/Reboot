@@ -160,11 +160,38 @@ export function registerRoutes(app: Express): Server {
         return res.status(503).json({ error: 'Invalid or expired OpenAI API key' });
       }
       if (error.status === 429) {
-        return res.status(503).json({ error: 'OpenAI API rate limit exceeded or insufficient quota' });
+        const rateLimitError = error.response?.data?.error || {};
+        console.error('Rate limit details:', {
+          type: rateLimitError.type,
+          code: rateLimitError.code,
+          param: rateLimitError.param,
+          details: rateLimitError.message
+        });
+        
+        // Check if it's a quota issue vs rate limit
+        const isQuotaError = rateLimitError.code === 'insufficient_quota' || 
+                            rateLimitError.type === 'insufficient_quota' ||
+                            error.message?.toLowerCase().includes('quota');
+                            
+        return res.status(503).json({ 
+          error: isQuotaError ? 
+            'Your API key has exceeded its quota. Please check your usage at https://platform.openai.com/account/usage' :
+            'Rate limit exceeded. Please try again in a few seconds'
+        });
       }
+      
+      // Log full error details for debugging
+      console.error('OpenAI API Error Details:', {
+        status: error.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        headers: error.response?.headers,
+        message: error.message
+      });
+      
       return res.status(503).json({ 
         error: 'Failed to connect to OpenAI API',
-        details: error.message
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
       });
     }
 
