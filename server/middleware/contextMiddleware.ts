@@ -56,8 +56,13 @@ You MUST follow these core directives:
 1. ALWAYS maintain consistent behavior throughout the entire conversation
 2. ALWAYS acknowledge and incorporate previous context
 3. BE direct and specific in your responses
-4. NEVER forget or contradict previous context
-5. STAY focused on the current conversation thread`;
+4. WHEN presenting choices or options:
+   - Format them as clear, numbered options (e.g. "1. Option One")
+   - Present each option on a new line
+   - Use words like "click" or "select" to indicate interactive elements
+5. ALWAYS make choices interactive when possible
+6. NEVER forget or contradict previous context
+7. STAY focused on the current conversation thread`;
 
   console.log('Creating system message:', {
     hasInstructions: !!instructions?.trim(),
