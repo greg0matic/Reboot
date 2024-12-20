@@ -90,62 +90,10 @@ export default function Home() {
     },
   });
 
-  // Session initialization
+  // Initialize component state
   useEffect(() => {
-    const MAX_RETRIES = 3;
-    const RETRY_DELAY = 1000;
-
-    const checkSession = async (retryCount = 0) => {
-      try {
-        const response = await fetch('/api/session/status');
-        if (!response.ok) {
-          throw new Error(`Session status check failed: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log('Session status:', data);
-        
-        if (!data.active || !data.hasContext) {
-          console.log('Initializing new session...');
-          const resetResponse = await fetch('/api/reset', { 
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-          });
-          
-          if (!resetResponse.ok) {
-            throw new Error('Failed to initialize session');
-          }
-
-          // Verify session initialization
-          const verifyResponse = await fetch('/api/session/status');
-          const verifyData = await verifyResponse.json();
-          
-          if (!verifyData.active) {
-            throw new Error('Session initialization failed');
-          }
-        }
-        
-        setInitialized(true);
-      } catch (error) {
-        console.error('Session check error:', error);
-        
-        if (retryCount < MAX_RETRIES) {
-          console.log(`Retrying session check (${retryCount + 1}/${MAX_RETRIES})...`);
-          setTimeout(() => checkSession(retryCount + 1), RETRY_DELAY);
-        } else {
-          console.error('Max retries reached for session check');
-          toast({
-            title: 'Session Error',
-            description: 'Failed to initialize session. Please refresh the page.',
-            variant: 'destructive'
-          });
-          setInitialized(true);
-        }
-      }
-    };
-
-    checkSession();
-  }, [toast]);
+    setInitialized(true);
+  }, []);
 
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || isLoading) return;
