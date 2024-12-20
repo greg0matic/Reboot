@@ -73,10 +73,17 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       {message.options.map((option, index) => (
                         <button
                           key={index}
-                          onClick={() => onSendMessage(option.value)}
-                          className="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 active:bg-gray-100 text-sm font-medium text-gray-700 rounded-full transition-all duration-200 border border-gray-200 hover:border-gray-300 active:border-gray-400 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500"
+                          onClick={() => {
+                            const button = document.activeElement as HTMLElement;
+                            button?.blur();
+                            onSendMessage(option.value);
+                          }}
+                          className="group relative inline-flex items-center px-4 py-2 bg-white hover:bg-blue-50 active:bg-blue-100 text-sm font-medium text-gray-700 hover:text-blue-700 rounded-full transition-all duration-200 border border-gray-200 hover:border-blue-300 active:border-blue-400 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500 transform hover:-translate-y-0.5 active:translate-y-0"
                         >
-                          {option.label}
+                          <span className="relative">
+                            {option.label}
+                          </span>
+                          <span className="absolute inset-0 rounded-full bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
                         </button>
                       ))}
                     </div>
