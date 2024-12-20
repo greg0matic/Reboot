@@ -165,18 +165,31 @@ export function registerRoutes(app: Express): Server {
           type: rateLimitError.type,
           code: rateLimitError.code,
           param: rateLimitError.param,
-          details: rateLimitError.message
+          details: rateLimitError.message,
+          rawError: error.response?.data
         });
         
         // Check if it's a quota issue vs rate limit
         const isQuotaError = rateLimitError.code === 'insufficient_quota' || 
                             rateLimitError.type === 'insufficient_quota' ||
-                            error.message?.toLowerCase().includes('quota');
+                            error.message?.toLowerCase().includes('quota') ||
+                            rateLimitError.message?.toLowerCase().includes('quota');
+                            
+        if (isQuotaError) {
+          console.error('Quota exceeded:', {
+            message: rateLimitError.message,
+            organization: error.response?.headers?.['openai-organization'],
+            limit: error.response?.headers?.['x-ratelimit-limit-requests'],
+            remaining: error.response?.headers?.['x-ratelimit-remaining-requests'],
+            reset: error.response?.headers?.['x-ratelimit-reset-requests']
+          });
+        }
                             
         return res.status(503).json({ 
           error: isQuotaError ? 
             'Your API key has exceeded its quota. Please check your usage at https://platform.openai.com/account/usage' :
-            'Rate limit exceeded. Please try again in a few seconds'
+            'Rate limit exceeded. Please try again in a few seconds',
+          details: process.env.NODE_ENV === 'development' ? rateLimitError.message : undefined
         });
       }
       
