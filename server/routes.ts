@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
-import { contextMiddleware } from "./middleware/contextMiddleware";
+import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
 import MemoryStore from "memorystore";
 
 const SessionStore = MemoryStore(session);
@@ -156,29 +156,34 @@ export function registerRoutes(app: Express): Server {
         activePrompts: chatContext.prompts.length
       });
 
-      // Update prompt if provided
-      if (prompt) {
-        await updatePrompt(chatContext, prompt);
-        console.log('Updated chat context:', {
-          totalPrompts: chatContext.prompts.length,
+      try {
+        // Update prompt if provided
+        if (prompt) {
+          updatePrompt(chatContext, prompt);
+          console.log('Updated chat context:', {
+            totalPrompts: chatContext.prompts.length,
+            hasSystemMessage: chatContext.messages[0]?.role === 'system',
+            systemMessageLength: chatContext.messages[0]?.content?.length
+          });
+        }
+
+        // Add user message
+        const userMessage = {
+          role: 'user' as const,
+          content: message.trim()
+        };
+        chatContext.messages.push(userMessage);
+
+        console.log('Processing chat request:', {
+          messageCount: chatContext.messages.length,
           hasSystemMessage: chatContext.messages[0]?.role === 'system',
-          systemMessageLength: chatContext.messages[0]?.content?.length
+          systemMessageLength: chatContext.messages[0]?.content?.length,
+          messageTypes: chatContext.messages.map(m => m.role).join(',')
         });
+      } catch (error) {
+        console.error('Error processing chat context:', error);
+        throw new Error('Failed to process chat context');
       }
-
-      // Add user message
-      const userMessage = {
-        role: 'user' as const,
-        content: message.trim()
-      };
-      chatContext.messages.push(userMessage);
-
-      console.log('Processing chat request:', {
-        messageCount: chatContext.messages.length,
-        hasSystemMessage: chatContext.messages[0]?.role === 'system',
-        systemMessageLength: chatContext.messages[0]?.content?.length,
-        messageTypes: chatContext.messages.map(m => m.role).join(',')
-      });
 
       // Setup request timeout
       const controller = new AbortController();
