@@ -112,16 +112,32 @@ export function registerRoutes(app: Express): Server {
         req.session.chatContext.hasInitialPrompt = true;
       }
 
+      // Function to truncate context if it gets too large
+      const truncateContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
+        const MAX_MESSAGES = 10;
+        if (messages.length > MAX_MESSAGES) {
+          // Keep system message and last few messages
+          const systemMessage = messages.find(m => m.role === 'system');
+          const recentMessages = messages.slice(-MAX_MESSAGES + 1);
+          return systemMessage ? [systemMessage, ...recentMessages] : recentMessages;
+        }
+        return messages;
+      };
+
       // Add new message to context
       req.session.chatContext.messages.push({
         role: "user" as const,
         content: message.trim()
       });
 
+      // Truncate context if needed
+      req.session.chatContext.messages = truncateContext(req.session.chatContext.messages);
+
       console.log('Chat context:', {
         messageCount: req.session.chatContext.messages.length,
         hasInitialPrompt: req.session.chatContext.hasInitialPrompt,
-        lastMessage: message.trim()
+        lastMessage: message.trim(),
+        totalContextSize: req.session.chatContext.messages.reduce((acc, msg) => acc + (msg.content?.length || 0), 0)
       });
 
       try {
@@ -165,6 +181,12 @@ export function registerRoutes(app: Express): Server {
           // For other errors, provide more specific feedback
           if (error.code === 'context_length_exceeded') {
             throw new Error('The instruction is too long. Please try a shorter version focusing on key points.');
+          }
+          
+          // Check if the error is due to a signal abort
+          if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+            console.error('Request aborted:', error);
+            throw new Error('The request was interrupted. Please try again with a shorter response or wait a moment.');
           }
           
           throw new Error('Failed to process your instruction. Please try again with a simpler version.');
