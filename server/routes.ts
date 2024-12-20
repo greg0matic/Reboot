@@ -56,20 +56,28 @@ const openai = new OpenAI({
 });
 
 const verifyGPT4Response = (response: string): boolean => {
+  // Only verify for explicit version queries to avoid false positives
   const lowerResponse = response.toLowerCase();
-  return !lowerResponse.includes('gpt-3') && 
-         !lowerResponse.includes('gpt3') &&
-         !lowerResponse.includes('3.5');
+  const isExplicitVersionMention = lowerResponse.includes('gpt-3') || 
+                                  lowerResponse.includes('gpt3') ||
+                                  lowerResponse.includes('3.5');
+  return !isExplicitVersionMention || lowerResponse.includes('gpt-4');
 };
 
 export function registerRoutes(app: Express): Server {
   app.use(session({
-    cookie: { maxAge: 86400000 },
+    cookie: { 
+      maxAge: 86400000,
+      secure: false // Allow non-HTTPS for development
+    },
     store: new SessionStore({
-      checkPeriod: 86400000
+      checkPeriod: 86400000,
+      ttl: 86400000,
+      stale: false
     }),
-    resave: false,
-    saveUninitialized: false,
+    resave: true, // Ensure session is saved back to store
+    saveUninitialized: true, // Save new sessions
+    rolling: true, // Reset expiration on each request
     secret: 'your-secret-key'
   }));
 
@@ -92,7 +100,8 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
-      if (prompt?.trim() && (!req.session.chatContext.currentPrompt || req.session.chatContext.currentPrompt !== prompt)) {
+      // Always process instructions to ensure they're properly applied
+      if (prompt?.trim()) {
         let instructions = prompt;
         try {
           const parsed = JSON.parse(prompt);
