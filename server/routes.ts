@@ -267,6 +267,14 @@ export function registerRoutes(app: Express): Server {
         lastTwoMessages: chatContext.messages.slice(-2)
       });
 
+      // Ensure we have a valid system message
+      if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
+        console.log('Restoring system message from prompts');
+        const combinedPrompt = chatContext.prompts.join('\n\nAdditional Instructions:\n');
+        const systemMessage = createSystemMessage(combinedPrompt);
+        chatContext.messages = [systemMessage, ...chatContext.messages];
+      }
+
       try {
         // Update prompt if provided
         if (prompt) {

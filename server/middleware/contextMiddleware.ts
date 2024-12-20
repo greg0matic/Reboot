@@ -83,15 +83,30 @@ CRITICAL: These instructions MUST be followed for ALL responses in this conversa
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
   
+  // Only add new unique prompts
   if (!context.prompts.includes(prompt)) {
     context.prompts.push(prompt);
+    
+    // Create system message with all accumulated prompts
+    const combinedPrompt = context.prompts.join('\n\nAdditional Instructions:\n');
+    const systemMessage = createSystemMessage(combinedPrompt);
+    
+    // Preserve existing conversation while updating system message
+    if (context.messages.length > 0) {
+      const existingMessages = context.messages.filter(m => m.role !== 'system');
+      context.messages = [systemMessage, ...existingMessages];
+    } else {
+      context.messages = [systemMessage];
+    }
+    
+    context.hasInitialPrompt = true;
+    
+    console.log('Updated context with new prompt:', {
+      promptCount: context.prompts.length,
+      messageCount: context.messages.length,
+      systemMessagePreview: systemMessage.content.slice(0, 100) + '...'
+    });
   }
-  
-  const combinedPrompt = context.prompts.join('\n\nAdditional Instructions:\n');
-  const systemMessage = createSystemMessage(combinedPrompt);
-  const existingMessages = context.messages.filter(m => m.role !== 'system');
-  context.messages = [systemMessage, ...existingMessages];
-  context.hasInitialPrompt = true;
 }
 
 export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
