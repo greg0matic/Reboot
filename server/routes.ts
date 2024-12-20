@@ -271,7 +271,7 @@ export function registerRoutes(app: Express): Server {
       if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
         console.log('Restoring system message from prompts');
         const combinedPrompt = chatContext.prompts.join('\n\nAdditional Instructions:\n');
-        const systemMessage = createSystemMessage(combinedPrompt);
+        const systemMessage = { role: 'system' as const, content: createSystemPrompt(combinedPrompt) };
         chatContext.messages = [systemMessage, ...chatContext.messages];
       }
 
