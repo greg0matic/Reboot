@@ -74,7 +74,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         <button
                           key={index}
                           onClick={() => onSendMessage(option.value)}
-                          className="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 active:bg-gray-100 text-sm font-medium text-gray-700 rounded-full transition-all duration-200 border border-gray-200 hover:border-gray-300 active:border-gray-400 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500"
+                          className="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 active:bg-gray-100 text-sm font-medium text-gray-700 rounded-full transition-all duration-200 border border-gray-200 hover:border-gray-300 active:border-gray-400 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500"
                         >
                           {option.label}
                         </button>
