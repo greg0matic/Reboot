@@ -111,44 +111,69 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
 export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
-    // Always ensure session exists
+    // Detailed session validation
     if (!req.session) {
-      console.error('No session found in request');
-      return res.status(500).json({ error: 'Session not initialized' });
+      console.error('Session middleware error - no session object');
+      return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize chat context with proper error handling
-    if (!req.session.chatContext || !Array.isArray(req.session.chatContext.messages)) {
-      console.log('Initializing new chat context');
-      req.session.chatContext = {
-        messages: [],
-        prompts: [],
-        hasInitialPrompt: false
-      };
+    // Initialize or validate chat context
+    const initializeContext = async () => {
+      if (!req.session.chatContext || !Array.isArray(req.session.chatContext.messages)) {
+        console.log('Creating new chat context', { sessionID: req.sessionID });
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
 
-      // Immediately save the session
-      req.session.save((err) => {
-        if (err) {
-          console.error('Failed to save initialized session:', err);
-          return next(err);
-        }
-        console.log('New chat context saved successfully');
-      });
-    }
+        // Force session save and wait for completion
+        await new Promise<void>((resolve, reject) => {
+          req.session.save((err) => {
+            if (err) {
+              console.error('Session save failed:', err);
+              reject(err);
+            } else {
+              console.log('Session saved successfully', { sessionID: req.sessionID });
+              resolve();
+            }
+          });
+        });
+      }
+    };
 
-    // Add session persistence handler
+    // Initialize context and handle errors
+    initializeContext().catch(error => {
+      console.error('Context initialization failed:', error);
+      return next(error);
+    });
+
+    // Enhanced session persistence handler
     const originalEnd = res.end;
     res.end = function(...args: any[]) {
-      if (req.session && req.session.chatContext) {
-        req.session.save((err) => {
-          if (err) {
-            console.error('Failed to save session at response end:', err);
-          }
-          originalEnd.apply(res, args);
-        });
-      } else {
-        originalEnd.apply(res, args);
+      if (!req.session) {
+        console.error('No session available at response end');
+        return originalEnd.apply(res, args);
       }
+
+      // Always try to save session state
+      req.session.save((err) => {
+        if (err) {
+          console.error('Failed to save session state:', {
+            error: err.message,
+            sessionID: req.sessionID,
+            hasContext: !!req.session.chatContext,
+            timestamp: new Date().toISOString()
+          });
+        } else {
+          console.log('Session state saved:', {
+            sessionID: req.sessionID,
+            hasContext: !!req.session.chatContext,
+            timestamp: new Date().toISOString()
+          });
+        }
+        originalEnd.apply(res, args);
+      });
     };
 
     // Log detailed session state
