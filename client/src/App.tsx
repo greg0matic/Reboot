@@ -6,45 +6,54 @@ import Home from "@/pages/Home";
 import { useToast } from "@/hooks/use-toast";
 
 // Layout wrapper to ensure consistent background and sizing
-function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen w-full bg-[#343541] flex items-center justify-center">
-      {children}
+// Base layout component for consistent styling
+const Layout = ({ children }: { children: React.ReactNode }) => (
+  <div className="fixed inset-0 bg-[#343541] flex items-center justify-center z-50">
+    {children}
+  </div>
+);
+
+// Loading spinner component
+const LoadingSpinner = () => (
+  <div className="relative w-16 h-16">
+    <div className="absolute w-16 h-16 border-4 border-white opacity-20 rounded-full"></div>
+    <div className="absolute w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-[spin_1s_linear_infinite]"></div>
+  </div>
+);
+
+const InitializationLoader = () => (
+  <Layout>
+    <div className="flex flex-col items-center gap-4">
+      <LoadingSpinner />
+      <div className="text-white text-sm">Initializing...</div>
     </div>
-  );
-}
+  </Layout>
+);
 
-function InitializationLoader() {
-  return (
-    <Layout>
-      <div className="w-16 h-16 border-4 border-t-transparent border-white rounded-full animate-spin" />
-    </Layout>
-  );
-}
-
-function InitializationError() {
-  return (
-    <Layout>
-      <Card className="w-full max-w-md mx-4">
-        <div className="p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <AlertCircle className="w-6 h-6 text-destructive" />
-            <h2 className="text-lg font-semibold">Initialization Failed</h2>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            The application failed to initialize. Please try refreshing the page.
-          </p>
+const InitializationError = () => (
+  <Layout>
+    <Card className="w-full max-w-md mx-4 border-none shadow-lg">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <AlertCircle className="w-6 h-6 text-destructive" />
+          <h2 className="text-lg font-semibold">Initialization Failed</h2>
         </div>
-      </Card>
-    </Layout>
-  );
-}
+        <p className="text-sm text-muted-foreground">
+          The application failed to initialize. Please try refreshing the page.
+        </p>
+      </div>
+    </Card>
+  </Layout>
+);
 
 function App() {
   const [appState, setAppState] = useState<'loading' | 'initialized' | 'error'>('loading');
   const { toast } = useToast();
 
   useEffect(() => {
+    // Prevent any initial flash of content
+    document.body.style.overflow = 'hidden';
+    
     let isMounted = true;
     let initializeTimeout: NodeJS.Timeout | null = null;
     let retryCount = 0;
@@ -55,28 +64,45 @@ function App() {
       if (!isMounted) return;
 
       try {
+        // First session check
         const response = await fetch('/api/session/status');
         if (!response.ok) throw new Error('Failed to check session status');
 
         const data = await response.json();
         if (!data.active || !data.hasContext) {
+          // Reset session if needed
           const resetResponse = await fetch('/api/reset', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
           });
 
           if (!resetResponse.ok) throw new Error('Failed to initialize session');
+
+          // Verify reset was successful
+          const verifyResponse = await fetch('/api/session/status');
+          const verifyData = await verifyResponse.json();
+          if (!verifyData.active || !verifyData.hasContext) {
+            throw new Error('Session initialization verification failed');
+          }
         }
 
-        if (isMounted) setAppState('initialized');
+        // Brief delay to ensure smooth transition
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        if (isMounted) {
+          setAppState('initialized');
+          document.body.style.overflow = '';
+        }
       } catch (error) {
         console.error('Initialization error:', error);
         
         if (retryCount < MAX_RETRIES && isMounted) {
           retryCount++;
+          console.log(`Retrying initialization (${retryCount}/${MAX_RETRIES})...`);
           initializeTimeout = setTimeout(initialize, RETRY_DELAY);
         } else if (isMounted) {
           setAppState('error');
+          document.body.style.overflow = '';
           toast({
             title: 'Error',
             description: 'Failed to initialize application',
@@ -86,24 +112,34 @@ function App() {
       }
     };
 
-    // Start initialization
+    // Start initialization immediately
     initialize();
 
-    // Cleanup function
+    // Cleanup
     return () => {
       isMounted = false;
-      if (initializeTimeout) clearTimeout(initializeTimeout);
+      document.body.style.overflow = '';
+      if (initializeTimeout) {
+        clearTimeout(initializeTimeout);
+      }
     };
-  }, [toast]); // Only depend on toast to prevent unnecessary re-runs
+  }, [toast]);
 
-  // Render the appropriate view based on app state
-  if (appState === 'loading') return <InitializationLoader />;
-  if (appState === 'error') return <InitializationError />;
-  
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-    </Switch>
+    <>
+      {/* Loading overlay */}
+      {appState === 'loading' && <InitializationLoader />}
+      
+      {/* Error state */}
+      {appState === 'error' && <InitializationError />}
+      
+      {/* Main app */}
+      {appState === 'initialized' && (
+        <Switch>
+          <Route path="/" component={Home} />
+        </Switch>
+      )}
+    </>
   );
 }
 
