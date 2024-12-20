@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import Home from "@/pages/Home";
 import { useToast } from "@/hooks/use-toast";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 function NotFound() {
   return (
@@ -23,81 +24,14 @@ function NotFound() {
   );
 }
 
-function LoadingSpinner() {
-  return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      width: '100vw',
-      height: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#343541',
-      zIndex: 9999,
-    }}>
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '3rem',
-      }}>
-        <svg 
-          width="120" 
-          height="120" 
-          viewBox="0 0 120 120" 
-          style={{
-            animation: 'spin 1s linear infinite',
-          }}
-        >
-          <circle
-            cx="60"
-            cy="60"
-            r="54"
-            stroke="rgba(255, 255, 255, 0.2)"
-            strokeWidth="8"
-            fill="none"
-          />
-          <circle
-            cx="60"
-            cy="60"
-            r="54"
-            stroke="white"
-            strokeWidth="8"
-            fill="none"
-            strokeDasharray="85 255"
-            strokeLinecap="round"
-          />
-        </svg>
-        <div style={{
-          color: 'white',
-          fontSize: '1.25rem',
-          fontWeight: 500,
-          letterSpacing: '0.1em',
-        }}>
-          Initializing...
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function App() {
   const [appState, setAppState] = useState<'loading' | 'initialized' | 'error'>('loading');
   const { toast } = useToast();
 
   useEffect(() => {
-    let isMounted = true;
-    let retryCount = 0;
-    const MAX_RETRIES = 3;
-    const RETRY_DELAY = 1000;
-    const MIN_LOADING_TIME = 2000;
-
-    const initialize = async () => {
-      if (!isMounted) return;
-
+    const initializeApp = async () => {
       try {
+        // Check session status
         const sessionResponse = await fetch('/api/session/status');
         if (!sessionResponse.ok) throw new Error('Session check failed');
 
@@ -107,33 +41,21 @@ function App() {
           if (!resetResponse.ok) throw new Error('Reset failed');
         }
 
-        await new Promise(resolve => setTimeout(resolve, MIN_LOADING_TIME));
-
-        if (isMounted) {
-          setAppState('initialized');
-        }
+        // Ensure loading spinner shows for at least 1 second
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setAppState('initialized');
       } catch (error) {
         console.error('Initialization error:', error);
-        
-        if (retryCount < MAX_RETRIES && isMounted) {
-          retryCount++;
-          setTimeout(initialize, RETRY_DELAY);
-        } else if (isMounted) {
-          setAppState('error');
-          toast({
-            title: 'Error',
-            description: 'Failed to initialize application',
-            variant: 'destructive',
-          });
-        }
+        setAppState('error');
+        toast({
+          title: 'Error',
+          description: 'Failed to initialize application',
+          variant: 'destructive',
+        });
       }
     };
 
-    initialize();
-
-    return () => {
-      isMounted = false;
-    };
+    initializeApp();
   }, [toast]);
 
   if (appState === 'loading') {
