@@ -13,21 +13,21 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground m-0 p-0 overflow-x-hidden;
   }
 }
 
-/* Loading animation */
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* Base body styles */
-body {
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden;
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
 /* Loading state styles */
