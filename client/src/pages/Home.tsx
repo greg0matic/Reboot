@@ -97,42 +97,75 @@ export default function Home() {
       const lowerResponse = data.response.toLowerCase();
       const lowerMessage = message.toLowerCase();
       
-      if (lowerResponse.includes('choose') || lowerResponse.includes('select') || lowerResponse.includes('options')) {
-        // Extract potential options from the response
-        const options: Array<{ label: string; value: string }> = [];
-        
-        // Look for numbered or bulleted lists
-        const listItems = data.response.match(/(?:\d+\.|•|\*)\s+([^\n]+)/g);
-        if (listItems) {
-          options.push(...listItems.map(item => {
-            const cleanItem = item.replace(/^\d+\.|•|\*\s+/, '').trim();
-            return { label: cleanItem, value: cleanItem };
-          }));
+      // Enhanced option detection and processing
+      const optionPatterns = [
+        // Lists with numbers, bullets, or dashes
+        {
+          pattern: /(?:\d+\.|•|-)\s+([^\n]+)/g,
+          process: (match: string) => match.replace(/^\d+\.|•|-\s+/, '').trim()
+        },
+        // Options in quotes
+        {
+          pattern: /"([^"]+)"/g,
+          process: (match: string) => match.replace(/"/g, '').trim()
+        },
+        // Options in brackets
+        {
+          pattern: /\[([^\]]+)\]/g,
+          process: (match: string) => match.replace(/[\[\]]/g, '').trim()
         }
-        
-        // Look for options in quotes
-        const quotedItems = data.response.match(/"([^"]+)"/g);
-        if (quotedItems) {
-          options.push(...quotedItems.map(item => {
-            const cleanItem = item.replace(/"/g, '').trim();
-            return { label: cleanItem, value: cleanItem };
-          }));
+      ];
+
+      // Special cases for common interaction patterns
+      const specialPatterns = {
+        confirmation: {
+          trigger: ['yes', 'no', 'confirm', 'agree', 'disagree'],
+          options: [
+            { label: 'Yes', value: 'Yes' },
+            { label: 'No', value: 'No' }
+          ]
+        },
+        size: {
+          trigger: ['size', 'dimension', 'how big', 'how small'],
+          options: [
+            { label: 'Small', value: 'Small' },
+            { label: 'Medium', value: 'Medium' },
+            { label: 'Large', value: 'Large' }
+          ]
+        },
+        preference: {
+          trigger: ['prefer', 'choice', 'select', 'choose', 'options', 'would you like'],
+          processResponse: true
         }
-        
-        if (options.length > 0) {
-          responseMessage.options = options;
+      };
+
+      // Check for special patterns first
+      const specialCase = Object.entries(specialPatterns).find(([_, pattern]) => 
+        pattern.trigger.some(t => lowerResponse.includes(t) || lowerMessage.includes(t))
+      );
+
+      if (specialCase) {
+        const [caseType, pattern] = specialCase;
+        if (pattern.options) {
+          responseMessage.options = pattern.options;
+        } else if (pattern.processResponse) {
+          const options: Array<{ label: string; value: string }> = [];
+          
+          // Process the response using all patterns
+          for (const { pattern: regex, process } of optionPatterns) {
+            const matches = Array.from(data.response.matchAll(regex));
+            matches.forEach(match => {
+              const cleanItem = process(match[0]);
+              if (cleanItem && !options.some(opt => opt.value === cleanItem)) {
+                options.push({ label: cleanItem, value: cleanItem });
+              }
+            });
+          }
+
+          if (options.length > 0) {
+            responseMessage.options = options;
+          }
         }
-      } else if (lowerResponse.includes('yes') || lowerResponse.includes('no') || lowerResponse.includes('confirm')) {
-        responseMessage.options = [
-          { label: 'Yes', value: 'Yes' },
-          { label: 'No', value: 'No' },
-        ];
-      } else if (lowerResponse.includes('size') || lowerMessage.includes('size')) {
-        responseMessage.options = [
-          { label: 'Small', value: 'Small' },
-          { label: 'Medium', value: 'Medium' },
-          { label: 'Large', value: 'Large' },
-        ];
       }
       
       setChatHistory(prev => [...prev, responseMessage]);
