@@ -93,13 +93,46 @@ export default function Home() {
         role: 'assistant', 
         content: data.response 
       };
+
+      // Add response options based on different contexts
+      const lowerResponse = data.response.toLowerCase();
+      const lowerMessage = message.toLowerCase();
       
-      // Add response options based on the context
-      if (data.response.toLowerCase().includes('size') || message.toLowerCase().includes('size')) {
+      if (lowerResponse.includes('choose') || lowerResponse.includes('select') || lowerResponse.includes('options')) {
+        // Extract potential options from the response
+        const options: Array<{ label: string; value: string }> = [];
+        
+        // Look for numbered or bulleted lists
+        const listItems = data.response.match(/(?:\d+\.|•|\*)\s+([^\n]+)/g);
+        if (listItems) {
+          options.push(...listItems.map(item => {
+            const cleanItem = item.replace(/^\d+\.|•|\*\s+/, '').trim();
+            return { label: cleanItem, value: cleanItem };
+          }));
+        }
+        
+        // Look for options in quotes
+        const quotedItems = data.response.match(/"([^"]+)"/g);
+        if (quotedItems) {
+          options.push(...quotedItems.map(item => {
+            const cleanItem = item.replace(/"/g, '').trim();
+            return { label: cleanItem, value: cleanItem };
+          }));
+        }
+        
+        if (options.length > 0) {
+          responseMessage.options = options;
+        }
+      } else if (lowerResponse.includes('yes') || lowerResponse.includes('no') || lowerResponse.includes('confirm')) {
         responseMessage.options = [
-          { label: '1/4 pound', value: '1/4 pound' },
-          { label: '1/3 pound', value: '1/3 pound' },
-          { label: '1/2 pound', value: '1/2 pound' },
+          { label: 'Yes', value: 'Yes' },
+          { label: 'No', value: 'No' },
+        ];
+      } else if (lowerResponse.includes('size') || lowerMessage.includes('size')) {
+        responseMessage.options = [
+          { label: 'Small', value: 'Small' },
+          { label: 'Medium', value: 'Medium' },
+          { label: 'Large', value: 'Large' },
         ];
       }
       
