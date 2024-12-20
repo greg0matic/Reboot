@@ -27,23 +27,38 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      // Match single-quoted JSON-like objects
-      const matches = line.match(/\{.*?'text':\s*'([^']+)',\s*'value':\s*'([^']+)'.*?\}/g);
-      if (matches) {
-        for (const match of matches) {
-          // Extract text and value using regex
-          const textMatch = match.match(/'text':\s*'([^']+)'/);
-          const valueMatch = match.match(/'value':\s*'([^']+)'/);
-          const styleMatch = match.match(/'style':\s*'([^']+)'/);
-          
-          if (textMatch && valueMatch) {
-            bubbles.push({
-              label: textMatch[1].trim(),
-              value: valueMatch[1].trim(),
-              style: styleMatch ? styleMatch[1] : 'default'
-            });
+      // Try to match bubble: "text" format first
+      const bubbleMatch = line.match(/bubble:\s*"([^"]+)"/);
+      if (bubbleMatch) {
+        bubbles.push({
+          label: bubbleMatch[1].trim(),
+          value: bubbleMatch[1].trim(),
+          style: 'default'
+        });
+        continue;
+      }
+
+      // Then try to find JSON objects
+      try {
+        if (line.includes('{"bubbles":')) {
+          const jsonMatch = line.match(/\{"bubbles":[^\]]+\]/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed.bubbles)) {
+              parsed.bubbles.forEach((bubble: any) => {
+                if (bubble.label && bubble.value) {
+                  bubbles.push({
+                    label: bubble.label.trim(),
+                    value: bubble.value.trim(),
+                    style: bubble.style || 'default'
+                  });
+                }
+              });
+            }
           }
         }
+      } catch (err) {
+        // Skip invalid JSON
       }
     }
 
@@ -123,10 +138,10 @@ export default function Home() {
       // Extract bubble options and clean content
       const bubbleOptions = extractBubbleOptions(data.response);
       
-      // Clean the content by removing lines containing option objects
+      // Clean the content by removing bubble lines and JSON objects
       const cleanContent = data.response
         .split('\n')
-        .filter(line => !line.includes("{") || !line.includes("'text':"))
+        .filter(line => !line.includes('bubble:') && !line.includes('{"bubbles":'))
         .join('\n')
         .trim();
 
