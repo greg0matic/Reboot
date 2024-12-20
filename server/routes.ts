@@ -161,8 +161,6 @@ export function registerRoutes(app: Express): Server {
           responseLength: responseContent.length
         });
 
-        clearTimeout(timeoutId);
-
         // Verify model identification for version queries
         const isVersionQuery = message.toLowerCase().includes('version') || 
                              message.toLowerCase().includes('what are you') ||
