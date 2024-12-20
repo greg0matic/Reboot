@@ -113,6 +113,21 @@ export default function Home() {
         {
           pattern: /\[([^\]]+)\]/g,
           process: (match: string) => match.replace(/[\[\]]/g, '').trim()
+        },
+        // Choices separated by slashes
+        {
+          pattern: /\b([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s*\/\s*([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\b/g,
+          process: (match: string) => match.split('/').map(s => s.trim())
+        },
+        // Options separated by "or"
+        {
+          pattern: /\b([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s+or\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\b/g,
+          process: (match: string) => match.split(/\s+or\s+/).map(s => s.trim())
+        },
+        // Comma-separated lists (excluding the last "or")
+        {
+          pattern: /\b([a-zA-Z]+(?:\s+[a-zA-Z]+)*(?:\s*,\s*[a-zA-Z]+(?:\s+[a-zA-Z]+)*)+)(?=\s+or\s+|$)/g,
+          process: (match: string) => match.split(/\s*,\s*/).map(s => s.trim())
         }
       ];
 
@@ -134,7 +149,7 @@ export default function Home() {
           ]
         },
         preference: {
-          trigger: ['prefer', 'choice', 'select', 'choose', 'options', 'would you like'],
+          trigger: ['prefer', 'choice', 'select', 'choose', 'options', 'would you like', 'which', 'or', '/'],
           processResponse: true
         }
       };
@@ -155,10 +170,14 @@ export default function Home() {
           for (const { pattern: regex, process } of optionPatterns) {
             const matches = Array.from(data.response.matchAll(regex));
             matches.forEach(match => {
-              const cleanItem = process(match[0]);
-              if (cleanItem && !options.some(opt => opt.value === cleanItem)) {
-                options.push({ label: cleanItem, value: cleanItem });
-              }
+              const processed = process(match[0]);
+              // Handle both single items and arrays of items
+              const items = Array.isArray(processed) ? processed : [processed];
+              items.forEach(item => {
+                if (item && !options.some(opt => opt.value === item)) {
+                  options.push({ label: item, value: item });
+                }
+              });
             });
           }
 
