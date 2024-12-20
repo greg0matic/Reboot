@@ -23,6 +23,15 @@ interface ChatInterfaceProps {
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,38 +46,22 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
   return (
     <div className="flex flex-col h-full bg-white">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full bg-white space-y-2">
           {messages.map((message, i) => (
             <div key={i}>
-              <div
-                className={`${
-                  message.role === 'assistant' ? 'bg-gray-50' : ''
-                }`}
-              >
+              <div className={`${message.role === 'assistant' ? 'bg-gray-50' : ''}`}>
                 <div className="max-w-3xl mx-auto px-4 py-2">
-                  <div className={`flex gap-4 ${message.role === 'assistant' ? 'text-gray-800' : 'text-gray-900'}`}>
-                    <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-gray-100 ${
+                  <div className={`flex gap-4 text-gray-300`}>
+                    <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 ${
                       message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
                     }`}>
                       {message.role === 'assistant' ? 'AL' : 'You'}
                     </div>
-                    <div className="flex-1 whitespace-pre-wrap break-words">
-                      <div className="prose prose-p:leading-relaxed prose-pre:bg-gray-100 max-w-none">
-                        {message.content}
-                      </div>
+                    <div className="flex-1 whitespace-pre-wrap">
+                      {message.content}
                     </div>
                   </div>
                 </div>
@@ -96,7 +89,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="border-t border-[#2A2B32] px-4 py-3">
+      <div className="p-4 border-t border-[#2A2B32]">
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
@@ -112,7 +105,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 }
               }}
             />
-            <button 
+            <button
               type="submit"
               disabled={isLoading}
               className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-[#2A2B32] transition-colors text-gray-400 hover:text-gray-300 disabled:opacity-50"
