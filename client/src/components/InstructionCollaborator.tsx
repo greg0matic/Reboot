@@ -39,11 +39,15 @@ export function InstructionCollaborator({
     setInput('');
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
           message: input,
           prompt: `You are an AI assistant specifically focused on helping users refine and improve their AI chat instructions. When users provide instructions about using chat bubbles or interactive elements, analyze their instructions and provide specific, actionable feedback. Respond with clear suggestions for improvement, examples, and ask clarifying questions when needed.
@@ -53,16 +57,22 @@ ${currentInstructions}`,
         }),
       });
 
+      clearTimeout(timeoutId);
+
       if (!response.ok) {
-        throw new Error('Failed to get AI response');
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to get AI response');
       }
 
       const data = await response.json();
       setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
-    } catch (error) {
+    } catch (error: any) {
+      console.error('AI Response Error:', error);
       toast({
         title: 'Error',
-        description: 'Failed to get AI response. Please try again.',
+        description: error.name === 'AbortError' 
+          ? 'Request took too long. Please try again with a shorter message.'
+          : (error.message || 'Failed to get AI response. Please try again.'),
         variant: 'destructive',
       });
     }
