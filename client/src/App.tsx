@@ -6,16 +6,19 @@ import Home from "@/pages/Home";
 import { useToast } from "@/hooks/use-toast";
 
 // Layout wrapper to ensure consistent background and sizing
-// Base layout component for consistent styling
 const Layout = ({ children }: { children: React.ReactNode }) => (
   <div style={{ 
     position: 'fixed',
-    inset: 0,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100vw',
+    height: '100vh',
     backgroundColor: '#343541',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    opacity: 1,
     zIndex: 9999
   }}>
     {children}
@@ -23,28 +26,44 @@ const Layout = ({ children }: { children: React.ReactNode }) => (
 );
 
 const LoadingSpinner = () => (
-  <div style={{ 
-    width: '120px',
-    height: '120px',
+  <div style={{
     position: 'relative',
-    transform: 'scale(1)'
+    width: '160px',  // Increased size
+    height: '160px', // Increased size
+    transform: 'scale(1.5)', // Force larger scale
+    transformOrigin: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
   }}>
-    <div style={{
-      position: 'absolute',
-      width: '120px',
-      height: '120px',
-      borderRadius: '50%',
-      border: '8px solid rgba(255, 255, 255, 0.2)'
-    }} />
-    <div style={{
-      position: 'absolute',
-      width: '120px',
-      height: '120px',
-      borderRadius: '50%',
-      border: '8px solid transparent',
-      borderTopColor: 'white',
-      animation: 'spinner 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite'
-    }} />
+    <svg 
+      width="160" 
+      height="160" 
+      viewBox="0 0 160 160" 
+      style={{
+        animation: 'spin 1s linear infinite',
+        transformOrigin: 'center'
+      }}
+    >
+      <circle
+        cx="80"
+        cy="80"
+        r="70"
+        stroke="rgba(255, 255, 255, 0.2)"
+        strokeWidth="12"
+        fill="none"
+      />
+      <circle
+        cx="80"
+        cy="80"
+        r="70"
+        stroke="white"
+        strokeWidth="12"
+        fill="none"
+        strokeDasharray="110 330"
+        strokeLinecap="round"
+      />
+    </svg>
   </div>
 );
 
@@ -54,14 +73,17 @@ const InitializationLoader = () => (
       display: 'flex', 
       flexDirection: 'column', 
       alignItems: 'center', 
-      gap: '2rem' 
+      gap: '3rem',
+      transform: 'scale(1)' // Force scale
     }}>
       <LoadingSpinner />
       <div style={{ 
         color: 'white', 
-        fontSize: '1.125rem', 
-        fontWeight: 500, 
-        letterSpacing: '0.05em' 
+        fontSize: '1.25rem',
+        fontWeight: 500,
+        letterSpacing: '0.1em',
+        textAlign: 'center',
+        marginTop: '1rem'
       }}>
         Initializing...
       </div>
