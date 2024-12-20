@@ -127,7 +127,15 @@ export function registerRoutes(app: Express): Server {
       try {
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
-        const completion = await openai.chat.completions.create({
+        const controller = new AbortController();
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => {
+            controller.abort();
+            reject(new Error('Request timeout'));
+          }, 30000); // 30 second timeout
+        });
+
+        const completionPromise = openai.chat.completions.create({
           model: MODEL_VERSION,
           messages: req.session.chatContext.messages,
           temperature: 0.5,  // Lower temperature for more focused responses
@@ -135,8 +143,10 @@ export function registerRoutes(app: Express): Server {
           presence_penalty: 0.7,  // Slightly reduce presence penalty for more natural responses
           frequency_penalty: 0.5,  // Reduce frequency penalty
           top_p: 0.9,  // Keep top_p for focused token selection
+          signal: controller.signal,
         });
 
+        const completion = await Promise.race([completionPromise, timeoutPromise]);
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
