@@ -113,24 +113,32 @@ function timeoutPromise(): Promise<never> {
 }
 
 export function registerRoutes(app: Express): Server {
+  const memoryStore = new SessionStore({
+    checkPeriod: 24 * 60 * 60 * 1000, // Prune expired entries every 24h
+    ttl: 24 * 60 * 60 * 1000, // Session TTL (24h)
+    stale: false,
+    touchAfter: 2 * 60 * 1000, // Only touch session every 2 minutes
+  });
+
+  memoryStore.on('error', function(error) {
+    console.error('Session store error:', error);
+  });
+
   const sessionMiddleware = session({
+    store: memoryStore,
     secret: process.env.SESSION_SECRET || 'your-secret-key',
     name: 'sessionId',
     cookie: { 
       maxAge: 24 * 60 * 60 * 1000,
       secure: false, // Allow non-HTTPS for development
       httpOnly: true,
-      sameSite: 'lax'
+      sameSite: 'lax',
+      path: '/'
     },
-    store: new SessionStore({
-      checkPeriod: 24 * 60 * 60 * 1000,
-      ttl: 24 * 60 * 60 * 1000,
-      stale: false,
-      touch: true // Update expiration on each request
-    }),
-    resave: true, // Force session save on each request
-    saveUninitialized: true, // Save new sessions
-    rolling: true
+    resave: false, // Don't save session if unmodified
+    saveUninitialized: false, // Don't create session until something stored
+    rolling: true, // Refresh cookie expiry on each response
+    unset: 'destroy'
   });
 
   app.use(sessionMiddleware);
