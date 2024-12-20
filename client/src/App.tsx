@@ -25,35 +25,57 @@ function NotFound() {
 
 function LoadingSpinner() {
   return (
-    <div className="fixed inset-0 w-screen h-screen bg-[#343541] flex items-center justify-center z-[9999]">
-      <div className="flex flex-col items-center gap-12 scale-100">
-        <div className="relative w-[160px] h-[160px]">
-          <svg
-            className="w-[160px] h-[160px] animate-spin"
-            viewBox="0 0 160 160"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <circle
-              cx="80"
-              cy="80"
-              r="70"
-              stroke="rgba(255, 255, 255, 0.2)"
-              strokeWidth="12"
-              fill="none"
-            />
-            <circle
-              cx="80"
-              cy="80"
-              r="70"
-              stroke="white"
-              strokeWidth="12"
-              fill="none"
-              strokeDasharray="110 330"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-        <div className="text-white text-xl font-medium tracking-wider text-center">
+    <div style={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100vw',
+      height: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#343541',
+      zIndex: 9999,
+    }}>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '3rem',
+      }}>
+        <svg 
+          width="120" 
+          height="120" 
+          viewBox="0 0 120 120" 
+          style={{
+            animation: 'spin 1s linear infinite',
+          }}
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="54"
+            stroke="rgba(255, 255, 255, 0.2)"
+            strokeWidth="8"
+            fill="none"
+          />
+          <circle
+            cx="60"
+            cy="60"
+            r="54"
+            stroke="white"
+            strokeWidth="8"
+            fill="none"
+            strokeDasharray="85 255"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div style={{
+          color: 'white',
+          fontSize: '1.25rem',
+          fontWeight: 500,
+          letterSpacing: '0.1em',
+        }}>
           Initializing...
         </div>
       </div>

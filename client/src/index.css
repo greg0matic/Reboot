@@ -13,7 +13,9 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground m-0 p-0 overflow-x-hidden;
+    @apply font-sans antialiased bg-background text-foreground;
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -28,56 +30,4 @@
 
 .animate-spin {
   animation: spin 1s linear infinite;
-}
-
-/* Loading state styles */
-.loading-overlay {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  background-color: #343541 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 9999 !important;
-}
-
-.loading-container {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: 3rem !important;
-}
-
-.loading-spinner {
-  position: relative !important;
-  width: 160px !important;
-  height: 160px !important;
-  transform: scale(1.5) !important;
-  transform-origin: center !important;
-}
-
-.loading-spinner svg {
-  width: 160px !important;
-  height: 160px !important;
-  animation: spin 1s linear infinite !important;
-  transform-origin: center !important;
-}
-
-.loading-text {
-  color: white !important;
-  font-size: 1.25rem !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.1em !important;
-  text-align: center !important;
-  margin-top: 1rem !important;
-}
-
-/* Hide other content during loading */
-body.initializing > div:not(.loading-overlay) {
-  display: none !important;
 }
