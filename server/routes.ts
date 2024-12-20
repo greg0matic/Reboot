@@ -67,18 +67,21 @@ const verifyGPT4Response = (response: string): boolean => {
 export function registerRoutes(app: Express): Server {
   app.use(session({
     cookie: { 
-      maxAge: 86400000,
-      secure: false // Allow non-HTTPS for development
+      maxAge: 86400000, // 24 hours
+      secure: false, // Allow non-HTTPS for development
+      httpOnly: true
     },
     store: new SessionStore({
       checkPeriod: 86400000,
       ttl: 86400000,
-      stale: false
+      stale: false,
+      noPromise: false
     }),
-    resave: true, // Ensure session is saved back to store
-    saveUninitialized: true, // Save new sessions
+    resave: false, // Only save session when data changes
+    saveUninitialized: false, // Don't save empty sessions
     rolling: true, // Reset expiration on each request
-    secret: 'your-secret-key'
+    secret: 'your-secret-key',
+    name: 'sessionId'
   }));
 
   app.post('/api/chat', async (req, res) => {
@@ -136,11 +139,19 @@ export function registerRoutes(app: Express): Server {
           .join('\n');
 
         const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${cleanInstructions}`;
-        req.session.chatContext = {
-          messages: [{ role: "system", content: combinedSystemPrompt }],
-          hasInitialPrompt: true,
-          currentPrompt: prompt
-        };
+        
+        // Only reset the messages if the prompt has changed
+        if (!req.session.chatContext?.currentPrompt || req.session.chatContext.currentPrompt !== prompt) {
+          const existingMessages = req.session.chatContext?.messages?.filter(msg => msg.role !== 'system') || [];
+          req.session.chatContext = {
+            messages: [
+              { role: "system", content: combinedSystemPrompt },
+              ...existingMessages
+            ],
+            hasInitialPrompt: true,
+            currentPrompt: prompt
+          };
+        }
       } else if (!req.session.chatContext.hasInitialPrompt) {
         req.session.chatContext.messages = [
           { role: "system", content: SYSTEM_PROMPT }
