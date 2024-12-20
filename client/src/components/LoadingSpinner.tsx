@@ -33,13 +33,12 @@ const textStyle: CSSProperties = {
 
 export function LoadingSpinner() {
   return (
-    <div style={overlayStyle}>
-      <div style={containerStyle}>
+    <div className="loading-overlay">
+      <div className="loading-container">
         <svg 
-          width="120" 
-          height="120" 
+          className="loading-spinner"
           viewBox="0 0 120 120" 
-          style={spinnerStyle}
+          xmlns="http://www.w3.org/2000/svg"
         >
           <circle
             cx="60"
@@ -60,7 +59,7 @@ export function LoadingSpinner() {
             strokeLinecap="round"
           />
         </svg>
-        <div style={textStyle}>
+        <div className="loading-text">
           Initializing...
         </div>
       </div>
