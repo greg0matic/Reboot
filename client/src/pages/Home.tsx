@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 import { ChatInterface } from '@/components/ChatInterface';
 import { Save } from 'lucide-react';
@@ -21,59 +21,65 @@ interface ChatMessage {
   options?: Array<{ label: string; value: string; }>;
 }
 
-interface OptionPattern {
-  regex: RegExp;
-  process: (match: RegExpMatchArray) => string;
+function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
+  try {
+    // Try to find a JSON object containing bubbles array at the end of the message
+    const lastBraceIndex = content.lastIndexOf('{');
+    if (lastBraceIndex === -1) return [];
+
+    const potentialJson = content.slice(lastBraceIndex);
+    const parsed = JSON.parse(potentialJson);
+    
+    if (!Array.isArray(parsed.bubbles)) return [];
+    
+    // Convert each bubble string into a label/value pair
+    return parsed.bubbles
+      .filter((bubble: unknown): bubble is string => typeof bubble === 'string' && bubble.trim().length > 0)
+      .map((bubble: string) => ({
+        label: bubble.trim(),
+        value: bubble.trim()
+      }));
+  } catch (error) {
+    console.warn('Failed to parse bubble options:', error);
+    return [];
+  }
 }
 
-const optionPatterns: OptionPattern[] = [
-  {
-    regex: /bubble:\s*"([^"]+)"/gi,
-    process: (match: RegExpMatchArray): string => match[1]?.trim() ?? ''
-  },
-  {
-    regex: /(?:^|\n)(?:\d+\.)\s*([^\n]+)/gm,
-    process: (match: RegExpMatchArray): string => 
-      match[1]?.trim() ?? match[0].replace(/^\d+\.\s*/, '').trim()
-  },
-  {
-    regex: /(?:click|select|choose|pick)(?: on| from)?\s+["']([^"']+)["']/gi,
-    process: (match: RegExpMatchArray): string => match[1]?.trim() ?? ''
-  },
-  {
-    regex: /\[([^\]]+)\]/g,
-    process: (match: RegExpMatchArray): string => match[1]?.trim() ?? ''
-  }
-];
-
 export default function Home() {
-  // Define all state hooks at the top level
+  // State hooks
   const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
-  const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
+  const [prompt, setPrompt] = useState('You are a helpful AI assistant.');
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  // Other hooks
   const { toast } = useToast();
 
-  // Check session status on mount
+  // Session initialization effect
   useEffect(() => {
+    let mounted = true;
+
     const checkSession = async () => {
       try {
         const response = await fetch('/api/session/status');
         const data = await response.json();
         
-        if (!data.active) {
-          console.error('Session not active, reinitializing...');
+        if (!data.active && mounted) {
+          console.log('Session not active, reinitializing...');
           await fetch('/api/reset', { method: 'POST' });
         }
-        
-        setInitialized(true);
       } catch (error) {
         console.error('Failed to check session:', error);
-        setInitialized(true); // Still set initialized to prevent infinite loading
+      } finally {
+        if (mounted) {
+          setInitialized(true);
+        }
       }
     };
 
     checkSession();
+    return () => { mounted = false; };
   }, []);
 
   // Show loading state until session is checked
@@ -119,80 +125,56 @@ export default function Home() {
   });
 
   const handleSendMessage = async (message: string) => {
-    // Prevent sending empty messages
-    if (!message.trim()) return;
+    if (!message.trim() || isLoading) return;
     
-    // Update UI immediately
-    setChatHistory(prev => [...prev, { role: 'user' as const, content: message }]);
+    setIsLoading(true);
+    setChatHistory(prev => [...prev, { role: 'user', content: message }]);
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000);
-
       const response = await fetch('/api/chat', {
-        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt, message }),
       });
 
-      clearTimeout(timeoutId);
-
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('API error:', response.status, errorText);
-        setChatHistory(prev => [...prev, { 
-          role: 'assistant', 
-          content: `Error: Failed to get response from AI assistant. Status: ${response.status}` 
-        }]);
-        return;
+        throw new Error(`API error: ${response.status}`);
       }
 
       const data = await response.json();
-      const responseMessage: ChatMessage = { 
-        role: 'assistant',
-        content: data.response 
-      };
-
       
+      // Extract bubble options
+      const options = extractBubbleOptions(data.response);
+      
+      // Remove the JSON bubble object from the content
+      const cleanContent = options.length > 0
+        ? data.response.slice(0, data.response.lastIndexOf('{')).trim()
+        : data.response;
 
-      const options: Array<{ label: string; value: string }> = [];
-
-      // Extract options using all patterns
-      for (const { regex, process } of optionPatterns) {
-        const matches = [...data.response.matchAll(regex)];
-        for (const match of matches) {
-          const processed = process(match);
-          if (processed && !options.some(opt => opt.value === processed)) {
-            options.push({ label: processed, value: processed });
-          }
-        }
-      }
-
-      // Add options to response if any were found
-      const responseWithOptions: ChatMessage = { 
-        ...responseMessage,
+      const responseMessage: ChatMessage = {
+        role: 'assistant',
+        content: cleanContent,
         options: options.length > 0 ? options : undefined
       };
 
-      console.log(
-        options.length > 0 
-          ? 'Found clickable options:' 
-          : 'No clickable options detected in response',
-        options
-      );
+      if (options.length > 0) {
+        console.log('Found clickable options:', options);
+      }
 
-      setChatHistory(prev => [...prev, responseWithOptions]);
+      setChatHistory(prev => [...prev, responseMessage]);
     } catch (error: any) {
-      console.error('Failed to get response:', error);
-      const errorMessage = error.name === 'AbortError' 
-        ? 'The request took too long. Please try a shorter message.'
-        : 'Error: Failed to connect to the AI assistant. Please try again.';
+      console.error('Chat error:', error);
+      
+      const errorMessage = error.name === 'AbortError'
+        ? 'Request timeout. Please try a shorter message.'
+        : 'Failed to connect to AI assistant. Please try again.';
 
       setChatHistory(prev => [...prev, { 
         role: 'assistant', 
-        content: errorMessage
+        content: errorMessage 
       }]);
+    } finally {
+      setIsLoading(false);
     }
   };
 
