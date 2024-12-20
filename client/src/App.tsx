@@ -1,21 +1,42 @@
 import { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
+import { Card } from "@/components/ui/card";
+import { AlertCircle } from "lucide-react";
 import Home from "@/pages/Home";
 import { useToast } from "@/hooks/use-toast";
 
+// Layout wrapper to ensure consistent background and sizing
+function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen w-full bg-[#343541] flex items-center justify-center">
+      {children}
+    </div>
+  );
+}
+
 function InitializationLoader() {
   return (
-    <div className="h-screen w-full bg-[#343541] flex items-center justify-center">
-      <div className="animate-pulse text-white">Loading...</div>
-    </div>
+    <Layout>
+      <div className="w-16 h-16 border-4 border-t-transparent border-white rounded-full animate-spin" />
+    </Layout>
   );
 }
 
 function InitializationError() {
   return (
-    <div className="h-screen w-full bg-[#343541] flex items-center justify-center">
-      <div className="text-white">Failed to initialize. Please refresh the page.</div>
-    </div>
+    <Layout>
+      <Card className="w-full max-w-md mx-4">
+        <div className="p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <AlertCircle className="w-6 h-6 text-destructive" />
+            <h2 className="text-lg font-semibold">Initialization Failed</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            The application failed to initialize. Please try refreshing the page.
+          </p>
+        </div>
+      </Card>
+    </Layout>
   );
 }
 
@@ -24,87 +45,66 @@ function App() {
   const { toast } = useToast();
 
   useEffect(() => {
-    let mounted = true;
-    let initializeTimeout: NodeJS.Timeout;
+    let isMounted = true;
+    let initializeTimeout: NodeJS.Timeout | null = null;
     let retryCount = 0;
     const MAX_RETRIES = 3;
+    const RETRY_DELAY = 1000;
 
-    const initializeApp = async () => {
+    const initialize = async () => {
+      if (!isMounted) return;
+
       try {
-        console.log('Starting app initialization...');
         const response = await fetch('/api/session/status');
-        
-        if (!response.ok) {
-          throw new Error(`Session status check failed: ${response.status}`);
-        }
+        if (!response.ok) throw new Error('Failed to check session status');
 
         const data = await response.json();
-        console.log('Session status:', data);
-
         if (!data.active || !data.hasContext) {
-          console.log('Initializing new session...');
           const resetResponse = await fetch('/api/reset', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
           });
 
-          if (!resetResponse.ok) {
-            throw new Error('Failed to initialize session');
-          }
-
-          // Verify initialization
-          const verifyResponse = await fetch('/api/session/status');
-          const verifyData = await verifyResponse.json();
-          
-          if (!verifyData.active || !verifyData.hasContext) {
-            throw new Error('Session initialization verification failed');
-          }
+          if (!resetResponse.ok) throw new Error('Failed to initialize session');
         }
 
-        if (mounted) {
-          console.log('App initialization successful');
-          setAppState('initialized');
-        }
+        if (isMounted) setAppState('initialized');
       } catch (error) {
-        console.error('App initialization error:', error);
+        console.error('Initialization error:', error);
         
-        if (retryCount < MAX_RETRIES) {
+        if (retryCount < MAX_RETRIES && isMounted) {
           retryCount++;
-          console.log(`Retrying initialization (${retryCount}/${MAX_RETRIES})...`);
-          initializeTimeout = setTimeout(initializeApp, 1000);
-        } else if (mounted) {
+          initializeTimeout = setTimeout(initialize, RETRY_DELAY);
+        } else if (isMounted) {
           setAppState('error');
           toast({
-            title: 'Initialization Error',
-            description: 'Failed to initialize application. Please refresh the page.',
-            variant: 'destructive'
+            title: 'Error',
+            description: 'Failed to initialize application',
+            variant: 'destructive',
           });
         }
       }
     };
 
-    initializeApp();
+    // Start initialization
+    initialize();
 
+    // Cleanup function
     return () => {
-      mounted = false;
-      if (initializeTimeout) {
-        clearTimeout(initializeTimeout);
-      }
+      isMounted = false;
+      if (initializeTimeout) clearTimeout(initializeTimeout);
     };
-  }, [toast]);
+  }, [toast]); // Only depend on toast to prevent unnecessary re-runs
 
-  switch (appState) {
-    case 'loading':
-      return <InitializationLoader />;
-    case 'error':
-      return <InitializationError />;
-    case 'initialized':
-      return (
-        <Switch>
-          <Route path="/" component={Home} />
-        </Switch>
-      );
-  }
+  // Render the appropriate view based on app state
+  if (appState === 'loading') return <InitializationLoader />;
+  if (appState === 'error') return <InitializationError />;
+  
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+    </Switch>
+  );
 }
 
 export default App;
