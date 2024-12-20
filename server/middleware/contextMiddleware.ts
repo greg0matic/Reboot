@@ -95,35 +95,58 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
 export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
-    // Initialize or reset context if needed
-    if (!req.session.chatContext || req.session.chatContext.messages === undefined) {
+    // Always ensure session exists
+    if (!req.session) {
+      console.error('No session found in request');
+      return res.status(500).json({ error: 'Session not initialized' });
+    }
+
+    // Initialize chat context with proper error handling
+    if (!req.session.chatContext || !Array.isArray(req.session.chatContext.messages)) {
       console.log('Initializing new chat context');
       req.session.chatContext = {
         messages: [],
         prompts: [],
         hasInitialPrompt: false
       };
-      
-      // Save the initialized session
-      if (typeof req.session.save === 'function') {
-        req.session.save((err) => {
-          if (err) {
-            console.error('Error saving initialized session:', err);
-          }
-        });
-      }
+
+      // Immediately save the session
+      req.session.save((err) => {
+        if (err) {
+          console.error('Failed to save initialized session:', err);
+          return next(err);
+        }
+        console.log('New chat context saved successfully');
+      });
     }
 
-    // Log current session state
+    // Add session persistence handler
+    const originalEnd = res.end;
+    res.end = function(...args: any[]) {
+      if (req.session && req.session.chatContext) {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Failed to save session at response end:', err);
+          }
+          originalEnd.apply(res, args);
+        });
+      } else {
+        originalEnd.apply(res, args);
+      }
+    };
+
+    // Log detailed session state
     console.log('Session state:', {
+      id: req.sessionID,
       hasContext: !!req.session.chatContext,
       messageCount: req.session.chatContext?.messages?.length || 0,
-      promptCount: req.session.chatContext?.prompts?.length || 0
+      promptCount: req.session.chatContext?.prompts?.length || 0,
+      timestamp: new Date().toISOString()
     });
 
     next();
   } catch (error) {
-    console.error('Error in context middleware:', error);
+    console.error('Critical error in context middleware:', error);
     next(error);
   }
 }
