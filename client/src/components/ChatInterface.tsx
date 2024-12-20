@@ -49,46 +49,18 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      const lines = content.split('\n');
-      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
+      // Find the last occurrence of {"bubbles": [...]} in the content
+      const match = content.match(/\{"bubbles":\s*\[[^\]]+\]}/);
+      if (!match) return [];
 
-      for (const line of lines) {
-        try {
-          // Try to match {'text': '...', 'value': '...', 'style': '...'} format
-          if (line.includes("'text'")) {
-            const match = line.match(/\{[^}]+\}/);
-            if (match) {
-              // Convert single quotes to double quotes for valid JSON
-              const jsonStr = match[0].replace(/'/g, '"');
-              const parsed = JSON.parse(jsonStr);
-              if (parsed.text && parsed.value) {
-                bubbles.push({
-                  label: parsed.text.trim(),
-                  value: parsed.value.trim(),
-                  style: parsed.style || 'default'
-                });
-              }
-            }
-          }
-          // Try to match bubble: "text" format
-          else if (line.includes('bubble:')) {
-            const bubbleMatch = line.match(/bubble:\s*"([^"]+)"/);
-            if (bubbleMatch) {
-              const text = bubbleMatch[1].trim();
-              bubbles.push({ 
-                label: text, 
-                value: text,
-                style: 'default'
-              });
-            }
-          }
-        } catch (e) {
-          console.warn('Failed to parse line:', line, e);
-          // Continue to next line
-        }
-      }
+      const parsed = JSON.parse(match[0]);
+      if (!Array.isArray(parsed.bubbles)) return [];
 
-      return bubbles;
+      return parsed.bubbles.map(bubble => ({
+        label: bubble.text,
+        value: bubble.value,
+        style: 'default'
+      }));
     } catch (error) {
       console.warn('Failed to parse bubble options:', error);
       return [];
