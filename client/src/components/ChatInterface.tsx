@@ -76,7 +76,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     handleSubmit(new Event('click') as any);
                     setInput(option.value);
                   }}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-700 transition-colors"
+                  className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full text-sm text-gray-700 transition-colors shadow-sm"
                 >
                   {option.label}
                 </button>
