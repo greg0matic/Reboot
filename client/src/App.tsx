@@ -14,14 +14,16 @@ const Layout = ({ children }: { children: React.ReactNode }) => (
 );
 
 const LoadingSpinner = () => (
-  <div className="loading-spinner"></div>
+  <div className="loading-spinner" style={{ transform: 'scale(1)' }}></div>
 );
 
 const InitializationLoader = () => (
   <Layout>
-    <div className="flex flex-col items-center gap-8">
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
       <LoadingSpinner />
-      <div className="text-white text-lg font-medium tracking-wider">Initializing...</div>
+      <div style={{ color: 'white', fontSize: '1.125rem', fontWeight: 500, letterSpacing: '0.05em' }}>
+        Initializing...
+      </div>
     </div>
   </Layout>
 );
