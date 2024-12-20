@@ -23,7 +23,6 @@ interface ChatMessage {
 
 function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
   try {
-    // Try to find a JSON object containing bubbles array at the end of the message
     const lastBraceIndex = content.lastIndexOf('{');
     if (lastBraceIndex === -1) return [];
 
@@ -32,7 +31,6 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     
     if (!Array.isArray(parsed.bubbles)) return [];
     
-    // Convert each bubble string into a label/value pair
     return parsed.bubbles
       .filter((bubble: unknown): bubble is string => typeof bubble === 'string' && bubble.trim().length > 0)
       .map((bubble: string) => ({
@@ -46,51 +44,14 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
 }
 
 export default function Home() {
-  // State hooks
   const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
   const [prompt, setPrompt] = useState('You are a helpful AI assistant.');
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  
-  // Other hooks
   const { toast } = useToast();
 
-  // Session initialization effect
-  useEffect(() => {
-    let mounted = true;
-
-    const checkSession = async () => {
-      try {
-        const response = await fetch('/api/session/status');
-        const data = await response.json();
-        
-        if (!data.active && mounted) {
-          console.log('Session not active, reinitializing...');
-          await fetch('/api/reset', { method: 'POST' });
-        }
-      } catch (error) {
-        console.error('Failed to check session:', error);
-      } finally {
-        if (mounted) {
-          setInitialized(true);
-        }
-      }
-    };
-
-    checkSession();
-    return () => { mounted = false; };
-  }, []);
-
-  // Show loading state until session is checked
-  if (!initialized) {
-    return (
-      <div className="h-screen w-full bg-[#343541] flex items-center justify-center">
-        <div className="animate-pulse text-white">Loading...</div>
-      </div>
-    );
-  }
-
+  // Save template mutation
   const saveTemplate = useMutation({
     mutationFn: async () => {
       const response = await fetch('/api/templates', {
@@ -124,6 +85,26 @@ export default function Home() {
     },
   });
 
+  // Session initialization
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const response = await fetch('/api/session/status');
+        const data = await response.json();
+        
+        if (!data.active) {
+          await fetch('/api/reset', { method: 'POST' });
+        }
+        setInitialized(true);
+      } catch (error) {
+        console.error('Failed to check session:', error);
+        setInitialized(true);
+      }
+    };
+
+    checkSession();
+  }, []);
+
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || isLoading) return;
     
@@ -143,25 +124,17 @@ export default function Home() {
 
       const data = await response.json();
       
-      // Extract bubble options
       const options = extractBubbleOptions(data.response);
-      
-      // Remove the JSON bubble object from the content
-      const cleanContent = options.length > 0
-        ? data.response.slice(0, data.response.lastIndexOf('{')).trim()
+      const lastBraceIndex = data.response.lastIndexOf('{');
+      const cleanContent = lastBraceIndex !== -1 && options.length > 0
+        ? data.response.slice(0, lastBraceIndex).trim()
         : data.response;
 
-      const responseMessage: ChatMessage = {
+      setChatHistory(prev => [...prev, {
         role: 'assistant',
         content: cleanContent,
         options: options.length > 0 ? options : undefined
-      };
-
-      if (options.length > 0) {
-        console.log('Found clickable options:', options);
-      }
-
-      setChatHistory(prev => [...prev, responseMessage]);
+      }]);
     } catch (error: any) {
       console.error('Chat error:', error);
       
@@ -178,14 +151,51 @@ export default function Home() {
     }
   };
 
+  if (!initialized) {
+    return (
+      <div className="h-screen w-full bg-[#343541] flex items-center justify-center">
+        <div className="animate-pulse text-white">Loading...</div>
+      </div>
+    );
+  }
+
+  const handleReset = async () => {
+    try {
+      const response = await fetch('/api/reset', {
+        method: 'POST',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to reset application');
+      }
+      setPrompt('You are a helpful AI assistant.');
+      setChatHistory([]);
+      toast({
+        title: 'Success',
+        description: 'Application has been reset successfully',
+      });
+    } catch (error) {
+      console.error('Reset error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reset application',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleClearChat = () => {
+    setChatHistory([]);
+    toast({
+      title: 'Chat Reset',
+      description: 'The chat history has been cleared',
+    });
+  };
+
   return (
     <div className="h-screen w-full bg-[#343541]">
       <SplitLayout>
         <div className="h-full overflow-hidden flex items-center justify-center bg-gray-100">
-          <MobileFrame
-            deviceType={currentDevice}
-            onDeviceChange={setCurrentDevice}
-          >
+          <MobileFrame deviceType={currentDevice}>
             <ChatInterface
               messages={chatHistory}
               onSendMessage={handleSendMessage}
@@ -213,29 +223,7 @@ export default function Home() {
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={async () => {
-                  try {
-                    const response = await fetch('/api/reset', {
-                      method: 'POST',
-                    });
-                    if (!response.ok) {
-                      throw new Error('Failed to reset application');
-                    }
-                    setPrompt('You are a helpful AI assistant.');
-                    setChatHistory([]);
-                    toast({
-                      title: 'Success',
-                      description: 'Application has been reset successfully',
-                    });
-                  } catch (error) {
-                    console.error('Reset error:', error);
-                    toast({
-                      title: 'Error',
-                      description: 'Failed to reset application',
-                      variant: 'destructive',
-                    });
-                  }
-                }}
+                onClick={handleReset}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -260,13 +248,7 @@ export default function Home() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                setChatHistory([]);
-                toast({
-                  title: 'Chat Reset',
-                  description: 'The chat history has been cleared',
-                });
-              }}
+              onClick={handleClearChat}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
