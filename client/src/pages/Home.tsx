@@ -99,10 +99,10 @@ export default function Home() {
       const optionPatterns = [
         // Direct questions with options
         {
-          pattern: /(?:would you like|do you prefer|which|what|how about)\s+(?:a\s+)?([^?.]+?)(?:\sor\s|\?)/gi,
+          pattern: /(?:would you like|do you prefer|which|what|how about|click|select|choose from)\s+(?:a\s+)?([^?.]+?)(?:\sor\s|\?)/gi,
           process: (match: string) => {
             const options = match.split(/\s+or\s+|\s*,\s*/).map(opt => opt.trim());
-            return options.filter(opt => opt.length > 0 && !opt.match(/^(would|do|you|like|prefer|which|what|how|about)$/i));
+            return options.filter(opt => opt.length > 0 && !opt.match(/^(would|do|you|like|prefer|which|what|how|about|click|select|choose|from)$/i));
           }
         },
         // Lists with numbers, bullets, or dashes
@@ -110,26 +110,21 @@ export default function Home() {
           pattern: /(?:^|\n)(?:\d+\.|•|-)\s+([^\n]+)/g,
           process: (match: string) => match.replace(/^\d+\.|•|-\s+/, '').trim()
         },
-        // Options in quotes or brackets
+        // Options in quotes, brackets, or special formatting
         {
-          pattern: /["'\[\(]([^\]"\)\n]+)["'\]\)]/g,
-          process: (match: string) => match.replace(/["'\[\(\]\)]/g, '').trim()
+          pattern: /["'\[\(「]([^\]"\)\n」]+)["'\]\)」]/g,
+          process: (match: string) => match.replace(/["'\[\(\]\)「」]/g, '').trim()
         },
-        // Choices separated by slashes
+        // Explicit bubble options
         {
-          pattern: /\b([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s*\/\s*([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\b/g,
-          process: (match: string) => match.split('/').map(s => s.trim())
+          pattern: /\[([^\]]+)\]/g,
+          process: (match: string) => match.replace(/[\[\]]/g, '').trim()
         },
-        // Options separated by "or"
+        // Colon-separated options
         {
-          pattern: /\b([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s+or\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\b/g,
-          process: (match: string) => match.split(/\s+or\s+/).map(s => s.trim())
+          pattern: /(?:options|choices|bubbles):\s*([^.!?\n]+)/gi,
+          process: (match: string) => match.split(/\s*[,;]\s*/).map(opt => opt.trim())
         },
-        // Comma-separated lists (excluding the last "or")
-        {
-          pattern: /\b([a-zA-Z]+(?:\s+[a-zA-Z]+)*(?:\s*,\s*[a-zA-Z]+(?:\s+[a-zA-Z]+)*)+)(?=\s+or\s+|$)/g,
-          process: (match: string) => match.split(/\s*,\s*/).map(s => s.trim())
-        }
       ];
 
       // Special cases for common interaction patterns
@@ -150,10 +145,29 @@ export default function Home() {
           ]
         },
         preference: {
-          trigger: ['prefer', 'choice', 'select', 'choose', 'options', 'would you like', 'which', 'or', '/'],
+          trigger: ['prefer', 'choice', 'select', 'choose', 'options', 'would you like', 'which', 'what', 'how about', 'or', '/', 'bubble', 'click'],
+          processResponse: true
+        },
+        // Add more explicit bubble detection
+        bubbles: {
+          trigger: ['Here are your options', 'You can choose', 'Select from', 'Pick one', 'Choose from', 'Click'],
           processResponse: true
         }
       };
+
+      // Debug logging for option detection
+      console.log('Analyzing response for options:', {
+        hasQuestion: hasQuestion,
+        responseContent: data.response,
+        detectedTriggers: Object.entries(specialPatterns)
+          .filter(([_, pattern]) => 
+            pattern.trigger.some(t => 
+              data.response.toLowerCase().includes(t.toLowerCase()) || 
+              message.toLowerCase().includes(t.toLowerCase())
+            )
+          )
+          .map(([key]) => key)
+      });
 
       // Check for special patterns first
       const specialCase = Object.entries(specialPatterns).find(([_, pattern]) => 
