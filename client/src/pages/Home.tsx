@@ -115,22 +115,18 @@ export default function Home() {
       const data = await response.json();
       
       // Extract bubble options and clean content
-      let cleanContent = data.response;
-      let options = [];
+      // Extract bubble options and clean content
+      const bubbleOptions = extractBubbleOptions(data.response);
       
-      const matches = data.response.match(/(.*?)(\{.*\})\s*$/s);
-      if (matches) {
-        try {
-          const [_, messageContent, jsonStr] = matches;
-          const parsed = JSON.parse(jsonStr);
-          if (parsed.bubbles && Array.isArray(parsed.bubbles)) {
-            options = parsed.bubbles;
-            cleanContent = messageContent.trim();
-          }
-        } catch (e) {
-          console.warn('Failed to parse bubble options:', e);
-        }
-      }
+      // Remove bubble lines and JSON objects from the content
+      let cleanContent = data.response
+        .split('\n')
+        .filter(line => !line.includes('bubble:') && !line.match(/\{[^}]+\}/))
+        .join('\n')
+        .trim();
+
+      // If we found bubble options, add them to the message
+      const options = bubbleOptions.length > 0 ? bubbleOptions : undefined;
 
       setChatHistory(prev => [...prev, {
         role: 'assistant',

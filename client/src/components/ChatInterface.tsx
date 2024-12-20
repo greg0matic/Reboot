@@ -47,6 +47,48 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
+  function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
+    try {
+      // Look for lines starting with "bubble:" or that contain bubble options
+      const lines = content.split('\n');
+      const bubbles: Array<{ label: string; value: string }> = [];
+
+      for (const line of lines) {
+        // Try to match bubble: "text" format
+        const bubbleMatch = line.match(/bubble:\s*"([^"]+)"/);
+        if (bubbleMatch) {
+          const text = bubbleMatch[1].trim();
+          bubbles.push({ label: text, value: text });
+          continue;
+        }
+
+        // Try to parse any JSON-like object in the line
+        const jsonMatch = line.match(/\{[^}]+\}/g);
+        if (jsonMatch) {
+          for (const match of jsonMatch) {
+            try {
+              const parsed = JSON.parse(match);
+              if (parsed.text && parsed.value) {
+                bubbles.push({
+                  label: parsed.text.trim(),
+                  value: parsed.value.trim()
+                });
+              }
+            } catch (e) {
+              // Skip invalid JSON
+            }
+          }
+        }
+      }
+
+      return bubbles;
+    } catch (error) {
+      console.warn('Failed to parse bubble options:', error);
+      return [];
+    }
+  }
+
+
   return (
     <div className="flex flex-col h-full bg-white">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
