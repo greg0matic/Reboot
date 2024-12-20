@@ -147,13 +147,13 @@ export function registerRoutes(app: Express): Server {
       req.session.chatContext.messages = truncateContext(req.session.chatContext.messages);
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 45000);
+      const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 second timeout for longer discussions
 
       const completionPromise = openai.chat.completions.create({
         model: MODEL_VERSION,
         messages: req.session.chatContext.messages,
         temperature: 0.7,
-        max_tokens: 800,
+        max_tokens: 1000, // Increased for longer discussions
         presence_penalty: 0.3,
         frequency_penalty: 0.3,
         top_p: 0.95

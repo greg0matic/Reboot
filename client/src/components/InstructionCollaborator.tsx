@@ -40,7 +40,7 @@ export function InstructionCollaborator({
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
 
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -61,7 +61,8 @@ ${currentInstructions}`,
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(errorText || 'Failed to get AI response');
+        const errorData = errorText ? JSON.parse(errorText) : {};
+          throw new Error(errorData.error || errorText || 'Failed to get AI response');
       }
 
       const data = await response.json();
