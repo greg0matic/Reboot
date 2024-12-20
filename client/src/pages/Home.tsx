@@ -84,7 +84,21 @@ export default function Home() {
       }
 
       const data = await response.json();
-      setChatHistory(prev => [...prev, { role: 'assistant', content: data.response }]);
+      let responseMessage = { 
+        role: 'assistant', 
+        content: data.response 
+      };
+      
+      // Add response options based on the context
+      if (data.response.toLowerCase().includes('size') || message.toLowerCase().includes('size')) {
+        responseMessage.options = [
+          { label: '1/4 pound', value: '1/4 pound' },
+          { label: '1/3 pound', value: '1/3 pound' },
+          { label: '1/2 pound', value: '1/2 pound' },
+        ];
+      }
+      
+      setChatHistory(prev => [...prev, responseMessage]);
     } catch (error: any) {
       console.error('Failed to get response:', error);
       const errorMessage = error.name === 'AbortError' 

@@ -4,9 +4,15 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 
+interface ResponseOption {
+  label: string;
+  value: string;
+}
+
 interface Message {
   role: string;
   content: string;
+  options?: ResponseOption[];
 }
 
 interface ChatInterfaceProps {
@@ -60,6 +66,24 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       </div>
 
       <div className="border-t border-[#2A2B32] px-4 py-3">
+        {messages.length > 0 && messages[messages.length - 1].options && (
+          <div className="max-w-3xl mx-auto mb-4">
+            <div className="flex flex-wrap gap-2">
+              {messages[messages.length - 1].options.map((option, index) => (
+                <button
+                  key={index}
+                  onClick={() => {
+                    handleSubmit(new Event('click') as any);
+                    setInput(option.value);
+                  }}
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-700 transition-colors"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
           <div className="relative">
             <textarea
