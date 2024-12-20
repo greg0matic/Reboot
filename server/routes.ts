@@ -137,42 +137,47 @@ export function registerRoutes(app: Express): Server {
       return res.status(400).json({ error: 'Message is required' });
     }
     
-    // Validate chat context
+    // Initialize chat context if needed
     if (!req.session.chatContext) {
-      return res.status(500).json({ error: 'Chat context not initialized' });
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false
+      };
     }
 
     try {
+      const chatContext = req.session.chatContext;
       console.log('Chat request received:', {
         hasPrompt: !!prompt,
         promptLength: prompt?.length || 0,
         messageLength: message?.length || 0,
-        currentMessages: req.session.chatContext.messages.length,
-        activePrompts: req.session.chatContext.prompts.length
+        currentMessages: chatContext.messages.length,
+        activePrompts: chatContext.prompts.length
       });
 
       // Update prompt if provided
       if (prompt) {
-        req.session.chatContext.updatePrompt(prompt);
+        await updatePrompt(chatContext, prompt);
         console.log('Updated chat context:', {
-          totalPrompts: req.session.chatContext.prompts.length,
-          hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
-          systemMessageLength: req.session.chatContext.messages[0]?.content.length
+          totalPrompts: chatContext.prompts.length,
+          hasSystemMessage: chatContext.messages[0]?.role === 'system',
+          systemMessageLength: chatContext.messages[0]?.content?.length
         });
       }
 
       // Add user message
-      const userMessage: OpenAI.Chat.ChatCompletionUserMessageParam = {
-        role: 'user',
+      const userMessage = {
+        role: 'user' as const,
         content: message.trim()
       };
-      req.session.chatContext.messages.push(userMessage);
+      chatContext.messages.push(userMessage);
 
       console.log('Processing chat request:', {
-        messageCount: req.session.chatContext.messages.length,
-        hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
-        systemMessageLength: req.session.chatContext.messages[0]?.content.length,
-        messageTypes: req.session.chatContext.messages.map(m => m.role).join(',')
+        messageCount: chatContext.messages.length,
+        hasSystemMessage: chatContext.messages[0]?.role === 'system',
+        systemMessageLength: chatContext.messages[0]?.content?.length,
+        messageTypes: chatContext.messages.map(m => m.role).join(',')
       });
 
       // Setup request timeout

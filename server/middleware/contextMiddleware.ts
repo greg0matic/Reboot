@@ -13,7 +13,6 @@ declare module 'express-session' {
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
-      updatePrompt: (prompt: string) => void;
     };
   }
 }
@@ -58,10 +57,10 @@ You MUST follow these core directives:
 2. ALWAYS acknowledge and incorporate previous context
 3. BE direct and specific in your responses
 4. WHEN presenting choices or options:
-   - Format them as clear, numbered options (e.g. "1. Option One")
+   - Format each option as "bubble: '[option text]'"
    - Present each option on a new line
-   - Use words like "click" or "select" to indicate interactive elements
-5. ALWAYS make choices interactive when possible
+   - Always provide 2-4 relevant options when possible
+5. ALWAYS make choices interactive using the bubble format
 6. NEVER forget or contradict previous context
 7. STAY focused on the current conversation thread`;
 
@@ -80,6 +79,20 @@ CRITICAL: These instructions MUST be followed for ALL responses in this conversa
   return { role: 'system' as const, content: systemPrompt };
 }
 
+export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
+  if (!prompt) return;
+  
+  if (!context.prompts.includes(prompt)) {
+    context.prompts.push(prompt);
+  }
+  
+  const combinedPrompt = context.prompts.join('\n\nAdditional Instructions:\n');
+  const systemMessage = createSystemMessage(combinedPrompt);
+  const existingMessages = context.messages.filter(m => m.role !== 'system');
+  context.messages = [systemMessage, ...existingMessages];
+  context.hasInitialPrompt = true;
+}
+
 export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
     // Initialize context if not exists
@@ -88,18 +101,7 @@ export function contextMiddleware(req: Request, res: Response, next: NextFunctio
       req.session.chatContext = {
         messages: [],
         prompts: [],
-        hasInitialPrompt: false,
-        updatePrompt: function(prompt: string) {
-          if (!prompt) return;
-          if (!this.prompts.includes(prompt)) {
-            this.prompts.push(prompt);
-          }
-          const combinedPrompt = this.prompts.join('\n\nAdditional Instructions:\n');
-          const systemMessage = createSystemMessage(combinedPrompt);
-          const existingMessages = this.messages.filter(m => m.role !== 'system');
-          this.messages = [systemMessage, ...existingMessages];
-          this.hasInitialPrompt = true;
-        }
+        hasInitialPrompt: false
       };
     }
 
