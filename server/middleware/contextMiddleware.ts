@@ -59,14 +59,26 @@ You MUST follow these core directives:
 4. NEVER forget or contradict previous context
 5. STAY focused on the current conversation thread`;
 
+  console.log('Creating system message:', {
+    hasInstructions: !!instructions?.trim(),
+    instructionsLength: instructions?.length || 0
+  });
+
   if (!instructions?.trim()) {
     return { role: 'system', content: basePrompt };
   }
 
+  const formattedInstructions = formatInstructions(instructions);
+  console.log('Formatted instructions:', {
+    originalLength: instructions.length,
+    formattedLength: formattedInstructions.length,
+    sample: formattedInstructions.slice(0, 100) + '...'
+  });
+
   const systemPrompt = `${basePrompt}
 
 Additional Instructions:
-${formatInstructions(instructions)}
+${formattedInstructions}
 
 CRITICAL: These instructions MUST be followed for ALL responses in this conversation. Maintain context and be consistent.`;
 

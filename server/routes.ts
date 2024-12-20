@@ -138,9 +138,22 @@ export function registerRoutes(app: Express): Server {
     }
 
     try {
-      // Update prompt if changed
-      if (prompt !== req.session.chatContext.currentPrompt) {
+      console.log('Chat request received:', {
+        hasPrompt: !!prompt,
+        promptLength: prompt?.length || 0,
+        messageLength: message?.length || 0,
+        currentMessages: req.session.chatContext.messages.length,
+        activePrompts: req.session.chatContext.prompts.length
+      });
+
+      // Update prompt if provided
+      if (prompt) {
         req.session.chatContext.updatePrompt(prompt);
+        console.log('Updated chat context:', {
+          totalPrompts: req.session.chatContext.prompts.length,
+          hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
+          systemMessageLength: req.session.chatContext.messages[0]?.content.length
+        });
       }
 
       // Add user message
@@ -152,8 +165,9 @@ export function registerRoutes(app: Express): Server {
 
       console.log('Processing chat request:', {
         messageCount: req.session.chatContext.messages.length,
-        hasSystemMessage: req.session.chatContext.messages[0].role === 'system',
-        systemMessageLength: req.session.chatContext.messages[0].content.length
+        hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
+        systemMessageLength: req.session.chatContext.messages[0]?.content.length,
+        messageTypes: req.session.chatContext.messages.map(m => m.role).join(',')
       });
 
       // Setup request timeout
@@ -285,9 +299,13 @@ export function registerRoutes(app: Express): Server {
             console.error('Error destroying session:', err);
             return res.status(500).json({ error: 'Failed to reset application state' });
           }
+          // Force session regeneration
+          req.session = null;
+          console.log('Application state reset successfully');
           res.json({ message: 'Application state reset successfully' });
         });
       } else {
+        console.log('No active session to reset');
         res.json({ message: 'Application state reset successfully' });
       }
     } catch (error) {
