@@ -13,22 +13,15 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground overflow-x-hidden;
+    @apply font-sans antialiased bg-background text-foreground;
   }
+}
 
-  /* Add z-index management */
-  .fixed {
-    @apply z-50;
-  }
+/* Hide content during initialization */
+body.initializing {
+  overflow: hidden;
+}
 
-  /* Ensure animations work properly */
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  .animate-spin {
-    animation: spin 1s linear infinite;
-  }
+body.initializing > div:not(.fixed) {
+  display: none;
 }
