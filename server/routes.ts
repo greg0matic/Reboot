@@ -91,15 +91,24 @@ function truncateContext(messages: OpenAI.Chat.ChatCompletionMessageParam[], cur
   ].slice(0, MAX_MESSAGES);
 }
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+function createOpenAIClient() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OpenAI API key is not configured');
+  }
+  return new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+    timeout: 60000,
+    maxRetries: 2,
+  });
+}
+
+const openai = createOpenAIClient();
 
 function timeoutPromise(): Promise<never> {
   return new Promise((_, reject) => {
     setTimeout(() => {
-      reject(new Error('Request took too long. The instruction may be too complex. Try breaking it into smaller parts.'));
-    }, 45000);
+      reject(new Error('Request took too long. Please try again.'));
+    }, 30000);
   });
 }
 
@@ -247,6 +256,18 @@ export function registerRoutes(app: Express): Server {
         };
         chatContext.messages.push(userMessage);
 
+        // Validate message format
+        if (!Array.isArray(chatContext.messages) || chatContext.messages.length === 0) {
+          throw new Error('Invalid chat context format');
+        }
+
+        // Ensure system message exists
+        const hasSystemMessage = chatContext.messages[0]?.role === 'system';
+        if (!hasSystemMessage) {
+          const defaultSystemMessage = { role: 'system', content: createSystemPrompt(prompt || undefined) };
+          chatContext.messages.unshift(defaultSystemMessage);
+        }
+
         console.log('Processing chat request:', {
           messageCount: chatContext.messages.length,
           hasSystemMessage: chatContext.messages[0]?.role === 'system',
@@ -255,7 +276,7 @@ export function registerRoutes(app: Express): Server {
         });
       } catch (error) {
         console.error('Error processing chat context:', error);
-        throw new Error('Failed to process chat context');
+        throw new Error('Failed to process chat context: ' + error.message);
       }
 
       // Setup request timeout
