@@ -59,6 +59,19 @@ app.use((req, res, next) => {
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client
   const PORT = 5000;
+  
+  // Handle cleanup and shutdown
+  const cleanup = () => {
+    console.log('Cleaning up server...');
+    server.close(() => {
+      console.log('Server closed.');
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', cleanup);
+  process.on('SIGINT', cleanup);
+
   server.listen(PORT, "0.0.0.0", () => {
     log(`Server started successfully on port ${PORT}`);
     log(`Access the application at http://0.0.0.0:${PORT}`);
