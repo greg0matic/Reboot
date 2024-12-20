@@ -175,11 +175,21 @@ export function registerRoutes(app: Express): Server {
       const timeoutId = setTimeout(() => controller.abort(), 90000);
 
       try {
+        // Log the messages being sent to OpenAI
+        console.log('Sending to OpenAI:', {
+          messageCount: req.session.chatContext.messages.length,
+          lastSystemPrompt: req.session.chatContext.messages[0]?.content.slice(0, 100) + '...',
+          contextWindow: req.session.chatContext.messages.slice(-10).map(m => ({
+            role: m.role,
+            contentPreview: m.content.slice(0, 50) + '...'
+          }))
+        });
+
         const completion = await Promise.race([
           openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: req.session.chatContext.messages.slice(-10), // Keep last 10 messages for context
-            temperature: 0.5,
+            temperature: 0.7, // Slightly increase temperature for more dynamic responses
             max_tokens: 1000,
             presence_penalty: 0.8,
             frequency_penalty: 0.8,
