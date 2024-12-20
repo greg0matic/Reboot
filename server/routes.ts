@@ -105,9 +105,11 @@ function timeoutPromise(): Promise<never> {
 
 export function registerRoutes(app: Express): Server {
   const sessionMiddleware = session({
+    secret: process.env.SESSION_SECRET || 'your-secret-key',
+    name: 'sessionId',
     cookie: { 
       maxAge: 24 * 60 * 60 * 1000,
-      secure: false,
+      secure: process.env.NODE_ENV === 'production',
       httpOnly: true,
       sameSite: 'lax'
     },
@@ -116,11 +118,9 @@ export function registerRoutes(app: Express): Server {
       ttl: 24 * 60 * 60 * 1000,
       stale: false
     }),
-    resave: true,
-    saveUninitialized: true,
-    rolling: true,
-    secret: 'your-secret-key',
-    name: 'sessionId'
+    resave: false,
+    saveUninitialized: false,
+    rolling: true
   });
 
   app.use(sessionMiddleware);
@@ -137,24 +137,9 @@ export function registerRoutes(app: Express): Server {
       return res.status(400).json({ error: 'Message is required' });
     }
     
-    // Ensure chat context exists
+    // Validate chat context
     if (!req.session.chatContext) {
-      req.session.chatContext = {
-        messages: [],
-        prompts: [],
-        hasInitialPrompt: false,
-        updatePrompt: function(prompt: string) {
-          if (!prompt) return;
-          if (!this.prompts.includes(prompt)) {
-            this.prompts.push(prompt);
-          }
-          const combinedPrompt = this.prompts.join('\n\nAdditional Instructions:\n');
-          const systemMessage = createSystemMessage(combinedPrompt);
-          const existingMessages = this.messages.filter(m => m.role !== 'system');
-          this.messages = [systemMessage, ...existingMessages];
-          this.hasInitialPrompt = true;
-        }
-      };
+      return res.status(500).json({ error: 'Chat context not initialized' });
     }
 
     try {
@@ -195,25 +180,32 @@ export function registerRoutes(app: Express): Server {
       const timeoutId = setTimeout(() => controller.abort(), 90000);
 
       try {
+        // Validate OpenAI configuration
+        if (!process.env.OPENAI_API_KEY) {
+          throw new Error('OpenAI API key is not configured');
+        }
+
+        // Get the current chat context
+        const chatContext = req.session.chatContext;
+        if (!chatContext || !chatContext.messages) {
+          throw new Error('Chat context not properly initialized');
+        }
+
         // Log the messages being sent to OpenAI
         console.log('Sending to OpenAI:', {
-          messageCount: req.session.chatContext.messages.length,
-          lastSystemPrompt: req.session.chatContext.messages[0]?.content.slice(0, 100) + '...',
-          contextWindow: req.session.chatContext.messages.slice(-10).map(m => ({
-            role: m.role,
-            contentPreview: m.content.slice(0, 50) + '...'
-          }))
+          messageCount: chatContext.messages.length,
+          lastSystemPrompt: chatContext.messages[0]?.content?.slice(0, 100) + '...',
+          messageTypes: chatContext.messages.map(m => m.role).join(',')
         });
 
         const completion = await Promise.race([
           openai.chat.completions.create({
             model: MODEL_VERSION,
-            messages: req.session.chatContext.messages.slice(-10), // Keep last 10 messages for context
-            temperature: 0.7, // Slightly increase temperature for more dynamic responses
+            messages: chatContext.messages,
+            temperature: 0.7,
             max_tokens: 1000,
-            presence_penalty: 0.8,
-            frequency_penalty: 0.8,
-            top_p: 0.9
+            presence_penalty: 0.6,
+            frequency_penalty: 0.6,
           }, {
             signal: controller.signal
           }),
@@ -250,23 +242,37 @@ export function registerRoutes(app: Express): Server {
       }
 
     } catch (error: any) {
-      console.error('Chat error:', error);
+      console.error('Chat error:', {
+        name: error.name,
+        message: error.message,
+        code: error.code,
+        stack: error.stack
+      });
 
       let errorMessage = 'Failed to get response from OpenAI';
       let statusCode = 500;
 
-      if (error.message?.includes('Request took too long')) {
+      if (!process.env.OPENAI_API_KEY) {
+        errorMessage = 'OpenAI API key is not configured';
+        statusCode = 503;
+      } else if (error.message?.includes('Request took too long')) {
         errorMessage = 'The request took too long. Please try a shorter message.';
+        statusCode = 408;
       } else if (error.code === 'context_length_exceeded') {
         errorMessage = 'The conversation is too long. Please try starting a new one.';
+        statusCode = 413;
       } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
         errorMessage = 'The request was interrupted. Please try again.';
-      } else if (error.error?.message) {
-        errorMessage = error.error.message;
-        statusCode = error.status || 500;
+        statusCode = 408;
+      } else if (error.response?.status === 401) {
+        errorMessage = 'Failed to authenticate with OpenAI API';
+        statusCode = 503;
       }
 
-      return res.status(statusCode).json({ error: errorMessage });
+      return res.status(statusCode).json({ 
+        error: errorMessage,
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
     }
   });
 
