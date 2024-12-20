@@ -118,22 +118,39 @@ export function registerRoutes(app: Express): Server {
     name: 'sessionId',
     cookie: { 
       maxAge: 24 * 60 * 60 * 1000,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false, // Allow non-HTTPS for development
       httpOnly: true,
       sameSite: 'lax'
     },
     store: new SessionStore({
       checkPeriod: 24 * 60 * 60 * 1000,
       ttl: 24 * 60 * 60 * 1000,
-      stale: false
+      stale: false,
+      touch: true // Update expiration on each request
     }),
-    resave: false,
-    saveUninitialized: false,
+    resave: true, // Force session save on each request
+    saveUninitialized: true, // Save new sessions
     rolling: true
   });
 
   app.use(sessionMiddleware);
   app.use(contextMiddleware);
+
+  // Session status check endpoint
+  app.get('/api/session/status', (req, res) => {
+    try {
+      const sessionStatus = {
+        active: !!req.session,
+        hasContext: !!req.session.chatContext,
+        messageCount: req.session.chatContext?.messages?.length || 0
+      };
+      console.log('Session status:', sessionStatus);
+      res.json(sessionStatus);
+    } catch (error) {
+      console.error('Session status check failed:', error);
+      res.status(500).json({ error: 'Failed to check session status' });
+    }
+  });
 
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
