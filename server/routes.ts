@@ -31,24 +31,29 @@ const MODEL_VERSION = "gpt-4";
 const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
 
 const truncateContext = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) => {
-  const MAX_MESSAGES = 10;
-  const MAX_TOKENS = 4000;
+  const MAX_MESSAGES = 20; // Increased max messages
+  const MAX_TOKENS = 6000; // Increased token limit
 
-  const systemMessage = messages.find(m => m.role === 'system');
-  let workingMessages = messages.filter(m => m.role !== 'system');
+  // Always keep system and last two messages
+  const systemMessages = messages.filter(m => m.role === 'system');
+  const lastTwoMessages = messages.slice(-2);
+  let workingMessages = messages.filter(m => 
+    m.role !== 'system' && 
+    !lastTwoMessages.includes(m)
+  );
 
   let totalTokens = workingMessages.reduce((acc, msg) => 
     acc + Math.ceil((msg.content?.toString().length || 0) / 4), 0
   );
 
-  while ((workingMessages.length > MAX_MESSAGES || totalTokens > MAX_TOKENS) && workingMessages.length > 2) {
+  while ((workingMessages.length > MAX_MESSAGES || totalTokens > MAX_TOKENS) && workingMessages.length > 0) {
     workingMessages = workingMessages.slice(1);
     totalTokens = workingMessages.reduce((acc, msg) => 
       acc + Math.ceil((msg.content?.toString().length || 0) / 4), 0
     );
   }
 
-  return systemMessage ? [systemMessage, ...workingMessages] : workingMessages;
+  return [...systemMessages, ...workingMessages, ...lastTwoMessages];
 };
 
 const openai = new OpenAI({
@@ -65,24 +70,41 @@ const verifyGPT4Response = (response: string): boolean => {
 };
 
 export function registerRoutes(app: Express): Server {
-  app.use(session({
+  const sessionMiddleware = session({
     cookie: { 
-      maxAge: 86400000, // 24 hours
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
       secure: false, // Allow non-HTTPS for development
-      httpOnly: true
+      httpOnly: true,
+      sameSite: 'lax'
     },
     store: new SessionStore({
-      checkPeriod: 86400000,
-      ttl: 86400000,
-      stale: false,
-      noPromise: false
+      checkPeriod: 24 * 60 * 60 * 1000, // Cleanup expired sessions
+      ttl: 24 * 60 * 60 * 1000,
+      stale: false
     }),
-    resave: false, // Only save session when data changes
-    saveUninitialized: false, // Don't save empty sessions
+    resave: true, // Save session on every request
+    saveUninitialized: true, // Save new sessions
     rolling: true, // Reset expiration on each request
     secret: 'your-secret-key',
     name: 'sessionId'
-  }));
+  });
+
+  app.use(sessionMiddleware);
+
+  // Debug session handling
+  app.use((req, res, next) => {
+    if (req.session && typeof req.session.save === 'function') {
+      const originalSave = req.session.save;
+      req.session.save = function(callback) {
+        console.log('Saving session...', {
+          hasContext: !!req.session.chatContext,
+          messageCount: req.session.chatContext?.messages?.length || 0
+        });
+        return originalSave.call(this, callback);
+      };
+    }
+    next();
+  });
 
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
@@ -175,12 +197,29 @@ Important: These instructions must be followed for ALL responses in this convers
         req.session.chatContext.hasInitialPrompt = true;
       }
 
+      // Add user message and save session
       req.session.chatContext.messages.push({
         role: "user",
         content: message.trim()
       });
 
+      // Save after adding user message
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
+
       req.session.chatContext.messages = truncateContext(req.session.chatContext.messages);
+
+      // Save after truncating
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 second timeout for longer discussions
