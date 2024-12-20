@@ -23,40 +23,20 @@ interface ChatMessage {
 
 function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
   try {
-    const lines = content.split('\n');
-    const bubbleObjects: Array<{ label: string; value: string; style?: string }> = [];
+    // Find the last JSON object in the response
+    const lastBraceIndex = content.lastIndexOf('{"bubbles":');
+    if (lastBraceIndex === -1) return [];
 
-    for (const line of lines) {
-      // Try to match JSON objects in the line
-      const jsonMatches = line.match(/\{[^}]+\}/g);
-      if (jsonMatches) {
-        for (const jsonStr of jsonMatches) {
-          try {
-            const parsed = JSON.parse(jsonStr);
-            // Check for the new format with text/value fields
-            if (parsed.text && parsed.value) {
-              bubbleObjects.push({
-                label: parsed.text.trim(),
-                value: parsed.value.trim(),
-                style: parsed.style || 'default'
-              });
-            }
-          } catch (e) {
-            // Skip invalid JSON
-            console.debug('Failed to parse JSON object:', e);
-          }
-        }
-      }
-    }
+    const jsonStr = content.slice(lastBraceIndex);
+    const parsed = JSON.parse(jsonStr);
 
-    // Clean up the content and extract bubbles
-    const cleanContent = content
-      .split('\n')
-      .filter(line => !line.includes('{'))
-      .join('\n')
-      .trim();
+    if (!Array.isArray(parsed.bubbles)) return [];
 
-    return bubbleObjects;
+    return parsed.bubbles.map(bubble => ({
+      label: bubble.label.trim(),
+      value: bubble.value.trim(),
+      style: bubble.style || 'default'
+    }));
   } catch (error) {
     console.warn('Failed to parse bubble options:', error);
     return [];
@@ -132,12 +112,11 @@ export default function Home() {
       // Extract bubble options and clean content
       const bubbleOptions = extractBubbleOptions(data.response);
       
-      // Clean the content by removing JSON objects
-      const cleanContent = data.response
-        .split('\n')
-        .filter(line => !line.match(/\{.*\}/))
-        .join('\n')
-        .trim();
+      // Extract content without the JSON bubbles object
+      const lastBraceIndex = data.response.lastIndexOf('{"bubbles":');
+      const cleanContent = lastBraceIndex === -1 
+        ? data.response.trim()
+        : data.response.slice(0, lastBraceIndex).trim();
 
       console.log('Parsed response:', {
         content: cleanContent,
@@ -145,11 +124,11 @@ export default function Home() {
         originalResponse: data.response
       });
 
-      // Add the message to chat history
+      // Add the message to chat history with options
       setChatHistory(prev => [...prev, {
         role: 'assistant',
         content: cleanContent,
-        options: bubbleOptions.length > 0 ? bubbleOptions : undefined
+        options: bubbleOptions
       }]);
     } catch (error: any) {
       console.error('Chat error:', error);
