@@ -68,11 +68,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               </div>
               {message.role === 'assistant' && message.options && (
                 <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
-                  {console.log('Rendering bubble options:', {
-                    messageId: i,
-                    options: message.options,
-                    role: message.role
-                  })}
                   <div className="pl-12">
                     <div className="flex flex-wrap gap-2 mt-3">
                       {message.options.map((option, index) => (
