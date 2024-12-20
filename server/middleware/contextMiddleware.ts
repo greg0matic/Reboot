@@ -142,7 +142,11 @@ export function contextMiddleware(req: Request, res: Response, next: NextFunctio
       hasContext: !!req.session.chatContext,
       messageCount: req.session.chatContext?.messages?.length || 0,
       promptCount: req.session.chatContext?.prompts?.length || 0,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      hasSystemMessage: req.session.chatContext?.messages?.[0]?.role === 'system',
+      systemMessageLength: req.session.chatContext?.messages?.[0]?.content?.length || 0,
+      activePrompts: req.session.chatContext?.prompts || [],
+      lastMessages: req.session.chatContext?.messages?.slice(-2) || []
     });
 
     next();

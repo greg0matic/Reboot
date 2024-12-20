@@ -260,7 +260,11 @@ export function registerRoutes(app: Express): Server {
         promptLength: prompt?.length || 0,
         messageLength: message?.length || 0,
         currentMessages: chatContext.messages.length,
-        activePrompts: chatContext.prompts.length
+        activePrompts: chatContext.prompts,
+        hasSystemMessage: chatContext.messages[0]?.role === 'system',
+        systemMessageContent: chatContext.messages[0]?.content?.slice(0, 100) + '...',
+        hasInitialPrompt: chatContext.hasInitialPrompt,
+        lastTwoMessages: chatContext.messages.slice(-2)
       });
 
       try {
