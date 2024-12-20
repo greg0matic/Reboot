@@ -103,7 +103,7 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
-      // Always process instructions to ensure they're properly applied
+      // Process and apply instructions, ensuring they persist throughout the conversation
       if (prompt?.trim()) {
         let instructions = prompt;
         try {
@@ -138,11 +138,16 @@ export function registerRoutes(app: Express): Server {
           .filter((line: string) => line)
           .join('\n');
 
-        const combinedSystemPrompt = `${SYSTEM_PROMPT}\n\nAdditional Instructions:\n${cleanInstructions}`;
+        const combinedSystemPrompt = `${SYSTEM_PROMPT}
+
+Additional Instructions:
+${cleanInstructions}
+
+Important: These instructions must be followed for ALL responses in this conversation.`;
         
-        // Only reset the messages if the prompt has changed
-        if (!req.session.chatContext?.currentPrompt || req.session.chatContext.currentPrompt !== prompt) {
-          const existingMessages = req.session.chatContext?.messages?.filter(msg => msg.role !== 'system') || [];
+        // Initialize or update chat context while preserving conversation history
+        if (!req.session.chatContext || !req.session.chatContext.hasInitialPrompt || req.session.chatContext.currentPrompt !== prompt) {
+          const existingMessages = (req.session.chatContext?.messages || []).filter(msg => msg.role !== 'system');
           req.session.chatContext = {
             messages: [
               { role: "system", content: combinedSystemPrompt },
@@ -151,6 +156,17 @@ export function registerRoutes(app: Express): Server {
             hasInitialPrompt: true,
             currentPrompt: prompt
           };
+          
+          // Log context updates for debugging
+          console.log(`Chat context updated with new instructions. Context size: ${req.session.chatContext.messages.length} messages`);
+        }
+
+        // Ensure system message is always present and up-to-date
+        const systemMessageIndex = req.session.chatContext.messages.findIndex(msg => msg.role === 'system');
+        if (systemMessageIndex === -1) {
+          req.session.chatContext.messages.unshift({ role: "system", content: combinedSystemPrompt });
+        } else {
+          req.session.chatContext.messages[systemMessageIndex].content = combinedSystemPrompt;
         }
       } else if (!req.session.chatContext.hasInitialPrompt) {
         req.session.chatContext.messages = [
@@ -169,13 +185,17 @@ export function registerRoutes(app: Express): Server {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 second timeout for longer discussions
 
+      // Ensure we're using the complete context for each request
+      const messages = req.session.chatContext.messages;
+      console.log(`Sending chat completion with ${messages.length} messages in context`);
+      
       const completionPromise = openai.chat.completions.create({
         model: MODEL_VERSION,
-        messages: req.session.chatContext.messages,
+        messages: messages,
         temperature: 0.7,
-        max_tokens: 1000, // Increased for longer discussions
-        presence_penalty: 0.3,
-        frequency_penalty: 0.3,
+        max_tokens: 1000,
+        presence_penalty: 0.6, // Increased to encourage more context-aware responses
+        frequency_penalty: 0.6, // Increased to encourage more diverse responses
         top_p: 0.95
       }, {
         signal: controller.signal
