@@ -32,10 +32,15 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     if (!Array.isArray(parsed.bubbles)) return [];
     
     return parsed.bubbles
-      .filter((bubble: unknown): bubble is string => typeof bubble === 'string' && bubble.trim().length > 0)
-      .map((bubble: string) => ({
-        label: bubble.trim(),
-        value: bubble.trim()
+      .filter((bubble: any): bubble is { label: string; value: string; style?: string } => 
+        typeof bubble === 'object' && 
+        typeof bubble.label === 'string' && 
+        typeof bubble.value === 'string'
+      )
+      .map(bubble => ({
+        label: bubble.label.trim(),
+        value: bubble.value.trim(),
+        style: bubble.style || 'default'
       }));
   } catch (error) {
     console.warn('Failed to parse bubble options:', error);
