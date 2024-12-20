@@ -125,8 +125,9 @@ export function registerRoutes(app: Express): Server {
       });
 
       try {
+        // Create a new AbortController with a longer timeout
         const abortController = new AbortController();
-        const timeoutId = setTimeout(() => abortController.abort(), 15000);
+        const timeoutId = setTimeout(() => abortController.abort(), 30000); // 30 second timeout
 
         console.log('Making OpenAI request with model:', MODEL_VERSION);
 
@@ -139,7 +140,8 @@ export function registerRoutes(app: Express): Server {
           frequency_penalty: 0.8,  // Slightly increase frequency penalty
           top_p: 0.9,  // Slightly reduce top_p for more focused token selection
         }, {
-          signal: abortController.signal
+          signal: abortController.signal,
+          timeout: 25000, // 25 second timeout for the API call itself
         });
 
         const responseContent = completion.choices[0]?.message?.content;
