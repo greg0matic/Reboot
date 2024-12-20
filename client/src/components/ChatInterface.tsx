@@ -42,47 +42,48 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full bg-white">
           {messages.map((message, i) => (
-            <div
-              key={i}
-              className={`${
-                message.role === 'assistant' ? 'bg-gray-50' : ''
-              }`}
-            >
-              <div className="max-w-3xl mx-auto px-4 py-2">
-                <div className={`flex gap-4 ${message.role === 'assistant' ? 'text-gray-800' : 'text-gray-900'}`}>
-                  <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-gray-100 ${
-                    message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
-                  }`}>
-                    {message.role === 'assistant' ? 'AL' : 'You'}
-                  </div>
-                  <div className={`flex-1 prose prose-p:leading-relaxed prose-pre:bg-gray-100`}>
-                    {message.content}
+            <div key={i}>
+              <div
+                className={`${
+                  message.role === 'assistant' ? 'bg-gray-50' : ''
+                }`}
+              >
+                <div className="max-w-3xl mx-auto px-4 py-2">
+                  <div className={`flex gap-4 ${message.role === 'assistant' ? 'text-gray-800' : 'text-gray-900'}`}>
+                    <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-gray-100 ${
+                      message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
+                    }`}>
+                      {message.role === 'assistant' ? 'AL' : 'You'}
+                    </div>
+                    <div className={`flex-1 prose prose-p:leading-relaxed prose-pre:bg-gray-100`}>
+                      {message.content}
+                    </div>
                   </div>
                 </div>
               </div>
+              {message.role === 'assistant' && message.options && (
+                <div className="max-w-3xl mx-auto px-4 py-2">
+                  <div className="pl-12">
+                    <div className="space-y-2">
+                      {message.options.map((option, index) => (
+                        <button
+                          key={index}
+                          onClick={() => onSendMessage(option.value)}
+                          className="w-full text-left px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-lg text-sm text-gray-700 transition-colors shadow-sm border border-gray-200 hover:border-gray-300 active:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-50"
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
       </div>
 
       <div className="border-t border-[#2A2B32] px-4 py-3">
-        {messages.length > 0 && messages[messages.length - 1].options && (
-          <div className="max-w-3xl mx-auto mb-4">
-            <div className="flex flex-wrap gap-2">
-              {messages[messages.length - 1].options?.map((option, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    onSendMessage(option.value);
-                  }}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-full text-sm text-gray-700 transition-colors shadow-sm border border-gray-200 hover:border-gray-300 active:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-50"
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
