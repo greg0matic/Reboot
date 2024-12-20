@@ -76,11 +76,20 @@ export function registerRoutes(app: Express): Server {
       if (prompt?.trim()) {
         // Clean up the instruction text
         const cleanInstructions = prompt.trim()
-          .replace(/#+\s*.*?\n/g, '') // Remove markdown headers
-          .replace(/\*\*.*?\*\*/g, '') // Remove bold text (often used for section titles)
-          .replace(/^[-*]\s+/gm, '') // Remove list markers
+          // Remove markdown headers
+          .replace(/#+\s*.*?\n/g, '')
+          // Remove numbered list markers and their associated bold text
+          .replace(/\d+\.\s*\*\*(.*?)\*\*:/g, '$1:')
+          // Remove remaining bold text
+          .replace(/\*\*(.*?)\*\*/g, '$1')
+          // Remove list markers
+          .replace(/^[-*]\d+\.\s+/gm, '')
+          // Clean up multiple colons
+          .replace(/::+/g, ':')
+          // Remove extra whitespace
           .split('\n')
-          .filter(line => line.trim()) // Remove empty lines
+          .map(line => line.trim())
+          .filter(line => line) // Remove empty lines
           .join('\n');
 
         console.log('Processed instructions:', cleanInstructions);
