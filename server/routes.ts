@@ -140,12 +140,14 @@ export function registerRoutes(app: Express): Server {
       const testResponse = await openai.chat.completions.create({
         model: MODEL_VERSION,
         messages: [{ role: 'user', content: 'test' }],
-        max_tokens: 5
+        max_tokens: 5,
+        temperature: 0.7
       });
       console.log('OpenAI API test successful:', { 
         model: testResponse.model,
         organization: testResponse.organization || 'Not specified'
       });
+      console.log('Successfully connected to OpenAI API');
     } catch (error: any) {
       console.error('OpenAI API test failed:', {
         name: error.name,
