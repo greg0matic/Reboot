@@ -10,7 +10,7 @@ interface ResponseOption {
 }
 
 interface Message {
-  role: string;
+  role: 'user' | 'assistant';
   content: string;
   options?: ResponseOption[];
 }
@@ -69,13 +69,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         {messages.length > 0 && messages[messages.length - 1].options && (
           <div className="max-w-3xl mx-auto mb-4">
             <div className="flex flex-wrap gap-2">
-              {messages[messages.length - 1].options.map((option, index) => (
+              {messages[messages.length - 1].options?.map((option, index) => (
                 <button
                   key={index}
                   onClick={() => {
                     onSendMessage(option.value);
                   }}
-                  className="px-4 py-2 bg-gray-300 hover:bg-gray-400 active:bg-gray-500 rounded-full text-sm text-gray-700 transition-colors shadow-sm"
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-full text-sm text-gray-700 transition-colors shadow-sm border border-gray-200 hover:border-gray-300 active:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-opacity-50"
                 >
                   {option.label}
                 </button>

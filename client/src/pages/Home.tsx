@@ -20,7 +20,11 @@ import {
 
 export default function Home() {
   const [prompt, setPrompt] = useState(`You are a helpful AI assistant.`);
-  const [chatHistory, setChatHistory] = useState<Array<{role: string, content: string}>>([]);
+  const [chatHistory, setChatHistory] = useState<Array<{
+    role: 'user' | 'assistant';
+    content: string;
+    options?: Array<{ label: string; value: string; }>;
+  }>>([]);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
   const { toast } = useToast();
 
