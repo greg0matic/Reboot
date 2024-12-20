@@ -83,7 +83,17 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                             button?.blur();
                             onSendMessage(option.value);
                           }}
-                          className="group relative inline-flex items-center px-4 py-2 bg-blue-100 hover:bg-blue-200 active:bg-blue-300 text-sm font-medium text-blue-900 rounded-full transition-all duration-200 border border-blue-200 hover:border-blue-300 active:border-blue-400 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500 transform hover:-translate-y-0.5 active:translate-y-0"
+                          className={`
+                            group relative inline-flex items-center 
+                            px-4 py-2 
+                            bg-blue-500 hover:bg-blue-600 active:bg-blue-700
+                            text-sm font-medium text-white 
+                            rounded-full transition-all duration-200 
+                            border border-blue-400 hover:border-blue-500 active:border-blue-600
+                            shadow-sm hover:shadow-md 
+                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500 
+                            transform hover:-translate-y-0.5 active:translate-y-0
+                          `}
                         >
                           <span className="relative">
                             {option.label}
