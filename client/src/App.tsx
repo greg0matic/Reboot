@@ -33,14 +33,30 @@ function App() {
       try {
         console.log('Starting application initialization...');
         
-        // Test OpenAI connection first
+        // Test OpenAI connection first with detailed error handling
+        console.log('Testing OpenAI connection...');
         const openaiResponse = await fetch('/api/test-openai');
+        const responseData = await openaiResponse.json();
+        
         if (!openaiResponse.ok) {
-          const error = await openaiResponse.json();
-          throw new Error(`OpenAI connection failed: ${error.message || 'Unknown error'}`);
+          console.error('OpenAI connection error details:', {
+            status: openaiResponse.status,
+            statusText: openaiResponse.statusText,
+            data: responseData
+          });
+          
+          let errorMessage = responseData.message || 'Unknown error';
+          if (responseData.status === 'error') {
+            if (responseData.message.includes('insufficient quota')) {
+              errorMessage = 'OpenAI API key has insufficient quota. Please check your usage limits.';
+            } else if (responseData.message.includes('rate limit')) {
+              errorMessage = 'OpenAI rate limit exceeded. Please try again in a few minutes.';
+            }
+          }
+          throw new Error(`OpenAI connection failed: ${errorMessage}`);
         }
         
-        console.log('OpenAI connection verified');
+        console.log('OpenAI connection verified:', responseData);
 
         // Check session status
         const sessionResponse = await fetch('/api/session/status');
