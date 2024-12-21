@@ -384,14 +384,46 @@ export function registerRoutes(app: Express): Server {
       // Get OpenAI wrapper
       const wrapper = await getOpenAIWrapper();
 
-      // Make chat completion request
-      const result = await wrapper.chat({
-        messages: chatContext.messages,
-        maxTokens: DEFAULT_MAX_TOKENS
-      });
+      // Make chat completion request with retries
+      let attempts = 0;
+      const maxAttempts = 3;
+      const baseDelay = 1000; // 1 second
 
-      if (!result.success || !result.response) {
-        throw new Error('Failed to get valid response from OpenAI');
+      while (attempts < maxAttempts) {
+        try {
+          const result = await wrapper.chat({
+            messages: chatContext.messages,
+            maxTokens: DEFAULT_MAX_TOKENS
+          });
+
+          if (!result.success || !result.response) {
+            throw new Error('Failed to get valid response from OpenAI');
+          }
+
+          // If successful, break the retry loop
+          console.log('OpenAI request successful on attempt:', attempts + 1);
+          return result;
+        } catch (error) {
+          attempts++;
+          console.error(`Chat completion failed attempt ${attempts}/${maxAttempts}:`, {
+            error: error.message,
+            name: error.name,
+            status: error.status,
+            timestamp: new Date().toISOString(),
+            consecutiveFailures: attempts
+          });
+
+          if (attempts === maxAttempts) {
+            // Reset OpenAI instance on final failure
+            await resetInstance();
+            throw error;
+          }
+
+          // Exponential backoff delay
+          const delay = baseDelay * Math.pow(2, attempts - 1);
+          console.log(`Retry attempt ${attempts} after ${delay}ms delay`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
       }
 
       // Validate response format
@@ -438,15 +470,34 @@ export function registerRoutes(app: Express): Server {
       console.error('Chat error:', {
         name: error.name,
         message: error.message,
-        status: error.status || 500
+        status: error.status || 500,
+        timestamp: new Date().toISOString(),
+        type: error.type,
+        code: error.code
       });
 
-      // Reset OpenAI instance on error
+      // Reset OpenAI instance and clear any cached data
       await resetInstance();
+      
+      // Enhanced error messaging based on error type
+      let errorMessage = 'Failed to process chat request';
+      let statusCode = error.status || 500;
 
-      return res.status(error.status || 500).json({
-        error: error.message || 'Failed to process chat request',
-        details: error.response?.data || error
+      if (error.name === 'TimeoutError' || error.code === 'ETIMEDOUT') {
+        errorMessage = 'Request timed out. Please try again.';
+        statusCode = 408;
+      } else if (error.name === 'AbortError') {
+        errorMessage = 'Request was aborted. Please try again with a shorter message.';
+        statusCode = 499;
+      } else if (error.message.includes('Failed to get valid response')) {
+        errorMessage = 'Unable to get a valid response. Please start a new conversation.';
+        statusCode = 502;
+      }
+
+      return res.status(statusCode).json({
+        error: errorMessage,
+        details: error.response?.data || error.message,
+        retryAfter: 1000 // Suggest client retry after 1 second
       });
     }
   });
