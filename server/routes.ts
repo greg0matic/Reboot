@@ -26,20 +26,11 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
+const DEFAULT_SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
 
 IMPORTANT: You MUST maintain conversation context and remember previous instructions throughout the entire chat session.
 
-Follow these rules for EVERY response:
-
-1. Keep responses concise and clear
-2. Focus on mobile development best practices
-3. Provide specific, actionable suggestions
-4. Remember and reference previous context
-5. Use consistent terminology throughout the conversation
-
 Format your response exactly as follows:
-
 1. Write your message in plain text
 2. Add TWO newlines
 3. Add options between markers:
@@ -54,29 +45,51 @@ Format your response exactly as follows:
     }
   ]
 }
----OPTIONS END---
-
-CRITICAL RULES:
-- Remember and refer to previous context in ALL responses
-- Keep conversation flow natural and coherent
-- Output exact format above with valid JSON structure
-- Include 2-4 relevant options in every response
-- NO markdown, bullet points, or special formatting`;
+---OPTIONS END---`;
 
 function createSystemPrompt(instructions?: string): string {
-  const basePrompt = `${SYSTEM_PROMPT}
+  // If custom instructions are provided, they take complete precedence
+  if (instructions?.trim()) {
+    console.log('Using custom instructions:', {
+      instructionsPreview: instructions.slice(0, 100) + '...',
+      length: instructions.length
+    });
+    
+    // Return only the custom instructions with the minimal required formatting rules
+    return `${instructions.trim()}
+
+CRITICAL - RESPONSE FORMAT:
+You MUST format EVERY response exactly as follows:
+
+1. Your message text first
+2. TWO newlines
+3. Options between these exact markers:
+
+---OPTIONS START---
+{
+  "bubbles": [your_options_array]
+}
+---OPTIONS END---
+
+Follow these instructions EXACTLY as provided above.`;
+  }
+
+  // Fallback to default behavior only when no custom instructions exist
+  console.log('No custom instructions found, using default system prompt');
+  return `${DEFAULT_SYSTEM_PROMPT}
+
+Additional Default Rules:
+1. Keep responses concise and clear
+2. Focus on mobile development best practices
+3. Provide specific, actionable suggestions
+4. Remember and reference previous context
+5. Use consistent terminology throughout the conversation
 
 IMPORTANT: This is a continuous conversation. You MUST:
 1. Remember all previous interactions
 2. Maintain context throughout the session
 3. Use information from earlier responses
 4. Keep a coherent conversation flow`;
-
-  if (!instructions?.trim()) {
-    return basePrompt;
-  }
-
-  return `${basePrompt}\n\nAdditional Instructions:\n${instructions}\n\nCRITICAL: These instructions MUST be followed for ALL responses in this conversation. Maintain context and be consistent.`;
 }
 
 // Chat context type definitions
@@ -128,22 +141,28 @@ export function registerRoutes(app: Express): Server {
   app.use((req, res, next) => {
     sessionMiddleware(req, res, async () => {
       try {
-        // Ensure session exists and validate structure
-        if (!req.session.chatContext) {
+        // Initialize context with proper handling of custom instructions
+        if (!req.session.chatContext || !req.session.chatContext.messages) {
+          console.log('Initializing new chat context without custom instructions');
           req.session.chatContext = {
             messages: [{
               role: 'system',
-              content: createSystemPrompt()
+              content: createSystemPrompt() // Will use default prompt
             }],
             prompts: [],
-            hasInitialPrompt: true
+            hasInitialPrompt: false // Mark as false until custom instructions are added
           };
           
           // Force save to ensure context persistence
           await new Promise<void>((resolve, reject) => {
             req.session.save((err) => {
-              if (err) reject(err);
-              else resolve();
+              if (err) {
+                console.error('Failed to save initial context:', err);
+                reject(err);
+              } else {
+                console.log('Initial context saved without custom instructions');
+                resolve();
+              }
             });
           });
         }
@@ -222,33 +241,58 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
-      // Enhanced context management
+      // Enhanced context management with priority for custom instructions
       if (prompt) {
-        // Only update system message if this is a new prompt
+        console.log('Processing new prompt:', {
+          hasExistingPrompts: chatContext.prompts.length > 0,
+          isNewPrompt: !chatContext.prompts.includes(prompt)
+        });
+
+        // For new prompts, replace the entire system message
         if (!chatContext.prompts.includes(prompt)) {
+          // Reset prompts if this is our first custom instruction
+          if (!chatContext.hasInitialPrompt) {
+            console.log('First custom instruction detected, resetting prompt array');
+            chatContext.prompts = [];
+          }
+          
           chatContext.prompts.push(prompt);
           
-          // Combine all prompts with emphasis on context preservation
-          const combinedPrompt = chatContext.prompts.join('\n\nAdditional Context Instructions:\n');
+          // Use the custom instructions directly as the system message
           const systemMessage = {
             role: 'system' as const,
-            content: createSystemPrompt(combinedPrompt)
+            content: createSystemPrompt(prompt) // Will prioritize custom instructions
           };
           
-          // Preserve existing conversation while updating system message
-          const existingMessages = chatContext.messages.filter(m => m.role !== 'system');
+          // Clear existing conversation if this is our first custom instruction
+          const existingMessages = chatContext.hasInitialPrompt
+            ? chatContext.messages.filter(m => m.role !== 'system')
+            : [];
           
-          // Ensure we're not losing any context
-          console.log('Context update:', {
-            existingMessagesCount: existingMessages.length,
-            promptsCount: chatContext.prompts.length,
+          console.log('Updating context with custom instructions:', {
+            existingMessagesPreserved: existingMessages.length,
+            isFirstCustomInstruction: !chatContext.hasInitialPrompt,
             systemMessageLength: systemMessage.content.length
           });
           
+          // Update the context with new system message
           chatContext.messages = [systemMessage, ...existingMessages];
           chatContext.hasInitialPrompt = true;
+          
+          // Force save the updated context
+          await new Promise<void>((resolve, reject) => {
+            req.session.save((err) => {
+              if (err) {
+                console.error('Failed to save context with custom instructions:', err);
+                reject(err);
+              } else {
+                console.log('Successfully updated context with custom instructions');
+                resolve();
+              }
+            });
+          });
         } else {
-          console.log('Prompt already exists, preserving current context');
+          console.log('Prompt already exists in context, maintaining current custom instructions');
         }
       }
       
