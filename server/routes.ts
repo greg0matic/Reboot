@@ -124,18 +124,46 @@ export function registerRoutes(app: Express): Server {
     unset: 'destroy'
   });
 
-  // Add session middleware
+  // Add session middleware with enhanced context preservation
   app.use((req, res, next) => {
-    sessionMiddleware(req, res, () => {
-      // Ensure session exists and initialize if needed
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
+    sessionMiddleware(req, res, async () => {
+      try {
+        // Ensure session exists and validate structure
+        if (!req.session.chatContext) {
+          req.session.chatContext = {
+            messages: [{
+              role: 'system',
+              content: createSystemPrompt()
+            }],
+            prompts: [],
+            hasInitialPrompt: true
+          };
+          
+          // Force save to ensure context persistence
+          await new Promise<void>((resolve, reject) => {
+            req.session.save((err) => {
+              if (err) reject(err);
+              else resolve();
+            });
+          });
+        }
+
+        // Validate context structure on every request
+        const context = req.session.chatContext;
+        if (!Array.isArray(context.messages) || context.messages.length === 0) {
+          context.messages = [{
+            role: 'system',
+            content: createSystemPrompt()
+          }];
+        }
+        if (!Array.isArray(context.prompts)) {
+          context.prompts = [];
+        }
+        
+        next();
+      } catch (error) {
+        next(error);
       }
-      next();
     });
   });
 
@@ -154,7 +182,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint
+  // Chat endpoint with enhanced context preservation
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
 
@@ -162,33 +190,36 @@ export function registerRoutes(app: Express): Server {
       return res.status(400).json({ error: 'Message is required' });
     }
 
-    // Initialize chat context if needed
-    if (!req.session.chatContext) {
-      req.session.chatContext = {
-        messages: [],
-        prompts: [],
-        hasInitialPrompt: false
-      };
-    }
-
     try {
-      const chatContext = req.session.chatContext;
+      // Ensure chat context exists
+      if (!req.session.chatContext) {
+        throw new Error('Chat context not initialized');
+      }
 
-      // Ensure system message exists
+      const chatContext = req.session.chatContext;
+      
+      // Log incoming state
+      console.log('Incoming chat context:', {
+        messageCount: chatContext.messages.length,
+        promptCount: chatContext.prompts?.length || 0,
+        systemMessage: chatContext.messages[0]?.content.slice(0, 100)
+      });
+
+      // Validate and restore system message if missing
       if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
         const systemMessage = {
           role: 'system' as const,
-          content: createSystemPrompt(prompt)
+          content: createSystemPrompt(chatContext.prompts.join('\n'))
         };
-        chatContext.messages = [systemMessage];
-      }
-
-      // Ensure chat context is properly initialized
-      if (!chatContext.prompts) {
-        chatContext.prompts = [];
-      }
-      if (!chatContext.messages) {
-        chatContext.messages = [];
+        chatContext.messages = [systemMessage, ...chatContext.messages.filter(m => m.role !== 'system')];
+        
+        // Force save context after system message restoration
+        await new Promise<void>((resolve, reject) => {
+          req.session.save((err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
       }
 
       // Enhanced context management
@@ -286,15 +317,37 @@ export function registerRoutes(app: Express): Server {
         result.response = `${result.response.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
       }
 
-      // Add assistant response to context
+      // Add assistant response to context with enhanced logging
       chatContext.messages.push({
         role: 'assistant',
         content: result.response
       });
 
+      // Force save context after adding response
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Failed to save context after response:', err);
+            reject(err);
+          } else {
+            // Log final context state
+            console.log('Final chat context state:', {
+              messageCount: chatContext.messages.length,
+              promptCount: chatContext.prompts?.length || 0,
+              messagesPreview: chatContext.messages.slice(-2).map(m => ({
+                role: m.role,
+                contentPreview: m.content.slice(0, 50) + '...'
+              }))
+            });
+            resolve();
+          }
+        });
+      });
+
       return res.json({
         response: result.response,
-        model: result.details.model
+        model: result.details.model,
+        contextSize: chatContext.messages.length
       });
 
     } catch (error: any) {
