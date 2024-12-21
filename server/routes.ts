@@ -42,7 +42,14 @@ const SessionStore = MemoryStore(session);
 
 
 // Use the exact successful approach from test script
-async function testOpenAIConnection() {
+interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  error?: string;
+  details?: T;
+}
+
+export async function testOpenAIConnection(): Promise<ApiResponse<OpenAI.Chat.ChatCompletion>> {
   console.log('Starting OpenAI connection test...');
   
   try {
@@ -62,14 +69,14 @@ async function testOpenAIConnection() {
     console.log('Initializing OpenAI client...');
     const client = new OpenAI({
       apiKey: apiKey,
-      timeout: 30000, // 30 seconds
-      maxRetries: 0   // No retries for testing
+      timeout: OPENAI_TIMEOUT,
+      maxRetries: 0
     });
 
     // 3. Make a simple API call
     console.log('Making test API call...');
     const completion = await client.chat.completions.create({
-      model: "gpt-4-0125-preview",
+      model: MODEL_VERSION,
       messages: [
         {
           role: "user",
@@ -118,10 +125,6 @@ async function testOpenAIConnection() {
     };
   }
 }
-
-// No more cached client or complex initialization
-// We'll create a new client directly in the test function
-// following the proven test script approach
 
 function formatInstructions(rawPrompt: string): string {
   let instructions = rawPrompt;
@@ -520,27 +523,30 @@ app.get('/api/test-openai', async (_req, res) => {
           fullResponse: responseContent
         });
 
-        // Ensure we got a complete response
-        if (!responseContent.includes('---OPTIONS START---') || 
-            !responseContent.includes('---OPTIONS END---')) {
-          console.log('Formatting incomplete response with default options');
-          responseContent = `${responseContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
+        // Process and validate the response
+        let processedContent = responseContent;
+
+        // Format validation and processing
+        if (!processedContent.includes('---OPTIONS START---') || 
+            !processedContent.includes('---OPTIONS END---')) {
+          console.log('Adding default options to incomplete response');
+          processedContent = `${processedContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
         }
 
-        // Strict format validation
+        // Validate basic format
         const formatRegex = /^[^-]+\n\n---OPTIONS START---[\s\S]*\{\s*"bubbles":/;
-        if (!formatRegex.test(responseContent)) {
+        if (!formatRegex.test(processedContent)) {
           console.error('Response format validation failed:', {
-            content: responseContent,
+            content: processedContent,
             error: 'Missing required format elements'
           });
           throw new Error('Response format invalid - must start with message, two newlines, then options');
         }
 
         // Extract and validate JSON
-        const optionsMatch = responseContent.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
+        const optionsMatch = processedContent.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
         if (!optionsMatch) {
-          console.error('Could not extract options section:', responseContent);
+          console.error('Could not extract options section:', processedContent);
           throw new Error('Options format invalid - regenerating');
         }
 
@@ -551,6 +557,7 @@ app.get('/api/test-openai', async (_req, res) => {
             throw new Error('No JSON object found in options');
           }
           const parsed = JSON.parse(jsonMatch[0]);
+          
           interface Bubble {
             text: string;
             value: string;
@@ -562,32 +569,28 @@ app.get('/api/test-openai', async (_req, res) => {
             throw new Error('Invalid bubbles structure');
           }
         } catch (error) {
-          console.error('JSON validation failed:', error, '\nResponse:', responseContent);
+          console.error('JSON validation failed:', error, '\nResponse:', processedContent);
           throw new Error('Response JSON invalid - regenerating');
         }
 
-        // Format the response if needed
-        let formattedContent = responseContent;
-        if (!responseContent.includes('---OPTIONS START---')) {
-          formattedContent = `${responseContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
-        }
-
         // Add assistant response to context
-        if (responseContent) {
-          const assistantMessage: OpenAI.Chat.ChatCompletionMessageParam = {
-            role: 'assistant',
-            content: responseContent || ''
+        if (processedContent) {
+          const assistantMessage = {
+            role: 'assistant' as const,
+            content: processedContent
           };
           req.session.chatContext.messages.push(assistantMessage);
         }
 
+        // Log successful completion
         console.log('Chat completion successful:', {
           messageCount: req.session.chatContext.messages.length,
-          responseLength: responseContent.length
+          responseLength: processedContent.length,
+          timestamp: new Date().toISOString()
         });
 
         return res.json({ 
-          response: responseContent,
+          response: processedContent,
           model: completion.model
         });
 
