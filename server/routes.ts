@@ -454,13 +454,38 @@ export function registerRoutes(app: Express): Server {
       let errorMessage = 'Failed to connect to OpenAI';
       let statusCode = 503;
 
+      // Log detailed API error information
+      console.error('Detailed OpenAI error:', {
+        response: {
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data,
+          headers: error.response?.headers
+        },
+        request: {
+          path: error.request?.path,
+          method: error.request?.method
+        }
+      });
+
       if (!process.env.OPENAI_API_KEY) {
         errorMessage = 'OpenAI API key is not configured';
       } else if (error.response?.status === 401) {
         errorMessage = 'Invalid API key or authentication failed';
       } else if (error.response?.status === 429) {
-        errorMessage = 'Rate limit exceeded';
-      } else if (error.message.includes('timeout')) {
+        errorMessage = 'Rate limit exceeded - please try again later';
+        // Log rate limit headers if they exist
+        const rateLimitRemaining = error.response?.headers?.['x-ratelimit-remaining'];
+        const rateLimitReset = error.response?.headers?.['x-ratelimit-reset'];
+        console.error('Rate limit info:', {
+          remaining: rateLimitRemaining,
+          resetTime: rateLimitReset,
+          timestamp: new Date().toISOString()
+        });
+      } else if (error.response?.status === 402 || error.message?.toLowerCase().includes('insufficient quota')) {
+        errorMessage = 'API key has insufficient quota';
+        statusCode = 402;
+      } else if (error.message?.includes('timeout')) {
         errorMessage = 'Connection timed out';
       }
 
