@@ -30,24 +30,53 @@ async function getOpenAIClient() {
 
   const key = process.env.OPENAI_API_KEY.trim();
 
+  // Validate project API key format
+  if (!key.startsWith('sk-proj-')) {
+    throw new Error('Invalid API key format - must be a project key starting with sk-proj-');
+  }
+
+  if (key.length < 50) { // Project keys are typically longer
+    throw new Error('API key appears to be incomplete or invalid');
+  }
+
   try {
+    // Initialize with specific configuration for project API keys
     openaiClient = new OpenAI({
       apiKey: key,
-      timeout: 30000,
-      maxRetries: 3,
+      timeout: 60000, // Increased timeout for stability
+      maxRetries: 2,
+      defaultHeaders: {
+        'OpenAI-Beta': 'assistants=v1',
+      }
     });
 
-    // Basic connectivity test
-    await openaiClient.chat.completions.create({
+    // Basic connectivity test with detailed error capture
+    const response = await openaiClient.chat.completions.create({
       model: MODEL_VERSION,
       messages: [{ role: 'system', content: 'Test' }],
       max_tokens: 1,
       temperature: 0,
+    }).catch((error) => {
+      if (error.response?.status === 401) {
+        throw new Error('API key authentication failed - please check the key is valid and has proper permissions');
+      }
+      if (error.response?.status === 429) {
+        throw new Error('Rate limit exceeded - please try again in a few minutes');
+      }
+      if (error.message.includes('insufficient_quota')) {
+        throw new Error('Insufficient quota - please check your API key limits');
+      }
+      throw error;
     });
 
     return openaiClient;
   } catch (error: any) {
     openaiClient = null;
+    console.error('OpenAI client initialization failed:', {
+      error: error.message,
+      status: error.response?.status,
+      type: error.type,
+    });
     throw error;
   }
 }
@@ -405,6 +434,22 @@ export function registerRoutes(app: Express): Server {
   // Test OpenAI connection endpoint
   app.get('/api/test-openai', async (_req, res) => {
     try {
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(400).json({
+          success: false,
+          error: 'OpenAI API key is not configured'
+        });
+      }
+
+      // Log key format (safely)
+      const keyLength = process.env.OPENAI_API_KEY.trim().length;
+      const isProjectKey = process.env.OPENAI_API_KEY.trim().startsWith('sk-proj-');
+      console.log('API key validation:', {
+        length: keyLength,
+        isProjectKey,
+        timestamp: new Date().toISOString()
+      });
+
       const client = await getOpenAIClient();
       const testResponse = await client.chat.completions.create({
         model: MODEL_VERSION,
@@ -416,15 +461,36 @@ export function registerRoutes(app: Express): Server {
       res.json({ 
         success: true,
         model: testResponse.model,
-        message: 'Connection test successful'
+        message: 'Connection test successful',
+        details: {
+          keyFormat: 'project',
+          model: MODEL_VERSION
+        }
       });
     } catch (error: any) {
-      const statusCode = error.response?.status || 500;
-      const message = error.response?.data?.error?.message || error.message;
+      console.error('OpenAI test failed:', {
+        message: error.message,
+        status: error.response?.status,
+        type: error.type
+      });
+
+      let errorMessage = error.message;
+      let statusCode = error.response?.status || 500;
+
+      // Enhanced error handling
+      if (error.message.includes('API key')) {
+        statusCode = 400;
+        errorMessage = 'Invalid API key format or authentication failed';
+      } else if (error.response?.status === 429) {
+        errorMessage = 'Rate limit exceeded - please try again in a few minutes';
+      } else if (error.message.includes('insufficient_quota')) {
+        errorMessage = 'Insufficient quota - please check your API key limits';
+      }
       
       res.status(statusCode).json({ 
         success: false,
-        error: message
+        error: errorMessage,
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
       });
     }
   });
