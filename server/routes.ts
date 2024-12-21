@@ -14,7 +14,7 @@ declare global {
 }
 
 // Initialize OpenAI client with proper configuration and validation
-const MODEL_VERSION = "gpt-4o"; // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+const MODEL_VERSION = "gpt-4o-2024-08-06"; // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 
 let openaiClient: OpenAI | null = null;
 
