@@ -260,19 +260,12 @@ function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   }
 
   return [
-    cachedSystemMessage,
+    systemMessage,
     ...olderMessages,
     ...recentMessages
   ].slice(0, MAX_MESSAGES);
 }
 
-function timeoutPromise(): Promise<never> {
-  return new Promise((_, reject) => {
-    setTimeout(() => {
-      reject(new Error('Request took too long. Please try again.'));
-    }, 30000);
-  });
-}
 
 export function registerRoutes(app: Express): Server {
   const memoryStore = new SessionStore({
@@ -521,7 +514,6 @@ export function registerRoutes(app: Express): Server {
           timestamp: new Date().toISOString()
         });
 
-        clearTimeout(timeoutId);
 
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
@@ -625,45 +617,35 @@ export function registerRoutes(app: Express): Server {
             });
           }
 
-          return res.status(500).json({
+          return res.status(error.response?.status || 500).json({
             success: false,
-            error: error.message,
+            error: error.message || 'Failed to get response from OpenAI',
             details: error.response?.data || error
           });
         }
 
     } catch (error: any) {
-      console.error('Chat error:', {
-        name: error.name,
-        message: error.message,
-        code: error.code,
-        stack: error.stack
-      });
+        console.error('OpenAI chat error:', {
+          name: error.name,
+          message: error.message,
+          status: error.status,
+          code: error.code,
+          type: error.type
+        });
 
-      let errorMessage = 'Failed to get response from OpenAI';
-      let statusCode = 500;
+        if (error.response) {
+          console.error('API Error details:', {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            data: error.response.data
+          });
+        }
 
-      if (!process.env.OPENAI_API_KEY) {
-        errorMessage = 'OpenAI API key is not configured';
-        statusCode = 503;
-      } else if (error.message?.includes('Request took too long')) {
-        errorMessage = 'The request took too long. Please try a shorter message.';
-        statusCode = 408;
-      } else if (error.code === 'context_length_exceeded') {
-        errorMessage = 'The conversation is too long. Please try starting a new one.';
-        statusCode = 413;
-      } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-        errorMessage = 'The request was interrupted. Please try again.';
-        statusCode = 408;
-      } else if (error.response?.status === 401) {
-        errorMessage = 'Failed to authenticate with OpenAI API';
-        statusCode = 503;
-      }
-
-      return res.status(statusCode).json({ 
-        error: errorMessage,
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
-      });
+        return res.status(error.response?.status || 500).json({
+          success: false,
+          error: error.message || 'Failed to get response from OpenAI',
+          details: error.response?.data || error
+        });
     }
   });
 
