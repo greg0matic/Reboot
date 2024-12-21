@@ -13,10 +13,11 @@ declare global {
   var customTemplates: PromptTemplate[];
 }
 
-// Initialize OpenAI client with lean configuration
-const MODEL_VERSION = "gpt-4-0125-preview"; // Using specific GPT-4 version for stability
-const TIMEOUT = 30000; // 30 second timeout for stability
-const MAX_RETRIES = 3; // Allow more retries for reliability
+// Initialize OpenAI client with robust configuration
+const MODEL_VERSION = "gpt-4o"; // the newest OpenAI model is "gpt-4o" which was released May 13, 2024
+const TIMEOUT = 60000; // 60 second timeout for better reliability
+const MAX_RETRIES = 5; // Increase retries for better reliability
+const DEFAULT_MAX_TOKENS = 1000;
 
 let openaiClient: OpenAI | null = null;
 
@@ -53,16 +54,36 @@ async function getOpenAIClient() {
     timestamp: new Date().toISOString()
   });
 
-  // Initialize with robust configuration
-  openaiClient = new OpenAI({
-    apiKey: apiKey,
-    timeout: TIMEOUT,
-    maxRetries: MAX_RETRIES,
-    defaultQuery: { model: MODEL_VERSION },
-    defaultHeaders: { 'OpenAI-Beta': 'assistants=v1' }
-  });
+  try {
+    // Initialize with comprehensive configuration
+    openaiClient = new OpenAI({
+      apiKey: apiKey,
+      timeout: TIMEOUT,
+      maxRetries: MAX_RETRIES,
+      defaultHeaders: {
+        'OpenAI-Beta': 'assistants=v1',
+        'User-Agent': 'OpenAI/Node.js/Production'
+      }
+    });
 
-  return openaiClient;
+    // Test the client configuration
+    console.log('Testing OpenAI client configuration...', {
+      model: MODEL_VERSION,
+      timeout: TIMEOUT,
+      maxRetries: MAX_RETRIES,
+      apiKeyFormat: apiKey.startsWith('sk-proj-') ? 'project' : 'standard',
+      timestamp: new Date().toISOString()
+    });
+
+    return openaiClient;
+  } catch (error) {
+    console.error('Failed to initialize OpenAI client:', {
+      error: error.message,
+      stack: error.stack,
+      timestamp: new Date().toISOString()
+    });
+    throw error;
+  }
 }
 
 // OpenAI connection test has been moved up
