@@ -10,32 +10,52 @@ let openaiClient: OpenAI | null = null;
 export async function createOpenAIClient() {
   console.log('Starting OpenAI initialization...');
   
-  // Return existing client if already initialized
-  if (openaiClient) {
+  try {
+    // Return existing client if already initialized
+    if (openaiClient) {
+      return openaiClient;
+    }
+
+    // 1. Verify API key presence and format
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error('OpenAI API key is missing');
+    }
+
+    const apiKey = process.env.OPENAI_API_KEY.trim();
+    if (!apiKey.startsWith('sk-')) {
+      throw new Error('Invalid OpenAI API key format');
+    }
+
+    console.log('API Key validation:', {
+      length: apiKey.length,
+      format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
+      prefix: apiKey.substring(0, 8) + '...'
+    });
+
+    // 2. Initialize client with minimal config
+    console.log('Initializing OpenAI client...');
+    openaiClient = new OpenAI({
+      apiKey: apiKey,
+      timeout: TIMEOUT,
+      maxRetries: 0 // No retries for consistent behavior
+    });
+
+    // 3. Verify client initialization
+    if (!openaiClient) {
+      throw new Error('Failed to initialize OpenAI client');
+    }
+
     return openaiClient;
+  } catch (error: any) {
+    // Reset client on any initialization error
+    openaiClient = null;
+    console.error('OpenAI client initialization failed:', {
+      error: error.message,
+      name: error.name,
+      stack: error.stack
+    });
+    throw error;
   }
-
-  // 1. Verify API key presence and format
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OpenAI API key is missing');
-  }
-
-  const apiKey = process.env.OPENAI_API_KEY.trim();
-  console.log('API Key validation:', {
-    length: apiKey.length,
-    format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
-    prefix: apiKey.substring(0, 8) + '...'
-  });
-
-  // 2. Initialize client with minimal config
-  console.log('Initializing OpenAI client...');
-  openaiClient = new OpenAI({
-    apiKey: apiKey,
-    timeout: TIMEOUT,
-    maxRetries: 0 // No retries for consistent behavior
-  });
-
-  return openaiClient;
 }
 
 export async function resetClient() {

@@ -460,18 +460,32 @@ app.get('/api/test-openai', async (_req, res) => {
       }
 
       try {
+          console.log('Initializing chat request to OpenAI...', {
+            messageCount: chatContext.messages.length,
+            firstMessageRole: chatContext.messages[0]?.role,
+            maxTokens: DEFAULT_MAX_TOKENS
+          });
+
           // Get or create OpenAI client using refined implementation
           const client = await createOpenAIClient();
+          if (!client) {
+            console.error('Failed to initialize OpenAI client');
+            throw new Error('OpenAI client initialization failed');
+          }
           
           console.log('Making OpenAI API request...', {
             messageCount: chatContext.messages.length,
             maxTokens: DEFAULT_MAX_TOKENS,
-            model: MODEL_VERSION
+            model: MODEL_VERSION,
+            temperature: 0.7
           });
           
           const completion = await client.chat.completions.create({
             model: MODEL_VERSION,
-            messages: chatContext.messages,
+            messages: chatContext.messages.map(msg => ({
+              role: msg.role,
+              content: msg.content
+            })),
             temperature: 0.7,
             max_tokens: DEFAULT_MAX_TOKENS,
             presence_penalty: 0.6,
@@ -479,10 +493,10 @@ app.get('/api/test-openai', async (_req, res) => {
             stop: ["---OPTIONS END---"]
           });
 
-          // Reset client on any non-200 response
-          if (!completion) {
+          if (!completion || !completion.choices || !completion.choices[0]) {
+            console.error('Received invalid completion response:', completion);
             await resetClient();
-            throw new Error('Empty response from OpenAI');
+            throw new Error('Invalid response from OpenAI');
           }
 
         console.log('OpenAI API response received:', {
