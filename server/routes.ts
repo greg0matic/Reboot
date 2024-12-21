@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import OpenAI from "openai";
+import { OpenAI } from "openai";
 import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
@@ -11,6 +11,23 @@ const SessionStore = MemoryStore(session);
 // Add type declarations for global customTemplates
 declare global {
   var customTemplates: PromptTemplate[];
+}
+
+// Initialize OpenAI client and constants
+let openaiClient: OpenAI | null = null;
+
+function getOpenAIClient() {
+  if (!openaiClient) {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error('OpenAI API key is not configured');
+    }
+    openaiClient = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+      timeout: 60000,
+      maxRetries: 2
+    });
+  }
+  return openaiClient;
 }
 
 // Initialize OpenAI client with strict GPT-4 enforcement
@@ -24,7 +41,8 @@ async function testOpenAIConnection() {
 
   console.log('Testing OpenAI API connection...');
   try {
-    const testResponse = await openai.chat.completions.create({
+    const client = getOpenAIClient();
+    const testResponse = await client.chat.completions.create({
       model: MODEL_VERSION,
       messages: [{
         role: 'user',
@@ -200,19 +218,6 @@ function truncateContext(messages: OpenAI.Chat.ChatCompletionMessageParam[], cur
     ...recentMessages
   ].slice(0, MAX_MESSAGES);
 }
-
-function createOpenAIClient() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OpenAI API key is not configured');
-  }
-  return new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    timeout: 60000,
-    maxRetries: 2,
-  });
-}
-
-const openai = createOpenAIClient();
 
 function timeoutPromise(): Promise<never> {
   return new Promise((_, reject) => {
@@ -656,8 +661,9 @@ export function registerRoutes(app: Express): Server {
         }
 
         console.log('Initiating OpenAI API request...');
+        const client = getOpenAIClient();
         const completion = await Promise.race([
-          openai.chat.completions.create({
+          client.chat.completions.create({
             model: MODEL_VERSION,
             messages: [
               // Ensure system message is first
