@@ -105,11 +105,11 @@ async function testOpenAIConnection() {
       messages: [
         {
           role: 'system',
-          content: 'You are a test endpoint. Return your response as a JSON object with this format: {"message": "your message here"}'
+          content: 'You are a JSON API endpoint. Return your response as a valid JSON object with this format: {"message": "your message here"}. You must use valid JSON syntax.'
         },
         {
           role: 'user',
-          content: 'Return a JSON response with a test message'
+          content: 'Generate a JSON response with a test message. The response must be a valid JSON object.'
         }
       ],
       max_tokens: 50,
@@ -192,7 +192,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You MUST return all responses as valid JSON objects. Format every response as a JSON object using this exact structure:
+const SYSTEM_PROMPT = `You are a JSON API. You MUST format and return all responses as valid JSON objects. Every response must be a properly formatted JSON object using this exact structure:
 
 {
   "response": {
