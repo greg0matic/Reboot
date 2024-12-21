@@ -54,49 +54,29 @@ function createSystemMessage(instructions?: string) {
 
 You MUST follow these core directives for EVERY response:
 1. Start with your response text
-2. End EVERY message with 2-4 options in this EXACT format:
+2. End EVERY message with 2-4 clickable options
+3. ALWAYS use this EXACT format for options:
 
-{
-    "bubbles": [
-        {
-            "text": "Option One",
-            "value": "option_one",
-            "style": "default"
-        },
-        {
-            "text": "Option Two",
-            "value": "option_two",
-            "style": "default"
-        }
-    ]
-}
+---OPTIONS START---
+bubble: "First option text"
+bubble: "Second option text"
+---OPTIONS END---
 
 CRITICAL RULES:
-- Put your message text FIRST
-- ALWAYS include the bubbles JSON at the END
-- Use "text" for display text
-- Use "value" for the option's value
-- Include "style": "default" for each option
+- Put your main message text FIRST
+- End EVERY message with options between the OPTIONS START/END markers
+- Each option must start with 'bubble: ' followed by the text in double quotes
 - Keep options clear and concise
-- Use lowercase with underscores for values
-- Use proper JSON formatting with double quotes
+- Use proper English capitalization for options
+- NEVER use JSON format
 
-Example:
+Example response:
 Here is my response text.
-{
-    "bubbles": [
-        {
-            "text": "Yes, continue",
-            "value": "yes_continue",
-            "style": "default"
-        },
-        {
-            "text": "No, stop",
-            "value": "no_stop",
-            "style": "default"
-        }
-    ]
-}`;
+
+---OPTIONS START---
+bubble: "Yes, let's continue"
+bubble: "No, let's stop"
+---OPTIONS END---`;
 
   if (!instructions?.trim()) {
     return { role: 'system' as const, content: basePrompt };
