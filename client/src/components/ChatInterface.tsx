@@ -49,23 +49,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
     try {
-      // Find content between OPTIONS START and OPTIONS END markers
+      // Extract everything between OPTIONS START and OPTIONS END markers
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
-        // Try to extract markdown-style links as fallback
-        const markdownLinks = content.match(/\[(.*?)\]\((.*?)\)/g);
-        if (markdownLinks) {
-          return markdownLinks.map(link => {
-            const matches = link.match(/\[(.*?)\]\((.*?)\)/);
-            if (matches) {
-              return {
-                label: matches[1],
-                value: matches[1]
-              };
-            }
-            return null;
-          }).filter(Boolean) as Array<{ label: string; value: string }>;
-        }
+        console.warn('No options section found in response');
         return [];
       }
 
@@ -73,24 +60,14 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       const bubbleRegex = /bubble:\s*"([^"]+)"/g;
       const matches = [...optionsText.matchAll(bubbleRegex)];
       
-      if (matches.length === 0) {
-        // If no bubble options found, try splitting by lines
-        return optionsText
-          .split('\n')
-          .map(line => line.trim())
-          .filter(line => line.length > 0)
-          .map(line => ({
-            label: line.replace(/^[-*]\s*/, ''),
-            value: line.replace(/^[-*]\s*/, '')
-          }));
-      }
+      console.log('Extracted options:', matches);
       
       return matches.map(match => ({
         label: match[1],
         value: match[1]
       }));
     } catch (error) {
-      console.warn('Failed to parse bubble options:', error);
+      console.error('Failed to parse bubble options:', error);
       return [];
     }
   }
@@ -119,7 +96,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   </div>
                 </div>
-                {message.role === 'assistant' && (
+                {message.role === 'assistant' && message.options && message.options.length > 0 && (
                   <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
                     <div className="pl-12">
                       <div className="flex flex-wrap gap-2 mt-3">
