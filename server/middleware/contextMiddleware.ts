@@ -1,8 +1,6 @@
 import { type Request, type Response, type NextFunction } from "express";
 import type { SessionData } from "express-session";
 
-const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
-
 // Extend session data type
 declare module 'express-session' {
   interface SessionData {
@@ -13,88 +11,119 @@ declare module 'express-session' {
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
+      customStartPoint?: string;
     };
   }
 }
 
-function formatInstructions(rawPrompt: string): string {
+interface ParsedInstructions {
+  start?: string;
+  content?: string;
+  instructions?: string;
+  [key: string]: any;
+}
+
+function formatInstructions(rawPrompt: string): { 
+  instructions: string; 
+  startPoint?: string;
+} {
   let instructions = rawPrompt;
+  let startPoint: string | undefined;
+
   try {
-    const parsed = JSON.parse(rawPrompt);
+    const parsed = JSON.parse(rawPrompt) as ParsedInstructions;
     if (typeof parsed === 'object') {
-      // Check for start property to handle custom entry points
-      if (parsed.start) {
+      if (parsed.start && typeof parsed.start === 'string') {
         console.log('Custom start point detected:', parsed.start);
-        return typeof parsed.content === 'string' 
-          ? parsed.content 
-          : typeof parsed.instructions === 'string'
-            ? parsed.instructions
-            : rawPrompt;
-      }
-      
-      // Handle nested content extraction
-      const extractContent = (obj: any): string => {
-        if (typeof obj === 'string') return obj;
-        if (Array.isArray(obj)) return obj.map(extractContent).join('\n');
-        if (typeof obj === 'object') {
-          return Object.values(obj).map(val => extractContent(val)).join('\n');
+        startPoint = parsed.start;
+        
+        if (parsed.content) {
+          instructions = parsed.content;
+        } else if (parsed.instructions) {
+          instructions = parsed.instructions;
         }
-        return String(obj);
-      };
-      instructions = extractContent(parsed);
+      } else {
+        // Extract nested content if no direct content/instructions
+        const extractContent = (obj: any): string => {
+          if (typeof obj === 'string') return obj;
+          if (Array.isArray(obj)) return obj.map(extractContent).join('\n');
+          if (typeof obj === 'object') {
+            return Object.values(obj).map(val => extractContent(val)).join('\n');
+          }
+          return String(obj);
+        };
+        instructions = extractContent(parsed);
+      }
     }
   } catch {
-    // Use prompt as-is if not JSON, ensuring no default behavior interference
     console.log('Using raw instructions without modification');
   }
 
-  // Clean formatting while preserving custom behavior
-  return instructions
-    .trim()
-    .replace(/#+\s*.*?\n/g, '')
-    .replace(/\d+\.\s*\*\*(.*?)\*\*:/g, '$1:')
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/^[-*]\d+\.\s+/gm, '')
-    .replace(/::+/g, ':')
-    .split('\n')
-    .map(line => line.trim())
-    .filter(line => line)
-    .join('\n');
+  return {
+    instructions: instructions
+      .trim()
+      .replace(/#+\s*.*?\n/g, '')
+      .replace(/\d+\.\s*\*\*(.*?)\*\*:/g, '$1:')
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/^[-*]\d+\.\s+/gm, '')
+      .replace(/::+/g, ':')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line)
+      .join('\n'),
+    startPoint
+  };
 }
 
 function createSystemMessage(instructions?: string) {
-  const basePrompt = `${SYSTEM_PROMPT}
+  if (!instructions?.trim()) {
+    return {
+      role: 'system' as const,
+      content: `CRITICAL: Wait for user input. DO NOT send greetings or introductions.
 
-You MUST follow these core directives for EVERY response:
-1. Start with your main message text
-2. End EVERY message with 2-4 clickable options using EXACTLY this format:
+Your responses must follow this format:
+1. Main message (based on user input)
+2. Two newlines
+3. Options between markers:
 
 ---OPTIONS START---
-bubble: "Option One Text"
-bubble: "Option Two Text"
+{
+  "bubbles": [
+    {"text": "Option text", "value": "option_value", "style": "default"}
+  ]
+}
+---OPTIONS END---`
+    };
+  }
+
+  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
+  const systemPrompt = `CRITICAL INSTRUCTION OVERRIDE:
+${formattedInstructions}
+
+MANDATORY RESPONSE FORMAT:
+1. Follow ONLY the instructions above
+2. DO NOT add any default greetings
+3. Use this exact start point if specified: "${startPoint || ''}"
+4. Format ALL responses with:
+   - Message following instructions above
+   - Two newlines
+   - Options between markers:
+
+---OPTIONS START---
+{
+  "bubbles": [
+    {"text": "Option text", "value": "option_value", "style": "default"}
+  ]
+}
 ---OPTIONS END---
 
-CRITICAL RULES:
-- Always put your main message text FIRST
-- ALWAYS end with options between the OPTIONS START/END markers
-- Each bubble line MUST use this exact format:
-  bubble: "Your Option Text"
-- Never use any other format (no JSON, no special syntax)
-- Keep options clear and concise
-- Use proper English capitalization
-- Use 2-4 options per response
-- Include the markers exactly as shown:
-  ---OPTIONS START---
-  ---OPTIONS END---
+CRITICAL:
+- NO default greetings or behaviors
+- ONLY follow custom instructions
+- Maintain conversation context`;
 
-Example response:
-Here is my response text.
-
----OPTIONS START---
-bubble: "Yes, that sounds good"
-bubble: "No, let's try something else"
-bubble: "I need more information"
----OPTIONS END---`;
+  return { role: 'system' as const, content: systemPrompt };
+}
 
   if (!instructions?.trim()) {
     return { role: 'system' as const, content: basePrompt };
@@ -114,28 +143,45 @@ CRITICAL: These instructions MUST be followed for ALL responses in this conversa
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
   
-  // Only add new unique prompts and track if we're adding a new one
-  const isNewPrompt = !context.prompts.includes(prompt);
-  if (isNewPrompt) {
+  console.log('Processing prompt update:', {
+    isFirstPrompt: !context.hasInitialPrompt,
+    currentPrompts: context.prompts.length
+  });
+
+  // Parse instructions to check for custom start point
+  const { instructions: formattedInstructions, startPoint } = formatInstructions(prompt);
+  
+  // For new custom instructions, reset the conversation
+  if (!context.prompts.includes(prompt)) {
+    // Clear existing prompts if this is our first custom instruction
+    if (!context.hasInitialPrompt) {
+      context.prompts = [];
+      context.messages = [];
+    }
+    
     context.prompts.push(prompt);
+    context.customStartPoint = startPoint;
     
-    // Create system message with all accumulated prompts
-    const combinedPrompt = context.prompts.join('\n\nAdditional Instructions:\n');
-    const systemMessage = createSystemMessage(combinedPrompt);
+    // Create new system message with the custom instructions
+    const systemMessage = createSystemMessage(formattedInstructions);
     
-    // Carefully preserve existing conversation while updating system message
-    const existingMessages = context.messages.filter(m => m.role !== 'system');
+    // Only preserve user messages if we already had custom instructions
+    const existingMessages = context.hasInitialPrompt 
+      ? context.messages.filter(m => m.role === 'user')
+      : [];
+    
+    // Update context with new system message
     context.messages = [systemMessage, ...existingMessages];
     context.hasInitialPrompt = true;
     
-    console.log('Updated context with new prompt:', {
+    console.log('Updated context with custom instructions:', {
+      hasStartPoint: !!startPoint,
       promptCount: context.prompts.length,
       messageCount: context.messages.length,
-      systemMessagePreview: systemMessage.content.slice(0, 100) + '...',
-      existingMessagesPreserved: existingMessages.length
+      preserved: existingMessages.length
     });
   } else {
-    console.log('Prompt already exists in context, skipping update');
+    console.log('Prompt already exists, maintaining current instructions');
   }
 }
 
