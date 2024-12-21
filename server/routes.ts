@@ -2,8 +2,17 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import session from "express-session";
-import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
 import MemoryStore from "memorystore";
+import { createOpenAIClient, MODEL_VERSION, TIMEOUT as OPENAI_TIMEOUT } from './lib/openai';
+import { defaultTemplates } from "../client/src/lib/defaultTemplates";
+
+// Type definitions
+interface PromptTemplate {
+  id: string;
+  name: string;
+  description: string;
+  content: string;
+}
 
 // Constants for OpenAI chat
 const MODEL_VERSION = "gpt-4-0125-preview";
@@ -281,26 +290,6 @@ export function registerRoutes(app: Express): Server {
     console.error('Session store error:', error);
   });
 
-  // Create a reusable OpenAI client factory with the successful pattern
-async function createOpenAIClient() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OpenAI API key is missing');
-  }
-
-  const apiKey = process.env.OPENAI_API_KEY.trim();
-  console.log('API Key validation:', {
-    length: apiKey.length,
-    format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
-    prefix: apiKey.substring(0, 8) + '...'
-  });
-
-  console.log('Initializing OpenAI client...');
-  return new OpenAI({
-    apiKey: apiKey,
-    timeout: OPENAI_TIMEOUT,
-    maxRetries: 0
-  });
-}
 
 // Test endpoint using the exact successful pattern from test script
 app.get('/api/test-openai', async (_req, res) => {
