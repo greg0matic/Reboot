@@ -49,22 +49,37 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Extract everything between OPTIONS START and OPTIONS END markers
+      // Extract only the message part before options
+      const messagePart = content.split('---OPTIONS START---')[0].trim();
+      
+      // Extract the options JSON part
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
+        console.error('No options markers found in response');
         return [];
       }
 
       const optionsText = optionsMatch[1].trim();
       const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
       
-      if (!jsonMatch) return [];
+      if (!jsonMatch) {
+        console.error('No valid JSON found in options section');
+        return [];
+      }
 
       const parsed = JSON.parse(jsonMatch[0]);
       
       if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) {
+        console.error('Invalid bubbles structure in response');
         return [];
       }
+
+      // Log successful parsing
+      console.log('Successfully parsed response:', {
+        messagePart,
+        optionsCount: parsed.bubbles.length,
+        firstOption: parsed.bubbles[0]
+      });
 
       return parsed.bubbles.map(bubble => ({
         label: bubble.text,

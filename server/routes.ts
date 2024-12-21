@@ -208,7 +208,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `IMPORTANT: You MUST follow this EXACT format for EVERY response without ANY changes or extra content:
+const SYSTEM_PROMPT = `CRITICAL: You are a specialized AI assistant that MUST output responses in this EXACT format:
 
 1. First, write a plain text message (no markdown, no formatting)
 2. Add exactly TWO newlines after your message
@@ -722,8 +722,14 @@ export function registerRoutes(app: Express): Server {
           timestamp: new Date().toISOString()
         });
 
+        // Format the response if needed
+        let formattedContent = responseContent;
+        if (!responseContent.includes('---OPTIONS START---')) {
+          formattedContent = `${responseContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
+        }
+        
         // Strict format validation
-        const formatRegex = /^[^-]+\n\n---OPTIONS START---\s*\{\s*"bubbles":/;
+        const formatRegex = /^[^-]+\n\n---OPTIONS START---[\s\S]*\{\s*"bubbles":/;
         if (!formatRegex.test(responseContent)) {
           console.error('Response format validation failed:', {
             content: responseContent,
