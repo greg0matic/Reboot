@@ -49,41 +49,53 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Extract only the message part before options
+      if (!content.includes('---OPTIONS START---') || !content.includes('---OPTIONS END---')) {
+        console.error('Missing option markers in response:', content);
+        return [];
+      }
+
       const messagePart = content.split('---OPTIONS START---')[0].trim();
+      console.log('Message part:', messagePart);
       
-      // Extract the options JSON part
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
-        console.error('No options markers found in response');
+        console.error('Failed to extract options section');
         return [];
       }
 
       const optionsText = optionsMatch[1].trim();
+      console.log('Options text:', optionsText);
+      
       const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
-      
       if (!jsonMatch) {
-        console.error('No valid JSON found in options section');
+        console.error('No JSON object found in options section');
         return [];
       }
 
-      const parsed = JSON.parse(jsonMatch[0]);
+      console.log('Found JSON:', jsonMatch[0]);
       
+      const parsed = JSON.parse(jsonMatch[0]);
       if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) {
-        console.error('Invalid bubbles structure in response');
+        console.error('Invalid or missing bubbles array in JSON');
         return [];
       }
 
-      // Log successful parsing
-      console.log('Successfully parsed response:', {
-        messagePart,
-        optionsCount: parsed.bubbles.length,
-        firstOption: parsed.bubbles[0]
-      });
+      // Validate bubble structure
+      const validBubbles = parsed.bubbles.filter(bubble => 
+        bubble && typeof bubble === 'object' && 
+        typeof bubble.text === 'string' && bubble.text.trim() !== ''
+      );
 
-      return parsed.bubbles.map(bubble => ({
-        label: bubble.text,
-        value: bubble.value || bubble.text,
+      if (validBubbles.length === 0) {
+        console.error('No valid bubble options found');
+        return [];
+      }
+
+      console.log('Successfully parsed bubbles:', validBubbles);
+
+      return validBubbles.map(bubble => ({
+        label: bubble.text.trim(),
+        value: (bubble.value || bubble.text).trim(),
         style: bubble.style || 'default'
       }));
     } catch (error) {

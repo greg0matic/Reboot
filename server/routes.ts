@@ -256,6 +256,33 @@ Hello! I'm here to help with your mobile app development.
     }
   ]
 }
+---OPTIONS END---
+
+❗️CRITICAL❗️
+- Your response MUST contain these EXACT markers
+- JSON MUST be valid and match this EXACT structure
+- Include 2-4 options in bubbles array
+- NO formatting, NO markdown, NO bullet points
+- ONLY plain text followed by options
+
+Example response:
+Hello! I'm here to help with your mobile app development.
+
+---OPTIONS START---
+{
+  "bubbles": [
+    {
+      "text": "Tell me about features",
+      "value": "features",
+      "style": "default"
+    },
+    {
+      "text": "Get development help",
+      "value": "help",
+      "style": "default"
+    }
+  ]
+}
 ---OPTIONS END---`;
 
 const EXAMPLE_RESPONSE = `Welcome! I'm here to help.
@@ -715,29 +742,6 @@ export function registerRoutes(app: Express): Server {
           throw new Error('No response content received from OpenAI');
         }
 
-        console.log('Raw response received:', {
-          content: responseContent.substring(0, 100) + '...',
-          length: responseContent.length,
-          hasNewlines: responseContent.includes('\n\n'),
-          timestamp: new Date().toISOString()
-        });
-
-        // Format the response if needed
-        let formattedContent = responseContent;
-        if (!responseContent.includes('---OPTIONS START---')) {
-          formattedContent = `${responseContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
-        }
-        
-        // Strict format validation
-        const formatRegex = /^[^-]+\n\n---OPTIONS START---[\s\S]*\{\s*"bubbles":/;
-        if (!formatRegex.test(responseContent)) {
-          console.error('Response format validation failed:', {
-            content: responseContent,
-            error: 'Missing required format elements'
-          });
-          throw new Error('Response format invalid - must start with message, two newlines, then options');
-        }
-
         console.log('Raw OpenAI response:', {
           content: responseContent,
           hasOptionsStart: responseContent.includes('---OPTIONS START---'),
@@ -751,6 +755,16 @@ export function registerRoutes(app: Express): Server {
             !responseContent.includes('---OPTIONS END---')) {
           console.error('Invalid response format - missing markers:', responseContent);
           throw new Error('Response format invalid - regenerating');
+        }
+
+        // Strict format validation
+        const formatRegex = /^[^-]+\n\n---OPTIONS START---[\s\S]*\{\s*"bubbles":/;
+        if (!formatRegex.test(responseContent)) {
+          console.error('Response format validation failed:', {
+            content: responseContent,
+            error: 'Missing required format elements'
+          });
+          throw new Error('Response format invalid - must start with message, two newlines, then options');
         }
 
         // Extract and validate JSON
@@ -776,13 +790,11 @@ export function registerRoutes(app: Express): Server {
           throw new Error('Response JSON invalid - regenerating');
         }
 
-        console.log('Raw OpenAI response:', {
-          content: responseContent,
-          hasOptionsStart: responseContent.includes('---OPTIONS START---'),
-          hasOptionsEnd: responseContent.includes('---OPTIONS END---'),
-          hasJsonBubbles: responseContent.includes('"bubbles":'),
-          fullResponse: responseContent
-        });
+        // Format the response if needed
+        let formattedContent = responseContent;
+        if (!responseContent.includes('---OPTIONS START---')) {
+          formattedContent = `${responseContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
+        }
 
         // Add assistant response to context
         const assistantMessage: OpenAI.Chat.ChatCompletionAssistantMessageParam = {
