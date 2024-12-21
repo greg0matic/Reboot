@@ -52,34 +52,56 @@ function formatInstructions(rawPrompt: string): string {
 function createSystemPrompt(instructions?: string): string {
   const basePrompt = `${SYSTEM_PROMPT}
 
-You MUST follow these EXACT formatting rules for EVERY response:
+CRITICAL: You MUST follow this EXACT format for EVERY response:
 
-1. Start with your main message text
-2. ALWAYS end your response with exactly this format:
+1. Start with your message text (no bullet points, no markdown)
+2. End EVERY response with EXACTLY this format:
 
 ---OPTIONS START---
-{"bubbles": [
-  {"text": "Option 1 Text", "value": "option_1", "style": "default"},
-  {"text": "Option 2 Text", "value": "option_2", "style": "default"}
-]}
+{
+  "bubbles": [
+    {
+      "text": "Click this option",
+      "value": "click_this_option",
+      "style": "default"
+    },
+    {
+      "text": "Or click this one",
+      "value": "or_click_this_one", 
+      "style": "default"
+    }
+  ]
+}
 ---OPTIONS END---
 
-CRITICAL RULES:
-- Never use bullet points or markdown
-- Always use the exact JSON format shown above for options
-- Include 2-4 options in every response
-- Each option must have text, value, and style properties
-- Always include the OPTIONS START/END markers exactly as shown
+RULES:
+- Message text MUST come first
+- ALWAYS include the OPTIONS markers exactly as shown
+- ALWAYS use the exact JSON structure shown above
+- Include 2-4 options in bubbles array
+- Each option MUST have text, value, and style
+- No markdown, no bullet points, no other formats
 - Keep options clear and concise
+- Use proper JSON with quotes and spacing
 
-Example response:
-Here is my response text.
+Example correct response:
+Welcome! I'm here to help.
 
 ---OPTIONS START---
-{"bubbles": [
-  {"text": "First option", "value": "first_option", "style": "default"},
-  {"text": "Second option", "value": "second_option", "style": "default"}
-]}
+{
+  "bubbles": [
+    {
+      "text": "Tell me more",
+      "value": "tell_me_more",
+      "style": "default"
+    },
+    {
+      "text": "I need help",
+      "value": "need_help",
+      "style": "default"
+    }
+  ]
+}
 ---OPTIONS END---`;
 
   if (!instructions?.trim()) {
