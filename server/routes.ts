@@ -139,28 +139,41 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant. Your responses must be formatted exactly as shown in this example:
+const SYSTEM_PROMPT = `You are a helpful AI assistant. Your responses must ALWAYS be formatted exactly as shown in this example:
 
 1. Write your main message text
-2. Add TWO newlines
-3. Then add these exact markers:
+2. Add TWO newlines after your message
+3. Then ALWAYS add these exact markers and JSON structure:
 
 ---OPTIONS START---
 {
   "bubbles": [
     {
-      "text": "First option",
-      "value": "first_option",
+      "text": "Tell me more",
+      "value": "tell_me_more",
       "style": "default"
     },
     {
-      "text": "Second option",
-      "value": "second_option",
+      "text": "Ask another question",
+      "value": "ask_another",
       "style": "default"
+    },
+    {
+      "text": "Continue discussion",
+      "value": "continue",
+      "style": "highlight"
     }
   ]
 }
----OPTIONS END---`;
+---OPTIONS END---
+
+CRITICAL RULES:
+- EVERY response MUST end with clickable options
+- ALWAYS include 2-4 relevant options based on the conversation
+- Each bubble MUST have text, value, and style properties
+- Use "style": "highlight" for important or recommended options
+- Keep bubble text concise and action-oriented
+- Ensure response structure exactly matches this format`;
 
 function formatInstructions(rawPrompt: string): string {
   let instructions = rawPrompt;
@@ -477,11 +490,11 @@ export function registerRoutes(app: Express): Server {
           client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0.2,
+            temperature: 0.7,
             max_tokens: 1000,
             presence_penalty: 0.0,
-            frequency_penalty: 0.0,
-            top_p: 1.0,
+            frequency_penalty: 0.3,
+            top_p: 0.9,
           }, {
             signal: controller.signal
           }),
@@ -675,6 +688,56 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       console.error('Error deleting templates:', error);
       res.status(500).json({ error: 'Failed to delete templates' });
+    }
+  });
+
+  // Session status endpoint
+  app.get('/api/session/status', (req, res) => {
+    try {
+      const sessionData = {
+        active: !!req.session,
+        hasContext: !!req.session?.chatContext,
+        messageCount: req.session?.chatContext?.messages?.length || 0,
+        promptCount: req.session?.chatContext?.prompts?.length || 0,
+        timestamp: new Date().toISOString(),
+        hasSystemMessage: req.session?.chatContext?.messages?.[0]?.role === 'system',
+        systemMessageLength: req.session?.chatContext?.messages?.[0]?.content?.length || 0,
+        activePrompts: req.session?.chatContext?.prompts || [],
+        lastMessages: req.session?.chatContext?.messages?.slice(-2) || []
+      };
+
+      console.log('Session state:', {
+        id: req.sessionID,
+        ...sessionData
+      });
+
+      req.session.save((err) => {
+        if (err) {
+          console.error('Failed to save session:', {
+            error: err.message,
+            sessionID: req.sessionID,
+            timestamp: new Date().toISOString()
+          });
+        } else {
+          console.log('Session state saved:', {
+            sessionID: req.sessionID,
+            hasContext: sessionData.hasContext,
+            timestamp: new Date().toISOString()
+          });
+        }
+      });
+
+      res.json(sessionData);
+    } catch (error: any) {
+      console.error('Session status error:', {
+        error: error.message,
+        stack: error.stack,
+        sessionID: req.sessionID
+      });
+      res.status(500).json({
+        error: 'Failed to get session status',
+        details: error.message
+      });
     }
   });
 

@@ -31,25 +31,49 @@ function App() {
   useEffect(() => {
     const initializeApp = async () => {
       try {
+        console.log('Starting application initialization...');
+        
+        // Test OpenAI connection first
+        const openaiResponse = await fetch('/api/test-openai');
+        if (!openaiResponse.ok) {
+          const error = await openaiResponse.json();
+          throw new Error(`OpenAI connection failed: ${error.message || 'Unknown error'}`);
+        }
+        
+        console.log('OpenAI connection verified');
+
         // Check session status
         const sessionResponse = await fetch('/api/session/status');
-        if (!sessionResponse.ok) throw new Error('Session check failed');
+        if (!sessionResponse.ok) {
+          throw new Error(`Session check failed: ${sessionResponse.statusText}`);
+        }
 
         const sessionData = await sessionResponse.json();
+        console.log('Session status:', sessionData);
+
         if (!sessionData.active || !sessionData.hasContext) {
+          console.log('Resetting application state...');
           const resetResponse = await fetch('/api/reset', { method: 'POST' });
-          if (!resetResponse.ok) throw new Error('Reset failed');
+          if (!resetResponse.ok) {
+            throw new Error(`Reset failed: ${resetResponse.statusText}`);
+          }
+          console.log('Application state reset successfully');
         }
 
         // Ensure loading spinner shows for at least 1 second
         await new Promise(resolve => setTimeout(resolve, 1000));
+        console.log('Application initialization completed');
         setAppState('initialized');
-      } catch (error) {
-        console.error('Initialization error:', error);
+      } catch (error: any) {
+        console.error('Initialization error:', {
+          message: error.message,
+          stack: error.stack,
+          timestamp: new Date().toISOString()
+        });
         setAppState('error');
         toast({
           title: 'Error',
-          description: 'Failed to initialize application',
+          description: error.message || 'Failed to initialize application',
           variant: 'destructive',
         });
       }

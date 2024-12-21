@@ -109,10 +109,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           <button
                             key={index}
                             onClick={() => {
+                              setIsLoading(true);
                               const button = document.activeElement as HTMLElement;
                               button?.blur();
-                              onSendMessage(option.value);
+                              onSendMessage(option.value)
+                                .finally(() => setIsLoading(false));
                             }}
+                            disabled={isLoading}
                             className={`
                               group relative inline-flex items-center 
                               px-4 py-2 mb-2
@@ -126,6 +129,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                               focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-500 
                               transform hover:-translate-y-0.5 active:translate-y-0
                               cursor-pointer select-none
+                              disabled:opacity-50 disabled:cursor-not-allowed
+                              disabled:hover:transform-none disabled:hover:shadow-sm
                               ${option.style === 'highlight' ? 'animate-pulse' : ''}
                             `}
                           >
