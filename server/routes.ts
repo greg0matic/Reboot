@@ -13,11 +13,11 @@ declare global {
   var customTemplates: PromptTemplate[];
 }
 
-// Initialize OpenAI client with robust configuration
-const MODEL_VERSION = "gpt-4o"; // the newest OpenAI model is "gpt-4o" which was released May 13, 2024
-const TIMEOUT = 60000; // 60 second timeout for better reliability
-const MAX_RETRIES = 5; // Increase retries for better reliability
-const DEFAULT_MAX_TOKENS = 1000;
+// Initialize OpenAI client with basic configuration for testing
+const MODEL_VERSION = "gpt-4-0125-preview"; // Using a stable model version
+const TIMEOUT = 30000; // 30 second timeout
+const MAX_RETRIES = 2; // Minimal retries for testing
+const DEFAULT_MAX_TOKENS = 100; // Reduced tokens for test
 
 let openaiClient: OpenAI | null = null;
 
@@ -95,38 +95,41 @@ async function testOpenAIConnection() {
     
     console.log('Making test request to OpenAI API...');
     
-    const response = await client.chat.completions.create({
+    console.log('Attempting simple test request...');
+    const completion = await client.chat.completions.create({
       model: MODEL_VERSION,
       messages: [
         {
-          role: 'system',
-          content: 'You are a JSON test endpoint. Format your response as JSON like this: {"status": "success", "message": "test successful"}'
-        },
-        {
           role: 'user',
-          content: 'Return a JSON response for connection test'
+          content: 'Say "test" in 1 word'
         }
       ],
       temperature: 0,
-      max_tokens: 50,
-      response_format: { type: "json_object" }
+      max_tokens: 1
     });
-
-    const result = JSON.parse(response.choices[0].message.content || '{}');
+    
+    if (!completion.choices?.[0]?.message?.content) {
+      throw new Error('Invalid response format from OpenAI');
+    }
+    
+    const content = completion.choices[0].message.content;
     
     console.log('Test request successful:', {
-      model: response.model,
-      content: result,
+      model: completion.model,
+      content: content,
+      id: completion.id,
+      created: completion.created,
       timestamp: new Date().toISOString()
     });
 
     return {
       success: true,
-      model: response.model,
-      message: result.message || 'Connection successful',
+      model: completion.model,
+      message: 'Connection successful',
       details: {
-        created: response.created,
-        usage: response.usage
+        content,
+        created: completion.created,
+        usage: completion.usage
       }
     };
   } catch (error: any) {
@@ -584,15 +587,11 @@ export function registerRoutes(app: Express): Server {
           client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0.0, // Zero temperature for maximum consistency
-            max_tokens: 1000,
+            temperature: 0.0,
+            max_tokens: DEFAULT_MAX_TOKENS,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
-            response_format: { type: "json_object" }, // Ensure consistent JSON formatting
-            top_p: 1.0,
-            stop: null, // Remove stop tokens to allow proper JSON response
-          }, {
-            signal: controller.signal
+            response_format: { type: "json_object" }
           }),
           timeoutPromise()
         ]);
