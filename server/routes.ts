@@ -15,6 +15,43 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
+
+// Test OpenAI connection and API key validity
+async function testOpenAIConnection() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OpenAI API key is missing');
+  }
+
+  console.log('Testing OpenAI API connection...');
+  try {
+    const testResponse = await openai.chat.completions.create({
+      model: MODEL_VERSION,
+      messages: [{
+        role: 'user',
+        content: 'Test connection'
+      }],
+      max_tokens: 5
+    });
+    return {
+      success: true,
+      model: testResponse.model,
+      message: 'Connection successful'
+    };
+  } catch (error: any) {
+    console.error('OpenAI connection test failed:', {
+      error: error.message,
+      type: error.type,
+      status: error.status
+    });
+    return {
+      success: false,
+      error: error.message,
+      type: error.type,
+      status: error.status
+    };
+  }
+}
+
 const SYSTEM_PROMPT = `You are a helpful AI assistant. Your responses must be formatted exactly as shown in this example:
 
 1. Write your main message text
@@ -201,6 +238,29 @@ export function registerRoutes(app: Express): Server {
 
   memoryStore.on('error', function(error) {
     console.error('Session store error:', error);
+  });
+
+  // Test OpenAI connection endpoint
+  app.get('/api/test-openai', async (_req, res) => {
+    try {
+      const result = await testOpenAIConnection();
+      if (result.success) {
+        res.json({ status: 'ok', ...result });
+      } else {
+        res.status(503).json({ 
+          status: 'error', 
+          message: 'Failed to connect to OpenAI',
+          details: result
+        });
+      }
+    } catch (error: any) {
+      console.error('OpenAI test endpoint error:', error);
+      res.status(503).json({ 
+        status: 'error',
+        message: error.message,
+        type: error.type
+      });
+    }
   });
 
   const sessionMiddleware = session({
