@@ -52,10 +52,11 @@ function formatInstructions(rawPrompt: string): string {
 function createSystemPrompt(instructions?: string): string {
   const basePrompt = `${SYSTEM_PROMPT}
 
-CRITICAL: You MUST follow this EXACT format for EVERY response:
+CRITICAL: You are REQUIRED to use this EXACT response format. Any deviation will cause errors:
 
-1. Start with your message text (no bullet points, no markdown)
-2. End EVERY response with EXACTLY this format:
+1. First write your message as plain text ONLY
+2. Then add a blank line
+3. Then add these EXACT markers and JSON:
 
 ---OPTIONS START---
 {
@@ -486,6 +487,14 @@ export function registerRoutes(app: Express): Server {
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
         }
+
+        console.log('Raw OpenAI response:', {
+          content: responseContent,
+          hasOptionsStart: responseContent.includes('---OPTIONS START---'),
+          hasOptionsEnd: responseContent.includes('---OPTIONS END---'),
+          hasJsonBubbles: responseContent.includes('"bubbles":'),
+          fullResponse: responseContent
+        });
 
         // Add assistant response to context
         const assistantMessage: OpenAI.Chat.ChatCompletionAssistantMessageParam = {

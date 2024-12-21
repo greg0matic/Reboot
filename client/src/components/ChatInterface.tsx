@@ -49,35 +49,55 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
+      console.log('Extracting bubbles from content:', {
+        contentLength: content.length,
+        hasMarkers: {
+          start: content.includes('---OPTIONS START---'),
+          end: content.includes('---OPTIONS END---')
+        },
+        fullContent: content
+      });
+
       // Extract everything between OPTIONS START and OPTIONS END markers
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
-        console.warn('No options section found in response');
+        console.log('No options markers found in content');
         return [];
       }
 
       const optionsText = optionsMatch[1].trim();
+      console.log('Extracted options text:', optionsText);
+
       const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
-      
       if (!jsonMatch) {
-        console.warn('No JSON object found in options section');
+        console.log('No JSON object found in options text');
         return [];
       }
 
+      console.log('Found JSON string:', jsonMatch[0]);
       const parsed = JSON.parse(jsonMatch[0]);
-      
+      console.log('Parsed JSON:', parsed);
+
       if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) {
-        console.warn('Invalid bubbles structure:', parsed);
+        console.log('Invalid bubbles structure:', parsed);
         return [];
       }
 
-      return parsed.bubbles.map(bubble => ({
+      const bubbles = parsed.bubbles.map(bubble => ({
         label: bubble.text,
         value: bubble.value,
         style: bubble.style || 'default'
       }));
+
+      console.log('Created bubble options:', bubbles);
+      return bubbles;
     } catch (error) {
       console.error('Failed to parse bubble options:', error);
+      console.error('Error details:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
       return [];
     }
   }
