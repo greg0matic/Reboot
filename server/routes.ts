@@ -160,29 +160,50 @@ export function registerRoutes(app: Express): Server {
         chatContext.messages = [systemMessage];
       }
 
-      // Update prompt if provided
-      if (prompt) {
-        if (!chatContext.prompts) {
-          chatContext.prompts = [];
-        }
-        if (!chatContext.prompts.includes(prompt)) {
-          chatContext.prompts.push(prompt);
-          // Create new system message with all accumulated prompts
-          const combinedPrompt = chatContext.prompts.join('\n\nAdditional Instructions:\n');
-          const systemMessage = {
-            role: 'system' as const,
-            content: createSystemPrompt(combinedPrompt)
-          };
-          // Update system message while preserving conversation
-          if (chatContext.messages.length > 0) {
-            const existingMessages = chatContext.messages.filter(m => m.role !== 'system');
-            chatContext.messages = [systemMessage, ...existingMessages];
-          } else {
-            chatContext.messages = [systemMessage];
-          }
-          chatContext.hasInitialPrompt = true;
-        }
+      // Ensure chat context is properly initialized
+      if (!chatContext.prompts) {
+        chatContext.prompts = [];
       }
+      if (!chatContext.messages) {
+        chatContext.messages = [];
+      }
+
+      // Update prompt if provided
+      if (prompt && !chatContext.prompts.includes(prompt)) {
+        chatContext.prompts.push(prompt);
+        // Create new system message with all accumulated prompts
+        const combinedPrompt = chatContext.prompts.join('\n\nAdditional Instructions:\n');
+        const systemMessage = {
+          role: 'system' as const,
+          content: createSystemPrompt(combinedPrompt)
+        };
+        
+        // Update system message while preserving conversation
+        const existingMessages = chatContext.messages.filter(m => m.role !== 'system');
+        chatContext.messages = [systemMessage, ...existingMessages];
+        chatContext.hasInitialPrompt = true;
+      }
+      
+      // Ensure system message exists
+      if (!chatContext.messages.some(m => m.role === 'system')) {
+        const systemMessage = {
+          role: 'system' as const,
+          content: createSystemPrompt(chatContext.prompts.join('\n\nAdditional Instructions:\n'))
+        };
+        chatContext.messages = [systemMessage, ...chatContext.messages];
+      }
+
+      // Force session save after context update
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Failed to save session after context update:', err);
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
+      });
 
       // Add user message
       chatContext.messages.push({
