@@ -13,100 +13,75 @@ declare global {
   var customTemplates: PromptTemplate[];
 }
 
-// Initialize OpenAI client and constants
+// Initialize OpenAI client with proper configuration and validation
+const MODEL_VERSION = "gpt-4-0613"; // Do not change unless explicitly requested
+
 let openaiClient: OpenAI | null = null;
 
 async function getOpenAIClient() {
   if (!openaiClient) {
     if (!process.env.OPENAI_API_KEY) {
-      console.error('OpenAI API key is missing in environment');
+      console.error('OpenAI API key is missing');
       throw new Error('OpenAI API key is not configured');
     }
 
-    // Validate API key format
-    if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
-      console.error('Invalid OpenAI API key format detected');
-      throw new Error('Invalid OpenAI API key format');
+    // Strict API key format validation
+    const key = process.env.OPENAI_API_KEY.trim();
+    if (!key.startsWith('sk-') || key.length < 40 || !/^sk-[A-Za-z0-9]{32,}$/.test(key)) {
+      console.error('Invalid OpenAI API key format');
+      throw new Error('Invalid OpenAI API key format. Key must start with "sk-" and be at least 40 characters long.');
     }
 
-    console.log('Initializing OpenAI client with configuration:', {
-      keyLength: process.env.OPENAI_API_KEY.length,
-      keyPrefix: process.env.OPENAI_API_KEY.substring(0, 3),
-      apiKeyValid: true,
-      timeout: 30000,
-      maxRetries: 3,
+    console.log('Initializing OpenAI client:', {
+      keyPrefix: 'sk-***',
+      keyLength: key.length,
       timestamp: new Date().toISOString()
     });
 
-    // Initialize with conservative timeouts and retry settings
-    openaiClient = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-      timeout: 30000,
-      maxRetries: 3
-    });
-    
-    // Test the client immediately
-    await openaiClient.chat.completions.create({
-      model: MODEL_VERSION,
-      messages: [{ role: 'system', content: 'Test connection' }],
-      max_tokens: 5
-    }).catch((error) => {
-      console.error('OpenAI test connection failed:', error);
-      openaiClient = null; // Reset client on test failure
+    try {
+      // Initialize with conservative settings
+      openaiClient = new OpenAI({
+        apiKey: key,
+        timeout: 30000, // 30 second timeout
+        maxRetries: 3,
+      });
+
+      // Validate connection with a test request
+      const testResponse = await openaiClient.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: [{ role: 'system', content: 'Connection test' }],
+        max_tokens: 1
+      });
+
+      console.log('OpenAI client initialized successfully:', {
+        model: testResponse.model,
+        organization: openaiClient.organization || 'default',
+        timestamp: new Date().toISOString()
+      });
+
+      return openaiClient;
+    } catch (error: any) {
+      openaiClient = null; // Reset on failure
+      
+      console.error('OpenAI initialization failed:', {
+        status: error.response?.status,
+        message: error.message,
+        type: error.type
+      });
+
+      if (error.response?.status === 401) {
+        throw new Error('Invalid API key or unauthorized');
+      } else if (error.response?.status === 429) {
+        throw new Error('Rate limit exceeded');
+      } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
+        throw new Error('Insufficient quota');
+      }
+      
       throw error;
-    });
-  }
-  return openaiClient;
-}
-
-// Initialize OpenAI client with strict GPT-4 enforcement and validation
-const MODEL_VERSION = "gpt-4-0613";
-
-async function validateOpenAIKey() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OpenAI API key is missing');
-  }
-
-  if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
-    throw new Error('Invalid OpenAI API key format');
-  }
-
-  try {
-    const client = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-      timeout: 10000,
-      maxRetries: 1,
-    });
-
-    const response = await client.chat.completions.create({
-      model: MODEL_VERSION,
-      messages: [{ role: 'system', content: 'API key validation test' }],
-      max_tokens: 1
-    });
-
-    return {
-      valid: true,
-      model: response.model,
-      organizationId: client.organization || undefined
-    };
-  } catch (error: any) {
-    console.error('OpenAI key validation failed:', {
-      status: error.status,
-      message: error.message,
-      type: error.type,
-      headers: error.response?.headers
-    });
-
-    if (error.response?.status === 429) {
-      throw new Error('Rate limit exceeded');
-    } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
-      throw new Error('Insufficient quota');
-    } else if (error.response?.status === 401) {
-      throw new Error('Invalid API key');
     }
-    
-    throw error;
   }
+
+  return openaiClient;
 }
 
 // Test OpenAI connection and API key validity
@@ -398,7 +373,7 @@ Welcome! I'm here to help.
   return `${basePrompt}\n\nAdditional Instructions:\n${formatInstructions(instructions)}\n\nCRITICAL: These instructions MUST be followed for ALL responses in this conversation. Maintain context and be consistent.`;
 }
 
-function truncateContext(messages: OpenAI.Chat.ChatCompletionMessageParam[], currentPrompt: string): OpenAI.Chat.ChatCompletionMessageParam[] {
+function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>, currentPrompt: string): Array<OpenAI.Chat.ChatCompletionMessageParam> {
   const MAX_MESSAGES = 30;
   const MAX_TOKENS = 7000;
 
@@ -406,15 +381,17 @@ function truncateContext(messages: OpenAI.Chat.ChatCompletionMessageParam[], cur
   const recentMessages = nonSystemMessages.slice(-8);
   let olderMessages = nonSystemMessages.slice(0, -8);
 
-  const estimateTokens = (msg: string) => Math.ceil(msg.length / 4);
+  const estimateTokens = (content: string | null | undefined) => 
+    content ? Math.ceil(content.length / 4) : 0;
+
   let totalTokens = olderMessages.reduce((acc, msg) => 
-    acc + estimateTokens(typeof msg.content === 'string' ? msg.content : ''), 0
+    acc + estimateTokens(typeof msg.content === 'string' ? msg.content : undefined), 0
   );
 
   while (totalTokens > MAX_TOKENS && olderMessages.length > 0) {
     olderMessages = olderMessages.slice(1);
     totalTokens = olderMessages.reduce((acc, msg) => 
-      acc + estimateTokens(typeof msg.content === 'string' ? msg.content : ''), 0
+      acc + estimateTokens(typeof msg.content === 'string' ? msg.content : undefined), 0
     );
   }
 
@@ -423,11 +400,13 @@ function truncateContext(messages: OpenAI.Chat.ChatCompletionMessageParam[], cur
     content: createSystemPrompt(currentPrompt)
   };
 
-  return [
+  const result: Array<OpenAI.Chat.ChatCompletionMessageParam> = [
     systemMessage,
     ...olderMessages,
     ...recentMessages
-  ].slice(0, MAX_MESSAGES);
+  ];
+
+  return result.slice(0, MAX_MESSAGES);
 }
 
 function timeoutPromise(): Promise<never> {
@@ -440,16 +419,9 @@ function timeoutPromise(): Promise<never> {
 
 export function registerRoutes(app: Express): Server {
   const memoryStore = new SessionStore({
-    checkPeriod: 24 * 60 * 60 * 1000,
-    ttl: 24 * 60 * 60 * 1000,
-    noPromise: true,
-    stale: true,
-    touchAfter: 0,
-    retry: {
-      retries: 3,
-      minTimeout: 100,
-      maxTimeout: 1000,
-    }
+    checkPeriod: 24 * 60 * 60 * 1000, // 24 hours
+    ttl: 24 * 60 * 60 * 1000,         // 24 hours
+    stale: false
   });
 
   memoryStore.on('error', function(error) {
@@ -459,118 +431,66 @@ export function registerRoutes(app: Express): Server {
   // Test OpenAI connection endpoint
   app.get('/api/test-openai', async (_req, res) => {
     try {
-      console.log('Starting OpenAI key validation...');
+      console.log('Testing OpenAI connection...');
       
-      const validationResult = await validateOpenAIKey();
-        console.log('OpenAI key validation successful:', {
-          model: validationResult.model,
-          hasOrganization: !!validationResult.organizationId,
-          timestamp: new Date().toISOString()
-        });
+      // This will validate the API key format and test the connection
+      const client = await getOpenAIClient();
+      
+      if (!client) {
+        throw new Error('Failed to initialize OpenAI client');
+      }
 
-        // Log key details (safely)
-        console.log('API key details:', {
-        present: true,
-        length: process.env.OPENAI_API_KEY.length,
-        prefix: process.env.OPENAI_API_KEY.substring(0, 3),
-        timestamp: new Date().toISOString()
-      });
-
-      // Initialize client with strict settings
-      const client = new OpenAI({
-        apiKey: process.env.OPENAI_API_KEY,
-        timeout: 30000,
-        maxRetries: 3,
-      });
-
-      console.log('Client initialized, testing API connection...');
-
-      // Attempt a test request with explicit error handling
+      // Make a test request to verify full functionality
       const testResponse = await client.chat.completions.create({
         model: MODEL_VERSION,
-        messages: [{
-          role: 'user',
-          content: 'Test connection'
-        }],
+        messages: [{ role: 'system', content: 'Connection test' }],
         max_tokens: 5,
         temperature: 0.1
-      }).catch(error => {
-        console.error('OpenAI test request failed:', {
-          name: error.name,
-          message: error.message,
-          status: error.status,
-          type: error.type
-        });
-        throw error;
       });
 
-      console.log('Test request successful:', {
-        model: testResponse.model,
-        created: testResponse.created,
-        usage: testResponse.usage,
-        timestamp: new Date().toISOString()
-      });
-
-      res.json({ 
+      res.json({
         status: 'ok',
         success: true,
         model: testResponse.model,
-        message: 'Connection successful',
+        message: 'OpenAI connection successful',
         details: {
+          organization: client.organization || 'default',
           created: testResponse.created,
           usage: testResponse.usage
         }
       });
     } catch (error: any) {
-      console.error('OpenAI test endpoint error:', {
-        name: error.name,
-        message: error.message,
-        code: error.code,
-        type: error.type,
-        stack: error.stack,
-        timestamp: new Date().toISOString()
-      });
-
-      let errorMessage = 'Failed to connect to OpenAI';
-      let statusCode = 503;
-
-      // Log detailed API error information
-      console.error('Detailed OpenAI error:', {
+      console.error('OpenAI test failed:', {
         name: error.name,
         message: error.message,
         status: error.response?.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        headers: error.response?.headers,
-        timestamp: new Date().toISOString()
+        type: error.type
       });
 
+      let statusCode = 503;
+      let errorMessage = 'Failed to connect to OpenAI';
+
       if (!process.env.OPENAI_API_KEY) {
+        statusCode = 400;
         errorMessage = 'OpenAI API key is not configured';
+      } else if (error.message.includes('Invalid OpenAI API key format')) {
+        statusCode = 400;
+        errorMessage = error.message;
       } else if (error.response?.status === 401) {
-        errorMessage = 'Invalid API key or authentication failed';
+        statusCode = 401;
+        errorMessage = 'Invalid API key or unauthorized';
       } else if (error.response?.status === 429) {
+        statusCode = 429;
         errorMessage = 'Rate limit exceeded - please try again later';
-        // Log rate limit headers if they exist
-        const rateLimitRemaining = error.response?.headers?.['x-ratelimit-remaining'];
-        const rateLimitReset = error.response?.headers?.['x-ratelimit-reset'];
-        console.error('Rate limit info:', {
-          remaining: rateLimitRemaining,
-          resetTime: rateLimitReset,
-          timestamp: new Date().toISOString()
-        });
-      } else if (error.response?.status === 402 || error.message?.toLowerCase().includes('insufficient quota')) {
-        errorMessage = 'API key has insufficient quota';
+      } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
         statusCode = 402;
-      } else if (error.message?.includes('timeout')) {
-        errorMessage = 'Connection timed out';
+        errorMessage = 'API key has insufficient quota';
       }
 
-      res.status(statusCode).json({ 
+      res.status(statusCode).json({
         status: 'error',
         message: errorMessage,
-        type: error.type,
-        details: error.message
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
       });
     }
   });
@@ -681,7 +601,10 @@ export function registerRoutes(app: Express): Server {
         // Ensure system message exists
         const hasSystemMessage = chatContext.messages[0]?.role === 'system';
         if (!hasSystemMessage) {
-          const defaultSystemMessage = { role: 'system', content: createSystemPrompt(prompt || undefined) };
+          const defaultSystemMessage: OpenAI.Chat.ChatCompletionSystemMessageParam = {
+            role: 'system',
+            content: createSystemPrompt(prompt || undefined)
+          };
           chatContext.messages.unshift(defaultSystemMessage);
         }
 
@@ -781,8 +704,14 @@ export function registerRoutes(app: Express): Server {
             throw new Error('No JSON object found in options');
           }
           const parsed = JSON.parse(jsonMatch[0]);
+          interface Bubble {
+            text: string;
+            value: string;
+            style: string;
+          }
+          
           if (!parsed.bubbles || !Array.isArray(parsed.bubbles) || 
-              !parsed.bubbles.every(b => b.text && b.value && b.style)) {
+              !parsed.bubbles.every((b: Bubble) => b.text && b.value && b.style)) {
             throw new Error('Invalid bubbles structure');
           }
         } catch (error) {
@@ -797,11 +726,13 @@ export function registerRoutes(app: Express): Server {
         }
 
         // Add assistant response to context
-        const assistantMessage: OpenAI.Chat.ChatCompletionAssistantMessageParam = {
-          role: 'assistant',
-          content: responseContent
-        };
-        req.session.chatContext.messages.push(assistantMessage);
+        if (responseContent) {
+          const assistantMessage: OpenAI.Chat.ChatCompletionMessageParam = {
+            role: 'assistant',
+            content: responseContent
+          };
+          req.session.chatContext.messages.push(assistantMessage);
+        }
 
         console.log('Chat completion successful:', {
           messageCount: req.session.chatContext.messages.length,
