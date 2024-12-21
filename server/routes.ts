@@ -28,46 +28,49 @@ const DEFAULT_MAX_TOKENS = 500;
 
 const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
 
-Rules:
+IMPORTANT: You MUST maintain conversation context and remember previous instructions throughout the entire chat session.
+
+Follow these rules for EVERY response:
+
 1. Keep responses concise and clear
 2. Focus on mobile development best practices
 3. Provide specific, actionable suggestions
-4. Always maintain conversation context`;
+4. Remember and reference previous context
+5. Use consistent terminology throughout the conversation
 
-function createSystemPrompt(instructions?: string): string {
-  const basePrompt = `${SYSTEM_PROMPT}
+Format your response exactly as follows:
 
-YOU MUST FOLLOW THESE FORMATTING RULES EXACTLY OR THE APPLICATION WILL BREAK:
-
-1. Write your message in plain text only
-2. NEVER use markdown, bullet points, or any special formatting
-3. Add TWO newlines after your message
-4. Then add these EXACT markers with this EXACT JSON structure:
+1. Write your message in plain text
+2. Add TWO newlines
+3. Add options between markers:
 
 ---OPTIONS START---
 {
   "bubbles": [
     {
-      "text": "First option text here",
-      "value": "first_option",
-      "style": "default"
-    },
-    {
-      "text": "Second option text here",
-      "value": "second_option",
+      "text": "Option text here",
+      "value": "option_value",
       "style": "default"
     }
   ]
 }
 ---OPTIONS END---
 
-❗️CRITICAL RULES❗️
-- You MUST output the exact format above, including markers and JSON structure
-- The JSON part MUST be valid and properly formatted
-- ALWAYS include exactly this structure: {"bubbles": [{"text": "", "value": "", "style": "default"}]}
-- NO bullet points, NO markdown, NO special formatting
-- Include 2-4 options in every response
-- ONLY return response in this format, no explanations or deviations`;
+CRITICAL RULES:
+- Remember and refer to previous context in ALL responses
+- Keep conversation flow natural and coherent
+- Output exact format above with valid JSON structure
+- Include 2-4 relevant options in every response
+- NO markdown, bullet points, or special formatting`;
+
+function createSystemPrompt(instructions?: string): string {
+  const basePrompt = `${SYSTEM_PROMPT}
+
+IMPORTANT: This is a continuous conversation. You MUST:
+1. Remember all previous interactions
+2. Maintain context throughout the session
+3. Use information from earlier responses
+4. Keep a coherent conversation flow`;
 
   if (!instructions?.trim()) {
     return basePrompt;
@@ -188,21 +191,46 @@ export function registerRoutes(app: Express): Server {
         chatContext.messages = [];
       }
 
-      // Update prompt if provided
-      if (prompt && !chatContext.prompts.includes(prompt)) {
-        chatContext.prompts.push(prompt);
-        // Create new system message with all accumulated prompts
-        const combinedPrompt = chatContext.prompts.join('\n\nAdditional Instructions:\n');
-        const systemMessage = {
-          role: 'system' as const,
-          content: createSystemPrompt(combinedPrompt)
-        };
-        
-        // Update system message while preserving conversation
-        const existingMessages = chatContext.messages.filter(m => m.role !== 'system');
-        chatContext.messages = [systemMessage, ...existingMessages];
-        chatContext.hasInitialPrompt = true;
+      // Enhanced context management
+      if (prompt) {
+        // Only update system message if this is a new prompt
+        if (!chatContext.prompts.includes(prompt)) {
+          chatContext.prompts.push(prompt);
+          
+          // Combine all prompts with emphasis on context preservation
+          const combinedPrompt = chatContext.prompts.join('\n\nAdditional Context Instructions:\n');
+          const systemMessage = {
+            role: 'system' as const,
+            content: createSystemPrompt(combinedPrompt)
+          };
+          
+          // Preserve existing conversation while updating system message
+          const existingMessages = chatContext.messages.filter(m => m.role !== 'system');
+          
+          // Ensure we're not losing any context
+          console.log('Context update:', {
+            existingMessagesCount: existingMessages.length,
+            promptsCount: chatContext.prompts.length,
+            systemMessageLength: systemMessage.content.length
+          });
+          
+          chatContext.messages = [systemMessage, ...existingMessages];
+          chatContext.hasInitialPrompt = true;
+        } else {
+          console.log('Prompt already exists, preserving current context');
+        }
       }
+      
+      // Log the full context state for debugging
+      console.log('Current context state:', {
+        messageCount: chatContext.messages.length,
+        promptCount: chatContext.prompts.length,
+        hasSystemMessage: chatContext.messages[0]?.role === 'system',
+        recentMessages: chatContext.messages.slice(-2).map(m => ({
+          role: m.role,
+          contentPreview: m.content.slice(0, 50) + '...'
+        }))
+      });
       
       // Ensure system message exists
       if (!chatContext.messages.some(m => m.role === 'system')) {
