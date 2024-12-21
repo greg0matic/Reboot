@@ -208,7 +208,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You are an AI assistant that MUST follow this EXACT format for EVERY response without exception:
+const SYSTEM_PROMPT = `IMPORTANT: You MUST follow this EXACT format for EVERY response without ANY changes or extra content:
 
 1. First, write a plain text message (no markdown, no formatting)
 2. Add exactly TWO newlines after your message
@@ -688,12 +688,12 @@ export function registerRoutes(app: Express): Server {
           client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0.1, // Very low temperature for consistent formatting
+            temperature: 0.0, // Zero temperature for maximum consistency
             max_tokens: 1000,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
-            top_p: 0.9,
-            stop: ["```"], // Prevent code block formatting
+            top_p: 1.0,
+            stop: ["```", "---", "Options:"], // Prevent formatting issues
           }, {
             signal: controller.signal
           }),
@@ -711,14 +711,25 @@ export function registerRoutes(app: Express): Server {
 
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
+          console.error('Empty response from OpenAI');
           throw new Error('No response content received from OpenAI');
         }
 
-        // Validate response format
-        if (!responseContent.includes('---OPTIONS START---') || 
-            !responseContent.includes('---OPTIONS END---')) {
-          console.error('Invalid response format - missing markers:', responseContent);
-          throw new Error('Response format invalid - regenerating');
+        console.log('Raw response received:', {
+          content: responseContent.substring(0, 100) + '...',
+          length: responseContent.length,
+          hasNewlines: responseContent.includes('\n\n'),
+          timestamp: new Date().toISOString()
+        });
+
+        // Strict format validation
+        const formatRegex = /^[^-]+\n\n---OPTIONS START---\s*\{\s*"bubbles":/;
+        if (!formatRegex.test(responseContent)) {
+          console.error('Response format validation failed:', {
+            content: responseContent,
+            error: 'Missing required format elements'
+          });
+          throw new Error('Response format invalid - must start with message, two newlines, then options');
         }
 
         console.log('Raw OpenAI response:', {
