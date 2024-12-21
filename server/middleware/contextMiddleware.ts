@@ -53,29 +53,34 @@ function createSystemMessage(instructions?: string) {
   const basePrompt = `${SYSTEM_PROMPT}
 
 You MUST follow these core directives for EVERY response:
-1. Start with your response text
-2. End EVERY message with 2-4 clickable options
-3. ALWAYS use this EXACT format for options:
+1. Start with your main message text
+2. End EVERY message with 2-4 clickable options using EXACTLY this format:
 
 ---OPTIONS START---
-bubble: "First option text"
-bubble: "Second option text"
+bubble: "Option One Text"
+bubble: "Option Two Text"
 ---OPTIONS END---
 
 CRITICAL RULES:
-- Put your main message text FIRST
-- End EVERY message with options between the OPTIONS START/END markers
-- Each option must start with 'bubble: ' followed by the text in double quotes
+- Always put your main message text FIRST
+- ALWAYS end with options between the OPTIONS START/END markers
+- Each bubble line MUST use this exact format:
+  bubble: "Your Option Text"
+- Never use any other format (no JSON, no special syntax)
 - Keep options clear and concise
-- Use proper English capitalization for options
-- NEVER use JSON format
+- Use proper English capitalization
+- Use 2-4 options per response
+- Include the markers exactly as shown:
+  ---OPTIONS START---
+  ---OPTIONS END---
 
 Example response:
 Here is my response text.
 
 ---OPTIONS START---
-bubble: "Yes, let's continue"
-bubble: "No, let's stop"
+bubble: "Yes, that sounds good"
+bubble: "No, let's try something else"
+bubble: "I need more information"
 ---OPTIONS END---`;
 
   if (!instructions?.trim()) {
