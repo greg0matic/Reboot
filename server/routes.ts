@@ -101,12 +101,21 @@ async function testOpenAIConnection() {
     // Attempt a test request with explicit error handling
     const testResponse = await client.chat.completions.create({
       model: MODEL_VERSION,
-      messages: [{
-        role: 'user',
-        content: 'Test connection'
-      }],
-      max_tokens: 5,
-      temperature: 0.1
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a test endpoint. Respond with a simple JSON message.'
+        },
+        {
+          role: 'user',
+          content: 'Test connection'
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 50,
+      temperature: 0,
+      presence_penalty: 0,
+      frequency_penalty: 0
     }).catch(error => {
       console.error('OpenAI test request failed:', {
         name: error.name,
@@ -145,13 +154,34 @@ async function testOpenAIConnection() {
     });
 
     let errorMessage = 'Connection test failed';
+    let errorDetails = error.message;
+    
+    // Enhanced error classification
     if (error.response?.status === 401) {
       errorMessage = 'Invalid API key or authentication failed';
+      errorDetails = 'Please check your OpenAI API key configuration';
     } else if (error.response?.status === 429) {
       errorMessage = 'Rate limit exceeded';
+      errorDetails = 'Please try again in a few minutes';
     } else if (error.message.includes('timeout')) {
       errorMessage = 'Connection timed out';
+      errorDetails = 'The request took too long to complete';
+    } else if (error.code === 'ECONNREFUSED') {
+      errorMessage = 'Connection refused';
+      errorDetails = 'Could not reach OpenAI API';
+    } else if (error.message.includes('invalid_api_key')) {
+      errorMessage = 'Invalid API key format';
+      errorDetails = 'The provided API key appears to be malformed';
     }
+    
+    console.error('Detailed error information:', {
+      errorMessage,
+      errorDetails,
+      statusCode: error.response?.status,
+      errorType: error.type,
+      errorCode: error.code,
+      timestamp: new Date().toISOString()
+    });
 
     return {
       success: false,
