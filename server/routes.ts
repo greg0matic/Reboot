@@ -83,8 +83,55 @@ function getOpenAIClient() {
   return openaiClient;
 }
 
-// Initialize OpenAI client with strict GPT-4 enforcement
+// Initialize OpenAI client with strict GPT-4 enforcement and validation
 const MODEL_VERSION = "gpt-4";
+
+async function validateOpenAIKey() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OpenAI API key is missing');
+  }
+
+  if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
+    throw new Error('Invalid OpenAI API key format');
+  }
+
+  try {
+    const client = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+      timeout: 10000,
+      maxRetries: 1,
+    });
+
+    const response = await client.chat.completions.create({
+      model: MODEL_VERSION,
+      messages: [{ role: 'system', content: 'API key validation test' }],
+      max_tokens: 1
+    });
+
+    return {
+      valid: true,
+      model: response.model,
+      organizationId: client.organization || undefined
+    };
+  } catch (error: any) {
+    console.error('OpenAI key validation failed:', {
+      status: error.status,
+      message: error.message,
+      type: error.type,
+      headers: error.response?.headers
+    });
+
+    if (error.response?.status === 429) {
+      throw new Error('Rate limit exceeded');
+    } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
+      throw new Error('Insufficient quota');
+    } else if (error.response?.status === 401) {
+      throw new Error('Invalid API key');
+    }
+    
+    throw error;
+  }
+}
 
 // Test OpenAI connection and API key validity
 async function testOpenAIConnection() {
@@ -376,20 +423,17 @@ export function registerRoutes(app: Express): Server {
   // Test OpenAI connection endpoint
   app.get('/api/test-openai', async (_req, res) => {
     try {
-      // First validate environment
-      if (!process.env.OPENAI_API_KEY) {
-        console.error('OpenAI API key missing in environment');
-        throw new Error('OpenAI API key is missing');
-      }
+      console.log('Starting OpenAI key validation...');
+      
+      const validationResult = await validateOpenAIKey();
+        console.log('OpenAI key validation successful:', {
+          model: validationResult.model,
+          hasOrganization: !!validationResult.organizationId,
+          timestamp: new Date().toISOString()
+        });
 
-      // Validate API key format
-      if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
-        console.error('Invalid OpenAI API key format detected');
-        throw new Error('Invalid OpenAI API key format');
-      }
-
-      // Log key details (safely)
-      console.log('API key details:', {
+        // Log key details (safely)
+        console.log('API key details:', {
         present: true,
         length: process.env.OPENAI_API_KEY.length,
         prefix: process.env.OPENAI_API_KEY.substring(0, 3),
