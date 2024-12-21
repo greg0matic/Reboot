@@ -19,60 +19,35 @@ const MODEL_VERSION = "gpt-4o"; // the newest OpenAI model is "gpt-4o" which was
 let openaiClient: OpenAI | null = null;
 
 async function getOpenAIClient() {
+  // Return existing client if available
   if (openaiClient) {
     return openaiClient;
   }
 
   if (!process.env.OPENAI_API_KEY) {
-    console.error('OpenAI API key is missing');
     throw new Error('OpenAI API key is not configured');
   }
 
-  // Basic key validation - only check presence and prefix
   const key = process.env.OPENAI_API_KEY.trim();
-  
-  console.log('API key details:', {
-    present: true,
-    length: key.length,
-    prefix: key.substring(0, 8) + '***',
-    timestamp: new Date().toISOString()
-  });
 
-  // Initialize with stable settings
   try {
-    console.log('Initializing OpenAI client...');
-    
     openaiClient = new OpenAI({
       apiKey: key,
-      timeout: 60000, // 60 second timeout for stability
-      maxRetries: 2,
+      timeout: 30000,
+      maxRetries: 3,
     });
 
-    // Validate connection with minimal test
-    console.log('Testing connection with minimal request...');
-    
-    const testResponse = await openaiClient.chat.completions.create({
+    // Basic connectivity test
+    await openaiClient.chat.completions.create({
       model: MODEL_VERSION,
       messages: [{ role: 'system', content: 'Test' }],
       max_tokens: 1,
       temperature: 0,
     });
 
-    console.log('Connection test successful:', {
-      model: testResponse.model,
-      organization: openaiClient.organization || 'default',
-      timestamp: new Date().toISOString()
-    });
-
     return openaiClient;
   } catch (error: any) {
     openaiClient = null;
-    console.error('OpenAI initialization failed:', {
-      error: error.message,
-      status: error.response?.status,
-      data: error.response?.data,
-      timestamp: new Date().toISOString()
-    });
     throw error;
   }
 }
@@ -430,44 +405,26 @@ export function registerRoutes(app: Express): Server {
   // Test OpenAI connection endpoint
   app.get('/api/test-openai', async (_req, res) => {
     try {
-      console.log('Testing OpenAI connection...');
-      
-      // Initialize client (this will handle key validation)
       const client = await getOpenAIClient();
-      
-      // Make a minimal test request
       const testResponse = await client.chat.completions.create({
         model: MODEL_VERSION,
-        messages: [{ role: 'system', content: 'Test' }],
+        messages: [{ role: 'system', content: 'Connection test' }],
         max_tokens: 1,
-        temperature: 0
+        temperature: 0,
       });
 
-      console.log('Connection test successful:', {
-        model: testResponse.model,
-        organization: client.organization || 'default',
-        timestamp: new Date().toISOString()
-      });
-
-      return res.json({
+      res.json({ 
         success: true,
         model: testResponse.model,
-        message: 'OpenAI connection successful'
+        message: 'Connection test successful'
       });
-
     } catch (error: any) {
-      console.error('OpenAI connection test failed:', {
-        message: error.message,
-        status: error.response?.status,
-        data: error.response?.data,
-        timestamp: new Date().toISOString()
-      });
-
       const statusCode = error.response?.status || 500;
-      return res.status(statusCode).json({
+      const message = error.response?.data?.error?.message || error.message;
+      
+      res.status(statusCode).json({ 
         success: false,
-        message: error.message,
-        error: error.response?.data?.error || error.message
+        error: message
       });
     }
   });
