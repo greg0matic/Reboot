@@ -58,15 +58,17 @@ You MUST follow these EXACT formatting rules for EVERY response:
 2. ALWAYS end your response with exactly this format:
 
 ---OPTIONS START---
-bubble: "Option 1 Text Here"
-bubble: "Option 2 Text Here"
+{"bubbles": [
+  {"text": "Option 1 Text", "value": "option_1", "style": "default"},
+  {"text": "Option 2 Text", "value": "option_2", "style": "default"}
+]}
 ---OPTIONS END---
 
 CRITICAL RULES:
 - Never use bullet points or markdown
-- Never use any other format for options
-- Always include exactly 2-4 options
-- Each option MUST start with 'bubble: "' and end with '"'
+- Always use the exact JSON format shown above for options
+- Include 2-4 options in every response
+- Each option must have text, value, and style properties
 - Always include the OPTIONS START/END markers exactly as shown
 - Keep options clear and concise
 
@@ -74,8 +76,10 @@ Example response:
 Here is my response text.
 
 ---OPTIONS START---
-bubble: "First option here"
-bubble: "Second option here"
+{"bubbles": [
+  {"text": "First option", "value": "first_option", "style": "default"},
+  {"text": "Second option", "value": "second_option", "style": "default"}
+]}
 ---OPTIONS END---`;
 
   if (!instructions?.trim()) {

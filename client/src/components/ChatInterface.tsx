@@ -47,7 +47,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
+  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
       // Extract everything between OPTIONS START and OPTIONS END markers
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
@@ -57,14 +57,34 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       }
 
       const optionsText = optionsMatch[1].trim();
+      
+      // Try to parse JSON format
+      try {
+        const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
+          if (Array.isArray(parsed.bubbles)) {
+            console.log('Found JSON bubbles:', parsed.bubbles);
+            return parsed.bubbles.map(bubble => ({
+              label: bubble.text,
+              value: bubble.value,
+              style: bubble.style
+            }));
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to parse JSON bubbles:', err);
+      }
+      
+      // Fallback to simple format if JSON parsing fails
       const bubbleRegex = /bubble:\s*"([^"]+)"/g;
       const matches = [...optionsText.matchAll(bubbleRegex)];
-      
-      console.log('Extracted options:', matches);
+      console.log('Falling back to simple format, matches:', matches);
       
       return matches.map(match => ({
         label: match[1],
-        value: match[1]
+        value: match[1],
+        style: 'default'
       }));
     } catch (error) {
       console.error('Failed to parse bubble options:', error);
