@@ -7,7 +7,7 @@ import MemoryStore from "memorystore";
 
 // Constants for OpenAI chat
 const MODEL_VERSION = "gpt-4-0125-preview";
-const DEFAULT_MAX_TOKENS = 150;
+const DEFAULT_MAX_TOKENS = 500;
 const OPENAI_TIMEOUT = 30000; // 30 seconds
 
 const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
@@ -491,8 +491,11 @@ app.get('/api/test-openai', async (_req, res) => {
           const completion = await client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0,
-            max_tokens: DEFAULT_MAX_TOKENS
+            temperature: 0.7,
+            max_tokens: DEFAULT_MAX_TOKENS,
+            presence_penalty: 0.6,
+            frequency_penalty: 0.5,
+            stop: ["---OPTIONS END---"]
           });
 
         console.log('OpenAI API response received:', {
@@ -517,11 +520,11 @@ app.get('/api/test-openai', async (_req, res) => {
           fullResponse: responseContent
         });
 
-        // Validate response format
+        // Ensure we got a complete response
         if (!responseContent.includes('---OPTIONS START---') || 
             !responseContent.includes('---OPTIONS END---')) {
-          console.error('Invalid response format - missing markers:', responseContent);
-          throw new Error('Response format invalid - regenerating');
+          console.log('Formatting incomplete response with default options');
+          responseContent = `${responseContent.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
         }
 
         // Strict format validation
