@@ -3,37 +3,52 @@ import OpenAI from "openai";
 export const MODEL_VERSION = "gpt-4-0125-preview";
 export const TIMEOUT = 30000; // 30 second timeout
 
-// Create a reusable OpenAI client factory with the successful pattern
+// Shared OpenAI client instance
+let openaiClient: OpenAI | null = null;
+
+// Create or get the OpenAI client using the successful pattern from tests
 export async function createOpenAIClient() {
   console.log('Starting OpenAI initialization...');
   
+  // Return existing client if already initialized
+  if (openaiClient) {
+    return openaiClient;
+  }
+
+  // 1. Verify API key presence and format
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OpenAI API key is missing');
   }
 
   const apiKey = process.env.OPENAI_API_KEY.trim();
-  
-  // Log key validation (safely)
   console.log('API Key validation:', {
     length: apiKey.length,
     format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
     prefix: apiKey.substring(0, 8) + '...'
   });
 
+  // 2. Initialize client with minimal config
   console.log('Initializing OpenAI client...');
-  return new OpenAI({
+  openaiClient = new OpenAI({
     apiKey: apiKey,
     timeout: TIMEOUT,
     maxRetries: 0 // No retries for consistent behavior
   });
+
+  return openaiClient;
+}
+
+export async function resetClient() {
+  openaiClient = null;
 }
 
 export async function testConnection() {
   console.log('Starting OpenAI connection test...');
   
   try {
-    const client = await getOpenAIClient();
-    
+    const client = await createOpenAIClient();
+
+    // 3. Make a simple API call
     console.log('Making test API call...');
     const completion = await client.chat.completions.create({
       model: MODEL_VERSION,
@@ -45,6 +60,7 @@ export async function testConnection() {
       max_tokens: 1
     });
 
+    // 4. Verify response
     console.log('Received response:', {
       id: completion.id,
       model: completion.model,
@@ -54,16 +70,17 @@ export async function testConnection() {
 
     return {
       success: true,
-      model: completion.model,
-      message: 'Connection successful',
+      message: 'Successfully connected to OpenAI API',
       details: completion
     };
+
   } catch (error: any) {
     console.error('Connection test failed:', {
       name: error.name,
       message: error.message,
       status: error.status,
-      code: error.code
+      code: error.code,
+      type: error.type
     });
 
     if (error.response) {
@@ -74,10 +91,12 @@ export async function testConnection() {
       });
     }
 
+    // Reset client on connection failure
+    await resetClient();
+
     return {
       success: false,
       error: error.message,
-      status: error.response?.status || 500,
       details: error.response?.data || error
     };
   }
