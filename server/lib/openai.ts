@@ -146,19 +146,34 @@ export class OpenAIWrapper {
   private async withRetry<T>(operation: () => Promise<T>): Promise<T> {
     let lastError: Error | null = null;
     let delay = this.retryConfig.initialDelay;
+    let currentDelay = delay;
 
     for (let attempt = 0; attempt <= this.retryConfig.maxRetries; attempt++) {
       try {
+        // Add jitter to prevent thundering herd
         if (attempt > 0) {
-          console.log(`Retry attempt ${attempt} after ${delay}ms delay`);
-          await new Promise(resolve => setTimeout(resolve, delay));
+          currentDelay = delay * (1 + Math.random() * 0.1); // Add 0-10% jitter
+          console.log(`Retry attempt ${attempt} after ${currentDelay}ms delay (with jitter)`);
+          await new Promise(resolve => setTimeout(resolve, currentDelay));
           delay = Math.min(delay * 2, this.retryConfig.maxDelay || delay);
         }
 
+        // Validate connection state before operation
+        if (attempt === 0 && consecutiveFailures > 0) {
+          console.log('Validating connection before operation due to previous failures');
+          const testResult = await testConnection();
+          if (!testResult.success) {
+            throw new Error('Connection validation failed: ' + testResult.error);
+          }
+        }
+
         const result = await operation();
+        
+        // Reset failure counters on success
         if (attempt > 0) {
           console.log('Operation succeeded after retry');
           consecutiveFailures = 0;
+          lastConnectionAttempt = Date.now();
         }
         return result;
 
@@ -226,10 +241,23 @@ export class OpenAIWrapper {
   }: ChatOptions) {
     return this.withRetry(async () => {
       try {
-        // Enhanced connection state check
+        // Connection pool management
         const now = Date.now();
-        if (now - lastConnectionAttempt > 300000) { // 5 minutes
-          console.log('Performing connection health check...');
+        const CONNECTION_CHECK_INTERVAL = 180000; // 3 minutes
+        const RATE_LIMIT_THRESHOLD = 80; // Reset instance if we hit 80% of rate limit
+
+        // More frequent health checks if we've had recent failures
+        const checkInterval = consecutiveFailures > 0 ? 
+          CONNECTION_CHECK_INTERVAL / (consecutiveFailures + 1) : 
+          CONNECTION_CHECK_INTERVAL;
+
+        if (now - lastConnectionAttempt > checkInterval) {
+          console.log('Performing adaptive connection health check...', {
+            timeSinceLastCheck: now - lastConnectionAttempt,
+            consecutiveFailures,
+            checkInterval
+          });
+
           const testResult = await testConnection();
           if (!testResult.success) {
             console.error('Connection health check failed:', testResult.error);
@@ -237,6 +265,20 @@ export class OpenAIWrapper {
             throw new Error('Connection health check failed');
           }
           lastConnectionAttempt = now;
+          
+          // Reset failure counter on successful health check
+          if (consecutiveFailures > 0) {
+            console.log('Resetting failure counter after successful health check');
+            consecutiveFailures = 0;
+          }
+        }
+
+        // Rate limiting protection
+        if (consecutiveFailures >= RATE_LIMIT_THRESHOLD) {
+          console.log('Pre-emptive instance reset due to high failure rate');
+          await resetInstance();
+          consecutiveFailures = 0;
+          throw new Error('Rate limit protection triggered');
         }
 
         // Check if too many consecutive failures
@@ -294,6 +336,7 @@ export class OpenAIWrapper {
           details: completion
         };
       } catch (error: any) {
+        // Enhanced error logging with detailed diagnostics
         console.error('Chat completion failed:', {
           error: error.message,
           name: error.name,
@@ -301,24 +344,61 @@ export class OpenAIWrapper {
           code: error.code,
           type: error.type,
           timestamp: new Date().toISOString(),
-          consecutiveFailures
+          consecutiveFailures,
+          lastConnectionCheck: new Date(lastConnectionAttempt).toISOString(),
+          timeSinceLastSuccess: lastConnectionAttempt ? Date.now() - lastConnectionAttempt : null
         });
 
         if (error.response?.data) {
           console.error('API Error details:', error.response.data);
         }
+
+        // Track consecutive failures
+        consecutiveFailures++;
         
-        // Enhanced error messaging
+        // Intelligent error handling and recovery
         let clientMessage = 'Failed to get AI response. Please try again.';
-        if (error.status === 429) {
-          clientMessage = 'Rate limit exceeded. Please try again in a moment.';
-        } else if (error.code === 'ECONNREFUSED' || error.code === 'ETIMEDOUT') {
-          clientMessage = 'Connection to AI service failed. Please try again.';
-        } else if (error.status === 500) {
-          clientMessage = 'AI service encountered an error. Please try again.';
+        let shouldResetInstance = false;
+        let retryDelay = 1000; // Default 1 second
+
+        switch (true) {
+          case error.status === 429:
+            clientMessage = 'Rate limit exceeded. Please try again in a moment.';
+            shouldResetInstance = true;
+            retryDelay = 2000 * (consecutiveFailures + 1); // Progressive backoff
+            break;
+          case error.code === 'ECONNREFUSED' || error.code === 'ETIMEDOUT':
+            clientMessage = 'Connection to AI service failed. Please try again.';
+            shouldResetInstance = true;
+            retryDelay = 1500 * (consecutiveFailures + 1);
+            break;
+          case error.status === 500:
+            clientMessage = 'AI service encountered an error. Please try again.';
+            shouldResetInstance = consecutiveFailures > 2;
+            retryDelay = 1000 * (consecutiveFailures + 1);
+            break;
+          case error.status === 401:
+            clientMessage = 'Authentication error. Please check API configuration.';
+            shouldResetInstance = true;
+            break;
+          default:
+            shouldResetInstance = consecutiveFailures > 3;
+            retryDelay = 1000 * Math.min(consecutiveFailures + 1, 5);
         }
-        
+
+        if (shouldResetInstance) {
+          console.log('Resetting OpenAI instance due to error condition:', {
+            error: error.message,
+            consecutiveFailures,
+            retryDelay
+          });
+          await resetInstance();
+        }
+
+        // Add retry delay and error context
         error.clientMessage = clientMessage;
+        error.retryAfter = retryDelay;
+        error.consecutiveFailures = consecutiveFailures;
         throw error;
       }
     });
