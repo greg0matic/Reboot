@@ -483,7 +483,7 @@ export function registerRoutes(app: Express): Server {
             max_tokens: 1000,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
-            stop: ["```", "---", "#", "-", "*"], // Prevent markdown and other formatting
+            stop: ["```", "---", "#", "*"], // Prevent markdown and other formatting (max 4)
           }, {
             signal: controller.signal
           }),
