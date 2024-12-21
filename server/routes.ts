@@ -91,30 +91,50 @@ interface ChatContext {
 export function registerRoutes(app: Express): Server {
   const MemoryStoreConstructor = MemoryStore(session);
   const memoryStore = new MemoryStoreConstructor({
-    checkPeriod: 24 * 60 * 60 * 1000, // 24 hours
-    ttl: 24 * 60 * 60 * 1000,         // 24 hours
-    stale: false
+    checkPeriod: 86400000, // prune expired entries every 24h
+    ttl: 86400000, // session TTL (24h)
+    stale: false,
+    dispose: (key) => {
+      console.log('Session disposed:', key);
+    },
+    touch: (key) => {
+      console.log('Session touched:', key);
+    }
   });
 
-  // Session middleware setup
+  // Session middleware setup with improved configuration
   const sessionMiddleware = session({
     store: memoryStore,
     secret: process.env.SESSION_SECRET || 'your-secret-key',
     name: 'sessionId',
     cookie: {
-      maxAge: 365 * 24 * 60 * 60 * 1000,
+      maxAge: 86400000, // 24 hours
       secure: false,
       httpOnly: true,
       sameSite: 'lax',
       path: '/'
     },
-    resave: true,
-    saveUninitialized: true,
-    rolling: true,
-    proxy: true
+    resave: false, // Only save session if data changed
+    saveUninitialized: false, // Don't save empty sessions
+    rolling: true, // Reset maxAge on every response
+    proxy: true,
+    unset: 'destroy'
   });
 
-  app.use(sessionMiddleware);
+  // Add session middleware
+  app.use((req, res, next) => {
+    sessionMiddleware(req, res, () => {
+      // Ensure session exists and initialize if needed
+      if (!req.session.chatContext) {
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
+      }
+      next();
+    });
+  });
 
   // Test endpoint
   app.get('/api/test-openai', async (_req, res) => {
