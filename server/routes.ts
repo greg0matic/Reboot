@@ -481,13 +481,18 @@ export function registerRoutes(app: Express): Server {
       const timeoutId = setTimeout(() => controller.abort(), 90000);
 
       try {
-        // Get the OpenAI client
-        const client = await getOpenAIClient();
-        console.log('OpenAI configuration:', {
-          model: MODEL_VERSION,
-          timeout: client.timeout,
-          maxRetries: client.maxRetries,
-          apiKeyLength: process.env.OPENAI_API_KEY?.length || 0
+        // Create OpenAI client directly using proven approach
+        const apiKey = process.env.OPENAI_API_KEY.trim();
+        console.log('Initializing OpenAI client for chat:', {
+          keyLength: apiKey.length,
+          keyFormat: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
+          prefix: apiKey.substring(0, 8) + '...'
+        });
+
+        const client = new OpenAI({
+          apiKey: apiKey,
+          timeout: 30000, // 30 seconds
+          maxRetries: 0   // No retries for consistency with test approach
         });
 
         console.log('Initiating OpenAI API request...');
