@@ -5,6 +5,7 @@ import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
 import MemoryStore from "memorystore";
+import { getOpenAIClient, testConnection, MODEL_VERSION } from './lib/openai';
 
 const SessionStore = MemoryStore(session);
 
@@ -13,140 +14,10 @@ declare global {
   var customTemplates: PromptTemplate[];
 }
 
-// Initialize OpenAI client with basic configuration for testing
-const MODEL_VERSION = "gpt-4-0125-preview"; // Using a stable model version
-const TIMEOUT = 30000; // 30 second timeout
-const MAX_RETRIES = 2; // Minimal retries for testing
 const DEFAULT_MAX_TOKENS = 100; // Reduced tokens for test
 
-let openaiClient: OpenAI | null = null;
 
-async function getOpenAIClient() {
-  if (openaiClient) {
-    return openaiClient;
-  }
-
-  if (!process.env.OPENAI_API_KEY) {
-    console.error('OpenAI API key is missing');
-    throw new Error('OpenAI API key is missing');
-  }
-
-  // Clean and validate the API key
-  const apiKey = process.env.OPENAI_API_KEY.trim();
-  
-  // Validate key format (sk-... or sk-proj-... format)
-  if (!apiKey.startsWith('sk-') && !apiKey.startsWith('sk-proj-')) {
-    console.error('Invalid OpenAI API key format');
-    throw new Error('OpenAI API key must start with sk- or sk-proj-');
-  }
-  
-  if (apiKey.length < 20) {
-    console.error('OpenAI API key is too short');
-    throw new Error('Invalid OpenAI API key length');
-  }
-
-  console.log('OpenAI client configuration:', {
-    model: MODEL_VERSION,
-    timeout: TIMEOUT,
-    maxRetries: MAX_RETRIES,
-    apiKeyPresent: true,
-    apiKeyLength: apiKey.length,
-    timestamp: new Date().toISOString()
-  });
-
-  try {
-    // Initialize with comprehensive configuration
-    openaiClient = new OpenAI({
-      apiKey: apiKey,
-      timeout: TIMEOUT,
-      maxRetries: MAX_RETRIES,
-      defaultHeaders: {
-        'OpenAI-Beta': 'assistants=v1',
-        'User-Agent': 'OpenAI/Node.js/Production'
-      }
-    });
-
-    // Test the client configuration
-    console.log('Testing OpenAI client configuration...', {
-      model: MODEL_VERSION,
-      timeout: TIMEOUT,
-      maxRetries: MAX_RETRIES,
-      apiKeyFormat: apiKey.startsWith('sk-proj-') ? 'project' : 'standard',
-      timestamp: new Date().toISOString()
-    });
-
-    return openaiClient;
-  } catch (error) {
-    console.error('Failed to initialize OpenAI client:', {
-      error: error.message,
-      stack: error.stack,
-      timestamp: new Date().toISOString()
-    });
-    throw error;
-  }
-}
-
-// OpenAI connection test has been moved up
-async function testOpenAIConnection() {
-  console.log('Testing OpenAI connection...');
-  
-  try {
-    const client = await getOpenAIClient();
-    
-    console.log('Making test request to OpenAI API...');
-    
-    console.log('Attempting simple test request...');
-    const completion = await client.chat.completions.create({
-      model: MODEL_VERSION,
-      messages: [
-        {
-          role: 'user',
-          content: 'Say "test" in 1 word'
-        }
-      ],
-      temperature: 0,
-      max_tokens: 1
-    });
-    
-    if (!completion.choices?.[0]?.message?.content) {
-      throw new Error('Invalid response format from OpenAI');
-    }
-    
-    const content = completion.choices[0].message.content;
-    
-    console.log('Test request successful:', {
-      model: completion.model,
-      content: content,
-      id: completion.id,
-      created: completion.created,
-      timestamp: new Date().toISOString()
-    });
-
-    return {
-      success: true,
-      model: completion.model,
-      message: 'Connection successful',
-      details: {
-        content,
-        created: completion.created,
-        usage: completion.usage
-      }
-    };
-  } catch (error: any) {
-    console.error('OpenAI test failed:', {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data
-    });
-
-    return {
-      success: false,
-      error: error.message,
-      status: error.response?.status || 500,
-      details: error.response?.data?.error?.message || error.message
-    };
-  }
-}
+// OpenAI connection testing is now handled by the openai module
 
 const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Return ALL responses in this JSON format:
 {
@@ -338,24 +209,13 @@ export function registerRoutes(app: Express): Server {
   // Test endpoint with detailed error reporting
   app.get('/api/test-openai', async (_req, res) => {
     try {
-      const result = await testOpenAIConnection();
-      
+      const result = await testConnection();
       if (!result.success) {
-        return res.status(result.status || 500).json({
-          success: false,
-          error: result.error,
-          details: result.details
-        });
+        return res.status(result.status).json(result);
       }
-
       return res.json(result);
     } catch (error: any) {
-      console.error('OpenAI test endpoint failed:', {
-        error: error.message,
-        stack: error.stack,
-        timestamp: new Date().toISOString()
-      });
-
+      console.error('OpenAI test endpoint error:', error);
       return res.status(500).json({
         success: false,
         error: 'Test endpoint error',
