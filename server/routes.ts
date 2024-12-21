@@ -25,11 +25,16 @@ async function getOpenAIClient() {
       throw new Error('OpenAI API key is not configured');
     }
 
-    // Strict API key format validation
+    // API key validation with improved format checking
     const key = process.env.OPENAI_API_KEY.trim();
-    if (!key.startsWith('sk-') || key.length < 40 || !/^sk-[A-Za-z0-9]{32,}$/.test(key)) {
-      console.error('Invalid OpenAI API key format');
-      throw new Error('Invalid OpenAI API key format. Key must start with "sk-" and be at least 40 characters long.');
+    if (!key.startsWith('sk-')) {
+      console.error('OpenAI API key must start with sk-');
+      throw new Error('Invalid OpenAI API key format: Key must start with sk-');
+    }
+    
+    if (key.length < 30) {
+      console.error('OpenAI API key is too short');
+      throw new Error('Invalid OpenAI API key format: Key is too short');
     }
 
     console.log('Initializing OpenAI client:', {
