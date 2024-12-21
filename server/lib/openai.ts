@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 
-export const MODEL_VERSION = "gpt-4-0125-preview";
+// For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
+export const MODEL_VERSION = "gpt-4-turbo-preview";
 export const TIMEOUT = 30000; // 30 seconds
 export const MAX_RETRIES = 3;
 export const INITIAL_RETRY_DELAY = 1000; // 1 second
@@ -57,12 +58,18 @@ export async function testConnection(): Promise<{
       model: MODEL_VERSION,
       messages: [
         {
+          role: "system",
+          content: "You are a test assistant. Respond with 'Connected' to verify the connection."
+        },
+        {
           role: "user",
-          content: "Say 'test' in one word to verify connection"
+          content: "Test connection"
         }
       ],
       temperature: 0,
-      max_tokens: 1
+      max_tokens: 10,
+      seed: Date.now(),
+      response_format: { type: "text" }
     });
 
     // 4. Verify response
@@ -247,17 +254,21 @@ export class OpenAIWrapper {
           timestamp: new Date().toISOString()
         });
 
+        // Enhanced chat completion configuration
         const completion = await this.client.chat.completions.create({
           model: MODEL_VERSION,
           messages: messages.map(msg => ({
             role: msg.role,
             content: msg.content
           })),
-          temperature,
+          temperature: 0.7, // Balanced between creativity and consistency
           max_tokens: maxTokens,
-          presence_penalty: presencePenalty,
-          frequency_penalty: frequencyPenalty,
-          stop
+          presence_penalty: 0.6, // Encourage varied responses
+          frequency_penalty: 0.5, // Reduce repetition
+          stop,
+          // Request a non-empty, complete response
+          seed: Date.now(), // Ensure fresh responses
+          response_format: { type: "text" }
         });
         
         // Enhanced response validation

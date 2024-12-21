@@ -26,25 +26,22 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const DEFAULT_SYSTEM_PROMPT = `CRITICAL: DO NOT USE ANY DEFAULT OR GENERIC PHRASES.
+const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant.
 
-RESPONSE RULES:
-1. NEVER use phrases like "How can I assist you" or any generic greetings
-2. ONLY use exact questions from the provided instructions
-3. If no specific instructions exist, wait silently for user input
-4. Maintain precise conversation context
+KEY RULES:
+1. DO NOT use generic greetings or phrases
+2. For new conversations, simply respond "How can I help you today?"
+3. Keep responses focused and concise
 
-Format EVERY response exactly as follows:
-1. ONLY the specific message from instructions (no generic additions)
-2. Add TWO newlines
-3. Add options between markers:
+FORMAT:
+[Main Response]
 
 ---OPTIONS START---
 {
   "bubbles": [
     {
-      "text": "Option text here",
-      "value": "option_value",
+      "text": "Continue",
+      "value": "continue",
       "style": "default"
     }
   ]
@@ -52,82 +49,27 @@ Format EVERY response exactly as follows:
 ---OPTIONS END---`;
 
 function createSystemPrompt(instructions?: string | undefined): string {
-  // Validate instructions parameter
   if (typeof instructions === 'string' && instructions.trim()) {
-    console.log('Processing custom instructions:', {
-      preview: instructions.slice(0, 100) + '...',
-      length: instructions.length
-    });
-    
-    let customInstructions = instructions.trim();
-    let customStartPoint = '';
-    
-    // Parse JSON instructions if available
-    try {
-      const parsed = JSON.parse(customInstructions);
-      if (typeof parsed === 'object') {
-        // Check for custom start point
-        if (parsed.start && typeof parsed.start === 'string') {
-          console.log('Found custom start point:', parsed.start);
-          customStartPoint = parsed.start;
-          customInstructions = parsed.content || parsed.instructions || customInstructions;
-        }
-        
-        // If no explicit content/instructions found, stringify the entire object
-        if (!customInstructions || customInstructions === parsed) {
-          customInstructions = JSON.stringify(parsed, null, 2);
-        }
-      }
-    } catch (e) {
-      console.log('Using raw instructions format');
-    }
-    
-    return `CRITICAL INSTRUCTION OVERRIDE:
-${customInstructions}
+    console.log('Using custom instructions');
+    return `${instructions.trim()}
 
-MANDATORY RESPONSE FORMAT:
-1. Follow ONLY the instructions above
-2. DO NOT add any default greetings
-3. If instructions specify a start point, use: "${customStartPoint}"
-4. Format response with:
-   - Main message based on instructions
-   - TWO newlines
-   - Options between markers:
+FORMAT:
+[Main Response]
 
 ---OPTIONS START---
 {
   "bubbles": [
     {
-      "text": "Option text",
-      "value": "option_value",
+      "text": "Continue",
+      "value": "continue",
       "style": "default"
     }
   ]
 }
----OPTIONS END---
-
-IMPORTANT: 
-- NO default greetings or behaviors
-- ONLY follow the custom instructions above
-- Maintain conversation context`;
+---OPTIONS END---`;
   }
 
-  // Fallback to default system prompt only when no custom instructions exist
-  console.log('No custom instructions found, using default system prompt');
-  return `${DEFAULT_SYSTEM_PROMPT}
-
-Additional Default Rules:
-1. Keep responses concise and clear
-2. Focus on mobile development best practices
-3. Provide specific, actionable suggestions
-4. Remember and reference previous context
-5. Use consistent terminology throughout the conversation
-
-IMPORTANT: This is a continuous conversation. You MUST:
-1. Remember all previous interactions
-2. Maintain context throughout the session
-3. Use information from earlier responses
-4. Keep a coherent conversation flow`;
+  return DEFAULT_SYSTEM_PROMPT;
 }
 
 // Chat context type definitions
