@@ -104,11 +104,11 @@ async function testOpenAIConnection() {
       messages: [
         {
           role: 'system',
-          content: 'You are a test endpoint. Respond with a simple JSON message.'
+          content: 'You MUST respond with a JSON object. Format your response as a JSON object with a "message" field.'
         },
         {
           role: 'user',
-          content: 'Test connection'
+          content: 'Return a JSON response for this test connection'
         }
       ],
       response_format: { type: "json_object" },
@@ -193,7 +193,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `CRITICAL: You are a specialized AI assistant that MUST output responses as valid JSON objects with the following structure:
+const SYSTEM_PROMPT = `You MUST respond with a valid JSON object. Your response MUST be a JSON object with the following structure:
 
 {
   "response": {
