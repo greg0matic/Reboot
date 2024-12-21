@@ -34,11 +34,15 @@ function createSystemMessage(instructions?: string) {
   if (!instructions?.trim()) {
     return {
       role: 'system' as const,
-      content: `CRITICAL: DO NOT send default greetings or introductions.
-Wait for user input before responding.
+      content: `CRITICAL OVERRIDE - SUPPRESS ALL DEFAULT BEHAVIORS:
+
+1. NEVER use ANY default phrases or greetings
+2. NEVER say "How can I assist" or similar generic phrases
+3. Wait silently for user input
+4. When user says "hi" or similar, go directly to the specific task question
 
 Format responses as follows:
-1. Main message (based on user input)
+1. Main message (based on instructions only)
 2. Two newlines
 3. Options between markers:
 
@@ -55,14 +59,14 @@ Format responses as follows:
   const formattedInstructions = formatInstructions(instructions);
   return {
     role: 'system' as const,
-    content: `CRITICAL INSTRUCTION OVERRIDE:
+    content: `CRITICAL INSTRUCTION OVERRIDE - SUPPRESS ALL DEFAULTS:
 ${formattedInstructions}
 
-MANDATORY RESPONSE FORMAT:
-1. Follow ONLY the instructions above
-2. DO NOT use default greetings
+MANDATORY RESPONSE FORMAT - NO EXCEPTIONS:
+1. Use ONLY the exact questions/responses from instructions above
+2. NEVER add any form of greeting or assistance offers
 3. Format responses with:
-   - Message based on instructions
+   - Direct question/message from instructions (no additions)
    - Two newlines
    - Options between markers:
 
@@ -74,9 +78,10 @@ MANDATORY RESPONSE FORMAT:
 }
 ---OPTIONS END---
 
-IMPORTANT:
-- NO default greetings or behaviors
-- ONLY follow the custom instructions above
+ABSOLUTE RULES:
+- NEVER use "How can I assist" or ANY generic phrases
+- ONLY use exact content from instructions
+- NEVER add default greetings
 - Maintain conversation context`
   };
 }
@@ -179,46 +184,6 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system'
     });
 
-    // Handle response completion
-    const originalEnd = res.end;
-    res.end = function(chunk?: any, encoding?: BufferEncoding, callback?: () => void) {
-      // Save context state before ending response
-      const saveContext = async () => {
-        if (req.session && req.session.chatContext) {
-          return new Promise<void>((resolve, reject) => {
-            req.session.save((err) => {
-              if (err) {
-                console.error('Context save failed:', {
-                  error: err.message,
-                  sessionID: req.sessionID
-                });
-                reject(err);
-              } else {
-                console.log('Context saved successfully:', {
-                  sessionID: req.sessionID,
-                  messageCount: req.session.chatContext.messages.length
-                });
-                resolve();
-              }
-            });
-          });
-        }
-      };
-
-      // Execute save and end response
-      saveContext()
-        .then(() => {
-          originalEnd.call(res, chunk, encoding, callback);
-        })
-        .catch((err) => {
-          console.error('Final context save failed:', err);
-          originalEnd.call(res, chunk, encoding, callback);
-        });
-
-      return res;
-    };
-
-    // Proceed with request
     next();
   } catch (error) {
     console.error('Critical error in context middleware:', error);
