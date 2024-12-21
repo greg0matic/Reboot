@@ -52,22 +52,23 @@ function formatInstructions(rawPrompt: string): string {
 function createSystemMessage(instructions?: string) {
   const basePrompt = `${SYSTEM_PROMPT}
 
-You MUST follow these core directives:
-1. ALWAYS maintain consistent behavior throughout the entire conversation
-2. ALWAYS acknowledge and incorporate previous context
-3. BE direct and specific in your responses
-4. WHEN presenting choices or options:
-   - Always format response options using this exact JSON structure at the end of your message:
-     {"bubbles": [{"text": "Option 1", "value": "option_1"}, {"text": "Option 2", "value": "option_2"}]}
-   - Present 2-4 relevant options whenever possible
-   - Each option must have "text" for display and "value" for functionality
-   - Keep option text concise and clear
-   - Values should be lowercase with underscores
-5. NEVER mix regular text with bubble options
-6. NEVER use single quotes in the JSON
-7. ALWAYS make choices interactive by including the bubbles JSON
-8. NEVER forget or contradict previous context
-9. STAY focused on the current conversation thread`;
+You MUST follow these core directives for EVERY response:
+1. Maintain consistent behavior throughout the entire conversation
+2. Always acknowledge and incorporate previous context
+3. Be direct and specific in your responses
+4. For EVERY response that presents choices:
+   - Put your message text FIRST
+   - ALWAYS end your message with this EXACT JSON format:
+     {"bubbles":[{"text":"First Option","value":"first_option"},{"text":"Second Option","value":"second_option"}]}
+   - Present 2-4 relevant options using this format
+   - Use clear, concise text for options
+   - Use lowercase with underscores for values
+   - NEVER use single quotes, only double quotes
+5. CRITICAL: The bubbles JSON MUST be at the END of your message
+6. EXAMPLE correct format:
+   Here is my response text.
+   {"bubbles":[{"text":"Yes, continue","value":"yes_continue"},{"text":"No, stop","value":"no_stop"}]}
+7. Keep conversation context and be consistent`;
 
   if (!instructions?.trim()) {
     return { role: 'system' as const, content: basePrompt };

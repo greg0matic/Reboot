@@ -49,13 +49,15 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Find the last occurrence of {"bubbles": [...]} in the content
-      const match = content.match(/\{"bubbles":\s*\[[^\]]+\]}/);
-      if (!match) return [];
-
-      const parsed = JSON.parse(match[0]);
-      if (!Array.isArray(parsed.bubbles)) return [];
-
+      // Look for JSON object at the end of the message
+      const lastBrace = content.lastIndexOf('{');
+      if (lastBrace === -1) return [];
+      
+      const jsonStr = content.slice(lastBrace);
+      const parsed = JSON.parse(jsonStr);
+      
+      if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) return [];
+      
       return parsed.bubbles.map((bubble: any) => ({
         label: bubble.text,
         value: bubble.value,
