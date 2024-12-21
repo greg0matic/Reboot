@@ -52,38 +52,37 @@ function formatInstructions(rawPrompt: string): string {
 function createSystemPrompt(instructions?: string): string {
   const basePrompt = `${SYSTEM_PROMPT}
 
-CRITICAL: You are REQUIRED to use this EXACT response format. Any deviation will cause errors:
+YOU MUST FOLLOW THESE FORMATTING RULES EXACTLY OR THE APPLICATION WILL BREAK:
 
-1. First write your message as plain text ONLY
-2. Then add a blank line
-3. Then add these EXACT markers and JSON:
+1. Write your message in plain text only
+2. NEVER use markdown, bullet points, or any special formatting
+3. Add TWO newlines after your message
+4. Then add these EXACT markers with this EXACT JSON structure:
 
 ---OPTIONS START---
 {
   "bubbles": [
     {
-      "text": "Click this option",
-      "value": "click_this_option",
+      "text": "First option text here",
+      "value": "first_option",
       "style": "default"
     },
     {
-      "text": "Or click this one",
-      "value": "or_click_this_one", 
+      "text": "Second option text here",
+      "value": "second_option",
       "style": "default"
     }
   ]
 }
 ---OPTIONS END---
 
-RULES:
-- Message text MUST come first
-- ALWAYS include the OPTIONS markers exactly as shown
-- ALWAYS use the exact JSON structure shown above
-- Include 2-4 options in bubbles array
-- Each option MUST have text, value, and style
-- No markdown, no bullet points, no other formats
-- Keep options clear and concise
-- Use proper JSON with quotes and spacing
+❗️CRITICAL RULES❗️
+- You MUST output the exact format above, including markers and JSON structure
+- The JSON part MUST be valid and properly formatted
+- ALWAYS include exactly this structure: {"bubbles": [{"text": "", "value": "", "style": "default"}]}
+- NO bullet points, NO markdown, NO special formatting
+- Include 2-4 options in every response
+- ONLY return response in this format, no explanations or deviations
 
 Example correct response:
 Welcome! I'm here to help.
@@ -467,14 +466,24 @@ export function registerRoutes(app: Express): Server {
           messageTypes: chatContext.messages.map(m => m.role).join(',')
         });
 
+        // Validate and enforce system prompt
+        if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
+          const systemMessage = {
+            role: 'system' as const,
+            content: createSystemPrompt(prompt || undefined)
+          };
+          chatContext.messages = [systemMessage, ...chatContext.messages];
+        }
+
         const completion = await Promise.race([
           openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0.7,
+            temperature: 0.2, // Lower temperature for more deterministic responses
             max_tokens: 1000,
-            presence_penalty: 0.6,
-            frequency_penalty: 0.6,
+            presence_penalty: 0.0,
+            frequency_penalty: 0.0,
+            stop: ["```", "---", "#", "-", "*"], // Prevent markdown and other formatting
           }, {
             signal: controller.signal
           }),
@@ -486,6 +495,36 @@ export function registerRoutes(app: Express): Server {
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
+        }
+
+        // Validate response format
+        if (!responseContent.includes('---OPTIONS START---') || 
+            !responseContent.includes('---OPTIONS END---')) {
+          console.error('Invalid response format - missing markers:', responseContent);
+          throw new Error('Response format invalid - regenerating');
+        }
+
+        // Extract and validate JSON
+        const optionsMatch = responseContent.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
+        if (!optionsMatch) {
+          console.error('Could not extract options section:', responseContent);
+          throw new Error('Options format invalid - regenerating');
+        }
+
+        // Validate JSON structure
+        try {
+          const jsonMatch = optionsMatch[1].match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            throw new Error('No JSON object found in options');
+          }
+          const parsed = JSON.parse(jsonMatch[0]);
+          if (!parsed.bubbles || !Array.isArray(parsed.bubbles) || 
+              !parsed.bubbles.every(b => b.text && b.value && b.style)) {
+            throw new Error('Invalid bubbles structure');
+          }
+        } catch (error) {
+          console.error('JSON validation failed:', error, '\nResponse:', responseContent);
+          throw new Error('Response JSON invalid - regenerating');
         }
 
         console.log('Raw OpenAI response:', {
