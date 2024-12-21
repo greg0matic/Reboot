@@ -217,20 +217,26 @@ Welcome! I'm here to help.
   return `${basePrompt}\n\nAdditional Instructions:\n${formatInstructions(instructions)}\n\nCRITICAL: These instructions MUST be followed for ALL responses in this conversation. Maintain context and be consistent.`;
 }
 
-// Cached system message to avoid regenerating it
-let cachedSystemMessage: OpenAI.Chat.ChatCompletionMessageParam | null = null;
+// Session-specific system message cache
+const sessionSystemMessages = new Map<string, OpenAI.Chat.ChatCompletionMessageParam>();
 
-function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>, currentPrompt: string): Array<OpenAI.Chat.ChatCompletionMessageParam> {
+function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>, currentPrompt: string, sessionId: string): Array<OpenAI.Chat.ChatCompletionMessageParam> {
   const MAX_MESSAGES = 30;
   const MAX_TOKENS = 7000;
   const KEEP_RECENT = 8;
 
-  // Only create system message if not cached or prompt changed
-  if (!cachedSystemMessage || (currentPrompt && cachedSystemMessage.content !== createSystemPrompt(currentPrompt))) {
-    cachedSystemMessage = {
+  // Get or create system message for this session
+  let systemMessage = sessionSystemMessages.get(sessionId);
+  if (!systemMessage || (currentPrompt && systemMessage.content !== createSystemPrompt(currentPrompt))) {
+    systemMessage = {
       role: 'system',
       content: createSystemPrompt(currentPrompt) || ''
     };
+    sessionSystemMessages.set(sessionId, systemMessage);
+    console.log('Created new system message for session:', {
+      sessionId,
+      messageLength: systemMessage.content.length
+    });
   }
 
   // Filter out old system messages and keep user/assistant messages
@@ -455,14 +461,18 @@ export function registerRoutes(app: Express): Server {
           throw new Error('Invalid chat context format');
         }
 
-        // Ensure system message exists
-        const hasSystemMessage = chatContext.messages[0]?.role === 'system';
-        if (!hasSystemMessage) {
-          const defaultSystemMessage: OpenAI.Chat.ChatCompletionSystemMessageParam = {
-            role: 'system',
-            content: createSystemPrompt(prompt || undefined)
-          };
-          chatContext.messages.unshift(defaultSystemMessage);
+        // Use session-specific system message
+        const systemMessage = sessionSystemMessages.get(req.sessionID) || {
+          role: 'system',
+          content: createSystemPrompt(prompt || undefined)
+        };
+        sessionSystemMessages.set(req.sessionID, systemMessage);
+        
+        // Ensure first message is our cached system message
+        if (chatContext.messages[0]?.role !== 'system') {
+          chatContext.messages.unshift(systemMessage);
+        } else {
+          chatContext.messages[0] = systemMessage;
         }
 
         console.log('Processing chat request:', {
