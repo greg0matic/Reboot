@@ -52,18 +52,38 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       // Find content between OPTIONS START and OPTIONS END markers
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
-        console.log('No OPTIONS markers found in content');
+        // Try to extract markdown-style links as fallback
+        const markdownLinks = content.match(/\[(.*?)\]\((.*?)\)/g);
+        if (markdownLinks) {
+          return markdownLinks.map(link => {
+            const matches = link.match(/\[(.*?)\]\((.*?)\)/);
+            if (matches) {
+              return {
+                label: matches[1],
+                value: matches[1]
+              };
+            }
+            return null;
+          }).filter(Boolean) as Array<{ label: string; value: string }>;
+        }
         return [];
       }
 
       const optionsText = optionsMatch[1].trim();
-      console.log('Found options section:', optionsText);
-
-      // Extract bubble options using the exact format: bubble: "Option Text"
       const bubbleRegex = /bubble:\s*"([^"]+)"/g;
       const matches = [...optionsText.matchAll(bubbleRegex)];
       
-      console.log('Extracted bubble matches:', matches);
+      if (matches.length === 0) {
+        // If no bubble options found, try splitting by lines
+        return optionsText
+          .split('\n')
+          .map(line => line.trim())
+          .filter(line => line.length > 0)
+          .map(line => ({
+            label: line.replace(/^[-*]\s*/, ''),
+            value: line.replace(/^[-*]\s*/, '')
+          }));
+      }
       
       return matches.map(match => ({
         label: match[1],
@@ -94,15 +114,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         {message.role === 'assistant' ? 'AL' : 'You'}
                       </div>
                       <div className="flex-1 whitespace-pre-wrap text-gray-900">
-                        {message.content
-                          .split(/---OPTIONS START---/)[0]
-                          .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
-                          .trim()}
+                        {message.content.split(/---OPTIONS START---/)[0].trim()}
                       </div>
                     </div>
                   </div>
                 </div>
-                {message.role === 'assistant' && options && options.length > 0 && (
+                {message.role === 'assistant' && (
                   <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
                     <div className="pl-12">
                       <div className="flex flex-wrap gap-2 mt-3">
