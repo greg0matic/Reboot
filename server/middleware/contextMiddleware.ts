@@ -101,57 +101,75 @@ CRITICAL: These instructions MUST be followed for ALL responses in this conversa
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
   
-  // Only add new unique prompts
-  if (!context.prompts.includes(prompt)) {
+  // Only add new unique prompts and track if we're adding a new one
+  const isNewPrompt = !context.prompts.includes(prompt);
+  if (isNewPrompt) {
     context.prompts.push(prompt);
     
     // Create system message with all accumulated prompts
     const combinedPrompt = context.prompts.join('\n\nAdditional Instructions:\n');
-    const systemMessage = { role: 'system' as const, content: formatInstructions(combinedPrompt) };
+    const systemMessage = createSystemMessage(combinedPrompt);
     
-    // Preserve existing conversation while updating system message
-    if (context.messages.length > 0) {
-      const existingMessages = context.messages.filter(m => m.role !== 'system');
-      context.messages = [systemMessage, ...existingMessages];
-    } else {
-      context.messages = [systemMessage];
-    }
-    
+    // Carefully preserve existing conversation while updating system message
+    const existingMessages = context.messages.filter(m => m.role !== 'system');
+    context.messages = [systemMessage, ...existingMessages];
     context.hasInitialPrompt = true;
     
     console.log('Updated context with new prompt:', {
       promptCount: context.prompts.length,
       messageCount: context.messages.length,
-      systemMessagePreview: systemMessage.content.slice(0, 100) + '...'
+      systemMessagePreview: systemMessage.content.slice(0, 100) + '...',
+      existingMessagesPreserved: existingMessages.length
     });
+  } else {
+    console.log('Prompt already exists in context, skipping update');
   }
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
-    // Detailed session validation
+    // Enhanced session validation
     if (!req.session) {
       console.error('Session middleware error - no session object');
       return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize context if needed
-    if (!req.session.chatContext || !Array.isArray(req.session.chatContext.messages)) {
-      console.log('Initializing chat context', { sessionID: req.sessionID });
+    // Initialize or validate context
+    if (!req.session.chatContext || 
+        !Array.isArray(req.session.chatContext.messages) || 
+        !Array.isArray(req.session.chatContext.prompts)) {
+      console.log('Initializing chat context', { 
+        sessionID: req.sessionID,
+        existingContext: !!req.session.chatContext
+      });
+      
+      // Preserve any existing data while ensuring structure
+      const existingContext = req.session.chatContext || {};
       req.session.chatContext = {
-        messages: [],
-        prompts: [],
-        hasInitialPrompt: false
+        messages: Array.isArray(existingContext.messages) ? existingContext.messages : [],
+        prompts: Array.isArray(existingContext.prompts) ? existingContext.prompts : [],
+        hasInitialPrompt: existingContext.hasInitialPrompt || false
       };
 
-      // Save the initial context
+      // Ensure system message exists
+      if (req.session.chatContext.messages.length === 0 || 
+          req.session.chatContext.messages[0]?.role !== 'system') {
+        const systemMessage = createSystemMessage();
+        req.session.chatContext.messages = [systemMessage];
+      }
+
+      // Save the validated context
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Initial context saved', { sessionID: req.sessionID });
+            console.log('Context validated and saved', { 
+              sessionID: req.sessionID,
+              messageCount: req.session.chatContext.messages.length,
+              promptCount: req.session.chatContext.prompts.length
+            });
             resolve();
           }
         });
