@@ -53,22 +53,50 @@ function createSystemMessage(instructions?: string) {
   const basePrompt = `${SYSTEM_PROMPT}
 
 You MUST follow these core directives for EVERY response:
-1. Maintain consistent behavior throughout the entire conversation
-2. Always acknowledge and incorporate previous context
-3. Be direct and specific in your responses
-4. For EVERY response that presents choices:
-   - Put your message text FIRST
-   - ALWAYS end your message with this EXACT JSON format:
-     {"bubbles":[{"text":"First Option","value":"first_option"},{"text":"Second Option","value":"second_option"}]}
-   - Present 2-4 relevant options using this format
-   - Use clear, concise text for options
-   - Use lowercase with underscores for values
-   - NEVER use single quotes, only double quotes
-5. CRITICAL: The bubbles JSON MUST be at the END of your message
-6. EXAMPLE correct format:
-   Here is my response text.
-   {"bubbles":[{"text":"Yes, continue","value":"yes_continue"},{"text":"No, stop","value":"no_stop"}]}
-7. Keep conversation context and be consistent`;
+1. Start with your response text
+2. End EVERY message with 2-4 options in this EXACT format:
+
+{
+    "bubbles": [
+        {
+            "text": "Option One",
+            "value": "option_one",
+            "style": "default"
+        },
+        {
+            "text": "Option Two",
+            "value": "option_two",
+            "style": "default"
+        }
+    ]
+}
+
+CRITICAL RULES:
+- Put your message text FIRST
+- ALWAYS include the bubbles JSON at the END
+- Use "text" for display text
+- Use "value" for the option's value
+- Include "style": "default" for each option
+- Keep options clear and concise
+- Use lowercase with underscores for values
+- Use proper JSON formatting with double quotes
+
+Example:
+Here is my response text.
+{
+    "bubbles": [
+        {
+            "text": "Yes, continue",
+            "value": "yes_continue",
+            "style": "default"
+        },
+        {
+            "text": "No, stop",
+            "value": "no_stop",
+            "style": "default"
+        }
+    ]
+}`;
 
   if (!instructions?.trim()) {
     return { role: 'system' as const, content: basePrompt };
