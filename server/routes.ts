@@ -47,9 +47,9 @@ Format your response exactly as follows:
 }
 ---OPTIONS END---`;
 
-function createSystemPrompt(instructions?: string): string {
-  // If custom instructions are provided, they take complete precedence
-  if (instructions?.trim()) {
+function createSystemPrompt(instructions?: string | undefined): string {
+  // Validate instructions parameter
+  if (typeof instructions === 'string' && instructions.trim()) {
     console.log('Using custom instructions:', {
       instructionsPreview: instructions.slice(0, 100) + '...',
       length: instructions.length
@@ -242,10 +242,12 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Enhanced context management with priority for custom instructions
-      if (prompt) {
+      if (prompt && typeof prompt === 'string') {
         console.log('Processing new prompt:', {
           hasExistingPrompts: chatContext.prompts.length > 0,
-          isNewPrompt: !chatContext.prompts.includes(prompt)
+          isNewPrompt: !chatContext.prompts.includes(prompt),
+          promptType: typeof prompt,
+          promptLength: prompt.length
         });
 
         // For new prompts, replace the entire system message
