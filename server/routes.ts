@@ -26,12 +26,16 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const DEFAULT_SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
+const DEFAULT_SYSTEM_PROMPT = `You are a specialized mobile development AI assistant with context-aware capabilities.
 
-IMPORTANT: You MUST maintain conversation context and remember previous instructions throughout the entire chat session.
+CRITICAL BEHAVIORAL RULES:
+1. DO NOT use default greetings or standard responses
+2. ONLY respond based on given instructions
+3. Maintain conversation context throughout
+4. Wait for user input before providing guidance
 
-Format your response exactly as follows:
-1. Write your message in plain text
+Format EVERY response exactly as follows:
+1. Your specific message based on instructions
 2. Add TWO newlines
 3. Add options between markers:
 
@@ -50,41 +54,65 @@ Format your response exactly as follows:
 function createSystemPrompt(instructions?: string | undefined): string {
   // Validate instructions parameter
   if (typeof instructions === 'string' && instructions.trim()) {
-    console.log('Using custom instructions:', {
-      instructionsPreview: instructions.slice(0, 100) + '...',
+    console.log('Processing custom instructions:', {
+      preview: instructions.slice(0, 100) + '...',
       length: instructions.length
     });
     
     let customInstructions = instructions.trim();
+    let customStartPoint = '';
     
-    // Check if instructions are in JSON format
+    // Parse JSON instructions if available
     try {
-      const parsedInstructions = JSON.parse(customInstructions);
-      if (parsedInstructions.start && typeof parsedInstructions.start === 'string') {
-        console.log('Found custom start point in instructions');
-        customInstructions = parsedInstructions.content || parsedInstructions.instructions || customInstructions;
+      const parsed = JSON.parse(customInstructions);
+      if (typeof parsed === 'object') {
+        // Check for custom start point
+        if (parsed.start && typeof parsed.start === 'string') {
+          console.log('Found custom start point:', parsed.start);
+          customStartPoint = parsed.start;
+          customInstructions = parsed.content || parsed.instructions || customInstructions;
+        }
+        
+        // If no explicit content/instructions found, stringify the entire object
+        if (!customInstructions || customInstructions === parsed) {
+          customInstructions = JSON.stringify(parsed, null, 2);
+        }
       }
     } catch (e) {
-      // Not JSON format, use as is
-      console.log('Instructions are not in JSON format, using as plain text');
+      console.log('Using raw instructions format');
     }
     
-    // Add minimal formatting requirements while preserving custom instructions
-    return `${customInstructions}
+    return `CRITICAL INSTRUCTION OVERRIDE:
+${customInstructions}
 
-FORMATTING REQUIREMENTS (DO NOT MODIFY INSTRUCTIONS ABOVE):
-Your responses must include options in this format:
+MANDATORY RESPONSE FORMAT:
+1. Follow ONLY the instructions above
+2. DO NOT add any default greetings
+3. If instructions specify a start point, use: "${customStartPoint}"
+4. Format response with:
+   - Main message based on instructions
+   - TWO newlines
+   - Options between markers:
 
 ---OPTIONS START---
 {
-  "bubbles": [your_options_array]
+  "bubbles": [
+    {
+      "text": "Option text",
+      "value": "option_value",
+      "style": "default"
+    }
+  ]
 }
 ---OPTIONS END---
 
-CRITICAL: Follow the instructions above precisely. Do not add any default greetings or behaviors.`;
+IMPORTANT: 
+- NO default greetings or behaviors
+- ONLY follow the custom instructions above
+- Maintain conversation context`;
   }
 
-  // Only use default behavior when no custom instructions exist
+  // Fallback to default system prompt only when no custom instructions exist
   console.log('No custom instructions found, using default system prompt');
   return `${DEFAULT_SYSTEM_PROMPT}
 
