@@ -49,19 +49,19 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Look for JSON object at the end of the message
-      const lastBrace = content.lastIndexOf('{');
-      if (lastBrace === -1) return [];
-      
-      const jsonStr = content.slice(lastBrace);
-      const parsed = JSON.parse(jsonStr);
-      
+      // Find the JSON object containing bubbles
+      const match = content.match(/\{[\s\S]*"bubbles"[\s\S]*\}/);
+      if (!match) return [];
+
+      // Parse the matched JSON
+      const parsed = JSON.parse(match[0]);
       if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) return [];
-      
+
+      // Map the bubbles to our expected format
       return parsed.bubbles.map((bubble: any) => ({
         label: bubble.text,
         value: bubble.value,
-        style: 'default'
+        style: bubble.style || 'default'
       }));
     } catch (error) {
       console.warn('Failed to parse bubble options:', error);
