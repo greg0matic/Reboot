@@ -14,7 +14,8 @@ declare global {
 }
 
 // Initialize OpenAI client with lean configuration
-const MODEL_VERSION = "gpt-3.5-turbo-0125"; // Using specific model version for compatibility
+// the newest OpenAI model is "gpt-4-turbo-preview" which supports JSON mode
+const MODEL_VERSION = "gpt-4-turbo-preview"; // Latest GPT-4 model with JSON support
 const TIMEOUT = 10000; // 10 second timeout
 const MAX_RETRIES = 1; // Minimal retries for faster failure
 
@@ -104,18 +105,16 @@ async function testOpenAIConnection() {
       messages: [
         {
           role: 'system',
-          content: 'You must return all responses as JSON. Your responses must be valid JSON objects with a message field.'
+          content: 'You are a test endpoint that returns JSON responses.'
         },
         {
           role: 'user',
-          content: 'Return a JSON response with a test message'
+          content: 'Return a simple test message'
         }
       ],
-      response_format: { type: "json_object" },
       max_tokens: 50,
       temperature: 0,
-      presence_penalty: 0,
-      frequency_penalty: 0
+      response_format: { type: "json_object" }
     }).catch(error => {
       console.error('OpenAI test request failed:', {
         name: error.name,
