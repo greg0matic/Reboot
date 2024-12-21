@@ -367,6 +367,95 @@ export function registerRoutes(app: Express): Server {
       });
     }
 
+    // Validate the API key format
+    if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
+      console.error('Invalid OpenAI API key format');
+      return res.status(503).json({ 
+        error: 'Invalid OpenAI API key format',
+        message: 'The API key appears to be malformed.'
+      });
+    }
+
+    // Verify OpenAI API key with a test request
+    try {
+      console.log('Testing OpenAI API connection with key:', process.env.OPENAI_API_KEY ? 'Present' : 'Missing');
+      console.log('OpenAI configuration:', {
+        model: MODEL_VERSION,
+        timeout: openai.timeout,
+        maxRetries: openai.maxRetries,
+        apiKeyLength: process.env.OPENAI_API_KEY?.length
+      });
+        
+      const testResponse = await openai.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: [{ role: 'user', content: 'test' }],
+        max_tokens: 5,
+        temperature: 0.7
+      });
+        
+      console.log('OpenAI API test successful:', { 
+        model: testResponse.model,
+        object: testResponse.object,
+        usage: testResponse.usage,
+        created: testResponse.created,
+        connectionTime: new Date().toISOString()
+      });
+    } catch (error: any) {
+      console.error('OpenAI API test failed. Full error details:', {
+        name: error.name,
+        status: error.status,
+        message: error.message,
+        type: error.type,
+        code: error.code,
+        param: error.param,
+        headers: error.response?.headers,
+        data: error.response?.data,
+      });
+        
+      if (error.response?.status === 429) {
+        const rateLimitError = error.response.data?.error || {};
+        console.error('Rate limit details:', {
+          type: rateLimitError.type,
+          code: rateLimitError.code,
+          param: rateLimitError.param,
+          message: rateLimitError.message
+        });
+          
+        // Check if it's a quota issue
+        const isQuotaError = rateLimitError.code === 'insufficient_quota' || 
+                            rateLimitError.type === 'insufficient_quota' ||
+                            error.message?.toLowerCase().includes('quota') ||
+                            rateLimitError.message?.toLowerCase().includes('quota');
+          
+        if (isQuotaError) {
+          console.error('API Quota exceeded. Details:', {
+            organization: error.response.headers?.['openai-organization'],
+            limit: error.response.headers?.['x-ratelimit-limit-requests'],
+            remaining: error.response.headers?.['x-ratelimit-remaining-requests'],
+            reset: error.response.headers?.['x-ratelimit-reset-requests']
+          });
+          return res.status(429).json({ 
+            error: 'OpenAI API quota exceeded. Please check your usage limits.',
+            quota_error: true
+          });
+        }
+      }
+      
+      // Log full error details for debugging
+      console.error('OpenAI API Error Details:', {
+        status: error.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        headers: error.response?.headers,
+        message: error.message
+      });
+      
+      return res.status(503).json({ 
+        error: 'Failed to connect to OpenAI API',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+
     if (!message) {
       return res.status(400).json({ error: 'Message is required' });
     }
