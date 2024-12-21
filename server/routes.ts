@@ -586,7 +586,12 @@ export function registerRoutes(app: Express): Server {
         const completion = await Promise.race([
           client.chat.completions.create({
             model: MODEL_VERSION,
-            messages: chatContext.messages,
+            messages: [
+              ...chatContext.messages.map(msg => ({
+                ...msg,
+                content: msg.content + (msg.role === 'system' ? ' Return response as JSON.' : '')
+              }))
+            ],
             temperature: 0.0,
             max_tokens: DEFAULT_MAX_TOKENS,
             presence_penalty: 0.0,
