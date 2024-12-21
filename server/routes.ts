@@ -208,7 +208,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You MUST follow this EXACT format for EVERY response:
+const SYSTEM_PROMPT = `You are an AI assistant that MUST follow this EXACT format for EVERY response without exception:
 
 1. First, write a plain text message (no markdown, no formatting)
 2. Add exactly TWO newlines after your message
@@ -713,6 +713,21 @@ export function registerRoutes(app: Express): Server {
         if (!responseContent) {
           throw new Error('No response content received from OpenAI');
         }
+
+        // Validate response format
+        if (!responseContent.includes('---OPTIONS START---') || 
+            !responseContent.includes('---OPTIONS END---')) {
+          console.error('Invalid response format - missing markers:', responseContent);
+          throw new Error('Response format invalid - regenerating');
+        }
+
+        console.log('Raw OpenAI response:', {
+          content: responseContent,
+          hasOptionsStart: responseContent.includes('---OPTIONS START---'),
+          hasOptionsEnd: responseContent.includes('---OPTIONS END---'),
+          hasJsonBubbles: responseContent.includes('"bubbles":'),
+          fullResponse: responseContent
+        });
 
         // Validate response format
         if (!responseContent.includes('---OPTIONS START---') || 
