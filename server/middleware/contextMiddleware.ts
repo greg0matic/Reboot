@@ -22,6 +22,17 @@ function formatInstructions(rawPrompt: string): string {
   try {
     const parsed = JSON.parse(rawPrompt);
     if (typeof parsed === 'object') {
+      // Check for start property to handle custom entry points
+      if (parsed.start) {
+        console.log('Custom start point detected:', parsed.start);
+        return typeof parsed.content === 'string' 
+          ? parsed.content 
+          : typeof parsed.instructions === 'string'
+            ? parsed.instructions
+            : rawPrompt;
+      }
+      
+      // Handle nested content extraction
       const extractContent = (obj: any): string => {
         if (typeof obj === 'string') return obj;
         if (Array.isArray(obj)) return obj.map(extractContent).join('\n');
@@ -33,9 +44,11 @@ function formatInstructions(rawPrompt: string): string {
       instructions = extractContent(parsed);
     }
   } catch {
-    // Use prompt as-is if not JSON
+    // Use prompt as-is if not JSON, ensuring no default behavior interference
+    console.log('Using raw instructions without modification');
   }
 
+  // Clean formatting while preserving custom behavior
   return instructions
     .trim()
     .replace(/#+\s*.*?\n/g, '')
