@@ -51,23 +51,24 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     try {
       // Find content between OPTIONS START and OPTIONS END markers
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
-      if (!optionsMatch) return [];
+      if (!optionsMatch) {
+        console.log('No OPTIONS markers found in content');
+        return [];
+      }
 
       const optionsText = optionsMatch[1].trim();
       console.log('Found options section:', optionsText);
 
-      // Extract all bubble options
-      const bubbleOptions = optionsText.match(/bubble: "([^"]+)"/g) || [];
-      console.log('Found bubble options:', bubbleOptions);
-
-      // Convert to our format
-      return bubbleOptions.map(bubble => {
-        const text = bubble.match(/bubble: "([^"]+)"/)[1];
-        return {
-          label: text,
-          value: text.toLowerCase().replace(/[^a-z0-9]+/g, '_')
-        };
-      });
+      // Extract bubble options using the exact format: bubble: "Option Text"
+      const bubbleRegex = /bubble:\s*"([^"]+)"/g;
+      const matches = [...optionsText.matchAll(bubbleRegex)];
+      
+      console.log('Extracted bubble matches:', matches);
+      
+      return matches.map(match => ({
+        label: match[1],
+        value: match[1]
+      }));
     } catch (error) {
       console.warn('Failed to parse bubble options:', error);
       return [];
@@ -94,7 +95,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       </div>
                       <div className="flex-1 whitespace-pre-wrap text-gray-900">
                         {message.content
-                          .replace(/---OPTIONS START---[\s\S]*?---OPTIONS END---/g, '')
+                          .split(/---OPTIONS START---/)[0]
+                          .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
                           .trim()}
                       </div>
                     </div>
