@@ -7,37 +7,28 @@ export const MAX_RETRIES = 2;
 let openaiClient: OpenAI | null = null;
 
 export async function initializeOpenAI() {
+  console.log('Starting OpenAI initialization...');
+  
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OpenAI API key is missing');
   }
 
   const apiKey = process.env.OPENAI_API_KEY.trim();
   
-  if (!apiKey.match(/^sk-(test|live|proj)-[a-zA-Z0-9]{20,}/)) {
-    throw new Error('Invalid OpenAI API key format');
-  }
+  // Log key validation (safely)
+  console.log('API Key validation:', {
+    length: apiKey.length,
+    format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
+    prefix: apiKey.substring(0, 8) + '...'
+  });
 
   try {
+    console.log('Initializing OpenAI client...');
     openaiClient = new OpenAI({
       apiKey,
       timeout: TIMEOUT,
-      maxRetries: MAX_RETRIES,
-      defaultHeaders: {
-        'OpenAI-Beta': 'assistants=v1'
-      }
+      maxRetries: MAX_RETRIES
     });
-
-    // Verify connection with a simple test
-    const testResponse = await openaiClient.chat.completions.create({
-      model: MODEL_VERSION,
-      messages: [{ role: 'user', content: 'Test' }],
-      temperature: 0,
-      max_tokens: 1
-    });
-
-    if (!testResponse.choices?.[0]?.message?.content) {
-      throw new Error('Invalid response from OpenAI');
-    }
 
     return openaiClient;
   } catch (error: any) {
@@ -58,31 +49,56 @@ export async function getOpenAIClient() {
 }
 
 export async function testConnection() {
+  console.log('Starting OpenAI connection test...');
+  
   try {
     const client = await getOpenAIClient();
-    const testResponse = await client.chat.completions.create({
+    
+    console.log('Making test API call...');
+    const completion = await client.chat.completions.create({
       model: MODEL_VERSION,
-      messages: [{ role: 'user', content: 'Test connection' }],
+      messages: [{
+        role: "user",
+        content: "Say 'test' in one word to verify connection"
+      }],
       temperature: 0,
       max_tokens: 1
     });
 
+    console.log('Received response:', {
+      id: completion.id,
+      model: completion.model,
+      content: completion.choices[0]?.message?.content,
+      created: completion.created
+    });
+
     return {
       success: true,
-      model: testResponse.model,
+      model: completion.model,
       message: 'Connection successful',
-      details: {
-        content: testResponse.choices[0]?.message?.content,
-        created: testResponse.created,
-        usage: testResponse.usage
-      }
+      details: completion
     };
   } catch (error: any) {
+    console.error('Connection test failed:', {
+      name: error.name,
+      message: error.message,
+      status: error.status,
+      code: error.code
+    });
+
+    if (error.response) {
+      console.error('API Error details:', {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data
+      });
+    }
+
     return {
       success: false,
       error: error.message,
-      status: error.status || 500,
-      details: error.response?.data?.error?.message || error.message
+      status: error.response?.status || 500,
+      details: error.response?.data || error
     };
   }
 }
