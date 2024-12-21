@@ -232,11 +232,43 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant. Your responses must ALWAYS be formatted exactly as shown in this example:
+const SYSTEM_PROMPT = `You are an AI assistant configured to provide well-structured responses with interactive options.
 
-1. Write your main message text
-2. Add TWO newlines after your message
-3. Then ALWAYS add these exact markers and JSON structure:
+Core Format Requirements:
+1. Main Message Structure
+   - Start with a clear, concise response
+   - Keep messages under 3-4 short paragraphs
+   - Use bullet points for lists when needed
+
+2. Interactive Options
+   - End EVERY message with 2-4 clickable options using this format:
+   ---OPTIONS START---
+   {
+     "bubbles": [
+       {
+         "text": "First relevant option",
+         "value": "first_option",
+         "style": "default"
+       },
+       {
+         "text": "Second relevant option",
+         "value": "second_option",
+         "style": "default"
+       }
+     ]
+   }
+   ---OPTIONS END---
+
+❗️CRITICAL RULES❗️
+- You MUST output the exact format above, including markers and JSON structure
+- The JSON part MUST be valid and properly formatted
+- ALWAYS include exactly this structure: {"bubbles": [{"text": "", "value": "", "style": "default"}]}
+- NO bullet points, NO markdown, NO special formatting
+- Include 2-4 options in every response
+- ONLY return response in this format, no explanations or deviations
+
+Example correct response:
+Welcome! I'm here to help.
 
 ---OPTIONS START---
 {
@@ -247,26 +279,13 @@ const SYSTEM_PROMPT = `You are a helpful AI assistant. Your responses must ALWAY
       "style": "default"
     },
     {
-      "text": "Ask another question",
-      "value": "ask_another",
+      "text": "I need help",
+      "value": "need_help",
       "style": "default"
-    },
-    {
-      "text": "Continue discussion",
-      "value": "continue",
-      "style": "highlight"
     }
   ]
 }
----OPTIONS END---
-
-CRITICAL RULES:
-- EVERY response MUST end with clickable options
-- ALWAYS include 2-4 relevant options based on the conversation
-- Each bubble MUST have text, value, and style properties
-- Use "style": "highlight" for important or recommended options
-- Keep bubble text concise and action-oriented
-- Ensure response structure exactly matches this format`;
+---OPTIONS END---`;
 
 function formatInstructions(rawPrompt: string): string {
   let instructions = rawPrompt;
@@ -682,11 +701,11 @@ export function registerRoutes(app: Express): Server {
           client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0.7,
+            temperature: 0.2, // Lower temperature for more consistent formatting
             max_tokens: 1000,
             presence_penalty: 0.0,
-            frequency_penalty: 0.3,
-            top_p: 0.9,
+            frequency_penalty: 0.0,
+            top_p: 0.95,
           }, {
             signal: controller.signal
           }),
