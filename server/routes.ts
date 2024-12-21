@@ -27,15 +27,21 @@ async function getOpenAIClient() {
 
     // API key validation with improved format checking
     const key = process.env.OPENAI_API_KEY.trim();
-    if (!key.startsWith('sk-')) {
-      console.error('OpenAI API key must start with sk-');
-      throw new Error('Invalid OpenAI API key format: Key must start with sk-');
+    if (!key.startsWith('sk-') && !key.startsWith('sk-proj-')) {
+      console.error('OpenAI API key must start with sk- or sk-proj-');
+      throw new Error('Invalid OpenAI API key format: Key must start with sk- or sk-proj-');
     }
     
-    if (key.length < 30) {
+    if (key.length < 20) {
       console.error('OpenAI API key is too short');
       throw new Error('Invalid OpenAI API key format: Key is too short');
     }
+
+    console.log('API key format validation passed:', {
+      keyPrefix: key.substring(0, 8) + '***',
+      keyLength: key.length,
+      timestamp: new Date().toISOString()
+    });
 
     console.log('Initializing OpenAI client:', {
       keyPrefix: 'sk-***',
@@ -101,9 +107,15 @@ async function testOpenAIConnection() {
     }
 
     // Validate API key format
-    if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
+    const apiKey = process.env.OPENAI_API_KEY.trim();
+    if (!apiKey.startsWith('sk-') && !apiKey.startsWith('sk-proj-')) {
       console.error('Invalid OpenAI API key format detected');
-      throw new Error('Invalid OpenAI API key format');
+      throw new Error('OpenAI API key must start with sk- or sk-proj-');
+    }
+    
+    if (apiKey.length < 20) {
+      console.error('OpenAI API key is too short');
+      throw new Error('Invalid OpenAI API key format: Key is too short');
     }
 
     // Log key details (safely)
