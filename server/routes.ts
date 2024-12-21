@@ -1,54 +1,52 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { OpenAI } from "openai";
+import OpenAI from "openai";
 import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
-import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
 import MemoryStore from "memorystore";
-import { getOpenAIClient, testConnection, MODEL_VERSION } from './lib/openai';
 
 const SessionStore = MemoryStore(session);
+let openaiClient: OpenAI | null = null;
 
 // Add type declarations for global customTemplates
 declare global {
   var customTemplates: PromptTemplate[];
 }
 
-const DEFAULT_MAX_TOKENS = 100; // Reduced tokens for test
+// Initialize OpenAI client
+async function initializeOpenAI() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OpenAI API key is missing');
+  }
 
+  const apiKey = process.env.OPENAI_API_KEY.trim();
+  console.log('API Key validation:', {
+    length: apiKey.length,
+    format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
+    prefix: apiKey.substring(0, 8) + '...'
+  });
 
-// OpenAI connection testing is now handled by the openai module
-
-const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. You MUST return your response as JSON in this exact format:
-{
-  "message": "Your response text here",
-  "options": {
-    "bubbles": [
-      {"text": "Option text", "value": "option_id", "style": "default"}
-    ]
+  try {
+    console.log('Initializing OpenAI client...');
+    openaiClient = new OpenAI({
+      apiKey,
+      timeout: 30000,
+      maxRetries: 2
+    });
+    return openaiClient;
+  } catch (error: any) {
+    console.error('OpenAI initialization failed:', error);
+    throw error;
   }
 }
 
-Rules: Keep responses concise. Include 2-4 options in bubbles. No formatting or markdown. Always respond with valid JSON.`;
-
-const EXAMPLE_RESPONSE = `Welcome! I'm here to help.
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "Tell me more",
-      "value": "tell_me_more",
-      "style": "default"
-    },
-    {
-      "text": "I need help",
-      "value": "need_help",
-      "style": "default"
-    }
-  ]
+// Get or initialize OpenAI client
+async function getOpenAIClient() {
+  if (!openaiClient) {
+    await initializeOpenAI();
+  }
+  return openaiClient!;
 }
----OPTIONS END---`;
 
 function formatInstructions(rawPrompt: string): string {
   let instructions = rawPrompt;
@@ -206,20 +204,56 @@ export function registerRoutes(app: Express): Server {
     console.error('Session store error:', error);
   });
 
-  // Test endpoint with detailed error reporting
+  // Test OpenAI connection with simple test message
   app.get('/api/test-openai', async (_req, res) => {
     try {
-      const result = await testConnection();
-      if (!result.success) {
-        return res.status(result.status).json(result);
-      }
-      return res.json(result);
+      console.log('Starting OpenAI connection test...');
+      const client = await getOpenAIClient();
+      
+      console.log('Making test API call...');
+      const completion = await client.chat.completions.create({
+        model: "gpt-4-0125-preview",
+        messages: [{
+          role: "user",
+          content: "Say 'test' in one word to verify connection"
+        }],
+        temperature: 0,
+        max_tokens: 1
+      });
+
+      console.log('Received response:', {
+        id: completion.id,
+        model: completion.model,
+        content: completion.choices[0]?.message?.content,
+        created: completion.created
+      });
+
+      return res.json({
+        success: true,
+        message: 'Successfully connected to OpenAI API',
+        details: completion
+      });
     } catch (error: any) {
-      console.error('OpenAI test endpoint error:', error);
+      console.error('Connection test failed:', {
+        name: error.name,
+        message: error.message,
+        status: error.status,
+        code: error.code,
+        type: error.type
+      });
+
+      if (error.response) {
+        console.error('API Error details:', {
+          status: error.response.status,
+          statusText: error.response.statusText,
+          data: error.response.data
+        });
+      }
+
       return res.status(500).json({
         success: false,
-        error: 'Test endpoint error',
-        details: error.message
+        error: error.message,
+        details: error.response?.data || error
       });
     }
   });
@@ -247,7 +281,6 @@ export function registerRoutes(app: Express): Server {
   });
 
   app.use(sessionMiddleware);
-  app.use(contextMiddleware);
 
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
