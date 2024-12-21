@@ -161,37 +161,40 @@ export function contextMiddleware(req: Request, res: Response, next: NextFunctio
     };
 
     // Initialize context and handle errors
-    initializeContext().catch(error => {
-      console.error('Context initialization failed:', error);
-      return next(error);
-    });
+    await initializeContext();
 
     // Enhanced session persistence handler
     const originalEnd = res.end;
-    res.end = function(...args: any[]) {
-      if (!req.session) {
-        console.error('No session available at response end');
-        return originalEnd.apply(res, args);
-      }
-
-      // Always try to save session state
-      req.session.save((err) => {
-        if (err) {
-          console.error('Failed to save session state:', {
-            error: err.message,
-            sessionID: req.sessionID,
-            hasContext: !!req.session.chatContext,
-            timestamp: new Date().toISOString()
+    res.end = async function(...args: any[]) {
+      if (req.session) {
+        try {
+          await new Promise<void>((resolve, reject) => {
+            req.session.save((err) => {
+              if (err) {
+                console.error('Failed to save session state:', {
+                  error: err.message,
+                  sessionID: req.sessionID,
+                  hasContext: !!req.session.chatContext,
+                  timestamp: new Date().toISOString()
+                });
+                reject(err);
+              } else {
+                console.log('Session state saved:', {
+                  sessionID: req.sessionID,
+                  hasContext: !!req.session.chatContext,
+                  messageCount: req.session.chatContext?.messages?.length || 0,
+                  timestamp: new Date().toISOString()
+                });
+                resolve();
+              }
+            });
           });
-        } else {
-          console.log('Session state saved:', {
-            sessionID: req.sessionID,
-            hasContext: !!req.session.chatContext,
-            timestamp: new Date().toISOString()
-          });
+        } catch (err) {
+          console.error('Session save failed:', err);
         }
-        originalEnd.apply(res, args);
-      });
+      }
+      
+      return originalEnd.apply(res, args);
     };
 
     // Log detailed session state
