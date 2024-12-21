@@ -14,10 +14,8 @@ interface PromptTemplate {
   content: string;
 }
 
-// Constants for OpenAI chat
-const MODEL_VERSION = "gpt-4-0125-preview";
+// Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
-const OPENAI_TIMEOUT = 30000; // 30 seconds
 
 const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
 
@@ -278,6 +276,17 @@ function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ].slice(0, MAX_MESSAGES);
 }
 
+
+type ChatMessage = {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+};
+
+type ChatContext = {
+  messages: ChatMessage[];
+  prompts: string[];
+  hasInitialPrompt: boolean;
+};
 
 export function registerRoutes(app: Express): Server {
   const memoryStore = new SessionStore({
