@@ -25,15 +25,24 @@ async function getOpenAIClient() {
     return openaiClient;
   }
 
-  if (!process.env.OPENAI_API_KEY?.trim()) {
+  if (!process.env.OPENAI_API_KEY) {
     throw new Error('OpenAI API key is missing');
+  }
+
+  // Clean and validate the API key
+  const apiKey = process.env.OPENAI_API_KEY.trim();
+  
+  // Validate key format (sk-... or sk-live-...)
+  if (!apiKey.startsWith('sk-')) {
+    throw new Error('Invalid OpenAI API key format');
   }
 
   // Initialize with minimal configuration
   openaiClient = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY.trim(),
+    apiKey: apiKey,
     timeout: TIMEOUT,
     maxRetries: MAX_RETRIES,
+    dangerouslyAllowBrowser: true // Enable browser usage
   });
 
   return openaiClient;
@@ -389,11 +398,30 @@ export function registerRoutes(app: Express): Server {
     console.error('Session store error:', error);
   });
 
-  // Lean test endpoint with minimal overhead
+  // Test endpoint with detailed error reporting
   app.get('/api/test-openai', async (_req, res) => {
     try {
+      // First check if API key exists and is properly formatted
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(400).json({
+          success: false,
+          error: 'API key missing',
+          details: 'OpenAI API key is not configured'
+        });
+      }
+
+      const apiKey = process.env.OPENAI_API_KEY.trim();
+      if (!apiKey.startsWith('sk-')) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid API key format',
+          details: 'API key must start with sk-'
+        });
+      }
+
       const client = await getOpenAIClient();
       
+      // Make a minimal test request
       const testResponse = await client.chat.completions.create({
         model: MODEL_VERSION,
         messages: [{ role: 'user', content: 'test' }],
@@ -401,23 +429,49 @@ export function registerRoutes(app: Express): Server {
         temperature: 0
       });
 
+      // Log successful connection
+      console.log('OpenAI connection successful:', {
+        model: testResponse.model,
+        timestamp: new Date().toISOString()
+      });
+
       return res.json({
         success: true,
         model: testResponse.model,
-        message: 'Connected'
+        message: 'Connected successfully'
       });
-    } catch (error: any) {
-      console.error('OpenAI test failed:', error.message);
-      
-      const status = error.response?.status || 500;
-      const message = error.response?.status === 401 ? 'Authentication failed' :
-                     error.response?.status === 429 ? 'Rate limited' :
-                     'Connection failed';
 
-      return res.status(status).json({
+    } catch (error: any) {
+      console.error('OpenAI test failed:', {
+        message: error.message,
+        type: error.type,
+        status: error.response?.status,
+        timestamp: new Date().toISOString()
+      });
+      
+      // Determine specific error message
+      let errorMessage = 'Connection failed';
+      let statusCode = 500;
+
+      if (error.response?.status === 401) {
+        errorMessage = 'Invalid API key';
+        statusCode = 401;
+      } else if (error.response?.status === 429) {
+        errorMessage = 'Rate limit exceeded';
+        statusCode = 429;
+      } else if (error.message.includes('timeout')) {
+        errorMessage = 'Request timed out';
+        statusCode = 408;
+      } else if (error.message.includes('network')) {
+        errorMessage = 'Network error';
+        statusCode = 503;
+      }
+
+      return res.status(statusCode).json({
         success: false,
-        error: message,
-        details: error.message
+        error: errorMessage,
+        details: error.message,
+        timestamp: new Date().toISOString()
       });
     }
   });
