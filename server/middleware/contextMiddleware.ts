@@ -127,7 +127,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   }
 }
 
-export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
+export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
     // Detailed session validation
     if (!req.session) {
@@ -135,81 +135,77 @@ export function contextMiddleware(req: Request, res: Response, next: NextFunctio
       return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize or validate chat context
-    const initializeContext = async () => {
-      if (!req.session.chatContext || !Array.isArray(req.session.chatContext.messages)) {
-        console.log('Creating new chat context', { sessionID: req.sessionID });
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
+    // Initialize context if needed
+    if (!req.session.chatContext || !Array.isArray(req.session.chatContext.messages)) {
+      console.log('Initializing chat context', { sessionID: req.sessionID });
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false
+      };
 
-        // Force session save and wait for completion
-        await new Promise<void>((resolve, reject) => {
-          req.session.save((err) => {
-            if (err) {
-              console.error('Session save failed:', err);
-              reject(err);
-            } else {
-              console.log('Session saved successfully', { sessionID: req.sessionID });
-              resolve();
-            }
-          });
+      // Save the initial context
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Failed to save initial context:', err);
+            reject(err);
+          } else {
+            console.log('Initial context saved', { sessionID: req.sessionID });
+            resolve();
+          }
         });
-      }
-    };
+      });
+    }
 
-    // Initialize context and handle errors
-    await initializeContext();
+    // Log context state before processing
+    console.log('Context state (pre-process):', {
+      sessionID: req.sessionID,
+      messageCount: req.session.chatContext.messages.length,
+      promptCount: req.session.chatContext.prompts.length,
+      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system'
+    });
 
-    // Enhanced session persistence handler
+    // Handle response completion
     const originalEnd = res.end;
-    res.end = async function(...args: any[]) {
-      if (req.session) {
-        try {
-          await new Promise<void>((resolve, reject) => {
+    res.end = function(chunk?: any, encoding?: BufferEncoding, callback?: () => void) {
+      // Save context state before ending response
+      const saveContext = async () => {
+        if (req.session && req.session.chatContext) {
+          return new Promise<void>((resolve, reject) => {
             req.session.save((err) => {
               if (err) {
-                console.error('Failed to save session state:', {
+                console.error('Context save failed:', {
                   error: err.message,
-                  sessionID: req.sessionID,
-                  hasContext: !!req.session.chatContext,
-                  timestamp: new Date().toISOString()
+                  sessionID: req.sessionID
                 });
                 reject(err);
               } else {
-                console.log('Session state saved:', {
+                console.log('Context saved successfully:', {
                   sessionID: req.sessionID,
-                  hasContext: !!req.session.chatContext,
-                  messageCount: req.session.chatContext?.messages?.length || 0,
-                  timestamp: new Date().toISOString()
+                  messageCount: req.session.chatContext.messages.length
                 });
                 resolve();
               }
             });
           });
-        } catch (err) {
-          console.error('Session save failed:', err);
         }
-      }
-      
-      return originalEnd.apply(res, args);
+      };
+
+      // Execute save and end response
+      saveContext()
+        .then(() => {
+          originalEnd.call(res, chunk, encoding, callback);
+        })
+        .catch((err) => {
+          console.error('Final context save failed:', err);
+          originalEnd.call(res, chunk, encoding, callback);
+        });
+
+      return res;
     };
 
-    // Log detailed session state
-    console.log('Session state:', {
-      id: req.sessionID,
-      hasContext: !!req.session.chatContext,
-      messageCount: req.session.chatContext?.messages?.length || 0,
-      promptCount: req.session.chatContext?.prompts?.length || 0,
-      timestamp: new Date().toISOString(),
-      hasSystemMessage: req.session.chatContext?.messages?.[0]?.role === 'system',
-      systemMessageLength: req.session.chatContext?.messages?.[0]?.content?.length || 0,
-      activePrompts: req.session.chatContext?.prompts || [],
-      lastMessages: req.session.chatContext?.messages?.slice(-2) || []
-    });
-
+    // Proceed with request
     next();
   } catch (error) {
     console.error('Critical error in context middleware:', error);
