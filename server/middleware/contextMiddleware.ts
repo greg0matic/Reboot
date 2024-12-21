@@ -11,83 +11,33 @@ declare module 'express-session' {
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
-      customStartPoint?: string;
     };
   }
 }
 
-interface BubbleOption {
-  text: string;
-  value: string;
-  context?: string;
-  style?: string;
-}
-
-interface ContextInstruction {
-  context: string;
-  question: string;
-  bubbles: BubbleOption[];
-}
-
-interface ParsedInstructions {
-  contexts?: ContextInstruction[];
-  greeting?: ContextInstruction;
-  defaultContext?: string;
-  [key: string]: any;
-}
-
-function formatInstructions(rawPrompt: string): { 
-  instructions: string;
-  greeting?: ContextInstruction;
-  contexts?: ContextInstruction[];
-  defaultContext?: string;
-} {
+function formatInstructions(rawPrompt: string): string {
   try {
-    const parsed = JSON.parse(rawPrompt) as ParsedInstructions;
+    const parsed = JSON.parse(rawPrompt);
     if (typeof parsed === 'object') {
-      console.log('Parsing structured instructions:', {
-        hasContexts: !!parsed.contexts?.length,
-        hasGreeting: !!parsed.greeting,
-        defaultContext: parsed.defaultContext || 'none'
-      });
-
-      // Return structured format if valid
-      if (parsed.contexts || parsed.greeting) {
-        return {
-          instructions: JSON.stringify(parsed, null, 2),
-          greeting: parsed.greeting,
-          contexts: parsed.contexts,
-          defaultContext: parsed.defaultContext
-        };
-      }
+      // Extract content from JSON if available
+      return parsed.content || parsed.instructions || JSON.stringify(parsed, null, 2);
     }
-  } catch (e) {
+  } catch {
+    // Use as plain text if not JSON
     console.log('Using raw instructions format');
   }
 
-  // Fallback for non-structured instructions
-  return {
-    instructions: rawPrompt
-      .trim()
-      .replace(/#+\s*.*?\n/g, '')
-      .replace(/\d+\.\s*\*\*(.*?)\*\*:/g, '$1:')
-      .replace(/\*\*(.*?)\*\*/g, '$1')
-      .replace(/^[-*]\d+\.\s+/gm, '')
-      .replace(/::+/g, ':')
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line)
-      .join('\n')
-  };
+  return rawPrompt.trim();
 }
 
 function createSystemMessage(instructions?: string) {
   if (!instructions?.trim()) {
     return {
       role: 'system' as const,
-      content: `CRITICAL: Wait for user input. DO NOT send greetings or introductions.
+      content: `CRITICAL: DO NOT send default greetings or introductions.
+Wait for user input before responding.
 
-Your responses must follow this format:
+Format responses as follows:
 1. Main message (based on user input)
 2. Two newlines
 3. Options between markers:
@@ -102,79 +52,43 @@ Your responses must follow this format:
     };
   }
 
-  const parsed = formatInstructions(instructions);
-  
-  let systemPrompt = `CRITICAL INSTRUCTION OVERRIDE:
-${parsed.instructions}
-
-CONTEXT HANDLING RULES:
-1. For greeting messages like "hi" or "hello", use this exact response:
-${parsed.greeting ? 
-  `   Question: "${parsed.greeting.question}"
-   Context: "${parsed.greeting.context}"
-   Bubbles: ${JSON.stringify(parsed.greeting.bubbles, null, 2)}` : 
-  '   [No greeting specified - wait for user input]'}
-
-2. Available contexts:
-${parsed.contexts ? 
-  parsed.contexts.map(ctx => 
-    `   "${ctx.context}":
-     Question: "${ctx.question}"
-     Bubbles: ${JSON.stringify(ctx.bubbles, null, 2)}`
-  ).join('\n\n') : 
-  '   [No contexts specified]'}
-
-3. Default context: ${parsed.defaultContext || 'none'}
+  const formattedInstructions = formatInstructions(instructions);
+  return {
+    role: 'system' as const,
+    content: `CRITICAL INSTRUCTION OVERRIDE:
+${formattedInstructions}
 
 MANDATORY RESPONSE FORMAT:
-1. Use EXACT questions and bubbles from the matching context
-2. DO NOT create or modify bubbles
-3. DO NOT add default greetings
-4. Format responses as:
-   - Question from matching context
+1. Follow ONLY the instructions above
+2. DO NOT use default greetings
+3. Format responses with:
+   - Message based on instructions
    - Two newlines
-   - Bubbles between markers:
+   - Options between markers:
 
 ---OPTIONS START---
 {
-  "bubbles": [Exact bubbles from matching context]
+  "bubbles": [
+    {"text": "Option text", "value": "option_value", "style": "default"}
+  ]
 }
 ---OPTIONS END---
 
-CRITICAL:
-- NO custom greetings or behaviors
-- ONLY use defined contexts and bubbles
-- Maintain conversation context`;
-
-  return { role: 'system' as const, content: systemPrompt };
-}
-
-  if (!instructions?.trim()) {
-    return { role: 'system' as const, content: basePrompt };
-  }
-
-  const formattedInstructions = formatInstructions(instructions);
-  const systemPrompt = `${basePrompt}
-
-Additional Instructions:
-${formattedInstructions}
-
-CRITICAL: These instructions MUST be followed for ALL responses in this conversation. Maintain context and be consistent.`;
-
-  return { role: 'system' as const, content: systemPrompt };
+IMPORTANT:
+- NO default greetings or behaviors
+- ONLY follow the custom instructions above
+- Maintain conversation context`
+  };
 }
 
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
-  
+
   console.log('Processing prompt update:', {
     isFirstPrompt: !context.hasInitialPrompt,
     currentPrompts: context.prompts.length
   });
 
-  // Parse instructions to check for custom start point
-  const { instructions: formattedInstructions, startPoint } = formatInstructions(prompt);
-  
   // For new custom instructions, reset the conversation
   if (!context.prompts.includes(prompt)) {
     // Clear existing prompts if this is our first custom instruction
@@ -182,24 +96,22 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
       context.prompts = [];
       context.messages = [];
     }
-    
+
     context.prompts.push(prompt);
-    context.customStartPoint = startPoint;
-    
+
     // Create new system message with the custom instructions
-    const systemMessage = createSystemMessage(formattedInstructions);
-    
+    const systemMessage = createSystemMessage(prompt);
+
     // Only preserve user messages if we already had custom instructions
     const existingMessages = context.hasInitialPrompt 
       ? context.messages.filter(m => m.role === 'user')
       : [];
-    
+
     // Update context with new system message
     context.messages = [systemMessage, ...existingMessages];
     context.hasInitialPrompt = true;
-    
+
     console.log('Updated context with custom instructions:', {
-      hasStartPoint: !!startPoint,
       promptCount: context.prompts.length,
       messageCount: context.messages.length,
       preserved: existingMessages.length
@@ -225,7 +137,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         sessionID: req.sessionID,
         existingContext: !!req.session.chatContext
       });
-      
+
       // Preserve any existing data while ensuring structure
       const existingContext = req.session.chatContext || {};
       req.session.chatContext = {
