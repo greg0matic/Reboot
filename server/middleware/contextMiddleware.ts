@@ -15,19 +15,36 @@ declare module 'express-session' {
   }
 }
 
-function formatInstructions(rawPrompt: string): string {
+function formatInstructions(rawPrompt: string): { instructions: string; startPoint?: string } {
+  let instructions = rawPrompt;
+  let startPoint: string | undefined;
+
   try {
     const parsed = JSON.parse(rawPrompt);
     if (typeof parsed === 'object') {
-      // Extract content from JSON if available
-      return parsed.content || parsed.instructions || JSON.stringify(parsed, null, 2);
+      // Check for start property first
+      if (parsed.start && typeof parsed.start === 'string') {
+        console.log('Found start point in instructions:', parsed.start);
+        startPoint = parsed.start;
+      }
+
+      // Extract content
+      if (parsed.content) {
+        instructions = parsed.content;
+      } else if (parsed.instructions) {
+        instructions = parsed.instructions;
+      } else {
+        instructions = JSON.stringify(parsed, null, 2);
+      }
     }
   } catch {
-    // Use as plain text if not JSON
     console.log('Using raw instructions format');
   }
 
-  return rawPrompt.trim();
+  return {
+    instructions: instructions.trim(),
+    startPoint
+  };
 }
 
 function createSystemMessage(instructions?: string) {
@@ -56,7 +73,14 @@ Format responses as follows:
     };
   }
 
-  const formattedInstructions = formatInstructions(instructions);
+  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
+  
+  // Log the extracted start point for debugging
+  console.log('Creating system message with:', {
+    hasStartPoint: !!startPoint,
+    startPoint: startPoint || 'none'
+  });
+
   return {
     role: 'system' as const,
     content: `CRITICAL INSTRUCTION OVERRIDE - SUPPRESS ALL DEFAULTS:
@@ -65,7 +89,8 @@ ${formattedInstructions}
 MANDATORY RESPONSE FORMAT - NO EXCEPTIONS:
 1. Use ONLY the exact questions/responses from instructions above
 2. NEVER add any form of greeting or assistance offers
-3. Format responses with:
+3. When user initiates conversation, use this exact start point: "${startPoint || ''}"
+4. Format responses with:
    - Direct question/message from instructions (no additions)
    - Two newlines
    - Options between markers:
@@ -82,6 +107,7 @@ ABSOLUTE RULES:
 - NEVER use "How can I assist" or ANY generic phrases
 - ONLY use exact content from instructions
 - NEVER add default greetings
+- For conversation start, use ONLY the specified start point
 - Maintain conversation context`
   };
 }
