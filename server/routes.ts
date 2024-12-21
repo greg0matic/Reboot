@@ -33,10 +33,10 @@ async function getOpenAIClient() {
   // Clean and validate the API key
   const apiKey = process.env.OPENAI_API_KEY.trim();
   
-  // Validate key format (sk-... format)
-  if (!apiKey.startsWith('sk-')) {
+  // Validate key format (sk-... or sk-proj-... format)
+  if (!apiKey.startsWith('sk-') && !apiKey.startsWith('sk-proj-')) {
     console.error('Invalid OpenAI API key format');
-    throw new Error('OpenAI API key must start with sk-');
+    throw new Error('OpenAI API key must start with sk- or sk-proj-');
   }
   
   if (apiKey.length < 20) {
