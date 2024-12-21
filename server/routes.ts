@@ -443,11 +443,27 @@ export function registerRoutes(app: Express): Server {
         hasEndMarker: result.response.includes('---OPTIONS END---')
       });
 
-      // Validate response format and ensure it has options
+      // Enhanced response validation
+      const trimmedResponse = result.response.trim();
+      
+      // Check for empty or invalid response
+      if (!trimmedResponse || trimmedResponse === '---OPTIONS START---' || trimmedResponse === '---OPTIONS END---') {
+        console.error('Empty or invalid response received:', trimmedResponse);
+        throw new Error('Failed to get meaningful response from AI');
+      }
+
+      // Ensure response has proper format with options
       if (!result.response.includes('---OPTIONS START---') || 
           !result.response.includes('---OPTIONS END---')) {
-        console.log('Adding default options to incomplete response');
-        result.response = `${result.response.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
+        console.log('Adding options structure to response');
+        const mainContent = trimmedResponse.replace(/---OPTIONS (START|END)---/g, '').trim();
+        result.response = `${mainContent}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
+      }
+
+      // Validate final response structure
+      if (!result.response.match(/^(.+?)\n\n---OPTIONS START---/s)) {
+        console.error('Response missing main content before options');
+        throw new Error('Invalid response format from AI');
       }
 
       // Log the final response before sending

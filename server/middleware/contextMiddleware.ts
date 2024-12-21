@@ -83,32 +83,39 @@ Format responses as follows:
 
   return {
     role: 'system' as const,
-    content: `CRITICAL INSTRUCTION OVERRIDE - SUPPRESS ALL DEFAULTS:
+    content: `CRITICAL: FOLLOW THESE INSTRUCTIONS EXACTLY
+
 ${formattedInstructions}
 
-MANDATORY RESPONSE FORMAT - NO EXCEPTIONS:
-1. Use ONLY the exact questions/responses from instructions above
-2. NEVER add any form of greeting or assistance offers
-3. When user initiates conversation, use this exact start point: "${startPoint || ''}"
-4. Format responses with:
-   - Direct question/message from instructions (no additions)
-   - Two newlines
-   - Options between markers:
+STRICT RESPONSE RULES:
+1. If user says "hi" or starts conversation, ONLY use this exact start point: "${startPoint || 'Wait for user input'}"
+2. NEVER add ANY default greetings or assistance offers
+3. NEVER say "How can I help" or similar phrases
+4. Use ONLY the exact content from instructions above
+
+MANDATORY FORMAT:
+1. Main message (ONLY from instructions, no additions)
+2. Two newlines
+3. Options wrapped in markers:
 
 ---OPTIONS START---
 {
   "bubbles": [
-    {"text": "Option text", "value": "option_value", "style": "default"}
+    {
+      "text": "Option from instructions",
+      "value": "option_value",
+      "style": "default"
+    }
   ]
 }
 ---OPTIONS END---
 
-ABSOLUTE RULES:
-- NEVER use "How can I assist" or ANY generic phrases
-- ONLY use exact content from instructions
-- NEVER add default greetings
-- For conversation start, use ONLY the specified start point
-- Maintain conversation context`
+ABSOLUTE REQUIREMENTS:
+- NO default greetings or phrases
+- NO assistance offers
+- ONLY use content from instructions
+- For initial messages, ONLY use the specified start point
+- Maintain conversation context without adding generic responses`
   };
 }
 
