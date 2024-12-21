@@ -148,104 +148,17 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You are a JSON API. You MUST format and return all responses as valid JSON objects. Every response must be a properly formatted JSON object using this exact structure:
-
+const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Return ALL responses in this JSON format:
 {
-  "response": {
-    "message": "Your message text here",
-    "options": {
-      "bubbles": [
-        {
-          "text": "First option text",
-          "value": "first_option",
-          "style": "default"
-        },
-        {
-          "text": "Second option text",
-          "value": "second_option",
-          "style": "default"
-        }
-      ]
-    }
+  "message": "Your response text here",
+  "options": {
+    "bubbles": [
+      {"text": "Option text", "value": "option_id", "style": "default"}
+    ]
   }
 }
 
-CRITICAL RULES:
-
-1. First, write a plain text message (no markdown, no formatting)
-2. Add exactly TWO newlines after your message
-3. Then add these EXACT markers with JSON:
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "First option text",
-      "value": "first_option",
-      "style": "default"
-    },
-    {
-      "text": "Second option text", 
-      "value": "second_option",
-      "style": "default"
-    }
-  ]
-}
----OPTIONS END---
-
-❗️CRITICAL❗️
-- Your response MUST contain these EXACT markers
-- JSON MUST be valid and match this EXACT structure
-- Include 2-4 options in bubbles array
-- NO formatting, NO markdown, NO bullet points
-- ONLY plain text followed by options
-
-Example response:
-Hello! I'm here to help with your mobile app development.
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "Tell me about features",
-      "value": "features",
-      "style": "default"
-    },
-    {
-      "text": "Get development help",
-      "value": "help",
-      "style": "default"
-    }
-  ]
-}
----OPTIONS END---
-
-❗️CRITICAL❗️
-- Your response MUST contain these EXACT markers
-- JSON MUST be valid and match this EXACT structure
-- Include 2-4 options in bubbles array
-- NO formatting, NO markdown, NO bullet points
-- ONLY plain text followed by options
-
-Example response:
-Hello! I'm here to help with your mobile app development.
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "Tell me about features",
-      "value": "features",
-      "style": "default"
-    },
-    {
-      "text": "Get development help",
-      "value": "help",
-      "style": "default"
-    }
-  ]
-}
----OPTIONS END---`;
+Rules: Keep responses concise. Include 2-4 options in bubbles. No formatting or markdown.`;
 
 const EXAMPLE_RESPONSE = `Welcome! I'm here to help.
 
@@ -360,40 +273,47 @@ Welcome! I'm here to help.
   return `${basePrompt}\n\nAdditional Instructions:\n${formatInstructions(instructions)}\n\nCRITICAL: These instructions MUST be followed for ALL responses in this conversation. Maintain context and be consistent.`;
 }
 
+// Cached system message to avoid regenerating it
+let cachedSystemMessage: OpenAI.Chat.ChatCompletionMessageParam | null = null;
+
 function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>, currentPrompt: string): Array<OpenAI.Chat.ChatCompletionMessageParam> {
   const MAX_MESSAGES = 30;
   const MAX_TOKENS = 7000;
+  const KEEP_RECENT = 8;
 
-  const nonSystemMessages = messages.filter(m => m.role !== 'system');
-  const recentMessages = nonSystemMessages.slice(-8);
-  let olderMessages = nonSystemMessages.slice(0, -8);
-
-  const estimateTokens = (content: string | null | undefined) => 
-    content ? Math.ceil(content.length / 4) : 0;
-
-  let totalTokens = olderMessages.reduce((acc, msg) => 
-    acc + estimateTokens(typeof msg.content === 'string' ? msg.content : undefined), 0
-  );
-
-  while (totalTokens > MAX_TOKENS && olderMessages.length > 0) {
-    olderMessages = olderMessages.slice(1);
-    totalTokens = olderMessages.reduce((acc, msg) => 
-      acc + estimateTokens(typeof msg.content === 'string' ? msg.content : undefined), 0
-    );
+  // Only create system message if not cached or prompt changed
+  if (!cachedSystemMessage || (currentPrompt && cachedSystemMessage.content !== createSystemPrompt(currentPrompt))) {
+    cachedSystemMessage = {
+      role: 'system',
+      content: createSystemPrompt(currentPrompt) || ''
+    };
   }
 
-  const systemMessage: OpenAI.Chat.ChatCompletionMessageParam = {
-    role: 'system',
-    content: createSystemPrompt(currentPrompt) || ''
-  };
+  // Filter out old system messages and keep user/assistant messages
+  const nonSystemMessages = messages.filter(m => m.role !== 'system');
+  const recentMessages = nonSystemMessages.slice(-KEEP_RECENT);
+  let olderMessages = nonSystemMessages.slice(0, -KEEP_RECENT);
 
-  const result: Array<OpenAI.Chat.ChatCompletionMessageParam> = [
-    systemMessage,
+  // Estimate tokens (4 chars ≈ 1 token)
+  const estimateTokens = (msg: OpenAI.Chat.ChatCompletionMessageParam) => 
+    (typeof msg.content === 'string' ? Math.ceil(msg.content.length / 4) : 0);
+
+  // Calculate total tokens for older messages
+  let totalTokens = olderMessages.reduce((sum, msg) => sum + estimateTokens(msg), 0);
+
+  // Trim older messages if exceeding token limit
+  while (totalTokens > MAX_TOKENS && olderMessages.length > 0) {
+    const removed = olderMessages.shift();
+    if (removed) {
+      totalTokens -= estimateTokens(removed);
+    }
+  }
+
+  return [
+    cachedSystemMessage,
     ...olderMessages,
     ...recentMessages
-  ];
-
-  return result.slice(0, MAX_MESSAGES);
+  ].slice(0, MAX_MESSAGES);
 }
 
 function timeoutPromise(): Promise<never> {
@@ -586,12 +506,7 @@ export function registerRoutes(app: Express): Server {
         const completion = await Promise.race([
           client.chat.completions.create({
             model: MODEL_VERSION,
-            messages: [
-              ...chatContext.messages.map(msg => ({
-                ...msg,
-                content: msg.content + (msg.role === 'system' ? ' Return response as JSON.' : '')
-              }))
-            ],
+            messages: chatContext.messages,
             temperature: 0.0,
             max_tokens: DEFAULT_MAX_TOKENS,
             presence_penalty: 0.0,
