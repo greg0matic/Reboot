@@ -19,13 +19,39 @@ let openaiClient: OpenAI | null = null;
 function getOpenAIClient() {
   if (!openaiClient) {
     if (!process.env.OPENAI_API_KEY) {
+      console.error('OpenAI API key is missing in environment');
       throw new Error('OpenAI API key is not configured');
     }
-    openaiClient = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
+
+    // Validate API key format
+    if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
+      console.error('Invalid OpenAI API key format detected');
+      throw new Error('Invalid OpenAI API key format');
+    }
+
+    console.log('Initializing OpenAI client with configuration:', {
+      keyLength: process.env.OPENAI_API_KEY.length,
+      keyPrefix: process.env.OPENAI_API_KEY.substring(0, 3),
       timeout: 60000,
-      maxRetries: 2
+      maxRetries: 2,
+      timestamp: new Date().toISOString()
     });
+
+    try {
+      openaiClient = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+        timeout: 60000,
+        maxRetries: 2
+      });
+      console.log('OpenAI client initialized successfully');
+    } catch (error: any) {
+      console.error('Failed to initialize OpenAI client:', {
+        error: error.message,
+        name: error.name,
+        stack: error.stack
+      });
+      throw new Error(`OpenAI client initialization failed: ${error.message}`);
+    }
   }
   return openaiClient;
 }
@@ -35,37 +61,80 @@ const MODEL_VERSION = "gpt-4";
 
 // Test OpenAI connection and API key validity
 async function testOpenAIConnection() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OpenAI API key is missing');
-  }
-
-  console.log('Testing OpenAI API connection...');
+  console.log('Starting OpenAI connection test...');
+  
   try {
+    // First validate environment
+    if (!process.env.OPENAI_API_KEY) {
+      console.error('OpenAI API key missing in environment');
+      throw new Error('OpenAI API key is missing');
+    }
+
+    // Log key details (safely)
+    console.log('API key details:', {
+      present: true,
+      length: process.env.OPENAI_API_KEY.length,
+      prefix: process.env.OPENAI_API_KEY.substring(0, 3),
+      timestamp: new Date().toISOString()
+    });
+
+    // Initialize client
     const client = getOpenAIClient();
+    console.log('Client initialized, testing API connection...');
+
+    // Attempt a test request
     const testResponse = await client.chat.completions.create({
       model: MODEL_VERSION,
       messages: [{
         role: 'user',
         content: 'Test connection'
       }],
-      max_tokens: 5
+      max_tokens: 5,
+      temperature: 0.1
     });
+
+    console.log('Test request successful:', {
+      model: testResponse.model,
+      created: testResponse.created,
+      usage: testResponse.usage,
+      timestamp: new Date().toISOString()
+    });
+
     return {
       success: true,
       model: testResponse.model,
-      message: 'Connection successful'
+      message: 'Connection successful',
+      details: {
+        created: testResponse.created,
+        usage: testResponse.usage
+      }
     };
   } catch (error: any) {
-    console.error('OpenAI connection test failed:', {
-      error: error.message,
+    console.error('OpenAI connection test failed. Details:', {
+      name: error.name,
+      message: error.message,
       type: error.type,
-      status: error.status
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      data: error.response?.data,
+      headers: error.response?.headers
     });
+
+    let errorMessage = 'Connection test failed';
+    if (error.response?.status === 401) {
+      errorMessage = 'Invalid API key or authentication failed';
+    } else if (error.response?.status === 429) {
+      errorMessage = 'Rate limit exceeded';
+    } else if (error.message.includes('timeout')) {
+      errorMessage = 'Connection timed out';
+    }
+
     return {
       success: false,
-      error: error.message,
+      error: errorMessage,
       type: error.type,
-      status: error.status
+      status: error.response?.status,
+      details: error.message
     };
   }
 }
@@ -229,11 +298,11 @@ function timeoutPromise(): Promise<never> {
 
 export function registerRoutes(app: Express): Server {
   const memoryStore = new SessionStore({
-    checkPeriod: 24 * 60 * 60 * 1000, // Prune expired entries every 24h
-    ttl: 24 * 60 * 60 * 1000, // Session TTL (24h)
-    noPromise: true, // Disable promise interface for better error handling
-    stale: true, // Keep stale sessions
-    touchAfter: 0, // Touch session on every request
+    checkPeriod: 24 * 60 * 60 * 1000,
+    ttl: 24 * 60 * 60 * 1000,
+    noPromise: true,
+    stale: true,
+    touchAfter: 0,
     retry: {
       retries: 3,
       minTimeout: 100,
@@ -290,68 +359,8 @@ export function registerRoutes(app: Express): Server {
     console.error('Session store error:', error);
   });
 
-  // Log session store events for debugging
-  memoryStore.on('set', function(sid) {
-    console.log('Session set:', sid);
-  });
-  
-  memoryStore.on('get', function(sid) {
-    console.log('Session get:', sid);
-  });
-  
-  memoryStore.on('destroy', function(sid) {
-    console.log('Session destroy:', sid);
-  });
-
   app.use(sessionMiddleware);
   app.use(contextMiddleware);
-
-  // Session status check endpoint
-  app.get('/api/session/status', (req, res) => {
-    try {
-      if (!req.session) {
-        console.error('No session object in request');
-        return res.status(500).json({ 
-          error: 'Session middleware failure',
-          details: 'No session object found'
-        });
-      }
-
-      const sessionStatus = {
-        active: true,
-        hasContext: !!req.session.chatContext,
-        messageCount: req.session.chatContext?.messages?.length || 0,
-        sessionID: req.sessionID,
-        lastAccessed: req.session.cookie.lastAccessed,
-        maxAge: req.session.cookie.maxAge,
-        expires: req.session.cookie.expires
-      };
-
-      console.log('Session status:', sessionStatus);
-
-      // Force session save after status check
-      req.session.save((err) => {
-        if (err) {
-          console.error('Failed to save session after status check:', err);
-          return res.status(500).json({ 
-            error: 'Session save failure',
-            details: err.message
-          });
-        }
-        res.json(sessionStatus);
-      });
-    } catch (error: any) {
-      console.error('Session status check failed:', {
-        error: error.message,
-        stack: error.stack,
-        sessionID: req.sessionID
-      });
-      res.status(500).json({ 
-        error: 'Failed to check session status',
-        details: error.message
-      });
-    }
-  });
 
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
@@ -373,179 +382,10 @@ export function registerRoutes(app: Express): Server {
       });
     }
 
-    // Verify OpenAI API key with a test request
-    try {
-      console.log('Testing OpenAI API connection with key:', process.env.OPENAI_API_KEY ? 'Present' : 'Missing');
-      console.log('OpenAI configuration:', {
-        model: MODEL_VERSION,
-        timeout: openai.timeout,
-        maxRetries: openai.maxRetries,
-        apiKeyLength: process.env.OPENAI_API_KEY?.length
-      });
-        
-      const testResponse = await openai.chat.completions.create({
-        model: MODEL_VERSION,
-        messages: [{ role: 'user', content: 'test' }],
-        max_tokens: 5,
-        temperature: 0.7
-      });
-        
-      console.log('OpenAI API test successful:', { 
-        model: testResponse.model,
-        object: testResponse.object,
-        usage: testResponse.usage,
-        created: testResponse.created,
-        connectionTime: new Date().toISOString()
-      });
-    } catch (error: any) {
-      console.error('OpenAI API test failed. Full error details:', {
-        name: error.name,
-        status: error.status,
-        message: error.message,
-        type: error.type,
-        code: error.code,
-        param: error.param,
-        headers: error.response?.headers,
-        data: error.response?.data,
-      });
-        
-      if (error.response?.status === 429) {
-        const rateLimitError = error.response.data?.error || {};
-        console.error('Rate limit details:', {
-          type: rateLimitError.type,
-          code: rateLimitError.code,
-          param: rateLimitError.param,
-          message: rateLimitError.message
-        });
-          
-        // Check if it's a quota issue
-        const isQuotaError = rateLimitError.code === 'insufficient_quota' || 
-                            rateLimitError.type === 'insufficient_quota' ||
-                            error.message?.toLowerCase().includes('quota') ||
-                            rateLimitError.message?.toLowerCase().includes('quota');
-          
-        if (isQuotaError) {
-          console.error('API Quota exceeded. Details:', {
-            organization: error.response.headers?.['openai-organization'],
-            limit: error.response.headers?.['x-ratelimit-limit-requests'],
-            remaining: error.response.headers?.['x-ratelimit-remaining-requests'],
-            reset: error.response.headers?.['x-ratelimit-reset-requests']
-          });
-          return res.status(429).json({ 
-            error: 'OpenAI API quota exceeded. Please check your usage limits.',
-            quota_error: true
-          });
-        }
-      }
-      
-      // Log full error details for debugging
-      console.error('OpenAI API Error Details:', {
-        status: error.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        headers: error.response?.headers,
-        message: error.message
-      });
-      
-      return res.status(503).json({ 
-        error: 'Failed to connect to OpenAI API',
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
-      });
-    }
-
-    // Validate the API key format
-    if (!process.env.OPENAI_API_KEY.startsWith('sk-') || process.env.OPENAI_API_KEY.length < 20) {
-      console.error('Invalid OpenAI API key format');
-      return res.status(503).json({ 
-        error: 'Invalid OpenAI API key format',
-        message: 'The API key appears to be malformed.'
-      });
-    }
-
-    // Verify OpenAI API key with a test request
-    try {
-      console.log('Testing OpenAI API connection with key:', process.env.OPENAI_API_KEY ? 'Present' : 'Missing');
-      console.log('OpenAI configuration:', {
-        model: MODEL_VERSION,
-        timeout: openai.timeout,
-        maxRetries: openai.maxRetries,
-        apiKeyLength: process.env.OPENAI_API_KEY?.length
-      });
-        
-      const testResponse = await openai.chat.completions.create({
-        model: MODEL_VERSION,
-        messages: [{ role: 'user', content: 'test' }],
-        max_tokens: 5,
-        temperature: 0.7
-      });
-        
-      console.log('OpenAI API test successful:', { 
-        model: testResponse.model,
-        object: testResponse.object,
-        usage: testResponse.usage,
-        created: testResponse.created,
-        connectionTime: new Date().toISOString()
-      });
-    } catch (error: any) {
-      console.error('OpenAI API test failed. Full error details:', {
-        name: error.name,
-        status: error.status,
-        message: error.message,
-        type: error.type,
-        code: error.code,
-        param: error.param,
-        headers: error.response?.headers,
-        data: error.response?.data,
-      });
-        
-      if (error.response?.status === 429) {
-        const rateLimitError = error.response.data?.error || {};
-        console.error('Rate limit details:', {
-          type: rateLimitError.type,
-          code: rateLimitError.code,
-          param: rateLimitError.param,
-          message: rateLimitError.message
-        });
-          
-        // Check if it's a quota issue
-        const isQuotaError = rateLimitError.code === 'insufficient_quota' || 
-                            rateLimitError.type === 'insufficient_quota' ||
-                            error.message?.toLowerCase().includes('quota') ||
-                            rateLimitError.message?.toLowerCase().includes('quota');
-          
-        if (isQuotaError) {
-          console.error('API Quota exceeded. Details:', {
-            organization: error.response.headers?.['openai-organization'],
-            limit: error.response.headers?.['x-ratelimit-limit-requests'],
-            remaining: error.response.headers?.['x-ratelimit-remaining-requests'],
-            reset: error.response.headers?.['x-ratelimit-reset-requests']
-          });
-          return res.status(429).json({ 
-            error: 'OpenAI API quota exceeded. Please check your usage limits.',
-            quota_error: true
-          });
-        }
-      }
-      
-      // Log full error details for debugging
-      console.error('OpenAI API Error Details:', {
-        status: error.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        headers: error.response?.headers,
-        message: error.message
-      });
-      
-      return res.status(503).json({ 
-        error: 'Failed to connect to OpenAI API',
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
-      });
-    }
-
     if (!message) {
       return res.status(400).json({ error: 'Message is required' });
     }
-    
+
     // Initialize chat context if needed
     if (!req.session.chatContext) {
       req.session.chatContext = {
@@ -623,54 +463,20 @@ export function registerRoutes(app: Express): Server {
       const timeoutId = setTimeout(() => controller.abort(), 90000);
 
       try {
-        // Validate OpenAI configuration and get current chat context
-        if (!process.env.OPENAI_API_KEY) {
-          console.error('OpenAI API key missing in environment');
-          throw new Error('OpenAI API key is not configured');
-        }
-
-        // Get the current chat context
-        const chatContext = req.session.chatContext;
-        if (!chatContext || !chatContext.messages) {
-          console.error('Chat context initialization failed');
-          throw new Error('Chat context not properly initialized');
-        }
-
-        // Log detailed request information
-        console.log('Preparing OpenAI request:', {
-          apiKeyPresent: !!process.env.OPENAI_API_KEY,
-          apiKeyLength: process.env.OPENAI_API_KEY?.length,
+        // Get the OpenAI client
+        const client = getOpenAIClient();
+        console.log('OpenAI configuration:', {
           model: MODEL_VERSION,
-          messageCount: chatContext.messages.length,
-          lastSystemPrompt: chatContext.messages[0]?.content?.slice(0, 100) + '...',
-          messageTypes: chatContext.messages.map(m => m.role).join(','),
-          temperature: 0.2,
-          maxTokens: 1000,
-          timestamp: new Date().toISOString()
+          timeout: client.timeout,
+          maxRetries: client.maxRetries,
+          apiKeyLength: process.env.OPENAI_API_KEY?.length || 0
         });
 
-        // Validate system prompt presence and format
-        const systemMessage = chatContext.messages[0];
-        if (!systemMessage || systemMessage.role !== 'system') {
-          console.error('System message missing or invalid');
-          chatContext.messages.unshift({
-            role: 'system',
-            content: createSystemPrompt(prompt || undefined)
-          });
-          console.log('Added system message to context');
-        }
-
         console.log('Initiating OpenAI API request...');
-        const client = getOpenAIClient();
         const completion = await Promise.race([
           client.chat.completions.create({
             model: MODEL_VERSION,
-            messages: [
-              // Ensure system message is first
-              ...chatContext.messages.filter(m => m.role === 'system'),
-              // Then add all non-system messages
-              ...chatContext.messages.filter(m => m.role !== 'system')
-            ],
+            messages: chatContext.messages,
             temperature: 0.2,
             max_tokens: 1000,
             presence_penalty: 0.0,
@@ -754,36 +560,36 @@ export function registerRoutes(app: Express): Server {
       } catch (error: any) {
         clearTimeout(timeoutId);
         console.error('Chat error:', {
-        name: error.name,
-        message: error.message,
-        code: error.code,
-        stack: error.stack
-      });
+          name: error.name,
+          message: error.message,
+          code: error.code,
+          stack: error.stack
+        });
 
-      let errorMessage = 'Failed to get response from OpenAI';
-      let statusCode = 500;
+        let errorMessage = 'Failed to get response from OpenAI';
+        let statusCode = 500;
 
-      if (!process.env.OPENAI_API_KEY) {
-        errorMessage = 'OpenAI API key is not configured';
-        statusCode = 503;
-      } else if (error.message?.includes('Request took too long')) {
-        errorMessage = 'The request took too long. Please try a shorter message.';
-        statusCode = 408;
-      } else if (error.code === 'context_length_exceeded') {
-        errorMessage = 'The conversation is too long. Please try starting a new one.';
-        statusCode = 413;
-      } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-        errorMessage = 'The request was interrupted. Please try again.';
-        statusCode = 408;
-      } else if (error.response?.status === 401) {
-        errorMessage = 'Failed to authenticate with OpenAI API';
-        statusCode = 503;
-      }
+        if (!process.env.OPENAI_API_KEY) {
+          errorMessage = 'OpenAI API key is not configured';
+          statusCode = 503;
+        } else if (error.message?.includes('Request took too long')) {
+          errorMessage = 'The request took too long. Please try a shorter message.';
+          statusCode = 408;
+        } else if (error.code === 'context_length_exceeded') {
+          errorMessage = 'The conversation is too long. Please try starting a new one.';
+          statusCode = 413;
+        } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+          errorMessage = 'The request was interrupted. Please try again.';
+          statusCode = 408;
+        } else if (error.response?.status === 401) {
+          errorMessage = 'Failed to authenticate with OpenAI API';
+          statusCode = 503;
+        }
 
-      return res.status(statusCode).json({ 
-        error: errorMessage,
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
-      });
+        return res.status(statusCode).json({ 
+          error: errorMessage,
+          details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
       }
 
     } catch (error: any) {
@@ -822,6 +628,19 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Template management endpoints
+  app.get('/api/templates', (_req, res) => {
+    try {
+      const allTemplates = [
+        ...(global.customTemplates || []),
+        ...defaultTemplates
+      ];
+      res.json(allTemplates);
+    } catch (error) {
+      console.error('Error fetching templates:', error);
+      res.status(500).json({ error: 'Failed to fetch templates' });
+    }
+  });
+
   app.post('/api/templates', (req, res) => {
     try {
       const { name, description, content } = req.body;
@@ -846,19 +665,6 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       console.error('Error saving template:', error);
       res.status(500).json({ error: 'Failed to save template' });
-    }
-  });
-
-  app.get('/api/templates', (_req, res) => {
-    try {
-      const allTemplates = [
-        ...(global.customTemplates || []),
-        ...defaultTemplates
-      ];
-      res.json(allTemplates);
-    } catch (error) {
-      console.error('Error fetching templates:', error);
-      res.status(500).json({ error: 'Failed to fetch templates' });
     }
   });
 
@@ -889,7 +695,7 @@ export function registerRoutes(app: Express): Server {
         prompts: [],
         hasInitialPrompt: false
       };
-      
+
       // Force save and wait for completion
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
