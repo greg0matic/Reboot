@@ -14,7 +14,7 @@ declare global {
 }
 
 // Initialize OpenAI client with proper configuration and validation
-const MODEL_VERSION = "gpt-4o-2024-08-06"; // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+const MODEL_VERSION = "gpt-4"; // Using stable model version
 
 let openaiClient: OpenAI | null = null;
 
@@ -550,13 +550,13 @@ export function registerRoutes(app: Express): Server {
         errorMessage = 'Connection timed out';
       }
 
-      return {
+      return res.status(error.response?.status || 500).json({
         success: false,
         error: errorMessage,
         type: error.type,
         status: error.response?.status,
         details: error.message
-      };
+      });
     }
   });
 
