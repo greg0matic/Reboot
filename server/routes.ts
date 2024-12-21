@@ -5,12 +5,6 @@ import session from "express-session";
 import { defaultTemplates, type PromptTemplate } from "../client/src/lib/defaultTemplates";
 import MemoryStore from "memorystore";
 
-const SessionStore = MemoryStore(session);
-let openaiClient: OpenAI | null = null;
-
-// Add type declarations for global customTemplates
-declare global {
-  var customTemplates: PromptTemplate[];
 // Constants for OpenAI chat
 const MODEL_VERSION = "gpt-4-0125-preview";
 const DEFAULT_MAX_TOKENS = 150;
@@ -23,6 +17,18 @@ Rules:
 3. Provide specific, actionable suggestions
 4. Always maintain conversation context`;
 
+interface PromptTemplate {
+  id: string;
+  name: string;
+  description: string;
+  content: string;
+}
+
+// Add type declarations for global customTemplates
+declare global {
+  var customTemplates: PromptTemplate[];
+}
+
 function updatePrompt(context: any, newPrompt: string) {
   if (!context.prompts) {
     context.prompts = [];
@@ -30,7 +36,10 @@ function updatePrompt(context: any, newPrompt: string) {
   context.prompts.push(newPrompt);
   return context;
 }
-}
+
+const SessionStore = MemoryStore(session);
+let openaiClient: OpenAI | null = null;
+
 
 // Initialize OpenAI client using the same successful approach from test script
 async function testOpenAIConnection() {
