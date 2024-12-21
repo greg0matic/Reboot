@@ -104,11 +104,11 @@ async function testOpenAIConnection() {
       messages: [
         {
           role: 'system',
-          content: 'You are a test endpoint. Return all responses as JSON. Format your response as a JSON object with a "message" field.'
+          content: 'You must return all responses as JSON. Your responses must be valid JSON objects with a message field.'
         },
         {
           role: 'user',
-          content: 'Return a JSON format test response'
+          content: 'Return a JSON response with a test message'
         }
       ],
       response_format: { type: "json_object" },
@@ -193,7 +193,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You are a specialized AI assistant that MUST format all responses as JSON objects. Return your responses in this exact JSON structure:
+const SYSTEM_PROMPT = `Return all responses as valid JSON objects. Your responses MUST use this exact JSON structure:
 
 {
   "response": {
