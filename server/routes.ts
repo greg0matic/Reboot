@@ -50,7 +50,33 @@ function formatInstructions(rawPrompt: string): string {
 }
 
 function createSystemPrompt(instructions?: string): string {
-  const basePrompt = `${SYSTEM_PROMPT}\n\nYou MUST follow these core directives for EVERY response:\n1. Start with your main message text\n2. End EVERY message with 2-4 clickable options using EXACTLY this format:\n\n---OPTIONS START---\nbubble: "Option One Text"\nbubble: "Option Two Text"\n---OPTIONS END---\n\nCRITICAL RULES:\n- Always put your main message text FIRST\n- ALWAYS end with options between the OPTIONS START/END markers\n- Each bubble line MUST use this exact format:\n  bubble: "Your Option Text"\n- Never use any other format (no JSON, no special syntax)\n- Keep options clear and concise\n- Use proper English capitalization\n- Use 2-4 options per response\n- Include the markers exactly as shown:\n  ---OPTIONS START---\n  ---OPTIONS END---\n\nExample response:\nHere is my response text.\n\n---OPTIONS START---\nbubble: "Yes, that sounds good"\nbubble: "No, let's try something else"\nbubble: "I need more information"\n---OPTIONS END---`;
+  const basePrompt = `${SYSTEM_PROMPT}
+
+You MUST follow these EXACT formatting rules for EVERY response:
+
+1. Start with your main message text
+2. ALWAYS end your response with exactly this format:
+
+---OPTIONS START---
+bubble: "Option 1 Text Here"
+bubble: "Option 2 Text Here"
+---OPTIONS END---
+
+CRITICAL RULES:
+- Never use bullet points or markdown
+- Never use any other format for options
+- Always include exactly 2-4 options
+- Each option MUST start with 'bubble: "' and end with '"'
+- Always include the OPTIONS START/END markers exactly as shown
+- Keep options clear and concise
+
+Example response:
+Here is my response text.
+
+---OPTIONS START---
+bubble: "First option here"
+bubble: "Second option here"
+---OPTIONS END---`;
 
   if (!instructions?.trim()) {
     return basePrompt;
