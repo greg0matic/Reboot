@@ -36,13 +36,24 @@ async function getOpenAIClient() {
     keyPrefix: key.substring(0, 8) + '***',
     isProjKey: key.startsWith('sk-proj-'),
     isStandardKey: key.startsWith('sk-'),
+    hasBase64Chars: /^[A-Za-z0-9+/=_-]+$/.test(key),
     timestamp: new Date().toISOString()
   });
 
+  // Validate key format - support both standard and project keys
   if (!key.startsWith('sk-') && !key.startsWith('sk-proj-')) {
     const error = 'OpenAI API key must start with sk- or sk-proj-';
     console.error(error, {
       keyPrefix: key.substring(0, 4) + '***',
+      timestamp: new Date().toISOString()
+    });
+    throw new Error(error);
+  }
+
+  // Validate key format follows expected pattern
+  if (!/^sk-(?:proj-)?[A-Za-z0-9+/=_-]+$/.test(key)) {
+    const error = 'OpenAI API key contains invalid characters';
+    console.error(error, {
       timestamp: new Date().toISOString()
     });
     throw new Error(error);
@@ -526,6 +537,13 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Initialize client and test connection
+      console.log('Initializing OpenAI client for connection test:', {
+        keyType: key.startsWith('sk-proj-') ? 'project' : 'standard',
+        keyLength: key.length,
+        model: MODEL_VERSION,
+        timestamp: new Date().toISOString()
+      });
+
       const client = await getOpenAIClient();
       if (!client) {
         throw new Error('Failed to initialize OpenAI client');
@@ -533,20 +551,51 @@ export function registerRoutes(app: Express): Server {
 
       console.log('Testing API connection with minimal request...');
       
-      // Make a test request with minimal tokens
-      const testResponse = await client.chat.completions.create({
-        model: MODEL_VERSION,
-        messages: [{ role: 'system', content: 'Connection test' }],
-        max_tokens: 1,
-        temperature: 0
-      });
+      try {
+        // Make a test request with minimal tokens
+        const testResponse = await client.chat.completions.create({
+          model: MODEL_VERSION,
+          messages: [{ role: 'system', content: 'Connection test' }],
+          max_tokens: 1,
+          temperature: 0
+        });
 
-      console.log('Connection test successful:', {
-        model: testResponse.model,
-        organization: client.organization || 'default',
-        created: testResponse.created,
-        timestamp: new Date().toISOString()
-      });
+        // Log successful connection details
+        console.log('Connection test details:', {
+          success: true,
+          model: testResponse.model,
+          organization: client.organization || 'default',
+          keyType: key.startsWith('sk-proj-') ? 'project' : 'standard',
+          timestamp: new Date().toISOString()
+        });
+
+        console.log('Connection test successful:', {
+          model: testResponse.model,
+          organization: client.organization || 'default',
+          created: testResponse.created,
+          timestamp: new Date().toISOString()
+        });
+
+        return res.json({
+          success: true,
+          model: testResponse.model,
+          message: 'OpenAI connection successful',
+          details: {
+            organization: client.organization || 'default',
+            created: testResponse.created,
+            usage: testResponse.usage,
+            keyType: key.startsWith('sk-proj-') ? 'project' : 'standard'
+          }
+        });
+      } catch (error: any) {
+        console.error('OpenAI test request failed:', {
+          name: error.name,
+          message: error.message,
+          status: error.status,
+          type: error.type
+        });
+        throw error;
+      }
 
       res.json({
         status: 'ok',
@@ -573,19 +622,25 @@ export function registerRoutes(app: Express): Server {
       let errorMessage = 'Failed to connect to OpenAI';
       let errorDetails = error.message;
 
+      // Handle project API key specific errors
       if (error.response?.status === 401) {
         statusCode = 401;
-        errorMessage = 'Invalid API key or unauthorized';
-        errorDetails = 'The provided API key was rejected by OpenAI';
+        const isProjectKey = process.env.OPENAI_API_KEY?.startsWith('sk-proj-');
+        errorMessage = isProjectKey 
+          ? 'Project API key authentication failed' 
+          : 'Invalid API key or unauthorized';
+        errorDetails = isProjectKey
+          ? 'The provided project API key was rejected. Please ensure it has the necessary permissions.'
+          : 'The provided API key was rejected by OpenAI';
       } else if (error.response?.status === 429) {
         statusCode = 429;
         errorMessage = 'Rate limit exceeded';
         errorDetails = 'Please wait a few minutes and try again';
-      } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
+      } else if (error.response?.status === 402 || error.message?.includes('insufficient_quota')) {
         statusCode = 402;
         errorMessage = 'Insufficient quota';
-        errorDetails = 'Please check your OpenAI account balance';
-      } else if (error.message.includes('ECONNREFUSED') || error.message.includes('ETIMEDOUT')) {
+        errorDetails = 'Please check your OpenAI account balance and project limits';
+      } else if (error.message?.includes('ECONNREFUSED') || error.message?.includes('ETIMEDOUT')) {
         statusCode = 503;
         errorMessage = 'Connection timeout';
         errorDetails = 'Could not reach OpenAI API. Please check your network connection';
@@ -595,6 +650,7 @@ export function registerRoutes(app: Express): Server {
         status: 'error',
         message: errorMessage,
         details: errorDetails,
+        type: error.type,
         timestamp: new Date().toISOString()
       });
     }
