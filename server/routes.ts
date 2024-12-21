@@ -558,46 +558,70 @@ export function registerRoutes(app: Express): Server {
       const timeoutId = setTimeout(() => controller.abort(), 90000);
 
       try {
-        // Validate OpenAI configuration
+        // Validate OpenAI configuration and get current chat context
         if (!process.env.OPENAI_API_KEY) {
+          console.error('OpenAI API key missing in environment');
           throw new Error('OpenAI API key is not configured');
         }
 
         // Get the current chat context
         const chatContext = req.session.chatContext;
         if (!chatContext || !chatContext.messages) {
+          console.error('Chat context initialization failed');
           throw new Error('Chat context not properly initialized');
         }
 
-        // Log the messages being sent to OpenAI
-        console.log('Sending to OpenAI:', {
+        // Log detailed request information
+        console.log('Preparing OpenAI request:', {
+          apiKeyPresent: !!process.env.OPENAI_API_KEY,
+          apiKeyLength: process.env.OPENAI_API_KEY?.length,
+          model: MODEL_VERSION,
           messageCount: chatContext.messages.length,
           lastSystemPrompt: chatContext.messages[0]?.content?.slice(0, 100) + '...',
-          messageTypes: chatContext.messages.map(m => m.role).join(',')
+          messageTypes: chatContext.messages.map(m => m.role).join(','),
+          temperature: 0.2,
+          maxTokens: 1000,
+          timestamp: new Date().toISOString()
         });
 
-        // Validate and enforce system prompt
-        if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
-          const systemMessage = {
-            role: 'system' as const,
+        // Validate system prompt presence and format
+        const systemMessage = chatContext.messages[0];
+        if (!systemMessage || systemMessage.role !== 'system') {
+          console.error('System message missing or invalid');
+          chatContext.messages.unshift({
+            role: 'system',
             content: createSystemPrompt(prompt || undefined)
-          };
-          chatContext.messages = [systemMessage, ...chatContext.messages];
+          });
+          console.log('Added system message to context');
         }
 
+        console.log('Initiating OpenAI API request...');
         const completion = await Promise.race([
           openai.chat.completions.create({
             model: MODEL_VERSION,
-            messages: chatContext.messages,
-            temperature: 0.2, // Lower temperature for more deterministic responses
+            messages: [
+              // Ensure system message is first
+              ...chatContext.messages.filter(m => m.role === 'system'),
+              // Then add all non-system messages
+              ...chatContext.messages.filter(m => m.role !== 'system')
+            ],
+            temperature: 0.2,
             max_tokens: 1000,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
+            top_p: 1.0,
           }, {
             signal: controller.signal
           }),
           timeoutPromise()
         ]);
+
+        console.log('OpenAI API response received:', {
+          model: completion.model,
+          responseLength: completion.choices[0]?.message?.content?.length,
+          finishReason: completion.choices[0]?.finish_reason,
+          timestamp: new Date().toISOString()
+        });
 
         clearTimeout(timeoutId);
 
