@@ -31,10 +31,15 @@ function App() {
   useEffect(() => {
     const initializeApp = async () => {
       try {
-        console.log('Starting application initialization...');
+        console.log('[Initialization] Starting application initialization...', {
+          timestamp: new Date().toISOString(),
+          environment: import.meta.env.MODE
+        });
         
         // Test OpenAI connection first with detailed error handling
-        console.log('Testing OpenAI connection...');
+        console.log('[OpenAI] Testing connection...', {
+          timestamp: new Date().toISOString()
+        });
         const openaiResponse = await fetch('/api/test-openai');
         const responseData = await openaiResponse.json();
         
