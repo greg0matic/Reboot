@@ -14,7 +14,7 @@ declare global {
 }
 
 // Initialize OpenAI client with lean configuration
-const MODEL_VERSION = "gpt-3.5-turbo"; // Using fastest model for testing
+const MODEL_VERSION = "gpt-3.5-turbo-0125"; // Using specific model version for compatibility
 const TIMEOUT = 10000; // 10 second timeout
 const MAX_RETRIES = 1; // Minimal retries for faster failure
 
@@ -32,17 +32,20 @@ async function getOpenAIClient() {
   // Clean and validate the API key
   const apiKey = process.env.OPENAI_API_KEY.trim();
   
-  // Validate key format (sk-... or sk-live-...)
-  if (!apiKey.startsWith('sk-')) {
+  // Validate key format (sk-... or sk-proj-...)
+  if (!apiKey.startsWith('sk-') && !apiKey.startsWith('sk-proj-')) {
     throw new Error('Invalid OpenAI API key format');
+  }
+  
+  if (apiKey.length < 20) {
+    throw new Error('Invalid OpenAI API key format: Key is too short');
   }
 
   // Initialize with minimal configuration
   openaiClient = new OpenAI({
     apiKey: apiKey,
     timeout: TIMEOUT,
-    maxRetries: MAX_RETRIES,
-    dangerouslyAllowBrowser: true // Enable browser usage
+    maxRetries: MAX_RETRIES
   });
 
   return openaiClient;
