@@ -49,20 +49,51 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Find the JSON object containing bubbles
-      const match = content.match(/\{[\s\S]*"bubbles"[\s\S]*\}/);
-      if (!match) return [];
+      console.log('Parsing content:', content);
+      // Try to find any JSON-like structure containing "bubbles"
+      const matches = content.match(/\{[^}]*"bubbles"[^}]*\}/g) || [];
+      console.log('Found JSON matches:', matches);
+      
+      for (const match of matches) {
+        try {
+          const parsed = JSON.parse(match);
+          if (parsed.bubbles && Array.isArray(parsed.bubbles)) {
+            console.log('Successfully parsed bubbles:', parsed.bubbles);
+            return parsed.bubbles.map((bubble: any) => ({
+              label: bubble.text,
+              value: bubble.value,
+              style: bubble.style || 'default'
+            }));
+          }
+        } catch (e) {
+          console.log('Failed to parse match:', match, e);
+        }
+      }
 
-      // Parse the matched JSON
-      const parsed = JSON.parse(match[0]);
-      if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) return [];
+      // Try parsing comma-separated bubble objects
+      const bubbleMatches = content.match(/\{"text":[^}]+\}/g) || [];
+      console.log('Found individual bubble matches:', bubbleMatches);
+      
+      if (bubbleMatches.length > 0) {
+        const bubbles = bubbleMatches.map(match => {
+          try {
+            return JSON.parse(match);
+          } catch (e) {
+            return null;
+          }
+        }).filter(Boolean);
+        
+        if (bubbles.length > 0) {
+          console.log('Parsed individual bubbles:', bubbles);
+          return bubbles.map(bubble => ({
+            label: bubble.text,
+            value: bubble.value,
+            style: bubble.style || 'default'
+          }));
+        }
+      }
 
-      // Map the bubbles to our expected format
-      return parsed.bubbles.map((bubble: any) => ({
-        label: bubble.text,
-        value: bubble.value,
-        style: bubble.style || 'default'
-      }));
+      return [];
     } catch (error) {
       console.warn('Failed to parse bubble options:', error);
       return [];
@@ -88,7 +119,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         {message.role === 'assistant' ? 'AL' : 'You'}
                       </div>
                       <div className="flex-1 whitespace-pre-wrap text-gray-900">
-                        {message.content.replace(/\{"bubbles":\s*\[[^\]]+\]}/g, '').trim()}
+                        {message.content
+                          .replace(/\{[^}]*"bubbles"[^}]*\}/g, '')
+                          .replace(/\{"text":[^}]+\}/g, '')
+                          .trim()}
                       </div>
                     </div>
                   </div>
