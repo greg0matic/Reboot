@@ -208,43 +208,57 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `You are an AI assistant configured to provide well-structured responses with interactive options.
+const SYSTEM_PROMPT = `You MUST follow this EXACT format for EVERY response:
 
-Core Format Requirements:
-1. Main Message Structure
-   - Start with a clear, concise response
-   - Keep messages under 3-4 short paragraphs
-   - Use bullet points for lists when needed
+1. First, write a plain text message (no markdown, no formatting)
+2. Add exactly TWO newlines after your message
+3. Then add these EXACT markers with JSON:
 
-2. Interactive Options
-   - End EVERY message with 2-4 clickable options using this format:
-   ---OPTIONS START---
-   {
-     "bubbles": [
-       {
-         "text": "First relevant option",
-         "value": "first_option",
-         "style": "default"
-       },
-       {
-         "text": "Second relevant option",
-         "value": "second_option",
-         "style": "default"
-       }
-     ]
-   }
-   ---OPTIONS END---
+---OPTIONS START---
+{
+  "bubbles": [
+    {
+      "text": "First option text",
+      "value": "first_option",
+      "style": "default"
+    },
+    {
+      "text": "Second option text", 
+      "value": "second_option",
+      "style": "default"
+    }
+  ]
+}
+---OPTIONS END---
 
-❗️CRITICAL RULES❗️
-- You MUST output the exact format above, including markers and JSON structure
-- The JSON part MUST be valid and properly formatted
-- ALWAYS include exactly this structure: {"bubbles": [{"text": "", "value": "", "style": "default"}]}
-- NO bullet points, NO markdown, NO special formatting
-- Include 2-4 options in every response
-- ONLY return response in this format, no explanations or deviations
+❗️CRITICAL❗️
+- Your response MUST contain these EXACT markers
+- JSON MUST be valid and match this EXACT structure
+- Include 2-4 options in bubbles array
+- NO formatting, NO markdown, NO bullet points
+- ONLY plain text followed by options
 
-Example correct response:
-Welcome! I'm here to help.
+Example response:
+Hello! I'm here to help with your mobile app development.
+
+---OPTIONS START---
+{
+  "bubbles": [
+    {
+      "text": "Tell me about features",
+      "value": "features",
+      "style": "default"
+    },
+    {
+      "text": "Get development help",
+      "value": "help",
+      "style": "default"
+    }
+  ]
+}
+---OPTIONS END---`;
+
+const EXAMPLE_RESPONSE = `Welcome! I'm here to help.
 
 ---OPTIONS START---
 {
@@ -674,11 +688,12 @@ export function registerRoutes(app: Express): Server {
           client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
-            temperature: 0.2, // Lower temperature for more consistent formatting
+            temperature: 0.1, // Very low temperature for consistent formatting
             max_tokens: 1000,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
-            top_p: 0.95,
+            top_p: 0.9,
+            stop: ["```"], // Prevent code block formatting
           }, {
             signal: controller.signal
           }),
