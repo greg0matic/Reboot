@@ -26,50 +26,39 @@ function NotFound() {
 
 function App() {
   const [appState, setAppState] = useState<'loading' | 'initialized' | 'error'>('loading');
+  const [screenshotMode, setScreenshotMode] = useState(false);
   const { toast } = useToast();
 
+  // Handle screenshot mode toggle based on URL parameter
   useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isScreenshotMode = urlParams.get('screenshot') === 'true';
+    setScreenshotMode(isScreenshotMode);
+    
+    if (isScreenshotMode) {
+      console.log('Screenshot mode enabled');
+      document.documentElement.classList.add('screenshot-mode');
+    }
+
+    return () => {
+      document.documentElement.classList.remove('screenshot-mode');
+    };
+  }, []);
+
+  // Initialize the application
+  useEffect(() => {
+    let isSubscribed = true;
+    let initializationTimer: number | null = null;
+
     const initializeApp = async () => {
       try {
         console.log('[Initialization] Starting application initialization...', {
           timestamp: new Date().toISOString(),
-          environment: import.meta.env.MODE
+          environment: import.meta.env.MODE,
+          screenshotMode
         });
-        
-        // Test OpenAI connection first with detailed error handling
-        console.log('[OpenAI] Testing connection...', {
-          timestamp: new Date().toISOString()
-        });
-        console.log('Testing OpenAI connection...');
-        const openaiResponse = await fetch('/api/test-openai');
-        const responseData = await openaiResponse.json();
-        
-        console.log('OpenAI test response:', {
-          status: openaiResponse.status,
-          ok: openaiResponse.ok,
-          data: responseData
-        });
-        
-        if (!openaiResponse.ok || !responseData.success) {
-          console.error('OpenAI connection error details:', {
-            status: openaiResponse.status,
-            statusText: openaiResponse.statusText,
-            data: responseData,
-            error: responseData.error,
-            details: responseData.details
-          });
-          
-          throw new Error(responseData.error || 'Failed to connect to AI assistant');
-        }
 
-        // Additional verification of the response format
-        if (!responseData.details?.choices?.[0]?.message?.content) {
-          throw new Error('Invalid response format from AI assistant');
-        }
-        
-        console.log('OpenAI connection verified:', responseData);
-
-        // Check session status
+        // Check session status first
         const sessionResponse = await fetch('/api/session/status');
         if (!sessionResponse.ok) {
           throw new Error(`Session check failed: ${sessionResponse.statusText}`);
@@ -86,28 +75,57 @@ function App() {
           }
           console.log('Application state reset successfully');
         }
+        
+        // Test OpenAI connection with improved error handling
+        console.log('[OpenAI] Testing connection...');
+        const openaiResponse = await fetch('/api/test-openai');
+        const responseData = await openaiResponse.json();
+        
+        console.log('OpenAI test response:', {
+          status: openaiResponse.status,
+          ok: openaiResponse.ok,
+          data: responseData
+        });
+        
+        if (!openaiResponse.ok || !responseData.success) {
+          throw new Error(responseData.error || 'Failed to connect to AI assistant');
+        }
 
         // Ensure loading spinner shows for at least 1 second
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        console.log('Application initialization completed');
-        setAppState('initialized');
+        initializationTimer = window.setTimeout(() => {
+          if (isSubscribed) {
+            console.log('Application initialization completed');
+            setAppState('initialized');
+          }
+        }, 1000);
+
       } catch (error: any) {
         console.error('Initialization error:', {
           message: error.message,
           stack: error.stack,
           timestamp: new Date().toISOString()
         });
-        setAppState('error');
-        toast({
-          title: 'Error',
-          description: error.message || 'Failed to initialize application',
-          variant: 'destructive',
-        });
+        
+        if (isSubscribed) {
+          setAppState('error');
+          toast({
+            title: 'Error',
+            description: error.message || 'Failed to initialize application',
+            variant: 'destructive',
+          });
+        }
       }
     };
 
     initializeApp();
-  }, [toast]);
+
+    return () => {
+      isSubscribed = false;
+      if (initializationTimer) {
+        window.clearTimeout(initializationTimer);
+      }
+    };
+  }, [toast, screenshotMode]);
 
   if (appState === 'loading') {
     return <LoadingSpinner />;
