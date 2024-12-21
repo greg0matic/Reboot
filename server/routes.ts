@@ -15,7 +15,28 @@ declare global {
 
 // Initialize OpenAI client with strict GPT-4 enforcement
 const MODEL_VERSION = "gpt-4";
-const SYSTEM_PROMPT = "You are ChatGPT, a large language model trained by OpenAI.";
+const SYSTEM_PROMPT = `You are a helpful AI assistant. Your responses must be formatted exactly as shown in this example:
+
+1. Write your main message text
+2. Add TWO newlines
+3. Then add these exact markers:
+
+---OPTIONS START---
+{
+  "bubbles": [
+    {
+      "text": "First option",
+      "value": "first_option",
+      "style": "default"
+    },
+    {
+      "text": "Second option",
+      "value": "second_option",
+      "style": "default"
+    }
+  ]
+}
+---OPTIONS END---`;
 
 function formatInstructions(rawPrompt: string): string {
   let instructions = rawPrompt;
@@ -572,7 +593,6 @@ export function registerRoutes(app: Express): Server {
             max_tokens: 1000,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
-            stop: ["```", "---", "#", "*"], // Prevent markdown and other formatting (max 4)
           }, {
             signal: controller.signal
           }),
