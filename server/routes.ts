@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import session from "express-session";
 import MemoryStore from "memorystore";
-import { createOpenAIClient, MODEL_VERSION, TIMEOUT as OPENAI_TIMEOUT } from './lib/openai';
+import { createOpenAIClient, MODEL_VERSION, TIMEOUT as OPENAI_TIMEOUT, testConnection, resetClient } from './lib/openai';
 import { defaultTemplates } from "../client/src/lib/defaultTemplates";
 
 // Type definitions
@@ -228,9 +228,18 @@ Welcome! I'm here to help.
 }
 
 // Session-specific system message cache
-const sessionSystemMessages = new Map<string, OpenAI.Chat.ChatCompletionMessageParam>();
+const sessionSystemMessages = new Map<string, {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}>();
 
-function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>, currentPrompt: string, sessionId: string): Array<OpenAI.Chat.ChatCompletionMessageParam> {
+function truncateContext(messages: Array<{
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}>, currentPrompt: string, sessionId: string): Array<{
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}> {
   const MAX_MESSAGES = 30;
   const MAX_TOKENS = 7000;
   const KEEP_RECENT = 8;
@@ -255,7 +264,10 @@ function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   let olderMessages = nonSystemMessages.slice(0, -KEEP_RECENT);
 
   // Estimate tokens (4 chars ≈ 1 token)
-  const estimateTokens = (msg: OpenAI.Chat.ChatCompletionMessageParam) => 
+  const estimateTokens = (msg: {
+    role: 'system' | 'user' | 'assistant';
+    content: string;
+  }) => 
     (typeof msg.content === 'string' ? Math.ceil(msg.content.length / 4) : 0);
 
   // Calculate total tokens for older messages
@@ -300,60 +312,22 @@ export function registerRoutes(app: Express): Server {
   });
 
 
-// Test endpoint using the exact successful pattern from test script
+// Test endpoint using the refined OpenAI client implementation
 app.get('/api/test-openai', async (_req, res) => {
-  console.log('Starting OpenAI connection test...');
-  
   try {
-    const client = await createOpenAIClient();
-
-    console.log('Making test API call...');
-    const completion = await client.chat.completions.create({
-      model: MODEL_VERSION,
-      messages: [
-        {
-          role: "user",
-          content: "Say 'test' in one word to verify connection"
-        }
-      ],
-      temperature: 0,
-      max_tokens: 1
-    });
-
-    console.log('Received response:', {
-      id: completion.id,
-      model: completion.model,
-      content: completion.choices[0]?.message?.content,
-      created: completion.created
-    });
-
-    return res.json({
-      success: true,
-      message: 'Successfully connected to OpenAI API',
-      details: completion
-    });
-
-  } catch (error: any) {
-    console.error('Connection test failed:', {
-      name: error.name,
-      message: error.message,
-      status: error.status,
-      code: error.code,
-      type: error.type
-    });
-
-    if (error.response) {
-      console.error('API Error details:', {
-        status: error.response.status,
-        statusText: error.response.statusText,
-        data: error.response.data
-      });
+    const result = await testConnection();
+    
+    if (!result.success) {
+      return res.status(500).json(result);
     }
-
+    
+    return res.json(result);
+  } catch (error: any) {
+    console.error('Unexpected error in test endpoint:', error);
     return res.status(500).json({
       success: false,
-      error: error.message,
-      details: error.response?.data || error
+      error: 'Unexpected error during connection test',
+      details: error
     });
   }
 });
@@ -480,15 +454,21 @@ app.get('/api/test-openai', async (_req, res) => {
           systemMessageLength: chatContext.messages[0]?.content?.length,
           messageTypes: chatContext.messages.map(m => m.role).join(',')
         });
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error processing chat context:', error);
-        throw new Error('Failed to process chat context: ' + error.message);
+        throw new Error('Failed to process chat context: ' + (error.message || 'Unknown error'));
       }
 
       try {
+          // Get or create OpenAI client using refined implementation
           const client = await createOpenAIClient();
           
-          console.log('Making OpenAI API request...');
+          console.log('Making OpenAI API request...', {
+            messageCount: chatContext.messages.length,
+            maxTokens: DEFAULT_MAX_TOKENS,
+            model: MODEL_VERSION
+          });
+          
           const completion = await client.chat.completions.create({
             model: MODEL_VERSION,
             messages: chatContext.messages,
@@ -498,6 +478,12 @@ app.get('/api/test-openai', async (_req, res) => {
             frequency_penalty: 0.5,
             stop: ["---OPTIONS END---"]
           });
+
+          // Reset client on any non-200 response
+          if (!completion) {
+            await resetClient();
+            throw new Error('Empty response from OpenAI');
+          }
 
         console.log('OpenAI API response received:', {
           model: completion.model,
