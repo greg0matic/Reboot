@@ -16,51 +16,58 @@ declare module 'express-session' {
   }
 }
 
+interface BubbleOption {
+  text: string;
+  value: string;
+  context?: string;
+  style?: string;
+}
+
+interface ContextInstruction {
+  context: string;
+  question: string;
+  bubbles: BubbleOption[];
+}
+
 interface ParsedInstructions {
-  start?: string;
-  content?: string;
-  instructions?: string;
+  contexts?: ContextInstruction[];
+  greeting?: ContextInstruction;
+  defaultContext?: string;
   [key: string]: any;
 }
 
 function formatInstructions(rawPrompt: string): { 
-  instructions: string; 
-  startPoint?: string;
+  instructions: string;
+  greeting?: ContextInstruction;
+  contexts?: ContextInstruction[];
+  defaultContext?: string;
 } {
-  let instructions = rawPrompt;
-  let startPoint: string | undefined;
-
   try {
     const parsed = JSON.parse(rawPrompt) as ParsedInstructions;
     if (typeof parsed === 'object') {
-      if (parsed.start && typeof parsed.start === 'string') {
-        console.log('Custom start point detected:', parsed.start);
-        startPoint = parsed.start;
-        
-        if (parsed.content) {
-          instructions = parsed.content;
-        } else if (parsed.instructions) {
-          instructions = parsed.instructions;
-        }
-      } else {
-        // Extract nested content if no direct content/instructions
-        const extractContent = (obj: any): string => {
-          if (typeof obj === 'string') return obj;
-          if (Array.isArray(obj)) return obj.map(extractContent).join('\n');
-          if (typeof obj === 'object') {
-            return Object.values(obj).map(val => extractContent(val)).join('\n');
-          }
-          return String(obj);
+      console.log('Parsing structured instructions:', {
+        hasContexts: !!parsed.contexts?.length,
+        hasGreeting: !!parsed.greeting,
+        defaultContext: parsed.defaultContext || 'none'
+      });
+
+      // Return structured format if valid
+      if (parsed.contexts || parsed.greeting) {
+        return {
+          instructions: JSON.stringify(parsed, null, 2),
+          greeting: parsed.greeting,
+          contexts: parsed.contexts,
+          defaultContext: parsed.defaultContext
         };
-        instructions = extractContent(parsed);
       }
     }
-  } catch {
-    console.log('Using raw instructions without modification');
+  } catch (e) {
+    console.log('Using raw instructions format');
   }
 
+  // Fallback for non-structured instructions
   return {
-    instructions: instructions
+    instructions: rawPrompt
       .trim()
       .replace(/#+\s*.*?\n/g, '')
       .replace(/\d+\.\s*\*\*(.*?)\*\*:/g, '$1:')
@@ -70,8 +77,7 @@ function formatInstructions(rawPrompt: string): {
       .split('\n')
       .map(line => line.trim())
       .filter(line => line)
-      .join('\n'),
-    startPoint
+      .join('\n')
   };
 }
 
@@ -96,30 +102,48 @@ Your responses must follow this format:
     };
   }
 
-  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
-  const systemPrompt = `CRITICAL INSTRUCTION OVERRIDE:
-${formattedInstructions}
+  const parsed = formatInstructions(instructions);
+  
+  let systemPrompt = `CRITICAL INSTRUCTION OVERRIDE:
+${parsed.instructions}
+
+CONTEXT HANDLING RULES:
+1. For greeting messages like "hi" or "hello", use this exact response:
+${parsed.greeting ? 
+  `   Question: "${parsed.greeting.question}"
+   Context: "${parsed.greeting.context}"
+   Bubbles: ${JSON.stringify(parsed.greeting.bubbles, null, 2)}` : 
+  '   [No greeting specified - wait for user input]'}
+
+2. Available contexts:
+${parsed.contexts ? 
+  parsed.contexts.map(ctx => 
+    `   "${ctx.context}":
+     Question: "${ctx.question}"
+     Bubbles: ${JSON.stringify(ctx.bubbles, null, 2)}`
+  ).join('\n\n') : 
+  '   [No contexts specified]'}
+
+3. Default context: ${parsed.defaultContext || 'none'}
 
 MANDATORY RESPONSE FORMAT:
-1. Follow ONLY the instructions above
-2. DO NOT add any default greetings
-3. Use this exact start point if specified: "${startPoint || ''}"
-4. Format ALL responses with:
-   - Message following instructions above
+1. Use EXACT questions and bubbles from the matching context
+2. DO NOT create or modify bubbles
+3. DO NOT add default greetings
+4. Format responses as:
+   - Question from matching context
    - Two newlines
-   - Options between markers:
+   - Bubbles between markers:
 
 ---OPTIONS START---
 {
-  "bubbles": [
-    {"text": "Option text", "value": "option_value", "style": "default"}
-  ]
+  "bubbles": [Exact bubbles from matching context]
 }
 ---OPTIONS END---
 
 CRITICAL:
-- NO default greetings or behaviors
-- ONLY follow custom instructions
+- NO custom greetings or behaviors
+- ONLY use defined contexts and bubbles
 - Maintain conversation context`;
 
   return { role: 'system' as const, content: systemPrompt };
