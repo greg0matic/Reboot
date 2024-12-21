@@ -13,6 +13,16 @@ interface PromptTemplate {
   content: string;
 }
 
+// Add type declarations for global customTemplates
+declare global {
+  var customTemplates: PromptTemplate[];
+}
+
+// Initialize custom templates if not exists
+if (typeof global.customTemplates === 'undefined') {
+  global.customTemplates = [];
+}
+
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
@@ -23,11 +33,6 @@ Rules:
 2. Focus on mobile development best practices
 3. Provide specific, actionable suggestions
 4. Always maintain conversation context`;
-
-// Add type declarations for global customTemplates
-declare global {
-  var customTemplates: PromptTemplate[];
-}
 
 function createSystemPrompt(instructions?: string): string {
   const basePrompt = `${SYSTEM_PROMPT}
@@ -155,10 +160,41 @@ export function registerRoutes(app: Express): Server {
         chatContext.messages = [systemMessage];
       }
 
+      // Update prompt if provided
+      if (prompt) {
+        if (!chatContext.prompts) {
+          chatContext.prompts = [];
+        }
+        if (!chatContext.prompts.includes(prompt)) {
+          chatContext.prompts.push(prompt);
+          // Create new system message with all accumulated prompts
+          const combinedPrompt = chatContext.prompts.join('\n\nAdditional Instructions:\n');
+          const systemMessage = {
+            role: 'system' as const,
+            content: createSystemPrompt(combinedPrompt)
+          };
+          // Update system message while preserving conversation
+          if (chatContext.messages.length > 0) {
+            const existingMessages = chatContext.messages.filter(m => m.role !== 'system');
+            chatContext.messages = [systemMessage, ...existingMessages];
+          } else {
+            chatContext.messages = [systemMessage];
+          }
+          chatContext.hasInitialPrompt = true;
+        }
+      }
+
       // Add user message
       chatContext.messages.push({
         role: 'user',
         content: message.trim()
+      });
+
+      console.log('Chat context updated:', {
+        messageCount: chatContext.messages.length,
+        promptCount: chatContext.prompts?.length || 0,
+        hasSystemMessage: chatContext.messages[0]?.role === 'system',
+        systemMessagePreview: chatContext.messages[0]?.content?.slice(0, 100) + '...'
       });
 
       // Get OpenAI wrapper
@@ -255,6 +291,28 @@ export function registerRoutes(app: Express): Server {
       });
     }
   });
+
+
+  // Template Management Endpoints
+  app.get('/api/templates', (_req, res) => {
+    res.json(global.customTemplates);
+  });
+
+  app.post('/api/templates', (req, res) => {
+    const newTemplate = req.body as PromptTemplate;
+    if (!newTemplate.id || !newTemplate.name || !newTemplate.content) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+    global.customTemplates.push(newTemplate);
+    res.status(201).json(newTemplate);
+  });
+
+  app.delete('/api/templates/:id', (req, res) => {
+    const templateId = req.params.id;
+    global.customTemplates = global.customTemplates.filter(t => t.id !== templateId);
+    res.sendStatus(204);
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;
