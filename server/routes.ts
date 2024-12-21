@@ -400,9 +400,9 @@ function truncateContext(messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
     );
   }
 
-  const systemMessage: OpenAI.Chat.ChatCompletionSystemMessageParam = {
+  const systemMessage: OpenAI.Chat.ChatCompletionMessageParam = {
     role: 'system',
-    content: createSystemPrompt(currentPrompt)
+    content: createSystemPrompt(currentPrompt) || ''
   };
 
   const result: Array<OpenAI.Chat.ChatCompletionMessageParam> = [
@@ -734,7 +734,7 @@ export function registerRoutes(app: Express): Server {
         if (responseContent) {
           const assistantMessage: OpenAI.Chat.ChatCompletionMessageParam = {
             role: 'assistant',
-            content: responseContent
+            content: responseContent || ''
           };
           req.session.chatContext.messages.push(assistantMessage);
         }
