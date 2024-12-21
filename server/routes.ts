@@ -30,14 +30,31 @@ async function getOpenAIClient() {
 
   // API key validation with improved format checking
   const key = process.env.OPENAI_API_KEY.trim();
+  
+  console.log('Validating API key format:', {
+    keyLength: key.length,
+    keyPrefix: key.substring(0, 8) + '***',
+    isProjKey: key.startsWith('sk-proj-'),
+    isStandardKey: key.startsWith('sk-'),
+    timestamp: new Date().toISOString()
+  });
+
   if (!key.startsWith('sk-') && !key.startsWith('sk-proj-')) {
-    console.error('OpenAI API key must start with sk- or sk-proj-');
-    throw new Error('Invalid OpenAI API key format: Key must start with sk- or sk-proj-');
+    const error = 'OpenAI API key must start with sk- or sk-proj-';
+    console.error(error, {
+      keyPrefix: key.substring(0, 4) + '***',
+      timestamp: new Date().toISOString()
+    });
+    throw new Error(error);
   }
   
   if (key.length < 20) {
-    console.error('OpenAI API key is too short');
-    throw new Error('Invalid OpenAI API key format: Key is too short');
+    const error = 'OpenAI API key is too short (should be at least 20 characters)';
+    console.error(error, {
+      keyLength: key.length,
+      timestamp: new Date().toISOString()
+    });
+    throw new Error(error);
   }
 
   console.log('API key format validation passed:', {
@@ -469,19 +486,66 @@ export function registerRoutes(app: Express): Server {
     try {
       console.log('Testing OpenAI connection...');
       
-      // This will validate the API key format and test the connection
+      if (!process.env.OPENAI_API_KEY?.trim()) {
+        console.error('OpenAI API key missing');
+        return res.status(400).json({
+          status: 'error',
+          message: 'OpenAI API key is not configured',
+          details: 'Please provide a valid API key'
+        });
+      }
+
+      // Log key format details (safely)
+      const key = process.env.OPENAI_API_KEY.trim();
+      console.log('API key details:', {
+        present: true,
+        length: key.length,
+        prefix: key.substring(0, 8) + '***',
+        isProjKey: key.startsWith('sk-proj-'),
+        isStandardKey: key.startsWith('sk-'),
+        timestamp: new Date().toISOString()
+      });
+
+      // Validate key format
+      if (!key.startsWith('sk-') && !key.startsWith('sk-proj-')) {
+        console.error('Invalid API key format');
+        return res.status(400).json({
+          status: 'error',
+          message: 'Invalid API key format',
+          details: 'API key must start with sk- or sk-proj-'
+        });
+      }
+
+      if (key.length < 20) {
+        console.error('API key too short');
+        return res.status(400).json({
+          status: 'error',
+          message: 'Invalid API key length',
+          details: 'API key must be at least 20 characters long'
+        });
+      }
+
+      // Initialize client and test connection
       const client = await getOpenAIClient();
-      
       if (!client) {
         throw new Error('Failed to initialize OpenAI client');
       }
 
-      // Make a test request to verify full functionality
+      console.log('Testing API connection with minimal request...');
+      
+      // Make a test request with minimal tokens
       const testResponse = await client.chat.completions.create({
         model: MODEL_VERSION,
         messages: [{ role: 'system', content: 'Connection test' }],
-        max_tokens: 5,
-        temperature: 0.1
+        max_tokens: 1,
+        temperature: 0
+      });
+
+      console.log('Connection test successful:', {
+        model: testResponse.model,
+        organization: client.organization || 'default',
+        created: testResponse.created,
+        timestamp: new Date().toISOString()
       });
 
       res.json({
@@ -492,7 +556,8 @@ export function registerRoutes(app: Express): Server {
         details: {
           organization: client.organization || 'default',
           created: testResponse.created,
-          usage: testResponse.usage
+          usage: testResponse.usage,
+          keyType: key.startsWith('sk-proj-') ? 'project' : 'standard'
         }
       });
     } catch (error: any) {
@@ -500,33 +565,37 @@ export function registerRoutes(app: Express): Server {
         name: error.name,
         message: error.message,
         status: error.response?.status,
-        type: error.type
+        type: error.type,
+        timestamp: new Date().toISOString()
       });
 
       let statusCode = 503;
       let errorMessage = 'Failed to connect to OpenAI';
+      let errorDetails = error.message;
 
-      if (!process.env.OPENAI_API_KEY) {
-        statusCode = 400;
-        errorMessage = 'OpenAI API key is not configured';
-      } else if (error.message.includes('Invalid OpenAI API key format')) {
-        statusCode = 400;
-        errorMessage = error.message;
-      } else if (error.response?.status === 401) {
+      if (error.response?.status === 401) {
         statusCode = 401;
         errorMessage = 'Invalid API key or unauthorized';
+        errorDetails = 'The provided API key was rejected by OpenAI';
       } else if (error.response?.status === 429) {
         statusCode = 429;
-        errorMessage = 'Rate limit exceeded - please try again later';
+        errorMessage = 'Rate limit exceeded';
+        errorDetails = 'Please wait a few minutes and try again';
       } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
         statusCode = 402;
-        errorMessage = 'API key has insufficient quota';
+        errorMessage = 'Insufficient quota';
+        errorDetails = 'Please check your OpenAI account balance';
+      } else if (error.message.includes('ECONNREFUSED') || error.message.includes('ETIMEDOUT')) {
+        statusCode = 503;
+        errorMessage = 'Connection timeout';
+        errorDetails = 'Could not reach OpenAI API. Please check your network connection';
       }
 
       res.status(statusCode).json({
         status: 'error',
         message: errorMessage,
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        details: errorDetails,
+        timestamp: new Date().toISOString()
       });
     }
   });
