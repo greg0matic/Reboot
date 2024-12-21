@@ -397,9 +397,20 @@ export function registerRoutes(app: Express): Server {
             messageCount: chatContext.messages.length
           });
 
+          console.log('Sending request to OpenAI:', {
+            messageCount: chatContext.messages.length,
+            systemMessage: chatContext.messages[0]?.content.slice(0, 100) + '...',
+            lastUserMessage: message.trim()
+          });
+
           result = await wrapper.chat({
             messages: chatContext.messages,
             maxTokens: DEFAULT_MAX_TOKENS
+          });
+
+          console.log('Raw OpenAI response:', {
+            success: result?.success,
+            responsePreview: result?.response?.slice(0, 100) + '...'
           });
 
           if (!result?.success || !result?.response) {
@@ -417,6 +428,14 @@ export function registerRoutes(app: Express): Server {
             status: error.status,
             timestamp: new Date().toISOString(),
             consecutiveFailures: attempts
+          });
+
+          // Log detailed error information
+          console.error('Detailed error:', {
+            error,
+            lastMessage: message,
+            contextSize: chatContext.messages.length,
+            systemPrompt: chatContext.messages[0]?.content.slice(0, 200)
           });
 
           if (attempts === maxAttempts) {
