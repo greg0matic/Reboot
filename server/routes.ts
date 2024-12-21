@@ -8,6 +8,7 @@ import MemoryStore from "memorystore";
 // Constants for OpenAI chat
 const MODEL_VERSION = "gpt-4-0125-preview";
 const DEFAULT_MAX_TOKENS = 150;
+const OPENAI_TIMEOUT = 30000; // 30 seconds
 
 const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
 
@@ -38,7 +39,6 @@ function updatePrompt(context: any, newPrompt: string) {
 }
 
 const SessionStore = MemoryStore(session);
-let openaiClient: OpenAI | null = null;
 
 
 // Use the exact successful approach from test script
@@ -285,7 +285,7 @@ export function registerRoutes(app: Express): Server {
     console.error('Session store error:', error);
   });
 
-  // Simple test endpoint using the proven approach
+  // Test endpoint using the exact successful pattern from test script
   app.get('/api/test-openai', async (_req, res) => {
     console.log('Starting OpenAI connection test...');
     
@@ -304,13 +304,13 @@ export function registerRoutes(app: Express): Server {
       console.log('Initializing OpenAI client...');
       const client = new OpenAI({
         apiKey: apiKey,
-        timeout: 30000, // 30 seconds
-        maxRetries: 0   // No retries for testing
+        timeout: OPENAI_TIMEOUT,
+        maxRetries: 0
       });
 
       console.log('Making test API call...');
       const completion = await client.chat.completions.create({
-        model: "gpt-4-0125-preview",
+        model: MODEL_VERSION,
         messages: [
           {
             role: "user",
@@ -491,9 +491,13 @@ export function registerRoutes(app: Express): Server {
       const timeoutId = setTimeout(() => controller.abort(), 90000);
 
       try {
-        // Create OpenAI client directly using proven approach
+        // Create OpenAI client using proven test approach
+        if (!process.env.OPENAI_API_KEY) {
+          throw new Error('OpenAI API key is missing');
+        }
+
         const apiKey = process.env.OPENAI_API_KEY.trim();
-        console.log('Initializing OpenAI client for chat:', {
+        console.log('OpenAI client initialization:', {
           keyLength: apiKey.length,
           keyFormat: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
           prefix: apiKey.substring(0, 8) + '...'
@@ -501,23 +505,19 @@ export function registerRoutes(app: Express): Server {
 
         const client = new OpenAI({
           apiKey: apiKey,
-          timeout: 30000, // 30 seconds
-          maxRetries: 0   // No retries for consistency with test approach
+          timeout: OPENAI_TIMEOUT,
+          maxRetries: 0 // No retries for consistency
         });
 
-        console.log('Initiating OpenAI API request...');
-        const completion = await Promise.race([
-          client.chat.completions.create({
-            model: MODEL_VERSION,
-            messages: chatContext.messages,
-            temperature: 0.0,
-            max_tokens: DEFAULT_MAX_TOKENS,
-            presence_penalty: 0.0,
-            frequency_penalty: 0.0,
-            temperature: 0.0
-          }),
-          timeoutPromise()
-        ]);
+        console.log('Making OpenAI API request...');
+        const completion = await client.chat.completions.create({
+          model: MODEL_VERSION,
+          messages: chatContext.messages,
+          max_tokens: DEFAULT_MAX_TOKENS,
+          temperature: 0.0,
+          presence_penalty: 0.0,
+          frequency_penalty: 0.0
+        });
 
         console.log('OpenAI API response received:', {
           model: completion.model,
@@ -614,37 +614,28 @@ export function registerRoutes(app: Express): Server {
         });
 
       } catch (error: any) {
-        clearTimeout(timeoutId);
-        console.error('Chat error:', {
+        console.error('OpenAI request failed:', {
           name: error.name,
           message: error.message,
+          status: error.status,
           code: error.code,
-          stack: error.stack
+          type: error.type
         });
 
-        let errorMessage = 'Failed to get response from OpenAI';
-        let statusCode = 500;
-
-        if (!process.env.OPENAI_API_KEY) {
-          errorMessage = 'OpenAI API key is not configured';
-          statusCode = 503;
-        } else if (error.message?.includes('Request took too long')) {
-          errorMessage = 'The request took too long. Please try a shorter message.';
-          statusCode = 408;
-        } else if (error.code === 'context_length_exceeded') {
-          errorMessage = 'The conversation is too long. Please try starting a new one.';
-          statusCode = 413;
-        } else if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-          errorMessage = 'The request was interrupted. Please try again.';
-          statusCode = 408;
-        } else if (error.response?.status === 401) {
-          errorMessage = 'Failed to authenticate with OpenAI API';
-          statusCode = 503;
+        if (error.response) {
+          console.error('API Error details:', {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            data: error.response.data
+          });
         }
 
-        return res.status(statusCode).json({ 
+        const statusCode = error.response?.status || 500;
+        const errorMessage = error.message || 'Failed to get response from OpenAI';
+
+        return res.status(statusCode).json({
           error: errorMessage,
-          details: process.env.NODE_ENV === 'development' ? error.message : undefined
+          details: error.response?.data || error
         });
       }
 
