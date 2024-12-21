@@ -11,6 +11,25 @@ let openaiClient: OpenAI | null = null;
 // Add type declarations for global customTemplates
 declare global {
   var customTemplates: PromptTemplate[];
+// Constants for OpenAI chat
+const MODEL_VERSION = "gpt-4-0125-preview";
+const DEFAULT_MAX_TOKENS = 150;
+
+const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Your responses should be focused and practical.
+
+Rules:
+1. Keep responses concise and clear
+2. Focus on mobile development best practices
+3. Provide specific, actionable suggestions
+4. Always maintain conversation context`;
+
+function updatePrompt(context: any, newPrompt: string) {
+  if (!context.prompts) {
+    context.prompts = [];
+  }
+  context.prompts.push(newPrompt);
+  return context;
+}
 }
 
 // Initialize OpenAI client using the same successful approach from test script
