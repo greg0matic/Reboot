@@ -36,62 +36,69 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (input.trim()) {
-      setIsLoading(true);
-      try {
-        await onSendMessage(input);
-      } finally {
-        setIsLoading(false);
-      }
-      setInput('');
+    
+    // Trim the input and check if it's empty
+    const trimmedInput = input.trim();
+    if (!trimmedInput) {
+      return;
+    }
+
+    // Clear input immediately for better UX
+    setInput('');
+    setIsLoading(true);
+
+    try {
+      await onSendMessage(trimmedInput);
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      // Restore input if sending fails
+      setInput(trimmedInput);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      if (!content.includes('---OPTIONS START---') || !content.includes('---OPTIONS END---')) {
-        console.error('Missing option markers in response:', content);
-        return [];
+      // Default options if no valid options are found
+      const defaultOptions = [{
+        label: "Start conversation",
+        value: "start",
+        style: "default"
+      }];
+
+      if (!content || typeof content !== 'string') {
+        return defaultOptions;
       }
 
-      const messagePart = content.split('---OPTIONS START---')[0].trim();
-      console.log('Message part:', messagePart);
-      
+      if (!content.includes('---OPTIONS START---') || !content.includes('---OPTIONS END---')) {
+        return defaultOptions;
+      }
+
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
-        console.error('Failed to extract options section');
-        return [];
+        return defaultOptions;
       }
 
       const optionsText = optionsMatch[1].trim();
-      console.log('Options text:', optionsText);
-      
       const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        console.error('No JSON object found in options section');
-        return [];
+        return defaultOptions;
       }
 
-      console.log('Found JSON:', jsonMatch[0]);
-      
       const parsed = JSON.parse(jsonMatch[0]);
       if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) {
-        console.error('Invalid or missing bubbles array in JSON');
-        return [];
+        return defaultOptions;
       }
 
-      // Validate bubble structure
       const validBubbles = parsed.bubbles.filter(bubble => 
         bubble && typeof bubble === 'object' && 
         typeof bubble.text === 'string' && bubble.text.trim() !== ''
       );
 
       if (validBubbles.length === 0) {
-        console.error('No valid bubble options found');
-        return [];
+        return defaultOptions;
       }
-
-      console.log('Successfully parsed bubbles:', validBubbles);
 
       return validBubbles.map(bubble => ({
         label: bubble.text.trim(),
@@ -99,8 +106,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         style: bubble.style || 'default'
       }));
     } catch (error) {
-      console.error('Failed to parse bubble options:', error);
-      return [];
+      return [{
+        label: "Start conversation",
+        value: "start",
+        style: "default"
+      }];
     }
   }
 
