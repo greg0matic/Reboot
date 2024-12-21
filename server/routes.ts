@@ -19,7 +19,7 @@ const DEFAULT_MAX_TOKENS = 100; // Reduced tokens for test
 
 // OpenAI connection testing is now handled by the openai module
 
-const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. Return ALL responses in this JSON format:
+const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app development. You MUST return your response as JSON in this exact format:
 {
   "message": "Your response text here",
   "options": {
@@ -29,7 +29,7 @@ const SYSTEM_PROMPT = `You are an AI assistant helping with mobile app developme
   }
 }
 
-Rules: Keep responses concise. Include 2-4 options in bubbles. No formatting or markdown.`;
+Rules: Keep responses concise. Include 2-4 options in bubbles. No formatting or markdown. Always respond with valid JSON.`;
 
 const EXAMPLE_RESPONSE = `Welcome! I'm here to help.
 
@@ -371,7 +371,7 @@ export function registerRoutes(app: Express): Server {
             max_tokens: DEFAULT_MAX_TOKENS,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
-            response_format: { type: "json_object" }
+            temperature: 0.0
           }),
           timeoutPromise()
         ]);
