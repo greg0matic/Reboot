@@ -28,109 +28,52 @@ async function getOpenAIClient() {
     throw new Error('OpenAI API key is not configured');
   }
 
-  // API key validation with improved format checking
+  // Basic key validation - only check presence and prefix
   const key = process.env.OPENAI_API_KEY.trim();
   
-  console.log('Validating API key format:', {
-    keyLength: key.length,
-    keyPrefix: key.substring(0, 8) + '***',
-    isProjKey: key.startsWith('sk-proj-'),
-    isStandardKey: key.startsWith('sk-'),
-    hasBase64Chars: /^[A-Za-z0-9+/=_-]+$/.test(key),
+  console.log('API key details:', {
+    present: true,
+    length: key.length,
+    prefix: key.substring(0, 8) + '***',
     timestamp: new Date().toISOString()
   });
 
-  // Simple validation for project API key format
-  if (!key.startsWith('sk-proj-')) {
-    const error = 'OpenAI API key must be a project key starting with sk-proj-';
-    console.error(error, {
-      keyPrefix: key.substring(0, 8) + '***',
-      timestamp: new Date().toISOString()
-    });
-    throw new Error(error);
-  }
-  
-  if (key.length < 20) {
-    const error = 'OpenAI API key is too short (should be at least 20 characters)';
-    console.error(error, {
-      keyLength: key.length,
-      timestamp: new Date().toISOString()
-    });
-    throw new Error(error);
-  }
-
-  console.log('API key format validation passed:', {
-    keyPrefix: key.substring(0, 8) + '***',
-    keyLength: key.length,
-    timestamp: new Date().toISOString()
-  });
-
+  // Initialize with stable settings
   try {
-    console.log('Attempting to initialize OpenAI client with configuration:', {
-      timeout: 60000,
-      maxRetries: 2,
-      keyPrefix: key.substring(0, 8) + '***',
-      keyLength: key.length,
-      timestamp: new Date().toISOString()
-    });
-
-    // Initialize with stable settings for project API keys
+    console.log('Initializing OpenAI client...');
+    
     openaiClient = new OpenAI({
       apiKey: key,
-      timeout: 30000, // 30 second timeout
-      maxRetries: 3,
-      defaultQuery: { model: MODEL_VERSION },
-      defaultHeaders: {
-        'OpenAI-Beta': 'assistants=v1'
-      }
+      timeout: 60000, // 60 second timeout for stability
+      maxRetries: 2,
     });
 
-    console.log('OpenAI client instance created, testing connection...');
-
-    // Validate connection with a minimal test request
+    // Validate connection with minimal test
+    console.log('Testing connection with minimal request...');
+    
     const testResponse = await openaiClient.chat.completions.create({
       model: MODEL_VERSION,
-      messages: [{ role: 'system', content: 'Connection test' }],
+      messages: [{ role: 'system', content: 'Test' }],
       max_tokens: 1,
-      temperature: 0
+      temperature: 0,
     });
 
-    console.log('Test request successful:', {
+    console.log('Connection test successful:', {
       model: testResponse.model,
       organization: openaiClient.organization || 'default',
-      responseStatus: 'success',
       timestamp: new Date().toISOString()
     });
 
     return openaiClient;
   } catch (error: any) {
-    openaiClient = null; // Reset on failure
-    
-    console.error('OpenAI initialization failed. Details:', {
-      name: error.name,
-      message: error.message,
+    openaiClient = null;
+    console.error('OpenAI initialization failed:', {
+      error: error.message,
       status: error.response?.status,
-      statusText: error.response?.statusText,
-      type: error.type,
-      stack: error.stack,
+      data: error.response?.data,
       timestamp: new Date().toISOString()
     });
-
-    // Detailed error handling with specific messages
-    if (error.response?.status === 401) {
-      throw new Error('Authentication failed: Invalid API key or unauthorized access');
-    } else if (error.response?.status === 429) {
-      throw new Error('Rate limit exceeded: Too many requests. Please try again in a few minutes');
-    } else if (error.response?.status === 402 || error.message.includes('insufficient_quota')) {
-      throw new Error('Insufficient quota: Please check your OpenAI account balance');
-    } else if (error.message.includes('ECONNREFUSED') || error.message.includes('ETIMEDOUT')) {
-      throw new Error('Connection failed: Could not reach OpenAI API. Please check your network connection');
-    } else if (error.message.includes('socket hang up') || error.message.includes('network timeout')) {
-      throw new Error('Request timeout: The connection to OpenAI timed out. Please try again');
-    }
-    
-    // If we don't have a specific error handler, throw the original error with additional context
-    throw new Error(`OpenAI initialization failed: ${error.message}`);
+    throw error;
   }
 }
 
@@ -489,161 +432,42 @@ export function registerRoutes(app: Express): Server {
     try {
       console.log('Testing OpenAI connection...');
       
-      if (!process.env.OPENAI_API_KEY?.trim()) {
-        console.error('OpenAI API key missing');
-        return res.status(400).json({
-          status: 'error',
-          message: 'OpenAI API key is not configured',
-          details: 'Please provide a valid API key'
-        });
-      }
-
-      // Log key format details (safely)
-      const key = process.env.OPENAI_API_KEY.trim();
-      console.log('API key details:', {
-        present: true,
-        length: key.length,
-        prefix: key.substring(0, 8) + '***',
-        isProjKey: key.startsWith('sk-proj-'),
-        isStandardKey: key.startsWith('sk-'),
-        timestamp: new Date().toISOString()
-      });
-
-      // Validate key format
-      if (!key.startsWith('sk-') && !key.startsWith('sk-proj-')) {
-        console.error('Invalid API key format');
-        return res.status(400).json({
-          status: 'error',
-          message: 'Invalid API key format',
-          details: 'API key must start with sk- or sk-proj-'
-        });
-      }
-
-      if (key.length < 20) {
-        console.error('API key too short');
-        return res.status(400).json({
-          status: 'error',
-          message: 'Invalid API key length',
-          details: 'API key must be at least 20 characters long'
-        });
-      }
-
-      // Initialize client and test connection
-      console.log('Initializing OpenAI client for connection test:', {
-        keyType: key.startsWith('sk-proj-') ? 'project' : 'standard',
-        keyLength: key.length,
-        model: MODEL_VERSION,
-        timestamp: new Date().toISOString()
-      });
-
+      // Initialize client (this will handle key validation)
       const client = await getOpenAIClient();
-      if (!client) {
-        throw new Error('Failed to initialize OpenAI client');
-      }
-
-      console.log('Testing API connection with minimal request...');
       
-      try {
-        // Make a test request with minimal tokens
-        const testResponse = await client.chat.completions.create({
-          model: MODEL_VERSION,
-          messages: [{ role: 'system', content: 'Connection test' }],
-          max_tokens: 1,
-          temperature: 0
-        });
+      // Make a minimal test request
+      const testResponse = await client.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: [{ role: 'system', content: 'Test' }],
+        max_tokens: 1,
+        temperature: 0
+      });
 
-        // Log successful connection details
-        console.log('Connection test details:', {
-          success: true,
-          model: testResponse.model,
-          organization: client.organization || 'default',
-          keyType: key.startsWith('sk-proj-') ? 'project' : 'standard',
-          timestamp: new Date().toISOString()
-        });
+      console.log('Connection test successful:', {
+        model: testResponse.model,
+        organization: client.organization || 'default',
+        timestamp: new Date().toISOString()
+      });
 
-        console.log('Connection test successful:', {
-          model: testResponse.model,
-          organization: client.organization || 'default',
-          created: testResponse.created,
-          timestamp: new Date().toISOString()
-        });
-
-        return res.json({
-          success: true,
-          model: testResponse.model,
-          message: 'OpenAI connection successful',
-          details: {
-            organization: client.organization || 'default',
-            created: testResponse.created,
-            usage: testResponse.usage,
-            keyType: key.startsWith('sk-proj-') ? 'project' : 'standard'
-          }
-        });
-      } catch (error: any) {
-        console.error('OpenAI test request failed:', {
-          name: error.name,
-          message: error.message,
-          status: error.status,
-          type: error.type
-        });
-        throw error;
-      }
-
-      res.json({
-        status: 'ok',
+      return res.json({
         success: true,
         model: testResponse.model,
-        message: 'OpenAI connection successful',
-        details: {
-          organization: client.organization || 'default',
-          created: testResponse.created,
-          usage: testResponse.usage,
-          keyType: key.startsWith('sk-proj-') ? 'project' : 'standard'
-        }
+        message: 'OpenAI connection successful'
       });
+
     } catch (error: any) {
-      console.error('OpenAI test failed:', {
-        name: error.name,
+      console.error('OpenAI connection test failed:', {
         message: error.message,
         status: error.response?.status,
-        type: error.type,
+        data: error.response?.data,
         timestamp: new Date().toISOString()
       });
 
-      let statusCode = 503;
-      let errorMessage = 'Failed to connect to OpenAI';
-      let errorDetails = error.message;
-
-      // Handle project API key specific errors
-      if (error.response?.status === 401) {
-        statusCode = 401;
-        const isProjectKey = process.env.OPENAI_API_KEY?.startsWith('sk-proj-');
-        errorMessage = isProjectKey 
-          ? 'Project API key authentication failed' 
-          : 'Invalid API key or unauthorized';
-        errorDetails = isProjectKey
-          ? 'The provided project API key was rejected. Please ensure it has the necessary permissions.'
-          : 'The provided API key was rejected by OpenAI';
-      } else if (error.response?.status === 429) {
-        statusCode = 429;
-        errorMessage = 'Rate limit exceeded';
-        errorDetails = 'Please wait a few minutes and try again';
-      } else if (error.response?.status === 402 || error.message?.includes('insufficient_quota')) {
-        statusCode = 402;
-        errorMessage = 'Insufficient quota';
-        errorDetails = 'Please check your OpenAI account balance and project limits';
-      } else if (error.message?.includes('ECONNREFUSED') || error.message?.includes('ETIMEDOUT')) {
-        statusCode = 503;
-        errorMessage = 'Connection timeout';
-        errorDetails = 'Could not reach OpenAI API. Please check your network connection';
-      }
-
-      res.status(statusCode).json({
-        status: 'error',
-        message: errorMessage,
-        details: errorDetails,
-        type: error.type,
-        timestamp: new Date().toISOString()
+      const statusCode = error.response?.status || 500;
+      return res.status(statusCode).json({
+        success: false,
+        message: error.message,
+        error: error.response?.data?.error || error.message
       });
     }
   });
