@@ -55,15 +55,25 @@ function createSystemPrompt(instructions?: string | undefined): string {
       length: instructions.length
     });
     
-    // Return only the custom instructions with the minimal required formatting rules
-    return `${instructions.trim()}
+    let customInstructions = instructions.trim();
+    
+    // Check if instructions are in JSON format
+    try {
+      const parsedInstructions = JSON.parse(customInstructions);
+      if (parsedInstructions.start && typeof parsedInstructions.start === 'string') {
+        console.log('Found custom start point in instructions');
+        customInstructions = parsedInstructions.content || parsedInstructions.instructions || customInstructions;
+      }
+    } catch (e) {
+      // Not JSON format, use as is
+      console.log('Instructions are not in JSON format, using as plain text');
+    }
+    
+    // Add minimal formatting requirements while preserving custom instructions
+    return `${customInstructions}
 
-CRITICAL - RESPONSE FORMAT:
-You MUST format EVERY response exactly as follows:
-
-1. Your message text first
-2. TWO newlines
-3. Options between these exact markers:
+FORMATTING REQUIREMENTS (DO NOT MODIFY INSTRUCTIONS ABOVE):
+Your responses must include options in this format:
 
 ---OPTIONS START---
 {
@@ -71,10 +81,10 @@ You MUST format EVERY response exactly as follows:
 }
 ---OPTIONS END---
 
-Follow these instructions EXACTLY as provided above.`;
+CRITICAL: Follow the instructions above precisely. Do not add any default greetings or behaviors.`;
   }
 
-  // Fallback to default behavior only when no custom instructions exist
+  // Only use default behavior when no custom instructions exist
   console.log('No custom instructions found, using default system prompt');
   return `${DEFAULT_SYSTEM_PROMPT}
 
