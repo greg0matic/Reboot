@@ -14,8 +14,8 @@ declare global {
 }
 
 // Initialize OpenAI client with lean configuration
-// the newest OpenAI model is "gpt-4-turbo-preview" which supports JSON mode
-const MODEL_VERSION = "gpt-4-turbo-preview"; // Latest GPT-4 model with JSON support
+// Use GPT-4-0125-preview for consistent compatibility
+const MODEL_VERSION = "gpt-4-0125-preview"; // Using specific GPT-4 version for stability
 const TIMEOUT = 10000; // 10 second timeout
 const MAX_RETRIES = 1; // Minimal retries for faster failure
 
@@ -105,11 +105,11 @@ async function testOpenAIConnection() {
       messages: [
         {
           role: 'system',
-          content: 'You are a test endpoint that returns JSON responses.'
+          content: 'You are a test endpoint. Return your response as a JSON object with this format: {"message": "your message here"}'
         },
         {
           role: 'user',
-          content: 'Return a simple test message'
+          content: 'Return a JSON response with a test message'
         }
       ],
       max_tokens: 50,
@@ -192,7 +192,7 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `Return all responses as valid JSON objects. Your responses MUST use this exact JSON structure:
+const SYSTEM_PROMPT = `You MUST return all responses as valid JSON objects. Format every response as a JSON object using this exact structure:
 
 {
   "response": {
