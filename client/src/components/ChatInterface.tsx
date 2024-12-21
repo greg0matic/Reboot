@@ -49,55 +49,30 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      console.log('Extracting bubbles from content:', {
-        contentLength: content.length,
-        hasMarkers: {
-          start: content.includes('---OPTIONS START---'),
-          end: content.includes('---OPTIONS END---')
-        },
-        fullContent: content
-      });
-
       // Extract everything between OPTIONS START and OPTIONS END markers
       const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
       if (!optionsMatch) {
-        console.log('No options markers found in content');
         return [];
       }
 
       const optionsText = optionsMatch[1].trim();
-      console.log('Extracted options text:', optionsText);
-
       const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        console.log('No JSON object found in options text');
-        return [];
-      }
+      
+      if (!jsonMatch) return [];
 
-      console.log('Found JSON string:', jsonMatch[0]);
       const parsed = JSON.parse(jsonMatch[0]);
-      console.log('Parsed JSON:', parsed);
-
+      
       if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) {
-        console.log('Invalid bubbles structure:', parsed);
         return [];
       }
 
-      const bubbles = parsed.bubbles.map(bubble => ({
+      return parsed.bubbles.map(bubble => ({
         label: bubble.text,
-        value: bubble.value,
+        value: bubble.value || bubble.text,
         style: bubble.style || 'default'
       }));
-
-      console.log('Created bubble options:', bubbles);
-      return bubbles;
     } catch (error) {
       console.error('Failed to parse bubble options:', error);
-      console.error('Error details:', {
-        name: error.name,
-        message: error.message,
-        stack: error.stack
-      });
       return [];
     }
   }
@@ -140,15 +115,18 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                             }}
                             className={`
                               group relative inline-flex items-center 
-                              px-4 py-2 
-                              bg-teal-500 hover:bg-teal-600 active:bg-teal-700
+                              px-4 py-2 mb-2
+                              bg-gradient-to-r from-teal-500 to-teal-600
+                              hover:from-teal-600 hover:to-teal-700
+                              active:from-teal-700 active:to-teal-800
                               text-sm font-medium text-white 
                               rounded-full transition-all duration-200 
-                              border border-teal-400 hover:border-teal-500 active:border-teal-600
-                              shadow-sm hover:shadow-md 
+                              border border-transparent
+                              shadow-sm hover:shadow-lg 
                               focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-500 
                               transform hover:-translate-y-0.5 active:translate-y-0
                               cursor-pointer select-none
+                              ${option.style === 'highlight' ? 'animate-pulse' : ''}
                             `}
                           >
                             <span className="relative">
