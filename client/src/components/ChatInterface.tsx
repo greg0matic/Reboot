@@ -47,53 +47,27 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
+  function extractBubbleOptions(content: string): Array<{ label: string; value: string }> {
     try {
-      console.log('Parsing content:', content);
-      // Try to find any JSON-like structure containing "bubbles"
-      const matches = content.match(/\{[^}]*"bubbles"[^}]*\}/g) || [];
-      console.log('Found JSON matches:', matches);
-      
-      for (const match of matches) {
-        try {
-          const parsed = JSON.parse(match);
-          if (parsed.bubbles && Array.isArray(parsed.bubbles)) {
-            console.log('Successfully parsed bubbles:', parsed.bubbles);
-            return parsed.bubbles.map((bubble: any) => ({
-              label: bubble.text,
-              value: bubble.value,
-              style: bubble.style || 'default'
-            }));
-          }
-        } catch (e) {
-          console.log('Failed to parse match:', match, e);
-        }
-      }
+      // Find content between OPTIONS START and OPTIONS END markers
+      const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
+      if (!optionsMatch) return [];
 
-      // Try parsing comma-separated bubble objects
-      const bubbleMatches = content.match(/\{"text":[^}]+\}/g) || [];
-      console.log('Found individual bubble matches:', bubbleMatches);
-      
-      if (bubbleMatches.length > 0) {
-        const bubbles = bubbleMatches.map(match => {
-          try {
-            return JSON.parse(match);
-          } catch (e) {
-            return null;
-          }
-        }).filter(Boolean);
-        
-        if (bubbles.length > 0) {
-          console.log('Parsed individual bubbles:', bubbles);
-          return bubbles.map(bubble => ({
-            label: bubble.text,
-            value: bubble.value,
-            style: bubble.style || 'default'
-          }));
-        }
-      }
+      const optionsText = optionsMatch[1].trim();
+      console.log('Found options section:', optionsText);
 
-      return [];
+      // Extract all bubble options
+      const bubbleOptions = optionsText.match(/bubble: "([^"]+)"/g) || [];
+      console.log('Found bubble options:', bubbleOptions);
+
+      // Convert to our format
+      return bubbleOptions.map(bubble => {
+        const text = bubble.match(/bubble: "([^"]+)"/)[1];
+        return {
+          label: text,
+          value: text.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+        };
+      });
     } catch (error) {
       console.warn('Failed to parse bubble options:', error);
       return [];
@@ -120,8 +94,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       </div>
                       <div className="flex-1 whitespace-pre-wrap text-gray-900">
                         {message.content
-                          .replace(/\{[^}]*"bubbles"[^}]*\}/g, '')
-                          .replace(/\{"text":[^}]+\}/g, '')
+                          .replace(/---OPTIONS START---[\s\S]*?---OPTIONS END---/g, '')
                           .trim()}
                       </div>
                     </div>
