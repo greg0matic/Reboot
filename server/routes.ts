@@ -278,79 +278,84 @@ export function registerRoutes(app: Express): Server {
     console.error('Session store error:', error);
   });
 
-  // Test endpoint using the exact successful pattern from test script
-  app.get('/api/test-openai', async (_req, res) => {
-    console.log('Starting OpenAI connection test...');
-    
-    try {
-      if (!process.env.OPENAI_API_KEY) {
-        throw new Error('OpenAI API key is missing');
-      }
+  // Create a reusable OpenAI client factory with the successful pattern
+async function createOpenAIClient() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OpenAI API key is missing');
+  }
 
-      const apiKey = process.env.OPENAI_API_KEY.trim();
-      console.log('API Key validation:', {
-        length: apiKey.length,
-        format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
-        prefix: apiKey.substring(0, 8) + '...'
-      });
+  const apiKey = process.env.OPENAI_API_KEY.trim();
+  console.log('API Key validation:', {
+    length: apiKey.length,
+    format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
+    prefix: apiKey.substring(0, 8) + '...'
+  });
 
-      console.log('Initializing OpenAI client...');
-      const client = new OpenAI({
-        apiKey: apiKey,
-        timeout: OPENAI_TIMEOUT,
-        maxRetries: 0
-      });
+  console.log('Initializing OpenAI client...');
+  return new OpenAI({
+    apiKey: apiKey,
+    timeout: OPENAI_TIMEOUT,
+    maxRetries: 0
+  });
+}
 
-      console.log('Making test API call...');
-      const completion = await client.chat.completions.create({
-        model: MODEL_VERSION,
-        messages: [
-          {
-            role: "user",
-            content: "Say 'test' in one word to verify connection"
-          }
-        ],
-        temperature: 0,
-        max_tokens: 1
-      });
+// Test endpoint using the exact successful pattern from test script
+app.get('/api/test-openai', async (_req, res) => {
+  console.log('Starting OpenAI connection test...');
+  
+  try {
+    const client = await createOpenAIClient();
 
-      console.log('Received response:', {
-        id: completion.id,
-        model: completion.model,
-        content: completion.choices[0]?.message?.content,
-        created: completion.created
-      });
+    console.log('Making test API call...');
+    const completion = await client.chat.completions.create({
+      model: MODEL_VERSION,
+      messages: [
+        {
+          role: "user",
+          content: "Say 'test' in one word to verify connection"
+        }
+      ],
+      temperature: 0,
+      max_tokens: 1
+    });
 
-      return res.json({
-        success: true,
-        message: 'Successfully connected to OpenAI API',
-        details: completion
-      });
+    console.log('Received response:', {
+      id: completion.id,
+      model: completion.model,
+      content: completion.choices[0]?.message?.content,
+      created: completion.created
+    });
 
-    } catch (error: any) {
-      console.error('Connection test failed:', {
-        name: error.name,
-        message: error.message,
-        status: error.status,
-        code: error.code,
-        type: error.type
-      });
+    return res.json({
+      success: true,
+      message: 'Successfully connected to OpenAI API',
+      details: completion
+    });
 
-      if (error.response) {
-        console.error('API Error details:', {
-          status: error.response.status,
-          statusText: error.response.statusText,
-          data: error.response.data
-        });
-      }
+  } catch (error: any) {
+    console.error('Connection test failed:', {
+      name: error.name,
+      message: error.message,
+      status: error.status,
+      code: error.code,
+      type: error.type
+    });
 
-      return res.status(500).json({
-        success: false,
-        error: error.message,
-        details: error.response?.data || error
+    if (error.response) {
+      console.error('API Error details:', {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data
       });
     }
-  });
+
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      details: error.response?.data || error
+    });
+  }
+});
 
   const sessionMiddleware = session({
     store: memoryStore,
@@ -480,25 +485,8 @@ export function registerRoutes(app: Express): Server {
       }
 
       try {
-          // Using exact same pattern as successful test
-          if (!process.env.OPENAI_API_KEY) {
-            throw new Error('OpenAI API key is missing');
-          }
-
-          const apiKey = process.env.OPENAI_API_KEY.trim();
-          console.log('API Key validation:', {
-            length: apiKey.length,
-            format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
-            prefix: apiKey.substring(0, 8) + '...'
-          });
-
-          console.log('Initializing OpenAI client...');
-          const client = new OpenAI({
-            apiKey: apiKey,
-            timeout: OPENAI_TIMEOUT,
-            maxRetries: 0 // No retries for testing
-          });
-
+          const client = await createOpenAIClient();
+          
           console.log('Making OpenAI API request...');
           const completion = await client.chat.completions.create({
             model: MODEL_VERSION,
