@@ -60,7 +60,7 @@ async function getOpenAIClient() {
 }
 
 // Initialize OpenAI client with strict GPT-4 enforcement and validation
-const MODEL_VERSION = "gpt-4";
+const MODEL_VERSION = "gpt-4-0613";
 
 async function validateOpenAIKey() {
   if (!process.env.OPENAI_API_KEY) {
