@@ -2,11 +2,9 @@ import OpenAI from "openai";
 
 export const MODEL_VERSION = "gpt-4-0125-preview";
 export const TIMEOUT = 30000; // 30 second timeout
-export const MAX_RETRIES = 2;
 
-let openaiClient: OpenAI | null = null;
-
-export async function initializeOpenAI() {
+// Create a reusable OpenAI client factory with the successful pattern
+export async function createOpenAIClient() {
   console.log('Starting OpenAI initialization...');
   
   if (!process.env.OPENAI_API_KEY) {
@@ -22,30 +20,12 @@ export async function initializeOpenAI() {
     prefix: apiKey.substring(0, 8) + '...'
   });
 
-  try {
-    console.log('Initializing OpenAI client...');
-    openaiClient = new OpenAI({
-      apiKey,
-      timeout: TIMEOUT,
-      maxRetries: MAX_RETRIES
-    });
-
-    return openaiClient;
-  } catch (error: any) {
-    console.error('OpenAI initialization failed:', {
-      message: error.message,
-      status: error.status,
-      type: error.type
-    });
-    throw error;
-  }
-}
-
-export async function getOpenAIClient() {
-  if (!openaiClient) {
-    await initializeOpenAI();
-  }
-  return openaiClient!;
+  console.log('Initializing OpenAI client...');
+  return new OpenAI({
+    apiKey: apiKey,
+    timeout: TIMEOUT,
+    maxRetries: 0 // No retries for consistent behavior
+  });
 }
 
 export async function testConnection() {
