@@ -486,38 +486,33 @@ export function registerRoutes(app: Express): Server {
         throw new Error('Failed to process chat context: ' + error.message);
       }
 
-      // Setup request timeout
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 90000);
-
       try {
-        // Create OpenAI client using proven test approach
-        if (!process.env.OPENAI_API_KEY) {
-          throw new Error('OpenAI API key is missing');
-        }
+          // Using exact same pattern as successful test
+          if (!process.env.OPENAI_API_KEY) {
+            throw new Error('OpenAI API key is missing');
+          }
 
-        const apiKey = process.env.OPENAI_API_KEY.trim();
-        console.log('OpenAI client initialization:', {
-          keyLength: apiKey.length,
-          keyFormat: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
-          prefix: apiKey.substring(0, 8) + '...'
-        });
+          const apiKey = process.env.OPENAI_API_KEY.trim();
+          console.log('API Key validation:', {
+            length: apiKey.length,
+            format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
+            prefix: apiKey.substring(0, 8) + '...'
+          });
 
-        const client = new OpenAI({
-          apiKey: apiKey,
-          timeout: OPENAI_TIMEOUT,
-          maxRetries: 0 // No retries for consistency
-        });
+          console.log('Initializing OpenAI client...');
+          const client = new OpenAI({
+            apiKey: apiKey,
+            timeout: OPENAI_TIMEOUT,
+            maxRetries: 0 // No retries for testing
+          });
 
-        console.log('Making OpenAI API request...');
-        const completion = await client.chat.completions.create({
-          model: MODEL_VERSION,
-          messages: chatContext.messages,
-          max_tokens: DEFAULT_MAX_TOKENS,
-          temperature: 0.0,
-          presence_penalty: 0.0,
-          frequency_penalty: 0.0
-        });
+          console.log('Making OpenAI API request...');
+          const completion = await client.chat.completions.create({
+            model: MODEL_VERSION,
+            messages: chatContext.messages,
+            temperature: 0,
+            max_tokens: DEFAULT_MAX_TOKENS
+          });
 
         console.log('OpenAI API response received:', {
           model: completion.model,
@@ -614,30 +609,28 @@ export function registerRoutes(app: Express): Server {
         });
 
       } catch (error: any) {
-        console.error('OpenAI request failed:', {
-          name: error.name,
-          message: error.message,
-          status: error.status,
-          code: error.code,
-          type: error.type
-        });
+          console.error('Connection test failed:', {
+            name: error.name,
+            message: error.message,
+            status: error.status,
+            code: error.code,
+            type: error.type
+          });
 
-        if (error.response) {
-          console.error('API Error details:', {
-            status: error.response.status,
-            statusText: error.response.statusText,
-            data: error.response.data
+          if (error.response) {
+            console.error('API Error details:', {
+              status: error.response.status,
+              statusText: error.response.statusText,
+              data: error.response.data
+            });
+          }
+
+          return res.status(500).json({
+            success: false,
+            error: error.message,
+            details: error.response?.data || error
           });
         }
-
-        const statusCode = error.response?.status || 500;
-        const errorMessage = error.message || 'Failed to get response from OpenAI';
-
-        return res.status(statusCode).json({
-          error: errorMessage,
-          details: error.response?.data || error
-        });
-      }
 
     } catch (error: any) {
       console.error('Chat error:', {
