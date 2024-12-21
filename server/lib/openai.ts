@@ -159,18 +159,48 @@ export class OpenAIWrapper {
         lastError = error;
         consecutiveFailures++;
         
+        // Enhanced error logging
         console.error(`Attempt ${attempt + 1} failed:`, {
-          error: error.message,
+          message: error.message,
           type: error.type,
           status: error.status,
-          consecutiveFailures
+          code: error.code,
+          consecutiveFailures,
+          timestamp: new Date().toISOString()
         });
+
+        if (error.response) {
+          console.error('API Error details:', {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            data: error.response.data
+          });
+        }
 
         // Don't retry on certain errors
         if (error.status === 401 || // Unauthorized
             error.status === 404 || // Not found
-            error.status === 422) { // Validation error
+            error.status === 422 || // Validation error
+            error.code === 'ECONNABORTED') { // Timeout
+          console.error('Non-retryable error encountered:', error.message);
           throw error;
+        }
+
+        // Force client reset on connection errors
+        if (error.code === 'ECONNREFUSED' || error.code === 'ETIMEDOUT') {
+          console.log('Connection error detected, forcing client reset...');
+          await resetInstance();
+          // Don't throw immediately, let the retry loop continue
+          continue;
+        }
+
+        // If we've hit the max retries, throw with a clear message
+        if (attempt === this.retryConfig.maxRetries) {
+          console.error('Max retries exceeded:', {
+            attempts: attempt + 1,
+            lastError: error.message
+          });
+          throw new Error(`Failed after ${attempt + 1} attempts: ${error.message}`);
         }
       }
     }
@@ -189,12 +219,33 @@ export class OpenAIWrapper {
   }: ChatOptions) {
     return this.withRetry(async () => {
       try {
+        // Enhanced connection state check
+        const now = Date.now();
+        if (now - lastConnectionAttempt > 300000) { // 5 minutes
+          console.log('Performing connection health check...');
+          const testResult = await testConnection();
+          if (!testResult.success) {
+            console.error('Connection health check failed:', testResult.error);
+            await resetInstance();
+            throw new Error('Connection health check failed');
+          }
+          lastConnectionAttempt = now;
+        }
+
         // Check if too many consecutive failures
         if (consecutiveFailures >= 5) {
           console.log('Too many consecutive failures, forcing client reset');
           await resetInstance();
           consecutiveFailures = 0;
         }
+
+        // Log request details
+        console.log('Sending chat completion request:', {
+          modelVersion: MODEL_VERSION,
+          messageCount: messages.length,
+          maxTokens,
+          timestamp: new Date().toISOString()
+        });
 
         const completion = await this.client.chat.completions.create({
           model: MODEL_VERSION,
@@ -209,14 +260,26 @@ export class OpenAIWrapper {
           stop
         });
         
-        // Validate response
-        if (!completion.choices?.[0]?.message?.content) {
-          throw new Error('Invalid response format from OpenAI');
+        // Enhanced response validation
+        if (!completion?.choices?.length) {
+          throw new Error('Empty response from OpenAI');
         }
+
+        const responseContent = completion.choices[0]?.message?.content;
+        if (!responseContent?.trim()) {
+          throw new Error('Empty content in OpenAI response');
+        }
+
+        // Log successful response
+        console.log('Chat completion succeeded:', {
+          contentLength: responseContent.length,
+          tokensUsed: completion.usage?.total_tokens,
+          model: completion.model
+        });
 
         return {
           success: true,
-          response: completion.choices[0].message.content,
+          response: responseContent,
           details: completion
         };
       } catch (error: any) {
@@ -224,14 +287,25 @@ export class OpenAIWrapper {
           error: error.message,
           name: error.name,
           status: error.status,
+          code: error.code,
+          type: error.type,
           timestamp: new Date().toISOString(),
           consecutiveFailures
         });
+
+        if (error.response?.data) {
+          console.error('API Error details:', error.response.data);
+        }
         
-        // Enhance error message for client
-        const clientMessage = error.status === 429 ? 
-          'Rate limit exceeded. Please try again in a moment.' :
-          'Failed to get AI response. Please try again.';
+        // Enhanced error messaging
+        let clientMessage = 'Failed to get AI response. Please try again.';
+        if (error.status === 429) {
+          clientMessage = 'Rate limit exceeded. Please try again in a moment.';
+        } else if (error.code === 'ECONNREFUSED' || error.code === 'ETIMEDOUT') {
+          clientMessage = 'Connection to AI service failed. Please try again.';
+        } else if (error.status === 500) {
+          clientMessage = 'AI service encountered an error. Please try again.';
+        }
         
         error.clientMessage = clientMessage;
         throw error;
