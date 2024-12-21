@@ -16,7 +16,7 @@ declare global {
 // Initialize OpenAI client and constants
 let openaiClient: OpenAI | null = null;
 
-function getOpenAIClient() {
+async function getOpenAIClient() {
   if (!openaiClient) {
     if (!process.env.OPENAI_API_KEY) {
       console.error('OpenAI API key is missing in environment');
@@ -42,13 +42,18 @@ function getOpenAIClient() {
     openaiClient = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
       timeout: 30000,
-      maxRetries: 3,
-      defaultHeaders: {
-        'Content-Type': 'application/json',
-      },
-      defaultQuery: {
-        'api-version': '2023-12-01'
-      }
+      maxRetries: 3
+    });
+    
+    // Test the client immediately
+    await openaiClient.chat.completions.create({
+      model: MODEL_VERSION,
+      messages: [{ role: 'system', content: 'Test connection' }],
+      max_tokens: 5
+    }).catch((error) => {
+      console.error('OpenAI test connection failed:', error);
+      openaiClient = null; // Reset client on test failure
+      throw error;
     });
   }
   return openaiClient;
@@ -490,16 +495,13 @@ export function registerRoutes(app: Express): Server {
 
       // Log detailed API error information
       console.error('Detailed OpenAI error:', {
-        response: {
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-          data: error.response?.data,
-          headers: error.response?.headers
-        },
-        request: {
-          path: error.request?.path,
-          method: error.request?.method
-        }
+        name: error.name,
+        message: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        headers: error.response?.headers,
+        timestamp: new Date().toISOString()
       });
 
       if (!process.env.OPENAI_API_KEY) {
@@ -659,7 +661,7 @@ export function registerRoutes(app: Express): Server {
 
       try {
         // Get the OpenAI client
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         console.log('OpenAI configuration:', {
           model: MODEL_VERSION,
           timeout: client.timeout,
