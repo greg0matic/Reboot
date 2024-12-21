@@ -59,7 +59,12 @@ function App() {
             details: responseData.details
           });
           
-          throw new Error(responseData.error || 'Failed to connect to OpenAI');
+          throw new Error(responseData.error || 'Failed to connect to AI assistant');
+        }
+
+        // Additional verification of the response format
+        if (!responseData.details?.choices?.[0]?.message?.content) {
+          throw new Error('Invalid response format from AI assistant');
         }
         
         console.log('OpenAI connection verified:', responseData);
