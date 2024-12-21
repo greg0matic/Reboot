@@ -389,20 +389,26 @@ export function registerRoutes(app: Express): Server {
       const maxAttempts = 3;
       const baseDelay = 1000; // 1 second
 
+      let result;
       while (attempts < maxAttempts) {
         try {
-          const result = await wrapper.chat({
+          console.log('Attempting OpenAI request:', {
+            attempt: attempts + 1,
+            messageCount: chatContext.messages.length
+          });
+
+          result = await wrapper.chat({
             messages: chatContext.messages,
             maxTokens: DEFAULT_MAX_TOKENS
           });
 
-          if (!result.success || !result.response) {
+          if (!result?.success || !result?.response) {
             throw new Error('Failed to get valid response from OpenAI');
           }
 
           // If successful, break the retry loop
           console.log('OpenAI request successful on attempt:', attempts + 1);
-          return result;
+          break; // Exit the retry loop on success
         } catch (error) {
           attempts++;
           console.error(`Chat completion failed attempt ${attempts}/${maxAttempts}:`, {
@@ -426,12 +432,29 @@ export function registerRoutes(app: Express): Server {
         }
       }
 
-      // Validate response format
+      // Ensure we have a valid result after retries
+      if (!result?.success || !result?.response) {
+        throw new Error('Failed to get valid response after all retry attempts');
+      }
+
+      console.log('Validating response format:', {
+        responseLength: result.response.length,
+        hasStartMarker: result.response.includes('---OPTIONS START---'),
+        hasEndMarker: result.response.includes('---OPTIONS END---')
+      });
+
+      // Validate response format and ensure it has options
       if (!result.response.includes('---OPTIONS START---') || 
           !result.response.includes('---OPTIONS END---')) {
         console.log('Adding default options to incomplete response');
         result.response = `${result.response.trim()}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
       }
+
+      // Log the final response before sending
+      console.log('Prepared response:', {
+        responsePreview: result.response.slice(0, 100) + '...',
+        hasOptions: true
+      });
 
       // Add assistant response to context with enhanced logging
       chatContext.messages.push({
