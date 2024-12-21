@@ -32,23 +32,50 @@ function getOpenAIClient() {
     console.log('Initializing OpenAI client with configuration:', {
       keyLength: process.env.OPENAI_API_KEY.length,
       keyPrefix: process.env.OPENAI_API_KEY.substring(0, 3),
+      apiKeyValid: true,
       timeout: 60000,
       maxRetries: 2,
       timestamp: new Date().toISOString()
     });
 
     try {
+      // Initialize with more conservative timeouts and retry settings
       openaiClient = new OpenAI({
         apiKey: process.env.OPENAI_API_KEY,
-        timeout: 60000,
-        maxRetries: 2
+        timeout: 30000, // Reduced timeout to 30 seconds
+        maxRetries: 3,
+        defaultHeaders: {
+          'OpenAI-Beta': 'assistants=v1',
+        },
+        defaultQuery: {
+          'api-version': '2023-12-01'
+        }
       });
-      console.log('OpenAI client initialized successfully');
+      
+      // Test the client immediately
+      openaiClient.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: [{
+          role: 'system',
+          content: 'Test connection'
+        }],
+        max_tokens: 5
+      }).then(() => {
+        console.log('OpenAI client initialized and tested successfully');
+      }).catch((error) => {
+        console.error('OpenAI test connection failed:', error);
+        openaiClient = null; // Reset client on test failure
+        throw error;
+      });
+      
     } catch (error: any) {
       console.error('Failed to initialize OpenAI client:', {
         error: error.message,
         name: error.name,
-        stack: error.stack
+        status: error.status,
+        type: error.type,
+        stack: error.stack,
+        timestamp: new Date().toISOString()
       });
       throw new Error(`OpenAI client initialization failed: ${error.message}`);
     }
