@@ -14,6 +14,24 @@
   }
 }
 
+/* Screenshot Mode Styles */
+.screenshot-mode {
+  --app-bg: #f9fafb;
+  --text-color: #111827;
+}
+
+.screenshot-mode body {
+  background-color: var(--app-bg);
+  color: var(--text-color);
+}
+
+.screenshot-mode .loading-overlay {
+  background-color: var(--app-bg);
+}
+
+.screenshot-mode .loading-text {
+  color: var(--text-color);
+}
 .loading-overlay {
   position: fixed;
   top: 0;
