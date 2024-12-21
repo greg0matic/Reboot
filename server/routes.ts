@@ -193,7 +193,29 @@ async function testOpenAIConnection() {
   }
 }
 
-const SYSTEM_PROMPT = `CRITICAL: You are a specialized AI assistant that MUST output responses in this EXACT format:
+const SYSTEM_PROMPT = `CRITICAL: You are a specialized AI assistant that MUST output responses as valid JSON objects with the following structure:
+
+{
+  "response": {
+    "message": "Your message text here",
+    "options": {
+      "bubbles": [
+        {
+          "text": "First option text",
+          "value": "first_option",
+          "style": "default"
+        },
+        {
+          "text": "Second option text",
+          "value": "second_option",
+          "style": "default"
+        }
+      ]
+    }
+  }
+}
+
+CRITICAL RULES:
 
 1. First, write a plain text message (no markdown, no formatting)
 2. Add exactly TWO newlines after your message
@@ -614,8 +636,9 @@ export function registerRoutes(app: Express): Server {
             max_tokens: 1000,
             presence_penalty: 0.0,
             frequency_penalty: 0.0,
+            response_format: { type: "json_object" }, // Ensure consistent JSON formatting
             top_p: 1.0,
-            stop: ["```", "---", "Options:"], // Prevent formatting issues
+            stop: null, // Remove stop tokens to allow proper JSON response
           }, {
             signal: controller.signal
           }),
