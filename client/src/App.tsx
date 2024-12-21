@@ -25,7 +25,7 @@ function NotFound() {
 }
 
 function App() {
-  const [appState, setAppState] = useState<'loading' | 'initialized' | 'error'>('loading');
+  const [appState, setAppState] = useState<'loading' | 'initialized' | 'error' | 'resetting'>('loading');
   const [screenshotMode, setScreenshotMode] = useState(false);
   const { toast } = useToast();
 

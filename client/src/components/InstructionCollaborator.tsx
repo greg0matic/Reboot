@@ -27,7 +27,43 @@ export function InstructionCollaborator({
   const [input, setInput] = useState('');
   const [draftInstructions, setDraftInstructions] = useState(currentInstructions);
   const [isViewingDraft, setIsViewingDraft] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const { toast } = useToast();
+
+  const handleReset = async () => {
+    setIsResetting(true);
+    try {
+      const response = await fetch('/api/reset', {
+        method: 'POST',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to reset chat');
+      }
+
+      setMessages([{
+        role: 'assistant',
+        content: "Hi! I'm here to help you develop the perfect instructions for your AI assistant. What kind of behavior would you like to define?",
+      }]);
+      setInput('');
+      setDraftInstructions(currentInstructions);
+      setIsViewingDraft(false);
+      
+      toast({
+        title: 'Success',
+        description: 'Started a new chat successfully',
+      });
+    } catch (error: any) {
+      console.error('Reset Error:', error);
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to start new chat',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -223,6 +259,29 @@ ${currentInstructions}`,
           >
             <Save className="h-4 w-4 mr-2" />
             Save
+          </Button>
+          <Button
+            variant="secondary"
+            className="flex-1"
+            onClick={handleReset}
+            disabled={isResetting}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4 mr-2"
+            >
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M8 16H3v5" />
+            </svg>
+            {isResetting ? 'Resetting...' : 'New Chat'}
           </Button>
         </div>
 
