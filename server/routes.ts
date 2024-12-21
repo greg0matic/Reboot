@@ -440,21 +440,47 @@ export function registerRoutes(app: Express): Server {
   // Reset endpoint
   app.post('/api/reset', async (req, res) => {
     try {
+      console.log('Initiating chat reset...');
+      
+      // Reset OpenAI instance first
+      await resetInstance();
+      
+      // Initialize fresh chat context with default system prompt
       req.session.chatContext = {
-        messages: [],
+        messages: [{
+          role: 'system',
+          content: createSystemPrompt()
+        }],
         prompts: [],
         hasInitialPrompt: false
       };
 
-      await resetInstance();
+      // Force save the session to ensure persistence
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Failed to save reset session:', err);
+            reject(err);
+          } else {
+            console.log('Session reset and saved successfully');
+            resolve();
+          }
+        });
+      });
 
       res.json({
-        message: 'Application state reset successfully',
-        timestamp: new Date().toISOString()
+        message: 'Chat reset successfully',
+        timestamp: new Date().toISOString(),
+        context: {
+          messageCount: req.session.chatContext.messages.length,
+          hasSystemPrompt: true,
+          ready: true
+        }
       });
     } catch (error: any) {
+      console.error('Reset failed:', error);
       res.status(500).json({
-        error: 'Failed to reset application state',
+        error: 'Failed to reset chat state',
         details: error.message
       });
     }
