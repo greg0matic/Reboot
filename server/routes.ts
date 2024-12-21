@@ -14,7 +14,7 @@ declare global {
 }
 
 // Initialize OpenAI client with proper configuration and validation
-const MODEL_VERSION = "gpt-4-0613"; // Do not change unless explicitly requested
+const MODEL_VERSION = "gpt-4o"; // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 
 let openaiClient: OpenAI | null = null;
 
@@ -40,20 +40,11 @@ async function getOpenAIClient() {
     timestamp: new Date().toISOString()
   });
 
-  // Validate key format - support both standard and project keys
-  if (!key.startsWith('sk-') && !key.startsWith('sk-proj-')) {
-    const error = 'OpenAI API key must start with sk- or sk-proj-';
+  // Simple validation for project API key format
+  if (!key.startsWith('sk-proj-')) {
+    const error = 'OpenAI API key must be a project key starting with sk-proj-';
     console.error(error, {
-      keyPrefix: key.substring(0, 4) + '***',
-      timestamp: new Date().toISOString()
-    });
-    throw new Error(error);
-  }
-
-  // Validate key format follows expected pattern
-  if (!/^sk-(?:proj-)?[A-Za-z0-9+/=_-]+$/.test(key)) {
-    const error = 'OpenAI API key contains invalid characters';
-    console.error(error, {
+      keyPrefix: key.substring(0, 8) + '***',
       timestamp: new Date().toISOString()
     });
     throw new Error(error);
@@ -83,11 +74,12 @@ async function getOpenAIClient() {
       timestamp: new Date().toISOString()
     });
 
-    // Initialize with more lenient settings for initial connection
+    // Initialize with stable settings for project API keys
     openaiClient = new OpenAI({
       apiKey: key,
-      timeout: 60000, // 60 second timeout
-      maxRetries: 2,
+      timeout: 30000, // 30 second timeout
+      maxRetries: 3,
+      defaultQuery: { model: MODEL_VERSION },
       defaultHeaders: {
         'OpenAI-Beta': 'assistants=v1'
       }
