@@ -41,11 +41,12 @@ const SessionStore = MemoryStore(session);
 let openaiClient: OpenAI | null = null;
 
 
-// Initialize OpenAI client using the same successful approach from test script
+// Use the exact successful approach from test script
 async function testOpenAIConnection() {
   console.log('Starting OpenAI connection test...');
   
   try {
+    // 1. Verify API key presence and format
     if (!process.env.OPENAI_API_KEY) {
       throw new Error('OpenAI API key is missing');
     }
@@ -57,13 +58,15 @@ async function testOpenAIConnection() {
       prefix: apiKey.substring(0, 8) + '...'
     });
 
+    // 2. Initialize client with minimal config
     console.log('Initializing OpenAI client...');
     const client = new OpenAI({
       apiKey: apiKey,
-      timeout: 30000,
-      maxRetries: 0
+      timeout: 30000, // 30 seconds
+      maxRetries: 0   // No retries for testing
     });
 
+    // 3. Make a simple API call
     console.log('Making test API call...');
     const completion = await client.chat.completions.create({
       model: "gpt-4-0125-preview",
@@ -77,6 +80,7 @@ async function testOpenAIConnection() {
       max_tokens: 1
     });
 
+    // 4. Verify response
     console.log('Received response:', {
       id: completion.id,
       model: completion.model,
@@ -95,7 +99,8 @@ async function testOpenAIConnection() {
       name: error.name,
       message: error.message,
       status: error.status,
-      code: error.code
+      code: error.code,
+      type: error.type
     });
 
     if (error.response) {
@@ -114,16 +119,22 @@ async function testOpenAIConnection() {
   }
 }
 
-// Initialize a new client for each request to avoid stale connections
+// Create a new client for each request with minimal config
 async function getOpenAIClient() {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OpenAI API key is missing');
   }
 
+  const apiKey = process.env.OPENAI_API_KEY.trim();
+  console.log('Creating OpenAI client:', {
+    keyLength: apiKey.length,
+    keyFormat: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key'
+  });
+
   return new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY.trim(),
-    timeout: 30000,
-    maxRetries: 0
+    apiKey: apiKey,
+    timeout: 30000, // 30 seconds
+    maxRetries: 0   // No retries for consistency
   });
 }
 
