@@ -356,10 +356,10 @@ export class OpenAIWrapper {
         // Track consecutive failures
         consecutiveFailures++;
         
-        // Intelligent error handling and recovery
+        // Enhanced error handling and recovery with exponential backoff
         let clientMessage = 'Failed to get AI response. Please try again.';
         let shouldResetInstance = false;
-        let retryDelay = 1000; // Default 1 second
+        let retryDelay = Math.min(1000 * Math.pow(2, consecutiveFailures - 1), 10000); // Exponential backoff with 10s max
 
         switch (true) {
           case error.status === 429:
