@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import { createServer } from "http";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -56,10 +57,33 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // ALWAYS serve the app on port 5000
-  // this serves both the API and the client
-  const PORT = 5000;
+  // Port management configuration
+  const PREFERRED_PORT = 5000;
+  const MAX_PORT = 5050;
   
+  // Function to find an available port
+  const findAvailablePort = async (startPort: number, endPort: number): Promise<number> => {
+    for (let port = startPort; port <= endPort; port++) {
+      try {
+        await new Promise((resolve, reject) => {
+          const testServer = createServer();
+          testServer.once('error', reject);
+          testServer.once('listening', () => {
+            testServer.close(resolve);
+          });
+          testServer.listen(port, '0.0.0.0');
+        });
+        return port;
+      } catch (err) {
+        if (port === endPort) {
+          throw new Error(`No available ports found between ${startPort} and ${endPort}`);
+        }
+        continue;
+      }
+    }
+    throw new Error(`No available ports found between ${startPort} and ${endPort}`);
+  };
+
   // Enhanced cleanup with timeout
   const cleanup = (signal: string) => {
     log(`Received ${signal}, initiating graceful shutdown...`);
@@ -87,26 +111,26 @@ app.use((req, res, next) => {
     cleanup('uncaughtException');
   });
   
-  process.on('unhandledRejection', (reason, promise) => {
-    log('Unhandled Rejection at:', promise, 'reason:', reason);
+  process.on('unhandledRejection', (reason) => {
+    log(`Unhandled Rejection: ${reason}`);
     cleanup('unhandledRejection');
   });
 
-  // Start server with enhanced error handling
+  // Start server with dynamic port allocation
   try {
-    server.listen(PORT, "0.0.0.0", () => {
-      log(`Server started successfully on port ${PORT}`);
-      log(`Access the application at http://0.0.0.0:${PORT}`);
+    const port = await findAvailablePort(PREFERRED_PORT, MAX_PORT);
+    
+    server.listen(port, "0.0.0.0", () => {
+      log(`Server started successfully on port ${port}`);
+      if (port !== PREFERRED_PORT) {
+        log(`Note: Using alternate port ${port} because port ${PREFERRED_PORT} was unavailable`);
+      }
+      log(`Access the application at http://0.0.0.0:${port}`);
     });
 
     server.on('error', (error: any) => {
-      if (error.code === 'EADDRINUSE') {
-        log(`Error: Port ${PORT} is already in use. Please ensure no other instance is running.`);
-        process.exit(1);
-      } else {
-        log(`Server error: ${error.message}`);
-        cleanup('server error');
-      }
+      log(`Server error: ${error.message}`);
+      cleanup('server error');
     });
   } catch (error: any) {
     log(`Failed to start server: ${error.message}`);
