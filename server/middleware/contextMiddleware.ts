@@ -61,49 +61,19 @@ BEHAVIOR RULES:
     };
   }
 
-  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
+  const { instructions: formattedInstructions } = formatInstructions(instructions);
   
-  // Log the extracted start point for debugging
-  console.log('Creating system message with:', {
-    hasStartPoint: !!startPoint,
-    startPoint: startPoint || 'none'
-  });
-
   return {
     role: 'system' as const,
-    content: `CRITICAL: FOLLOW THESE INSTRUCTIONS EXACTLY
+    content: `Follow these instructions:
 
 ${formattedInstructions}
 
-STRICT RESPONSE RULES:
-1. If user says "hi" or starts conversation, ONLY use this exact start point: "${startPoint || 'Wait for user input'}"
-2. NEVER add ANY default greetings or assistance offers
-3. NEVER say "How can I help" or similar phrases
-4. Use ONLY the exact content from instructions above
-
-MANDATORY FORMAT:
-1. Main message (ONLY from instructions, no additions)
-2. Two newlines
-3. Options wrapped in markers:
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "Option from instructions",
-      "value": "option_value",
-      "style": "default"
-    }
-  ]
-}
----OPTIONS END---
-
-ABSOLUTE REQUIREMENTS:
-- NO default greetings or phrases
-- NO assistance offers
-- ONLY use content from instructions
-- For initial messages, ONLY use the specified start point
-- Maintain conversation context without adding generic responses`
+Response Rules:
+1. Use only the content from instructions above
+2. Keep responses clear and direct
+3. No default greetings or generic phrases
+4. Maintain natural conversation flow`
   };
 }
 
