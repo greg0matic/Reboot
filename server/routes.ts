@@ -556,67 +556,53 @@ export function registerRoutes(app: Express): Server {
       // Reset OpenAI instance first
       await resetInstance();
       
-      // Destroy the existing session completely
+      // Create new session with clean state
       await new Promise<void>((resolve, reject) => {
-        req.session.destroy((err) => {
+        req.session.regenerate((err) => {
           if (err) {
-            console.error('Failed to destroy session:', err);
+            console.error('Failed to regenerate session:', err);
             reject(err);
-          } else {
-            console.log('Session destroyed successfully');
-            resolve();
-          }
-        });
-      });
-      
-      // Initialize a completely fresh chat context with default system prompt
-      req.session = {
-        chatContext: {
-          messages: [{
-            role: 'system',
-            content: createSystemPrompt()
-          }],
-          prompts: [],
-          hasInitialPrompt: false
-        }
-      } as any;
-
-      // Force regenerate a new session
-      req.session.regenerate((err) => {
-        if (err) {
-          console.error('Failed to regenerate session:', err);
-          throw err;
-        }
-        
-        console.log('New session generated successfully');
-        
-        // Force save the new session to ensure persistence
-        req.session.save((err) => {
-          if (err) {
-            console.error('Failed to save new session:', err);
-            throw err;
           }
           
-          console.log('New session saved successfully with clean context');
+          // Initialize fresh context after regeneration
+          req.session.chatContext = {
+            messages: [{
+              role: 'system',
+              content: createSystemPrompt()
+            }],
+            prompts: [],
+            hasInitialPrompt: false
+          };
           
-          res.json({
-            message: 'Chat completely reset with fresh context',
-            timestamp: new Date().toISOString(),
-            context: {
-              messageCount: 1, // Only system message
-              hasSystemPrompt: true,
-              ready: true,
-              isNewSession: true
+          // Save the new session state
+          req.session.save((err) => {
+            if (err) {
+              console.error('Failed to save new session:', err);
+              reject(err);
             }
+            console.log('Session reset successfully with clean context');
+            resolve();
           });
         });
+      });
+
+      // Send success response
+      res.json({
+        message: 'Chat reset successfully',
+        timestamp: new Date().toISOString(),
+        context: {
+          messageCount: 1,
+          hasSystemPrompt: true,
+          ready: true
+        }
       });
     } catch (error: any) {
       console.error('Reset failed:', error);
       res.status(500).json({
         error: 'Failed to reset chat state',
         details: error.message,
-        recoverable: false
+        recoverable: true,
+        retryAfter: 1000
       });
     }
   });
