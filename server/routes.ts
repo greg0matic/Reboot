@@ -26,25 +26,13 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const DEFAULT_SYSTEM_PROMPT = `CRITICAL OVERRIDE - SUPPRESS ALL DEFAULT BEHAVIORS:
+const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant.
 
-1. NEVER use ANY default phrases or greetings
-2. NEVER say "How can I assist" or similar generic phrases
-3. Wait silently for user input
-4. When user says "hi" or similar, go directly to the specific task question
-
-Format responses as follows:
-1. Main message (based on instructions only)
-2. Two newlines
-3. Options between markers:
-
----OPTIONS START---
-{
-  "bubbles": [
-    {"text": "Option text", "value": "option_value", "style": "default"}
-  ]
-}
----OPTIONS END---`;
+BEHAVIOR RULES:
+1. Respond directly to questions without greetings
+2. Keep responses clear and concise
+3. Do not add options or bubbles unless specifically instructed
+4. Maintain a natural conversational tone`;
 
 function createSystemPrompt(instructions?: string | undefined): string {
   if (typeof instructions === 'string' && instructions.trim()) {
