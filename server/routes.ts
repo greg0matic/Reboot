@@ -31,28 +31,13 @@ const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant.
 BEHAVIOR RULES:
 1. Respond directly to questions without greetings
 2. Keep responses clear and concise
-3. Do not add options or bubbles unless specifically instructed
-4. Maintain a natural conversational tone`;
+3. Maintain a natural conversational tone
+4. Do not add any special formatting or structure to responses`;
 
 function createSystemPrompt(instructions?: string | undefined): string {
   if (typeof instructions === 'string' && instructions.trim()) {
     console.log('Using custom instructions');
-    return `${instructions.trim()}
-
-FORMAT:
-[Main Response]
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "Continue",
-      "value": "continue",
-      "style": "default"
-    }
-  ]
-}
----OPTIONS END---`;
+    return instructions.trim();
   }
 
   return DEFAULT_SYSTEM_PROMPT;
@@ -406,34 +391,15 @@ export function registerRoutes(app: Express): Server {
         throw new Error('Failed to get valid response after all retry attempts');
       }
 
-      console.log('Validating response format:', {
-        responseLength: result.response.length,
-        hasStartMarker: result.response.includes('---OPTIONS START---'),
-        hasEndMarker: result.response.includes('---OPTIONS END---')
-      });
-
-      // Enhanced response validation
+      // Simple response validation
       const trimmedResponse = result.response.trim();
-      
-      // Check for empty or invalid response
-      if (!trimmedResponse || trimmedResponse === '---OPTIONS START---' || trimmedResponse === '---OPTIONS END---') {
-        console.error('Empty or invalid response received:', trimmedResponse);
+      if (!trimmedResponse) {
+        console.error('Empty response received from AI');
         throw new Error('Failed to get meaningful response from AI');
       }
 
-      // Ensure response has proper format with options
-      if (!result.response.includes('---OPTIONS START---') || 
-          !result.response.includes('---OPTIONS END---')) {
-        console.log('Adding options structure to response');
-        const mainContent = trimmedResponse.replace(/---OPTIONS (START|END)---/g, '').trim();
-        result.response = `${mainContent}\n\n---OPTIONS START---\n{\n  "bubbles": [\n    {\n      "text": "Continue",\n      "value": "continue",\n      "style": "default"\n    }\n  ]\n}\n---OPTIONS END---`;
-      }
-
-      // Validate final response structure
-      if (!result.response.match(/^(.+?)\n\n---OPTIONS START---/s)) {
-        console.error('Response missing main content before options');
-        throw new Error('Invalid response format from AI');
-      }
+      // Use response as-is, no special formatting needed
+      result.response = trimmedResponse;
 
       // Log the final response before sending
       console.log('Prepared response:', {
