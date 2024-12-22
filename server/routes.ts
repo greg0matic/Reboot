@@ -503,51 +503,82 @@ export function registerRoutes(app: Express): Server {
   // Reset endpoint
   app.post('/api/reset', async (req, res) => {
     try {
-      console.log('Initiating chat reset...');
+      console.log('Initiating complete chat reset...');
       
       // Reset OpenAI instance first
       await resetInstance();
       
-      // Create new session with clean state but preserve base behavior
+      // Destroy the current session completely
+      await new Promise<void>((resolve, reject) => {
+        req.session.destroy((err) => {
+          if (err) {
+            console.error('Failed to destroy session:', err);
+            reject(err);
+          }
+          console.log('Existing session destroyed');
+          resolve();
+        });
+      });
+      
+      // Create completely new session
       await new Promise<void>((resolve, reject) => {
         req.session.regenerate((err) => {
           if (err) {
             console.error('Failed to regenerate session:', err);
             reject(err);
           }
+          console.log('New session generated');
           
-          // Initialize fresh context after regeneration
-          // Only using DEFAULT_SYSTEM_PROMPT to maintain base behavior
+          // Initialize fresh context with only default system prompt
           req.session.chatContext = {
             messages: [{
               role: 'system',
-              content: DEFAULT_SYSTEM_PROMPT // Use default prompt directly to ensure base behavior
+              content: DEFAULT_SYSTEM_PROMPT
             }],
-            prompts: [], // Clear custom prompts
-            hasInitialPrompt: false // Reset custom instruction flag
+            prompts: [], // Ensure custom prompts array is empty
+            hasInitialPrompt: false // Ensure custom instruction flag is reset
           };
           
-          // Save the new session state
+          console.log('New chat context initialized with:', {
+            systemPrompt: DEFAULT_SYSTEM_PROMPT,
+            promptCount: 0,
+            hasCustomInstructions: false
+          });
+          
+          // Force save the new clean session
           req.session.save((err) => {
             if (err) {
               console.error('Failed to save new session:', err);
               reject(err);
             }
-            console.log('Session reset successfully with base behavior preserved');
+            console.log('Clean session saved successfully');
             resolve();
           });
         });
       });
 
-      // Send success response
+      // Verify the reset
+      const verificationData = {
+        hasContext: !!req.session?.chatContext,
+        messageCount: req.session?.chatContext?.messages?.length || 0,
+        promptCount: req.session?.chatContext?.prompts?.length || 0,
+        systemPrompt: req.session?.chatContext?.messages?.[0]?.content || '',
+        hasCustomInstructions: req.session?.chatContext?.hasInitialPrompt || false
+      };
+
+      console.log('Reset verification:', verificationData);
+
+      // Send detailed success response
       res.json({
         message: 'Chat reset successfully',
         timestamp: new Date().toISOString(),
         context: {
           messageCount: 1,
           hasSystemPrompt: true,
+          hasCustomInstructions: false,
           ready: true
-        }
+        },
+        verification: verificationData
       });
     } catch (error: any) {
       console.error('Reset failed:', error);
