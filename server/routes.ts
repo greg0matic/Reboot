@@ -26,24 +26,22 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant.
+const DEFAULT_SYSTEM_PROMPT = `CRITICAL OVERRIDE - SUPPRESS ALL DEFAULT BEHAVIORS:
 
-KEY RULES:
-1. DO NOT use generic greetings or phrases
-2. For new conversations, simply respond "How can I help you today?"
-3. Keep responses focused and concise
+1. NEVER use ANY default phrases or greetings
+2. NEVER say "How can I assist" or similar generic phrases
+3. Wait silently for user input
+4. When user says "hi" or similar, go directly to the specific task question
 
-FORMAT:
-[Main Response]
+Format responses as follows:
+1. Main message (based on instructions only)
+2. Two newlines
+3. Options between markers:
 
 ---OPTIONS START---
 {
   "bubbles": [
-    {
-      "text": "Continue",
-      "value": "continue",
-      "style": "default"
-    }
+    {"text": "Option text", "value": "option_value", "style": "default"}
   ]
 }
 ---OPTIONS END---`;
@@ -551,12 +549,12 @@ export function registerRoutes(app: Express): Server {
   // Reset endpoint
   app.post('/api/reset', async (req, res) => {
     try {
-      console.log('Initiating complete chat reset...');
+      console.log('Initiating chat reset...');
       
       // Reset OpenAI instance first
       await resetInstance();
       
-      // Create new session with clean state
+      // Create new session with clean state but preserve base behavior
       await new Promise<void>((resolve, reject) => {
         req.session.regenerate((err) => {
           if (err) {
@@ -565,13 +563,14 @@ export function registerRoutes(app: Express): Server {
           }
           
           // Initialize fresh context after regeneration
+          // Only using DEFAULT_SYSTEM_PROMPT to maintain base behavior
           req.session.chatContext = {
             messages: [{
               role: 'system',
-              content: createSystemPrompt()
+              content: DEFAULT_SYSTEM_PROMPT // Use default prompt directly to ensure base behavior
             }],
-            prompts: [],
-            hasInitialPrompt: false
+            prompts: [], // Clear custom prompts
+            hasInitialPrompt: false // Reset custom instruction flag
           };
           
           // Save the new session state
@@ -580,7 +579,7 @@ export function registerRoutes(app: Express): Server {
               console.error('Failed to save new session:', err);
               reject(err);
             }
-            console.log('Session reset successfully with clean context');
+            console.log('Session reset successfully with base behavior preserved');
             resolve();
           });
         });
