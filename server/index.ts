@@ -60,20 +60,56 @@ app.use((req, res, next) => {
   // this serves both the API and the client
   const PORT = 5000;
   
-  // Handle cleanup and shutdown
-  const cleanup = () => {
-    console.log('Cleaning up server...');
+  // Enhanced cleanup with timeout
+  const cleanup = (signal: string) => {
+    log(`Received ${signal}, initiating graceful shutdown...`);
+    
+    // Set a timeout for forced shutdown
+    const forceExit = setTimeout(() => {
+      log('Forcing exit after timeout');
+      process.exit(1);
+    }, 5000);
+    
     server.close(() => {
-      console.log('Server closed.');
+      clearTimeout(forceExit);
+      log('Server closed successfully');
       process.exit(0);
     });
   };
 
-  process.on('SIGTERM', cleanup);
-  process.on('SIGINT', cleanup);
-
-  server.listen(PORT, "0.0.0.0", () => {
-    log(`Server started successfully on port ${PORT}`);
-    log(`Access the application at http://0.0.0.0:${PORT}`);
+  // Register cleanup handlers
+  process.on('SIGTERM', () => cleanup('SIGTERM'));
+  process.on('SIGINT', () => cleanup('SIGINT'));
+  
+  // Handle uncaught errors
+  process.on('uncaughtException', (error) => {
+    log(`Uncaught Exception: ${error.message}`);
+    cleanup('uncaughtException');
   });
+  
+  process.on('unhandledRejection', (reason, promise) => {
+    log('Unhandled Rejection at:', promise, 'reason:', reason);
+    cleanup('unhandledRejection');
+  });
+
+  // Start server with enhanced error handling
+  try {
+    server.listen(PORT, "0.0.0.0", () => {
+      log(`Server started successfully on port ${PORT}`);
+      log(`Access the application at http://0.0.0.0:${PORT}`);
+    });
+
+    server.on('error', (error: any) => {
+      if (error.code === 'EADDRINUSE') {
+        log(`Error: Port ${PORT} is already in use. Please ensure no other instance is running.`);
+        process.exit(1);
+      } else {
+        log(`Server error: ${error.message}`);
+        cleanup('server error');
+      }
+    });
+  } catch (error: any) {
+    log(`Failed to start server: ${error.message}`);
+    process.exit(1);
+  }
 })();

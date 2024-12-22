@@ -169,14 +169,36 @@ export function registerRoutes(app: Express): Server {
   // Test endpoint
   app.get('/api/test-openai', async (_req, res) => {
     try {
+      console.log('Testing OpenAI connection...');
       const result = await testConnection();
+      
+      if (!result.success) {
+        console.error('OpenAI connection test failed:', result.error);
+        return res.status(503).json({
+          success: false,
+          error: 'OpenAI service unavailable',
+          details: result.error,
+          retryAfter: 5000 // Suggest client retry after 5 seconds
+        });
+      }
+      
+      console.log('OpenAI connection test successful');
       return res.json(result);
     } catch (error: any) {
-      console.error('Test endpoint error:', error);
+      console.error('Test endpoint error:', {
+        message: error.message,
+        name: error.name,
+        status: error.status,
+        code: error.code,
+        type: error.type,
+        timestamp: new Date().toISOString()
+      });
+      
       return res.status(500).json({
         success: false,
         error: 'Unexpected error during connection test',
-        details: error
+        details: error.message,
+        retryAfter: 3000 // Suggest client retry after 3 seconds
       });
     }
   });
