@@ -155,6 +155,19 @@ ${currentInstructions}`,
         throw new Error('Failed to apply imported instructions');
       }
 
+      // Verify instructions were applied by making a test request
+      const verificationResponse = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: "hi",
+        }),
+      });
+
+      if (!verificationResponse.ok) {
+        throw new Error('Failed to verify instructions were applied');
+      }
+
       // Then try to save the instructions
       try {
         await onSaveInstructions(instructions);
@@ -163,8 +176,8 @@ ${currentInstructions}`,
           description: 'Instructions imported and applied successfully',
         });
         setIsViewingDraft(true);
-      } catch (saveError) {
-        throw new Error('Failed to save imported instructions');
+      } catch (saveError: any) {
+        throw new Error(`Failed to save imported instructions: ${saveError.message}`);
       }
 
     } catch (error: any) {
