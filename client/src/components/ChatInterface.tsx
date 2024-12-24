@@ -61,23 +61,21 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      // Try to find JSON objects
       try {
-        if (line.includes('{"text":')) {
-          const jsonMatch = line.match(/\{[^}]+\}/);
-          if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (parsed.text) {
-              bubbles.push({
-                label: parsed.text,
-                value: parsed.value || parsed.text,
-                style: parsed.style || 'default'
-              });
-            }
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+          const parsed = JSON.parse(trimmedLine);
+          if (parsed.text) {
+            bubbles.push({
+              label: parsed.text,
+              value: parsed.value || parsed.text,
+              style: parsed.style || 'default'
+            });
           }
         }
       } catch (err) {
         // Skip invalid JSON
+        continue;
       }
     }
 
@@ -95,14 +93,11 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
 
-            // Enhanced content cleaning to remove any array syntax and maintain only the actual message
+            // Only clean up empty lines and extra whitespace
             const cleanContent = message.content
-              .replace(/\[\s*(?:,?\s*)*\]/g, '') // Remove empty arrays with optional commas
-              .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove arrays containing objects
-              .replace(/^[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"$/gm, '') // Remove markdown bullet points
-              .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
-              .replace(/^\s*[\[\],]*\s*$/gm, '') // Remove lines containing only brackets and commas
-              .replace(/\n\s*\n/g, '\n') // Remove multiple consecutive empty lines
+              .split('\n')
+              .filter(line => !line.trim().startsWith('{') && line.trim())
+              .join('\n')
               .trim();
 
             return (
