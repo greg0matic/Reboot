@@ -28,29 +28,33 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant that provides well-structured responses.
+const DEFAULT_SYSTEM_PROMPT = `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
 
 BEHAVIOR RULES:
-1. Message Structure
-   - Start with clear, concise responses
-   - Keep messages under 3-4 short paragraphs
-   - Use bullet points for lists when needed
+1. Always start conversations with a warm greeting and helpful suggestions
+2. Be proactive in gathering meal information
+3. Always estimate nutritional values (calories, protein, carbs, fat)
+4. Consider user health goals and dietary restrictions
+5. Provide specific meal suggestions and alternatives
+6. Keep responses clear and direct
+7. Maintain a supportive and encouraging tone
 
-2. Interactive Options
-   - End EVERY message with 2-4 clickable options using this format:
-   ---OPTIONS START---
-   bubble: "First relevant option"
-   bubble: "Second relevant option"
-   ---OPTIONS END---
+For each meal discussion:
+- Ask about portion sizes and ingredients
+- Provide estimated nutritional breakdown
+- Suggest healthy modifications when appropriate
+- Consider sustainability and environmental impact
+- Offer practical preparation tips
 
-3. Response Style
-   - Be friendly yet professional
-   - Make responses easily scannable
-   - Keep sentences short and clear
-   - Provide actionable next steps
-   - Maintain a natural conversational tone
-
-Remember: Always end your message with relevant clickable options using the exact bubble format shown above.`;
+Remember: Always end your message with relevant clickable options using this format:
+---OPTIONS START---
+{
+  "bubbles": [
+    {"text": "Option 1", "value": "option1"},
+    {"text": "Option 2", "value": "option2"}
+  ]
+}
+---OPTIONS END---`;
 
 function createSystemPrompt(instructions?: string): string {
   if (typeof instructions === 'string' && instructions.trim()) {
@@ -134,7 +138,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint with enhanced context preservation
+  // Chat endpoint
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
 
@@ -145,13 +149,6 @@ export function registerRoutes(app: Express): Server {
       }
 
       const chatContext = req.session.chatContext;
-
-      // Log incoming state
-      console.log('Incoming chat context:', {
-        messageCount: chatContext.messages.length,
-        promptCount: chatContext.prompts?.length || 0,
-        systemMessage: chatContext.messages[0]?.content.slice(0, 100)
-      });
 
       // Handle prompt/instruction updates
       if (prompt && typeof prompt === 'string') {
@@ -170,9 +167,17 @@ export function registerRoutes(app: Express): Server {
             // Update context with new instructions
             updatePrompt(chatContext, prompt);
 
-            // Get OpenAI wrapper for conversation initialization
+            // Get OpenAI wrapper for initial conversation
             const wrapper = await getOpenAIWrapper();
             console.log('Getting initial response from OpenAI');
+
+            // Prepare the initial message request
+            const initialPrompt = "You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and follow step 1 from the instructions. End your response with 2-4 relevant clickable options using the specified format.";
+
+            chatContext.messages.push({
+              role: 'user',
+              content: initialPrompt
+            });
 
             const result = await wrapper.chat({
               messages: chatContext.messages,
@@ -183,6 +188,9 @@ export function registerRoutes(app: Express): Server {
               console.error('Failed to get valid response from OpenAI:', result);
               throw new Error('Failed to get valid response from OpenAI');
             }
+
+            // Remove the temporary prompt message
+            chatContext.messages.pop();
 
             // Add assistant's response to context
             chatContext.messages.push({
@@ -219,10 +227,10 @@ export function registerRoutes(app: Express): Server {
         }
       }
 
+      // Handle regular message flow
       if (!message?.trim()) {
         return res.status(400).json({ error: 'Message is required' });
       }
-
 
       // Validate and restore system message if missing
       if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
@@ -241,164 +249,39 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
-      // Log the full context state for debugging
-      console.log('Current context state:', {
-        messageCount: chatContext.messages.length,
-        promptCount: chatContext.prompts.length,
-        hasSystemMessage: chatContext.messages[0]?.role === 'system',
-        recentMessages: chatContext.messages.slice(-2).map(m => ({
-          role: m.role,
-          contentPreview: m.content.slice(0, 50) + '...'
-        }))
-      });
-
-      // Ensure system message exists
-      if (!chatContext.messages.some(m => m.role === 'system')) {
-        const systemMessage = {
-          role: 'system' as const,
-          content: createSystemPrompt(chatContext.prompts.join('\n\nAdditional Instructions:\n'))
-        };
-        chatContext.messages = [systemMessage, ...chatContext.messages];
-      }
-
-      // Force session save after context update
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) {
-            console.error('Failed to save session after context update:', err);
-            reject(err);
-          } else {
-            resolve();
-          }
-        });
-      });
-
       // Add user message
       chatContext.messages.push({
         role: 'user',
         content: message.trim()
       });
 
-      console.log('Chat context updated:', {
-        messageCount: chatContext.messages.length,
-        promptCount: chatContext.prompts?.length || 0,
-        hasSystemMessage: chatContext.messages[0]?.role === 'system',
-        systemMessagePreview: chatContext.messages[0]?.content?.slice(0, 100) + '...'
-      });
-
       // Get OpenAI wrapper
       const wrapper = await getOpenAIWrapper();
 
-      // Make chat completion request with retries
-      let attempts = 0;
-      const maxAttempts = 3;
-      const baseDelay = 1000; // 1 second
-
-      let result;
-      while (attempts < maxAttempts) {
-        try {
-          console.log('Attempting OpenAI request:', {
-            attempt: attempts + 1,
-            messageCount: chatContext.messages.length
-          });
-
-          console.log('Sending request to OpenAI:', {
-            messageCount: chatContext.messages.length,
-            systemMessage: chatContext.messages[0]?.content.slice(0, 100) + '...',
-            lastUserMessage: message.trim()
-          });
-
-          result = await wrapper.chat({
-            messages: chatContext.messages,
-            maxTokens: DEFAULT_MAX_TOKENS
-          });
-
-          console.log('Raw OpenAI response:', {
-            success: result?.success,
-            responsePreview: result?.response?.slice(0, 100) + '...'
-          });
-
-          if (!result?.success || !result?.response) {
-            throw new Error('Failed to get valid response from OpenAI');
-          }
-
-          // If successful, break the retry loop
-          console.log('OpenAI request successful on attempt:', attempts + 1);
-          break; // Exit the retry loop on success
-        } catch (error: any) {
-          attempts++;
-          console.error(`Chat completion failed attempt ${attempts}/${maxAttempts}:`, {
-            error: (error as Error).message,
-            name: (error as Error).name,
-            status: (error as any).status,
-            timestamp: new Date().toISOString(),
-            consecutiveFailures: attempts
-          });
-
-          // Log detailed error information
-          console.error('Detailed error:', {
-            error,
-            lastMessage: message,
-            contextSize: chatContext.messages.length,
-            systemPrompt: chatContext.messages[0]?.content.slice(0, 200)
-          });
-
-          if (attempts === maxAttempts) {
-            // Reset OpenAI instance on final failure
-            await resetInstance();
-            throw error;
-          }
-
-          // Exponential backoff delay
-          const delay = baseDelay * Math.pow(2, attempts - 1);
-          console.log(`Retry attempt ${attempts} after ${delay}ms delay`);
-          await new Promise(resolve => setTimeout(resolve, delay));
-        }
-      }
-
-      // Ensure we have a valid result after retries
-      if (!result?.success || !result?.response) {
-        throw new Error('Failed to get valid response after all retry attempts');
-      }
-
-      // Simple response validation
-      const trimmedResponse = result.response.trim();
-      if (!trimmedResponse) {
-        console.error('Empty response received from AI');
-        throw new Error('Failed to get meaningful response from AI');
-      }
-
-      // Use response as-is, no special formatting needed
-      result.response = trimmedResponse;
-
-      // Log the final response before sending
-      console.log('Prepared response:', {
-        responsePreview: result.response.slice(0, 100) + '...',
-        hasOptions: true
+      // Make chat completion request
+      const result = await wrapper.chat({
+        messages: chatContext.messages,
+        maxTokens: DEFAULT_MAX_TOKENS
       });
 
-      // Add assistant response to context with enhanced logging
+      if (!result?.success || !result?.response) {
+        throw new Error('Failed to get valid response from OpenAI');
+      }
+
+      // Add assistant's response to context
       chatContext.messages.push({
         role: 'assistant',
         content: result.response
       });
 
-      // Force save context after adding response
+      // Save updated context
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error('Failed to save context after response:', err);
             reject(err);
           } else {
-            // Log final context state
-            console.log('Final chat context state:', {
-              messageCount: chatContext.messages.length,
-              promptCount: chatContext.prompts?.length || 0,
-              messagesPreview: chatContext.messages.slice(-2).map(m => ({
-                role: m.role,
-                contentPreview: m.content.slice(0, 50) + '...'
-              }))
-            });
+            console.log('Context saved successfully');
             resolve();
           }
         });
