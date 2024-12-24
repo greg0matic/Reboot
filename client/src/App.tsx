@@ -34,7 +34,7 @@ function App() {
     const urlParams = new URLSearchParams(window.location.search);
     const isScreenshotMode = urlParams.get('screenshot') === 'true';
     setScreenshotMode(isScreenshotMode);
-    
+
     if (isScreenshotMode) {
       console.log('Screenshot mode enabled');
       document.documentElement.classList.add('screenshot-mode');
@@ -45,7 +45,7 @@ function App() {
     };
   }, []);
 
-  // Initialize the application
+  // Initialize the application and restore session state
   useEffect(() => {
     let isSubscribed = true;
     let initializationTimer: number | null = null;
@@ -67,6 +67,7 @@ function App() {
         const sessionData = await sessionResponse.json();
         console.log('Session status:', sessionData);
 
+        // Only reset if there's no active session or context
         if (!sessionData.active || !sessionData.hasContext) {
           console.log('Resetting application state...');
           const resetResponse = await fetch('/api/reset', { method: 'POST' });
@@ -74,19 +75,31 @@ function App() {
             throw new Error(`Reset failed: ${resetResponse.statusText}`);
           }
           console.log('Application state reset successfully');
+        } else if (sessionData.hasContext && sessionData.promptCount > 0) {
+          // If we have existing instructions, trigger AL's initial message
+          console.log('Restoring conversation with existing instructions...');
+          const chatResponse = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: sessionData.activePrompts[0] })
+          });
+
+          if (!chatResponse.ok) {
+            console.error('Failed to restore conversation:', await chatResponse.text());
+          }
         }
-        
+
         // Test OpenAI connection with improved error handling
         console.log('[OpenAI] Testing connection...');
         const openaiResponse = await fetch('/api/test-openai');
         const responseData = await openaiResponse.json();
-        
+
         console.log('OpenAI test response:', {
           status: openaiResponse.status,
           ok: openaiResponse.ok,
           data: responseData
         });
-        
+
         if (!openaiResponse.ok || !responseData.success) {
           throw new Error(responseData.error || 'Failed to connect to AI assistant');
         }
@@ -105,7 +118,7 @@ function App() {
           stack: error.stack,
           timestamp: new Date().toISOString()
         });
-        
+
         if (isSubscribed) {
           setAppState('error');
           toast({
