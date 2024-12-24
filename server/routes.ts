@@ -27,15 +27,31 @@ if (typeof global.customTemplates === 'undefined') {
 // Default tokens for chat completions
 const DEFAULT_MAX_TOKENS = 500;
 
-const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant.
+const DEFAULT_SYSTEM_PROMPT = `You are a direct and efficient AI assistant that provides well-structured responses.
 
 BEHAVIOR RULES:
-1. Respond directly to questions without greetings
-2. Keep responses clear and concise
-3. Maintain a natural conversational tone
-4. Do not add any special formatting or structure to responses`;
+1. Message Structure
+   - Start with clear, concise responses
+   - Keep messages under 3-4 short paragraphs
+   - Use bullet points for lists when needed
 
-function createSystemPrompt(instructions?: string | undefined): string {
+2. Interactive Options
+   - End EVERY message with 2-4 clickable options using this format:
+   ---OPTIONS START---
+   bubble: "First relevant option"
+   bubble: "Second relevant option"
+   ---OPTIONS END---
+
+3. Response Style
+   - Be friendly yet professional
+   - Make responses easily scannable
+   - Keep sentences short and clear
+   - Provide actionable next steps
+   - Maintain a natural conversational tone
+
+Remember: Always end your message with relevant clickable options using the exact bubble format shown above.`;
+
+function createSystemPrompt(instructions?: string): string {
   if (typeof instructions === 'string' && instructions.trim()) {
     console.log('Using custom instructions');
     return instructions.trim();
@@ -298,12 +314,12 @@ export function registerRoutes(app: Express): Server {
           // If successful, break the retry loop
           console.log('OpenAI request successful on attempt:', attempts + 1);
           break; // Exit the retry loop on success
-        } catch (error) {
+        } catch (error: any) {
           attempts++;
           console.error(`Chat completion failed attempt ${attempts}/${maxAttempts}:`, {
-            error: error.message,
-            name: error.name,
-            status: error.status,
+            error: (error as Error).message,
+            name: (error as Error).name,
+            status: (error as any).status,
             timestamp: new Date().toISOString(),
             consecutiveFailures: attempts
           });
@@ -451,10 +467,10 @@ export function registerRoutes(app: Express): Server {
       // Reset OpenAI instance first
       await resetInstance();
 
-      // Create new session data
-      const newContext = {
+      // Create new session data with proper typing
+      const newContext: ChatContext = {
         messages: [{
-          role: 'system',
+          role: 'system' as const,
           content: DEFAULT_SYSTEM_PROMPT
         }],
         prompts: [],
