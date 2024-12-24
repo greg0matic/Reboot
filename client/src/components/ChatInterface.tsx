@@ -18,7 +18,7 @@ interface Message {
 
 interface ChatInterfaceProps {
   messages: Message[];
-  onSendMessage: (message: string) => void;
+  onSendMessage: (message: string) => Promise<void>;
 }
 
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
@@ -37,13 +37,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Trim the input and check if it's empty
     const trimmedInput = input.trim();
     if (!trimmedInput) {
       return;
     }
 
-    // Clear input immediately for better UX
     setInput('');
     setIsLoading(true);
 
@@ -51,7 +49,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       await onSendMessage(trimmedInput);
     } catch (error) {
       console.error('Failed to send message:', error);
-      // Restore input if sending fails
       setInput(trimmedInput);
     } finally {
       setIsLoading(false);
@@ -60,57 +57,45 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
-      // Default options if no valid options are found
-      const defaultOptions = [{
-        label: "Start conversation",
-        value: "start",
-        style: "default"
-      }];
+      const lines = content.split('\n');
+      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
-      if (!content || typeof content !== 'string') {
-        return defaultOptions;
+      for (const line of lines) {
+        // Match markdown list format first (e.g., "- **Already Ate**: "I've already eaten."")
+        const markdownMatch = line.match(/[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"/);
+        if (markdownMatch) {
+          bubbles.push({
+            label: markdownMatch[2],
+            value: markdownMatch[2],
+            style: 'default'
+          });
+          continue;
+        }
+
+        // Match JSON format
+        try {
+          if (line.includes('{') && line.includes('text')) {
+            const jsonMatch = line.match(/\{[^}]+\}/);
+            if (jsonMatch) {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (parsed.text) {
+                bubbles.push({
+                  label: parsed.text,
+                  value: parsed.value || parsed.text,
+                  style: parsed.style || 'default'
+                });
+              }
+            }
+          }
+        } catch (err) {
+          // Skip invalid JSON
+        }
       }
 
-      if (!content.includes('---OPTIONS START---') || !content.includes('---OPTIONS END---')) {
-        return defaultOptions;
-      }
-
-      const optionsMatch = content.match(/---OPTIONS START---([\s\S]*?)---OPTIONS END---/);
-      if (!optionsMatch) {
-        return defaultOptions;
-      }
-
-      const optionsText = optionsMatch[1].trim();
-      const jsonMatch = optionsText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        return defaultOptions;
-      }
-
-      const parsed = JSON.parse(jsonMatch[0]);
-      if (!parsed.bubbles || !Array.isArray(parsed.bubbles)) {
-        return defaultOptions;
-      }
-
-      const validBubbles = parsed.bubbles.filter(bubble =>
-        bubble && typeof bubble === 'object' &&
-        typeof bubble.text === 'string' && bubble.text.trim() !== ''
-      );
-
-      if (validBubbles.length === 0) {
-        return defaultOptions;
-      }
-
-      return validBubbles.map(bubble => ({
-        label: bubble.text.trim(),
-        value: (bubble.value || bubble.text).trim(),
-        style: bubble.style || 'default'
-      }));
+      return bubbles;
     } catch (error) {
-      return [{
-        label: "Start conversation",
-        value: "start",
-        style: "default"
-      }];
+      console.warn('Failed to parse bubble options:', error);
+      return [];
     }
   }
 
@@ -119,8 +104,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full bg-white space-y-2">
           {messages.map((message, i) => {
-            // Extract bubble options from message content if they exist
             const options = message.options || extractBubbleOptions(message.content);
+            const cleanContent = message.content.replace(/^[-*]\s*\*\*.*?\*\*:\s*".*?"$/gm, '').trim();
 
             return (
               <div key={i}>
@@ -133,12 +118,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         {message.role === 'assistant' ? 'AL' : 'You'}
                       </div>
                       <div className="flex-1 whitespace-pre-wrap text-gray-900">
-                        {message.content.split(/---OPTIONS START---/)[0].trim()}
+                        {cleanContent}
                       </div>
                     </div>
                   </div>
                 </div>
-                {message.role === 'assistant' && message.options && message.options.length > 0 && (
+                {message.role === 'assistant' && options && options.length > 0 && (
                   <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
                     <div className="pl-12">
                       <div className="flex flex-wrap gap-2 mt-3">

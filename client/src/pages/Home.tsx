@@ -18,7 +18,7 @@ import {
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  options?: Array<{ label: string; value: string; }>;
+  options?: Array<{ label: string; value: string; style?: string }>;
 }
 
 function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
@@ -27,12 +27,12 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      // Try to match bubble: "text" format first
-      const bubbleMatch = line.match(/bubble:\s*"([^"]+)"/);
-      if (bubbleMatch) {
+      // Try to match bullet point format first
+      const bulletMatch = line.match(/[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"/);
+      if (bulletMatch) {
         bubbles.push({
-          label: bubbleMatch[1].trim(),
-          value: bubbleMatch[1].trim(),
+          label: bulletMatch[2],
+          value: bulletMatch[2],
           style: 'default'
         });
         continue;
@@ -40,19 +40,15 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
 
       // Then try to find JSON objects
       try {
-        if (line.includes('{"bubbles":')) {
-          const jsonMatch = line.match(/\{"bubbles":[^\]]+\]/);
+        if (line.includes('{"text":')) {
+          const jsonMatch = line.match(/\{[^}]+\}/);
           if (jsonMatch) {
             const parsed = JSON.parse(jsonMatch[0]);
-            if (Array.isArray(parsed.bubbles)) {
-              parsed.bubbles.forEach((bubble: any) => {
-                if (bubble.label && bubble.value) {
-                  bubbles.push({
-                    label: bubble.label.trim(),
-                    value: bubble.value.trim(),
-                    style: bubble.style || 'default'
-                  });
-                }
+            if (parsed.text) {
+              bubbles.push({
+                label: parsed.text,
+                value: parsed.value || parsed.text,
+                style: parsed.style || 'default'
               });
             }
           }
@@ -72,7 +68,7 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
 export default function Home() {
   const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
-  const [prompt, setPrompt] = useState('');  // Changed to empty string default
+  const [prompt, setPrompt] = useState('');
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -118,7 +114,7 @@ export default function Home() {
 
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || isLoading) return;
-    
+
     setIsLoading(true);
     setChatHistory(prev => [...prev, { role: 'user', content: message }]);
 
@@ -130,24 +126,19 @@ export default function Home() {
       });
 
       if (!response.ok) {
-        throw new Error(`API error: ${response.status}`);
+        throw new Error('Failed to get response from server');
       }
 
       const data = await response.json();
-      
+
       // Extract bubble options and clean content
       const bubbleOptions = extractBubbleOptions(data.response);
-      
-      // Remove the bubbles JSON object from the content
-      const cleanContent = data.response
-        .replace(/\{"bubbles":\s*\[[^\]]+\]}/g, '')
-        .trim();
 
-      console.log('Parsed response:', {
-        content: cleanContent,
-        bubbleOptions,
-        originalResponse: data.response
-      });
+      // Remove the bubble options from the content
+      const cleanContent = data.response
+        .replace(/^[-*]\s*\*\*.*?\*\*:\s*".*?"$/gm, '')  // Remove markdown bullet points
+        .replace(/\{"text":[^}]+\}/g, '')  // Remove JSON bubble objects
+        .trim();
 
       // Add the message to chat history with options
       setChatHistory(prev => [...prev, {
@@ -157,21 +148,20 @@ export default function Home() {
       }]);
     } catch (error: any) {
       console.error('Chat error:', error);
-      
+
       const errorMessage = error.name === 'AbortError'
         ? 'Request timeout. Please try a shorter message.'
-        : 'Failed to connect to AI assistant. Please try again.';
+        : 'Failed to get AI response. Please try again.';
 
-      setChatHistory(prev => [...prev, { 
-        role: 'assistant', 
-        content: errorMessage 
-      }]);
+      toast({
+        title: 'Error',
+        description: errorMessage,
+        variant: 'destructive'
+      });
     } finally {
       setIsLoading(false);
     }
   };
-
-  // Remove loading state since it's handled by App.tsx
 
   const handleReset = async () => {
     try {
@@ -181,7 +171,7 @@ export default function Home() {
       if (!response.ok) {
         throw new Error('Failed to reset application');
       }
-      setPrompt('');  // Changed to empty string
+      setPrompt('');
       setChatHistory([]);
       toast({
         title: 'Success',
@@ -296,7 +286,7 @@ export default function Home() {
                     method: 'DELETE',
                   });
                   if (response.ok) {
-                    setPrompt(''); // Changed to empty string
+                    setPrompt('');
                     toast({
                       title: 'Success',
                       description: 'All custom templates deleted successfully',
