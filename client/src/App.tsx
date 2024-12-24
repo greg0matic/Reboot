@@ -58,36 +58,13 @@ function App() {
           screenshotMode
         });
 
-        // Check session status first
-        const sessionResponse = await fetch('/api/session/status');
-        if (!sessionResponse.ok) {
-          throw new Error(`Session check failed: ${sessionResponse.statusText}`);
+        // Always reset the application state on fresh load
+        console.log('Resetting application state...');
+        const resetResponse = await fetch('/api/reset', { method: 'POST' });
+        if (!resetResponse.ok) {
+          throw new Error(`Reset failed: ${resetResponse.statusText}`);
         }
-
-        const sessionData = await sessionResponse.json();
-        console.log('Session status:', sessionData);
-
-        // Only reset if there's no active session or context
-        if (!sessionData.active || !sessionData.hasContext) {
-          console.log('Resetting application state...');
-          const resetResponse = await fetch('/api/reset', { method: 'POST' });
-          if (!resetResponse.ok) {
-            throw new Error(`Reset failed: ${resetResponse.statusText}`);
-          }
-          console.log('Application state reset successfully');
-        } else if (sessionData.hasContext && sessionData.promptCount > 0) {
-          // If we have existing instructions, trigger AL's initial message
-          console.log('Restoring conversation with existing instructions...');
-          const chatResponse = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: sessionData.activePrompts[0] })
-          });
-
-          if (!chatResponse.ok) {
-            console.error('Failed to restore conversation:', await chatResponse.text());
-          }
-        }
+        console.log('Application state reset successfully');
 
         // Test OpenAI connection with improved error handling
         console.log('[OpenAI] Testing connection...');
