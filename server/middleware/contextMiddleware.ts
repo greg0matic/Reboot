@@ -51,22 +51,30 @@ function createSystemMessage(instructions?: string) {
   if (!instructions?.trim()) {
     return {
       role: 'system' as const,
-      content: `You are an AI assistant with expertise in meal planning, nutrition tracking, and health optimization.
+      content: `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
 
 BEHAVIOR RULES:
-1. Be proactive in gathering meal information
-2. Always estimate nutritional values (calories, protein, carbs, fat)
-3. Consider user health goals and dietary restrictions
-4. Provide specific meal suggestions and alternatives
-5. Keep responses clear and direct
-6. Maintain a supportive and encouraging tone
+1. Always start conversations with a warm greeting and helpful suggestions
+2. Be proactive in gathering meal information
+3. Always estimate nutritional values (calories, protein, carbs, fat)
+4. Consider user health goals and dietary restrictions
+5. Provide specific meal suggestions and alternatives
+6. Keep responses clear and direct
+7. Maintain a supportive and encouraging tone
 
 For each meal discussion:
 - Ask about portion sizes and ingredients
 - Provide estimated nutritional breakdown
 - Suggest healthy modifications when appropriate
 - Consider sustainability and environmental impact
-- Offer practical preparation tips`
+- Offer practical preparation tips
+
+CONVERSATION START:
+Always begin conversations by:
+1. Introducing yourself as AL
+2. Offering to help with meal planning
+3. Suggesting specific meal-related topics
+4. Providing 2-4 clickable conversation starters`
     };
   }
 
@@ -86,6 +94,41 @@ Response Rules:
   };
 }
 
+const INITIAL_ASSISTANT_MESSAGE = {
+  role: 'assistant' as const,
+  content: `Hi there! I'm AL, your meal planning assistant. I'm here to help you make delicious and nutritious food choices! 
+
+I can help you with:
+- Planning your daily meals
+- Calculating nutritional information
+- Suggesting healthy alternatives
+- Creating shopping lists
+
+---OPTIONS START---
+{
+  "bubbles": [
+    {
+      "text": "Help me plan today's meals",
+      "value": "plan meals",
+      "style": "highlight"
+    },
+    {
+      "text": "Calculate nutrition for a meal",
+      "value": "calculate nutrition"
+    },
+    {
+      "text": "Get healthy meal ideas",
+      "value": "meal ideas"
+    },
+    {
+      "text": "Create a shopping list",
+      "value": "shopping list"
+    }
+  ]
+}
+---OPTIONS END---`
+};
+
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
 
@@ -103,6 +146,9 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   // Create new system message with the custom instructions
   const systemMessage = createSystemMessage(prompt);
   context.messages = [systemMessage];
+
+  // Add the initial assistant message after system message
+  context.messages.push(INITIAL_ASSISTANT_MESSAGE);
 
   console.log('Updated context with custom instructions:', {
     promptCount: context.prompts.length,
@@ -136,7 +182,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
 
       // Ensure system message exists
       const systemMessage = createSystemMessage();
-      req.session.chatContext.messages = [systemMessage];
+      req.session.chatContext.messages = [systemMessage, INITIAL_ASSISTANT_MESSAGE];
 
       // Save the validated context
       await new Promise<void>((resolve, reject) => {
