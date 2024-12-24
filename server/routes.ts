@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
 import { getOpenAIWrapper, testConnection, resetInstance } from './lib/openai';
-import net from 'net';
 import { updatePrompt } from './middleware/contextMiddleware';
 
 // Type definitions
@@ -54,7 +53,7 @@ export function registerRoutes(app: Express): Server {
     stale: false,
   });
 
-  // Session middleware setup
+  // Session middleware setup with complete cookie configuration
   app.use(session({
     store: memoryStore,
     secret: process.env.SESSION_SECRET || 'your-secret-key',
@@ -63,10 +62,12 @@ export function registerRoutes(app: Express): Server {
       maxAge: 86400000, // 24 hours
       secure: false,
       httpOnly: true,
-      sameSite: 'lax'
+      sameSite: 'lax',
+      path: '/',
+      originalMaxAge: 86400000
     },
-    resave: false,
-    saveUninitialized: false,
+    resave: true, // Changed to true to ensure session is saved
+    saveUninitialized: true, // Changed to true to ensure new sessions are saved
     rolling: true
   }));
 
@@ -82,7 +83,7 @@ export function registerRoutes(app: Express): Server {
           success: false,
           error: 'OpenAI service unavailable',
           details: result.error,
-          retryAfter: 5000 // Suggest client retry after 5 seconds
+          retryAfter: 5000
         });
       }
 
@@ -102,7 +103,7 @@ export function registerRoutes(app: Express): Server {
         success: false,
         error: 'Unexpected error during connection test',
         details: error.message,
-        retryAfter: 3000 // Suggest client retry after 3 seconds
+        retryAfter: 3000
       });
     }
   });
@@ -149,7 +150,7 @@ export function registerRoutes(app: Express): Server {
 
             // Prepare the initial message request
             const initialPrompt = `You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss.
-
+            
 IMPORTANT: For ALL response options, you must format them EXACTLY as shown below, with one JSON object per line:
 {"text":"Option text here","value":"Option text here","style":"default"}
 
@@ -307,7 +308,7 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
     }
   });
 
-  // Reset endpoint with improved error handling
+  // Reset endpoint with improved session handling
   app.post('/api/reset', async (req, res) => {
     try {
       console.log('Starting reset process...');
@@ -315,7 +316,7 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
       // Reset OpenAI instance first
       await resetInstance();
 
-      // Create new session data with proper typing
+      // Create new session data
       const newContext: ChatContext = {
         messages: [{
           role: 'system' as const,
@@ -325,33 +326,43 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
         hasInitialPrompt: false
       };
 
-      // Update existing session instead of regenerating
-      req.session.chatContext = newContext;
+      // Regenerate session
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error('Failed to regenerate session:', err);
+          return res.status(500).json({
+            error: 'Failed to reset session',
+            details: err.message
+          });
+        }
 
-      // Save the new session data
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) {
-            console.error('Failed to save reset session:', err);
-            reject(err);
-          } else {
-            console.log('Reset session saved successfully');
-            resolve();
+        // Set new context
+        req.session.chatContext = newContext;
+
+        // Save session
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error('Failed to save session:', saveErr);
+            return res.status(500).json({
+              error: 'Failed to save session',
+              details: saveErr.message
+            });
           }
+
+          console.log('Reset completed successfully');
+          res.json({
+            message: 'Chat reset successfully',
+            timestamp: new Date().toISOString(),
+            context: {
+              messageCount: 1,
+              hasSystemPrompt: true,
+              hasCustomInstructions: false,
+              ready: true
+            }
+          });
         });
       });
 
-      console.log('Reset completed successfully');
-      res.json({
-        message: 'Chat reset successfully',
-        timestamp: new Date().toISOString(),
-        context: {
-          messageCount: 1,
-          hasSystemPrompt: true,
-          hasCustomInstructions: false,
-          ready: true
-        }
-      });
     } catch (error: any) {
       console.error('Reset failed:', error);
       res.status(500).json({
