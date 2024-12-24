@@ -62,7 +62,7 @@ ${currentInstructions}`,
       if (!response.ok) {
         const errorText = await response.text();
         const errorData = errorText ? JSON.parse(errorText) : {};
-          throw new Error(errorData.error || errorText || 'Failed to get AI response');
+        throw new Error(errorData.error || errorText || 'Failed to get AI response');
       }
 
       const data = await response.json();
@@ -71,7 +71,7 @@ ${currentInstructions}`,
       console.error('AI Response Error:', error);
       toast({
         title: 'Error',
-        description: error.name === 'AbortError' 
+        description: error.name === 'AbortError'
           ? 'Request took too long. Please try again with a shorter message.'
           : (error.message || 'Failed to get AI response. Please try again.'),
         variant: 'destructive',
@@ -79,43 +79,92 @@ ${currentInstructions}`,
     }
   };
 
-  const handleImportInstructions = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportInstructions = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      toast({
+        title: 'Error',
+        description: 'No file selected',
+        variant: 'destructive',
+      });
+      return;
+    }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
+    // Validate file size (max 1MB)
+    if (file.size > 1024 * 1024) {
+      toast({
+        title: 'Error',
+        description: 'File too large. Maximum size is 1MB',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      const content = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target?.result as string);
+        reader.onerror = (e) => reject(e);
+        reader.readAsText(file);
+      });
+
+      let instructions = '';
+
+      // Try parsing as JSON first
       try {
-        const content = e.target?.result as string;
-        let instructions = '';
-        
-        // Try parsing as JSON first
-        try {
-          const jsonContent = JSON.parse(content);
-          // Handle OpenAI format
-          instructions = jsonContent.instructions || jsonContent.prompt || jsonContent.content || content;
-        } catch {
-          // If not JSON, use as plain text
-          instructions = content;
+        const jsonContent = JSON.parse(content);
+        // Handle various JSON formats
+        if (typeof jsonContent === 'string') {
+          instructions = jsonContent;
+        } else if (typeof jsonContent === 'object') {
+          // Check common fields that might contain instructions
+          instructions =
+            jsonContent.instructions ||
+            jsonContent.prompt ||
+            jsonContent.content ||
+            jsonContent.text ||
+            jsonContent.message ||
+            JSON.stringify(jsonContent, null, 2); // Fallback to formatted JSON
         }
+      } catch {
+        // If not JSON, use as plain text if it's not empty
+        if (content.trim()) {
+          instructions = content.trim();
+        } else {
+          throw new Error('File content is empty');
+        }
+      }
 
-        setDraftInstructions(instructions);
-        // Automatically save the imported instructions
-        onSaveInstructions(instructions);
+      if (!instructions) {
+        throw new Error('Could not extract valid instructions from file');
+      }
+
+      setDraftInstructions(instructions);
+
+      // Try to save the instructions
+      try {
+        await onSaveInstructions(instructions);
         toast({
           title: 'Success',
-          description: 'Instructions imported and applied successfully',
+          description: 'Instructions imported and saved successfully',
         });
         setIsViewingDraft(true);
-      } catch (error) {
-        toast({
-          title: 'Error',
-          description: 'Failed to import instructions',
-          variant: 'destructive',
-        });
+      } catch (saveError) {
+        throw new Error('Failed to save imported instructions');
       }
-    };
-    reader.readAsText(file);
+
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to import instructions',
+        variant: 'destructive',
+      });
+      // Reset the file input
+      const fileInput = document.getElementById('instruction-file-input') as HTMLInputElement;
+      if (fileInput) {
+        fileInput.value = '';
+      }
+    }
   };
 
   const handleSaveInstructions = () => {
@@ -224,7 +273,7 @@ ${currentInstructions}`,
             <Save className="h-4 w-4 mr-2" />
             Save
           </Button>
-          
+
         </div>
 
         {isViewingDraft && (
