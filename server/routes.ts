@@ -148,7 +148,17 @@ export function registerRoutes(app: Express): Server {
             console.log('Getting initial response from OpenAI');
 
             // Prepare the initial message request
-            const initialPrompt = "You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss. For response options, provide them as standalone JSON objects, one per line, in this exact format with no other text or formatting between them: {\"text\":\"Option text here\",\"value\":\"Option text here\",\"style\":\"default\"}";
+            const initialPrompt = `You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss.
+
+IMPORTANT: For ALL response options, you must format them EXACTLY as shown below, with one JSON object per line:
+{"text":"Option text here","value":"Option text here","style":"default"}
+
+Example format:
+{"text":"Pizza","value":"pizza","style":"default"}
+{"text":"Burger","value":"burger","style":"default"}
+{"text":"Salad","value":"salad","style":"default"}
+
+DO NOT use any other format like markdown, bullet points, or arrays. ONLY use the exact JSON format shown above.`;
 
             chatContext.messages.push({
               role: 'user',
