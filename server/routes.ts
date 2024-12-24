@@ -4,6 +4,7 @@ import session from "express-session";
 import MemoryStore from "memorystore";
 import { getOpenAIWrapper, testConnection, resetInstance } from './lib/openai';
 import { defaultTemplates } from "../client/src/lib/defaultTemplates";
+import net from 'net';
 
 // Type definitions
 interface PromptTemplate {
@@ -103,7 +104,7 @@ export function registerRoutes(app: Express): Server {
             prompts: [],
             hasInitialPrompt: false // Mark as false until custom instructions are added
           };
-          
+
           // Force save to ensure context persistence
           await new Promise<void>((resolve, reject) => {
             req.session.save((err) => {
@@ -129,7 +130,7 @@ export function registerRoutes(app: Express): Server {
         if (!Array.isArray(context.prompts)) {
           context.prompts = [];
         }
-        
+
         next();
       } catch (error) {
         next(error);
@@ -142,7 +143,7 @@ export function registerRoutes(app: Express): Server {
     try {
       console.log('Testing OpenAI connection...');
       const result = await testConnection();
-      
+
       if (!result.success) {
         console.error('OpenAI connection test failed:', result.error);
         return res.status(503).json({
@@ -152,7 +153,7 @@ export function registerRoutes(app: Express): Server {
           retryAfter: 5000 // Suggest client retry after 5 seconds
         });
       }
-      
+
       console.log('OpenAI connection test successful');
       return res.json(result);
     } catch (error: any) {
@@ -164,7 +165,7 @@ export function registerRoutes(app: Express): Server {
         type: error.type,
         timestamp: new Date().toISOString()
       });
-      
+
       return res.status(500).json({
         success: false,
         error: 'Unexpected error during connection test',
@@ -189,7 +190,7 @@ export function registerRoutes(app: Express): Server {
       }
 
       const chatContext = req.session.chatContext;
-      
+
       // Log incoming state
       console.log('Incoming chat context:', {
         messageCount: chatContext.messages.length,
@@ -204,7 +205,7 @@ export function registerRoutes(app: Express): Server {
           content: createSystemPrompt(chatContext.prompts.join('\n'))
         };
         chatContext.messages = [systemMessage, ...chatContext.messages.filter(m => m.role !== 'system')];
-        
+
         // Force save context after system message restoration
         await new Promise<void>((resolve, reject) => {
           req.session.save((err) => {
@@ -230,30 +231,30 @@ export function registerRoutes(app: Express): Server {
             console.log('First custom instruction detected, resetting prompt array');
             chatContext.prompts = [];
           }
-          
+
           chatContext.prompts.push(prompt);
-          
+
           // Use the custom instructions directly as the system message
           const systemMessage = {
             role: 'system' as const,
             content: createSystemPrompt(prompt) // Will prioritize custom instructions
           };
-          
+
           // Clear existing conversation if this is our first custom instruction
           const existingMessages = chatContext.hasInitialPrompt
             ? chatContext.messages.filter(m => m.role !== 'system')
             : [];
-          
+
           console.log('Updating context with custom instructions:', {
             existingMessagesPreserved: existingMessages.length,
             isFirstCustomInstruction: !chatContext.hasInitialPrompt,
             systemMessageLength: systemMessage.content.length
           });
-          
+
           // Update the context with new system message
           chatContext.messages = [systemMessage, ...existingMessages];
           chatContext.hasInitialPrompt = true;
-          
+
           // Force save the updated context
           await new Promise<void>((resolve, reject) => {
             req.session.save((err) => {
@@ -270,7 +271,7 @@ export function registerRoutes(app: Express): Server {
           console.log('Prompt already exists in context, maintaining current custom instructions');
         }
       }
-      
+
       // Log the full context state for debugging
       console.log('Current context state:', {
         messageCount: chatContext.messages.length,
@@ -281,7 +282,7 @@ export function registerRoutes(app: Express): Server {
           contentPreview: m.content.slice(0, 50) + '...'
         }))
       });
-      
+
       // Ensure system message exists
       if (!chatContext.messages.some(m => m.role === 'system')) {
         const systemMessage = {
@@ -452,7 +453,7 @@ export function registerRoutes(app: Express): Server {
 
       // Reset OpenAI instance and clear any cached data
       await resetInstance();
-      
+
       // Enhanced error messaging based on error type
       let errorMessage = 'Failed to process chat request';
       let statusCode = error.status || 500;
@@ -504,10 +505,10 @@ export function registerRoutes(app: Express): Server {
   app.post('/api/reset', async (req, res) => {
     try {
       console.log('Initiating complete chat reset...');
-      
+
       // Reset OpenAI instance first
       await resetInstance();
-      
+
       // Destroy the current session completely
       await new Promise<void>((resolve, reject) => {
         req.session.destroy((err) => {
@@ -519,7 +520,7 @@ export function registerRoutes(app: Express): Server {
           resolve();
         });
       });
-      
+
       // Create completely new session
       await new Promise<void>((resolve, reject) => {
         req.session.regenerate((err) => {
@@ -528,7 +529,7 @@ export function registerRoutes(app: Express): Server {
             reject(err);
           }
           console.log('New session generated');
-          
+
           // Initialize fresh context with only default system prompt
           req.session.chatContext = {
             messages: [{
@@ -538,13 +539,13 @@ export function registerRoutes(app: Express): Server {
             prompts: [], // Ensure custom prompts array is empty
             hasInitialPrompt: false // Ensure custom instruction flag is reset
           };
-          
+
           console.log('New chat context initialized with:', {
             systemPrompt: DEFAULT_SYSTEM_PROMPT,
             promptCount: 0,
             hasCustomInstructions: false
           });
-          
+
           // Force save the new clean session
           req.session.save((err) => {
             if (err) {
@@ -612,7 +613,43 @@ export function registerRoutes(app: Express): Server {
     res.sendStatus(204);
   });
 
-
   const httpServer = createServer(app);
+
+  // Find an available port in the range 5000-5050
+  const findAvailablePort = async (startPort: number, endPort: number): Promise<number> => {
+    const isPortAvailable = (port: number): Promise<boolean> => {
+      return new Promise((resolve) => {
+        const server = net.createServer()
+          .once('error', () => {
+            resolve(false);
+          })
+          .once('listening', () => {
+            server.close();
+            resolve(true);
+          })
+          .listen(port, '0.0.0.0');
+      });
+    };
+
+    for (let port = startPort; port <= endPort; port++) {
+      if (await isPortAvailable(port)) {
+        return port;
+      }
+    }
+    throw new Error('No available ports found');
+  };
+
+  // Initialize server
+  findAvailablePort(5000, 5050)
+    .then(port => {
+      httpServer.listen(port, '0.0.0.0', () => {
+        console.log(`Server listening on port ${port}`);
+      });
+    })
+    .catch(error => {
+      console.error('Failed to initialize server:', error);
+      throw error;
+    });
+
   return httpServer;
 }
