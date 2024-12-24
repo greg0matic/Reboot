@@ -55,7 +55,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
+function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
       const lines = content.split('\n');
       const bubbles: Array<{ label: string; value: string; style?: string }> = [];
@@ -105,7 +105,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         <div className="min-h-full bg-white space-y-2">
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
-            const cleanContent = message.content.replace(/^[-*]\s*\*\*.*?\*\*:\s*".*?"$/gm, '').trim();
+            // Clean content by removing both markdown bullet points and JSON array syntax
+            const cleanContent = message.content
+              .replace(/^[-*]\s*\*\*.*?\*\*:\s*".*?"$/gm, '')
+              .replace(/\[\s*\{[^}]*\}(?:\s*,\s*\{[^}]*\})*\s*\]/g, '')
+              .replace(/^\s*\[\s*\]\s*$/gm, '')
+              .trim();
 
             return (
               <div key={i}>
