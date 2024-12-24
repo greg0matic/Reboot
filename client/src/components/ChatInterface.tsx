@@ -61,7 +61,7 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      // Try to match JSON format first
+      // Try to find JSON objects
       try {
         if (line.includes('{"text":')) {
           const jsonMatch = line.match(/\{[^}]+\}/);

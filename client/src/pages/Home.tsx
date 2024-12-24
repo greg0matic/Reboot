@@ -136,11 +136,13 @@ export default function Home() {
 
       // Clean the content: remove markdown bullet points, JSON objects, and array syntax
       const cleanContent = data.response
-        .replace(/^[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"$/gm, '') // Remove markdown bullet points
+        .replace(/^[-*]\s+/gm, '') // Remove bullet points
+        .replace(/^•\s+/gm, '') // Remove bullet points (dot)
         .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
         .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
         .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
         .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
+        .replace(/^\s*-\s+/gm, '') // Remove any remaining dashes
         .trim();
 
       // Add the message to chat history with options
