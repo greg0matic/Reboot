@@ -148,7 +148,7 @@ export function registerRoutes(app: Express): Server {
             console.log('Getting initial response from OpenAI');
 
             // Prepare the initial message request
-            const initialPrompt = "You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss. For response options, list them one per line using this exact format: {\"text\": \"Option text here\", \"value\": \"Option text here\", \"style\": \"default\"}. Do not include any array syntax or additional formatting.";
+            const initialPrompt = "You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss. For response options, list them one per line using this exact format: {\"text\": \"Option text here\", \"value\": \"Option text here\", \"style\": \"default\"}. Do not use bullet points, markdown, or any other formatting - just the raw JSON objects on separate lines.";
 
             chatContext.messages.push({
               role: 'user',

@@ -61,18 +61,7 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      // Match markdown list format first (e.g., "- **Already Ate**: "I've already eaten."")
-      const markdownMatch = line.match(/[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"/);
-      if (markdownMatch) {
-        bubbles.push({
-          label: markdownMatch[2],
-          value: markdownMatch[2],
-          style: 'default'
-        });
-        continue;
-      }
-
-      // Match JSON format
+      // Try to match JSON format first
       try {
         if (line.includes('{"text":')) {
           const jsonMatch = line.match(/\{[^}]+\}/);
