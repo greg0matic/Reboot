@@ -5,6 +5,7 @@ import MemoryStore from "memorystore";
 import { getOpenAIWrapper, testConnection, resetInstance } from './lib/openai';
 import { defaultTemplates } from "../client/src/lib/defaultTemplates";
 import net from 'net';
+import { updatePrompt } from './middleware/contextMiddleware';
 
 // Type definitions
 interface PromptTemplate {
@@ -137,10 +138,6 @@ export function registerRoutes(app: Express): Server {
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
 
-    if (!message?.trim()) {
-      return res.status(400).json({ error: 'Message is required' });
-    }
-
     try {
       // Ensure chat context exists
       if (!req.session.chatContext) {
@@ -155,6 +152,78 @@ export function registerRoutes(app: Express): Server {
         promptCount: chatContext.prompts?.length || 0,
         systemMessage: chatContext.messages[0]?.content.slice(0, 100)
       });
+
+      // Handle prompt/instruction updates
+      if (prompt && typeof prompt === 'string') {
+        console.log('Processing new prompt:', {
+          hasExistingPrompts: chatContext.prompts.length > 0,
+          isNewPrompt: !chatContext.prompts.includes(prompt),
+          promptType: typeof prompt,
+          promptLength: prompt.length
+        });
+
+        // For new prompts, update context and generate initial response
+        if (!chatContext.prompts.includes(prompt)) {
+          try {
+            console.log('Applying new instructions and generating initial response');
+
+            // Update context with new instructions
+            updatePrompt(chatContext, prompt);
+
+            // If this is a new prompt (instruction import), generate AL's initial response
+            if (!message) {
+              const wrapper = await getOpenAIWrapper();
+              console.log('Getting initial response from OpenAI');
+
+              const result = await wrapper.chat({
+                messages: chatContext.messages,
+                maxTokens: DEFAULT_MAX_TOKENS
+              });
+
+              if (!result?.success || !result?.response) {
+                console.error('Failed to get valid response from OpenAI:', result);
+                throw new Error('Failed to get valid response from OpenAI');
+              }
+
+              // Add assistant's response to context
+              chatContext.messages.push({
+                role: 'assistant',
+                content: result.response
+              });
+
+              // Save updated context
+              await new Promise<void>((resolve, reject) => {
+                req.session.save((err) => {
+                  if (err) {
+                    console.error('Failed to save context after initial response:', err);
+                    reject(err);
+                  } else {
+                    resolve();
+                  }
+                });
+              });
+
+              console.log('Successfully generated and saved initial response');
+              return res.json({
+                response: result.response,
+                model: result.details.model,
+                contextSize: chatContext.messages.length,
+                isInitialResponse: true
+              });
+            }
+          } catch (error) {
+            console.error('Error processing new instructions:', error);
+            throw error;
+          }
+        } else {
+          console.log('Prompt already exists in context, maintaining current instructions');
+        }
+      }
+
+      if (!message?.trim()) {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+
 
       // Validate and restore system message if missing
       if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
@@ -171,63 +240,6 @@ export function registerRoutes(app: Express): Server {
             else resolve();
           });
         });
-      }
-
-      // Enhanced context management with priority for custom instructions
-      if (prompt && typeof prompt === 'string') {
-        console.log('Processing new prompt:', {
-          hasExistingPrompts: chatContext.prompts.length > 0,
-          isNewPrompt: !chatContext.prompts.includes(prompt),
-          promptType: typeof prompt,
-          promptLength: prompt.length
-        });
-
-        // For new prompts, replace the entire system message
-        if (!chatContext.prompts.includes(prompt)) {
-          // Reset prompts if this is our first custom instruction
-          if (!chatContext.hasInitialPrompt) {
-            console.log('First custom instruction detected, resetting prompt array');
-            chatContext.prompts = [];
-          }
-
-          chatContext.prompts.push(prompt);
-
-          // Use the custom instructions directly as the system message
-          const systemMessage = {
-            role: 'system' as const,
-            content: createSystemPrompt(prompt) // Will prioritize custom instructions
-          };
-
-          // Clear existing conversation if this is our first custom instruction
-          const existingMessages = chatContext.hasInitialPrompt
-            ? chatContext.messages.filter(m => m.role !== 'system')
-            : [];
-
-          console.log('Updating context with custom instructions:', {
-            existingMessagesPreserved: existingMessages.length,
-            isFirstCustomInstruction: !chatContext.hasInitialPrompt,
-            systemMessageLength: systemMessage.content.length
-          });
-
-          // Update the context with new system message
-          chatContext.messages = [systemMessage, ...existingMessages];
-          chatContext.hasInitialPrompt = true;
-
-          // Force save the updated context
-          await new Promise<void>((resolve, reject) => {
-            req.session.save((err) => {
-              if (err) {
-                console.error('Failed to save context with custom instructions:', err);
-                reject(err);
-              } else {
-                console.log('Successfully updated context with custom instructions');
-                resolve();
-              }
-            });
-          });
-        } else {
-          console.log('Prompt already exists in context, maintaining current custom instructions');
-        }
       }
 
       // Log the full context state for debugging
@@ -409,28 +421,10 @@ export function registerRoutes(app: Express): Server {
         code: error.code
       });
 
-      // Reset OpenAI instance and clear any cached data
-      await resetInstance();
-
-      // Enhanced error messaging based on error type
-      let errorMessage = 'Failed to process chat request';
-      let statusCode = error.status || 500;
-
-      if (error.name === 'TimeoutError' || error.code === 'ETIMEDOUT') {
-        errorMessage = 'Request timed out. Please try again.';
-        statusCode = 408;
-      } else if (error.name === 'AbortError') {
-        errorMessage = 'Request was aborted. Please try again with a shorter message.';
-        statusCode = 499;
-      } else if (error.message.includes('Failed to get valid response')) {
-        errorMessage = 'Unable to get a valid response. Please start a new conversation.';
-        statusCode = 502;
-      }
-
-      return res.status(statusCode).json({
-        error: errorMessage,
+      return res.status(error.status || 500).json({
+        error: error.message || 'An unexpected error occurred',
         details: error.response?.data || error.message,
-        retryAfter: 1000 // Suggest client retry after 1 second
+        retryAfter: 1000
       });
     }
   });

@@ -36,7 +36,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Trim the input and check if it's empty
     const trimmedInput = input.trim();
     if (!trimmedInput) {
@@ -91,8 +91,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         return defaultOptions;
       }
 
-      const validBubbles = parsed.bubbles.filter(bubble => 
-        bubble && typeof bubble === 'object' && 
+      const validBubbles = parsed.bubbles.filter(bubble =>
+        bubble && typeof bubble === 'object' &&
         typeof bubble.text === 'string' && bubble.text.trim() !== ''
       );
 
@@ -121,7 +121,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
           {messages.map((message, i) => {
             // Extract bubble options from message content if they exist
             const options = message.options || extractBubbleOptions(message.content);
-            
+
             return (
               <div key={i}>
                 <div className={`${message.role === 'assistant' ? 'bg-gray-50' : ''}`}>
