@@ -94,36 +94,21 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     currentPrompts: context.prompts.length
   });
 
-  // For new custom instructions, reset the conversation
-  if (!context.prompts.includes(prompt)) {
-    // Clear existing prompts if this is our first custom instruction
-    if (!context.hasInitialPrompt) {
-      context.prompts = [];
-      context.messages = [];
-    }
+  // Always treat imported instructions as new custom instructions
+  // Clear existing prompts and messages to ensure fresh start
+  context.prompts = [prompt];
+  context.messages = [];
+  context.hasInitialPrompt = true;
 
-    context.prompts.push(prompt);
+  // Create new system message with the custom instructions
+  const systemMessage = createSystemMessage(prompt);
+  context.messages = [systemMessage];
 
-    // Create new system message with the custom instructions
-    const systemMessage = createSystemMessage(prompt);
-
-    // Only preserve user messages if we already had custom instructions
-    const existingMessages = context.hasInitialPrompt 
-      ? context.messages.filter(m => m.role === 'user')
-      : [];
-
-    // Update context with new system message
-    context.messages = [systemMessage, ...existingMessages];
-    context.hasInitialPrompt = true;
-
-    console.log('Updated context with custom instructions:', {
-      promptCount: context.prompts.length,
-      messageCount: context.messages.length,
-      preserved: existingMessages.length
-    });
-  } else {
-    console.log('Prompt already exists, maintaining current instructions');
-  }
+  console.log('Updated context with custom instructions:', {
+    promptCount: context.prompts.length,
+    messageCount: context.messages.length,
+    systemMessage: systemMessage.content.substring(0, 100) + '...'
+  });
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -143,20 +128,15 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
-      // Preserve any existing data while ensuring structure
-      const existingContext = req.session.chatContext || {};
       req.session.chatContext = {
-        messages: Array.isArray(existingContext.messages) ? existingContext.messages : [],
-        prompts: Array.isArray(existingContext.prompts) ? existingContext.prompts : [],
-        hasInitialPrompt: existingContext.hasInitialPrompt || false
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false
       };
 
       // Ensure system message exists
-      if (req.session.chatContext.messages.length === 0 || 
-          req.session.chatContext.messages[0]?.role !== 'system') {
-        const systemMessage = createSystemMessage();
-        req.session.chatContext.messages = [systemMessage];
-      }
+      const systemMessage = createSystemMessage();
+      req.session.chatContext.messages = [systemMessage];
 
       // Save the validated context
       await new Promise<void>((resolve, reject) => {
@@ -167,8 +147,8 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
           } else {
             console.log('Context validated and saved', { 
               sessionID: req.sessionID,
-              messageCount: req.session.chatContext.messages.length,
-              promptCount: req.session.chatContext.prompts.length
+              messageCount: req.session.chatContext?.messages.length,
+              promptCount: req.session.chatContext?.prompts.length
             });
             resolve();
           }
