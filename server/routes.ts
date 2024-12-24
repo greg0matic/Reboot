@@ -170,47 +170,46 @@ export function registerRoutes(app: Express): Server {
             // Update context with new instructions
             updatePrompt(chatContext, prompt);
 
-            // If this is a new prompt (instruction import), generate AL's initial response
-            if (!message) {
-              const wrapper = await getOpenAIWrapper();
-              console.log('Getting initial response from OpenAI');
+            // Get OpenAI wrapper for conversation initialization
+            const wrapper = await getOpenAIWrapper();
+            console.log('Getting initial response from OpenAI');
 
-              const result = await wrapper.chat({
-                messages: chatContext.messages,
-                maxTokens: DEFAULT_MAX_TOKENS
-              });
+            const result = await wrapper.chat({
+              messages: chatContext.messages,
+              maxTokens: DEFAULT_MAX_TOKENS
+            });
 
-              if (!result?.success || !result?.response) {
-                console.error('Failed to get valid response from OpenAI:', result);
-                throw new Error('Failed to get valid response from OpenAI');
-              }
-
-              // Add assistant's response to context
-              chatContext.messages.push({
-                role: 'assistant',
-                content: result.response
-              });
-
-              // Save updated context
-              await new Promise<void>((resolve, reject) => {
-                req.session.save((err) => {
-                  if (err) {
-                    console.error('Failed to save context after initial response:', err);
-                    reject(err);
-                  } else {
-                    resolve();
-                  }
-                });
-              });
-
-              console.log('Successfully generated and saved initial response');
-              return res.json({
-                response: result.response,
-                model: result.details.model,
-                contextSize: chatContext.messages.length,
-                isInitialResponse: true
-              });
+            if (!result?.success || !result?.response) {
+              console.error('Failed to get valid response from OpenAI:', result);
+              throw new Error('Failed to get valid response from OpenAI');
             }
+
+            // Add assistant's response to context
+            chatContext.messages.push({
+              role: 'assistant',
+              content: result.response
+            });
+
+            // Save updated context
+            await new Promise<void>((resolve, reject) => {
+              req.session.save((err) => {
+                if (err) {
+                  console.error('Failed to save context after initial response:', err);
+                  reject(err);
+                } else {
+                  console.log('Context saved successfully');
+                  resolve();
+                }
+              });
+            });
+
+            console.log('Successfully generated and saved initial response');
+            return res.json({
+              response: result.response,
+              model: result.details.model,
+              contextSize: chatContext.messages.length,
+              isInitialResponse: true
+            });
           } catch (error) {
             console.error('Error processing new instructions:', error);
             throw error;
