@@ -131,13 +131,16 @@ export default function Home() {
 
       const data = await response.json();
 
-      // Extract bubble options and clean content
+      // Extract bubble options
       const bubbleOptions = extractBubbleOptions(data.response);
 
-      // Remove the bubble options from the content
+      // Clean the content: remove markdown bullet points, JSON objects, and array syntax
       const cleanContent = data.response
-        .replace(/^[-*]\s*\*\*.*?\*\*:\s*".*?"$/gm, '')  // Remove markdown bullet points
-        .replace(/\{"text":[^}]+\}/g, '')  // Remove JSON bubble objects
+        .replace(/^[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"$/gm, '') // Remove markdown bullet points
+        .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
+        .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
+        .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
+        .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
         .trim();
 
       // Add the message to chat history with options

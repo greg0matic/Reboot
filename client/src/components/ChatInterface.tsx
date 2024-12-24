@@ -105,11 +105,14 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
         <div className="min-h-full bg-white space-y-2">
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
-            // Clean content by removing both markdown bullet points and JSON array syntax
+
+            // Enhanced content cleaning
             const cleanContent = message.content
-              .replace(/^[-*]\s*\*\*.*?\*\*:\s*".*?"$/gm, '')
-              .replace(/\[\s*\{[^}]*\}(?:\s*,\s*\{[^}]*\})*\s*\]/g, '')
-              .replace(/^\s*\[\s*\]\s*$/gm, '')
+              .replace(/^[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"$/gm, '') // Remove markdown bullet points
+              .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
+              .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
+              .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
+              .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
               .trim();
 
             return (
