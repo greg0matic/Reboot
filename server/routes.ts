@@ -107,9 +107,15 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint
+  // Chat endpoint with enhanced logging
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
+
+    console.log('Received chat request:', {
+      hasPrompt: !!prompt,
+      messageLength: message?.length,
+      promptLength: prompt?.length
+    });
 
     try {
       // Ensure chat context exists
@@ -132,6 +138,7 @@ export function registerRoutes(app: Express): Server {
         if (!chatContext.prompts.includes(prompt)) {
           try {
             console.log('Applying new instructions and generating initial response');
+            console.log('Current prompt content:', prompt);
 
             // Update context with new instructions
             updatePrompt(chatContext, prompt);
@@ -141,7 +148,7 @@ export function registerRoutes(app: Express): Server {
             console.log('Getting initial response from OpenAI');
 
             // Prepare the initial message request
-            const initialPrompt = "You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and follow step 1 from the instructions. End your response with 2-4 relevant clickable options using the specified format.";
+            const initialPrompt = "You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss. Include 2-4 clickable options using this exact JSON format for each option: {\"text\": \"Option text here\", \"value\": \"Option text here\", \"style\": \"default\"}";
 
             chatContext.messages.push({
               role: 'user',
@@ -157,6 +164,8 @@ export function registerRoutes(app: Express): Server {
               console.error('Failed to get valid response from OpenAI:', result);
               throw new Error('Failed to get valid response from OpenAI');
             }
+
+            console.log('OpenAI Response:', result.response);
 
             // Remove the temporary prompt message
             chatContext.messages.pop();
@@ -180,13 +189,13 @@ export function registerRoutes(app: Express): Server {
               });
             });
 
-            console.log('Successfully generated and saved initial response');
             return res.json({
               response: result.response,
               model: result.details.model,
               contextSize: chatContext.messages.length,
               isInitialResponse: true
             });
+
           } catch (error) {
             console.error('Error processing new instructions:', error);
             throw error;
@@ -201,31 +210,13 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).json({ error: 'Message is required' });
       }
 
-      // Validate and restore system message if missing
-      if (!chatContext.messages[0] || chatContext.messages[0].role !== 'system') {
-        const systemMessage = {
-          role: 'system' as const,
-          content: createSystemPrompt(chatContext.prompts.join('\n'))
-        };
-        chatContext.messages = [systemMessage, ...chatContext.messages.filter(m => m.role !== 'system')];
-
-        // Force save context after system message restoration
-        await new Promise<void>((resolve, reject) => {
-          req.session.save((err) => {
-            if (err) reject(err);
-            else resolve();
-          });
-        });
-      }
-
-      // Add user message
-      chatContext.messages.push({
-        role: 'user',
-        content: message.trim()
-      });
-
       // Get OpenAI wrapper
       const wrapper = await getOpenAIWrapper();
+
+      console.log('Sending message to OpenAI:', {
+        message: message,
+        contextSize: chatContext.messages.length
+      });
 
       // Make chat completion request
       const result = await wrapper.chat({
@@ -236,6 +227,8 @@ export function registerRoutes(app: Express): Server {
       if (!result?.success || !result?.response) {
         throw new Error('Failed to get valid response from OpenAI');
       }
+
+      console.log('Received response from OpenAI:', result.response);
 
       // Add assistant's response to context
       chatContext.messages.push({
