@@ -78,7 +78,7 @@ Always begin conversations by:
     };
   }
 
-  const { instructions: formattedInstructions } = formatInstructions(instructions);
+  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
 
   return {
     role: 'system' as const,
@@ -90,13 +90,17 @@ Response Rules:
 1. Use only the content from instructions above
 2. Keep responses clear and direct
 3. No default greetings or generic phrases
-4. Maintain natural conversation flow`
+4. Maintain natural conversation flow
+${startPoint ? `\nInitial Conversation Start Point:\n${startPoint}` : ''}`
   };
 }
 
-const INITIAL_ASSISTANT_MESSAGE = {
-  role: 'assistant' as const,
-  content: `Hi there! I'm AL, your meal planning assistant. I'm here to help you make delicious and nutritious food choices! 
+function getInitialAssistantMessage(instructions?: string): { role: 'assistant'; content: string } {
+  // Default message if no instructions provided
+  if (!instructions?.trim()) {
+    return {
+      role: 'assistant' as const,
+      content: `Hi there! I'm AL, your meal planning assistant. I'm here to help you make delicious and nutritious food choices! 
 
 I can help you with:
 - Planning your daily meals
@@ -127,7 +131,16 @@ I can help you with:
   ]
 }
 ---OPTIONS END---`
-};
+    };
+  }
+
+  // For custom instructions, let OpenAI generate the initial message
+  // The actual content will be filled by the chat API call
+  return {
+    role: 'assistant',
+    content: ''
+  };
+}
 
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
@@ -147,8 +160,8 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   const systemMessage = createSystemMessage(prompt);
   context.messages = [systemMessage];
 
-  // Add the initial assistant message after system message
-  context.messages.push(INITIAL_ASSISTANT_MESSAGE);
+  // Add an empty assistant message that will be filled by the chat API
+  context.messages.push(getInitialAssistantMessage(prompt));
 
   console.log('Updated context with custom instructions:', {
     promptCount: context.prompts.length,
@@ -182,7 +195,10 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
 
       // Ensure system message exists
       const systemMessage = createSystemMessage();
-      req.session.chatContext.messages = [systemMessage, INITIAL_ASSISTANT_MESSAGE];
+      req.session.chatContext.messages = [systemMessage];
+
+      // Add initial assistant message
+      req.session.chatContext.messages.push(getInitialAssistantMessage());
 
       // Save the validated context
       await new Promise<void>((resolve, reject) => {
