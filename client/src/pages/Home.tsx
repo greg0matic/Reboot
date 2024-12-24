@@ -72,7 +72,7 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
 export default function Home() {
   const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
-  const [prompt, setPrompt] = useState('You are a helpful AI assistant.');
+  const [prompt, setPrompt] = useState('');  // Changed to empty string default
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -181,7 +181,7 @@ export default function Home() {
       if (!response.ok) {
         throw new Error('Failed to reset application');
       }
-      setPrompt('You are a helpful AI assistant.');
+      setPrompt('');  // Changed to empty string
       setChatHistory([]);
       toast({
         title: 'Success',
@@ -296,7 +296,7 @@ export default function Home() {
                     method: 'DELETE',
                   });
                   if (response.ok) {
-                    setPrompt('You are a helpful AI assistant.');
+                    setPrompt(''); // Changed to empty string
                     toast({
                       title: 'Success',
                       description: 'All custom templates deleted successfully',
