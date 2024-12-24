@@ -22,28 +22,45 @@ export function PromptEditor({ value, onChange }: PromptEditorProps) {
     });
   }, [onChange]);
 
+  // Update mutation to send instructions directly to chat context
   const saveTemplate = useMutation({
     mutationFn: async () => {
-      const response = await fetch('/api/templates', {
+      // First send to chat context to apply instructions
+      const chatResponse = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          message: "Apply these instructions",
+          prompt: value, // This will update the system message
+        }),
+      });
+
+      if (!chatResponse.ok) {
+        throw new Error('Failed to apply instructions to chat');
+      }
+
+      // Then save to templates
+      const templateResponse = await fetch('/api/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: Date.now().toString(), // Generate a unique ID
           name: 'Custom Instructions',
           description: 'Saved custom instructions',
           content: value,
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to save instructions');
+      if (!templateResponse.ok) {
+        throw new Error('Failed to save instructions to templates');
       }
 
-      return response.json();
+      return templateResponse.json();
     },
     onSuccess: () => {
       toast({
         title: 'Success',
-        description: 'Instructions saved successfully',
+        description: 'Instructions saved and applied successfully',
       });
     },
     onError: (error: Error) => {

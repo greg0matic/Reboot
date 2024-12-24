@@ -141,12 +141,26 @@ ${currentInstructions}`,
 
       setDraftInstructions(instructions);
 
-      // Try to save the instructions
+      // First apply instructions to chat context
+      const chatResponse = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: "Apply these instructions",
+          prompt: instructions,
+        }),
+      });
+
+      if (!chatResponse.ok) {
+        throw new Error('Failed to apply imported instructions');
+      }
+
+      // Then try to save the instructions
       try {
         await onSaveInstructions(instructions);
         toast({
           title: 'Success',
-          description: 'Instructions imported and saved successfully',
+          description: 'Instructions imported and applied successfully',
         });
         setIsViewingDraft(true);
       } catch (saveError) {
