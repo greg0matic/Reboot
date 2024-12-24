@@ -62,11 +62,8 @@ export function registerRoutes(app: Express): Server {
     checkPeriod: 86400000, // prune expired entries every 24h
     ttl: 86400000, // session TTL (24h)
     stale: false,
-    dispose: (key) => {
+    dispose: (key: string) => {
       console.log('Session disposed:', key);
-    },
-    touch: (key) => {
-      console.log('Session touched:', key);
     }
   });
 
@@ -82,9 +79,9 @@ export function registerRoutes(app: Express): Server {
       sameSite: 'lax',
       path: '/'
     },
-    resave: false, // Only save session if data changed
-    saveUninitialized: false, // Don't save empty sessions
-    rolling: true, // Reset maxAge on every response
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
     proxy: true,
     unset: 'destroy'
   });
@@ -613,43 +610,6 @@ export function registerRoutes(app: Express): Server {
     res.sendStatus(204);
   });
 
-  const httpServer = createServer(app);
-
-  // Find an available port in the range 5000-5050
-  const findAvailablePort = async (startPort: number, endPort: number): Promise<number> => {
-    const isPortAvailable = (port: number): Promise<boolean> => {
-      return new Promise((resolve) => {
-        const server = net.createServer()
-          .once('error', () => {
-            resolve(false);
-          })
-          .once('listening', () => {
-            server.close();
-            resolve(true);
-          })
-          .listen(port, '0.0.0.0');
-      });
-    };
-
-    for (let port = startPort; port <= endPort; port++) {
-      if (await isPortAvailable(port)) {
-        return port;
-      }
-    }
-    throw new Error('No available ports found');
-  };
-
-  // Initialize server
-  findAvailablePort(5000, 5050)
-    .then(port => {
-      httpServer.listen(port, '0.0.0.0', () => {
-        console.log(`Server listening on port ${port}`);
-      });
-    })
-    .catch(error => {
-      console.error('Failed to initialize server:', error);
-      throw error;
-    });
-
-  return httpServer;
+  // Create and return the server instance
+  return createServer(app);
 }
