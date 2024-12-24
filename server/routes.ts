@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
 import { getOpenAIWrapper, testConnection, resetInstance } from './lib/openai';
-import { defaultTemplates } from "../client/src/lib/defaultTemplates";
 import net from 'net';
 import { updatePrompt } from './middleware/contextMiddleware';
 
@@ -25,46 +24,6 @@ if (typeof global.customTemplates === 'undefined') {
   global.customTemplates = [];
 }
 
-// Default tokens for chat completions
-const DEFAULT_MAX_TOKENS = 500;
-
-const DEFAULT_SYSTEM_PROMPT = `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
-
-BEHAVIOR RULES:
-1. Always start conversations with a warm greeting and helpful suggestions
-2. Be proactive in gathering meal information
-3. Always estimate nutritional values (calories, protein, carbs, fat)
-4. Consider user health goals and dietary restrictions
-5. Provide specific meal suggestions and alternatives
-6. Keep responses clear and direct
-7. Maintain a supportive and encouraging tone
-
-For each meal discussion:
-- Ask about portion sizes and ingredients
-- Provide estimated nutritional breakdown
-- Suggest healthy modifications when appropriate
-- Consider sustainability and environmental impact
-- Offer practical preparation tips
-
-Remember: Always end your message with relevant clickable options using this format:
----OPTIONS START---
-{
-  "bubbles": [
-    {"text": "Option 1", "value": "option1"},
-    {"text": "Option 2", "value": "option2"}
-  ]
-}
----OPTIONS END---`;
-
-function createSystemPrompt(instructions?: string): string {
-  if (typeof instructions === 'string' && instructions.trim()) {
-    console.log('Using custom instructions');
-    return instructions.trim();
-  }
-
-  return DEFAULT_SYSTEM_PROMPT;
-}
-
 // Chat context type definitions
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -75,6 +34,16 @@ interface ChatContext {
   messages: ChatMessage[];
   prompts: string[];
   hasInitialPrompt: boolean;
+}
+
+// Default tokens for chat completions
+const DEFAULT_MAX_TOKENS = 500;
+
+function createSystemPrompt(instructions?: string): string {
+  if (!instructions?.trim()) {
+    return ''; // Return empty string if no custom instructions provided
+  }
+  return instructions.trim();
 }
 
 export function registerRoutes(app: Express): Server {
@@ -347,7 +316,7 @@ export function registerRoutes(app: Express): Server {
       const newContext: ChatContext = {
         messages: [{
           role: 'system' as const,
-          content: DEFAULT_SYSTEM_PROMPT
+          content: createSystemPrompt()
         }],
         prompts: [],
         hasInitialPrompt: false
