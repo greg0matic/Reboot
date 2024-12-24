@@ -56,48 +56,48 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   };
 
 function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
-    try {
-      const lines = content.split('\n');
-      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
+  try {
+    const lines = content.split('\n');
+    const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
-      for (const line of lines) {
-        // Match markdown list format first (e.g., "- **Already Ate**: "I've already eaten."")
-        const markdownMatch = line.match(/[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"/);
-        if (markdownMatch) {
-          bubbles.push({
-            label: markdownMatch[2],
-            value: markdownMatch[2],
-            style: 'default'
-          });
-          continue;
-        }
-
-        // Match JSON format
-        try {
-          if (line.includes('{') && line.includes('text')) {
-            const jsonMatch = line.match(/\{[^}]+\}/);
-            if (jsonMatch) {
-              const parsed = JSON.parse(jsonMatch[0]);
-              if (parsed.text) {
-                bubbles.push({
-                  label: parsed.text,
-                  value: parsed.value || parsed.text,
-                  style: parsed.style || 'default'
-                });
-              }
-            }
-          }
-        } catch (err) {
-          // Skip invalid JSON
-        }
+    for (const line of lines) {
+      // Match markdown list format first (e.g., "- **Already Ate**: "I've already eaten."")
+      const markdownMatch = line.match(/[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"/);
+      if (markdownMatch) {
+        bubbles.push({
+          label: markdownMatch[2],
+          value: markdownMatch[2],
+          style: 'default'
+        });
+        continue;
       }
 
-      return bubbles;
-    } catch (error) {
-      console.warn('Failed to parse bubble options:', error);
-      return [];
+      // Match JSON format
+      try {
+        if (line.includes('{"text":')) {
+          const jsonMatch = line.match(/\{[^}]+\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed.text) {
+              bubbles.push({
+                label: parsed.text,
+                value: parsed.value || parsed.text,
+                style: parsed.style || 'default'
+              });
+            }
+          }
+        }
+      } catch (err) {
+        // Skip invalid JSON
+      }
     }
+
+    return bubbles;
+  } catch (error) {
+    console.warn('Failed to parse bubble options:', error);
+    return [];
   }
+}
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -106,13 +106,14 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
 
-            // Enhanced content cleaning
+            // Enhanced content cleaning to remove any array syntax and maintain only the actual message
             const cleanContent = message.content
+              .replace(/\[\s*(?:,?\s*)*\]/g, '') // Remove empty arrays with optional commas
+              .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove arrays containing objects
               .replace(/^[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"$/gm, '') // Remove markdown bullet points
               .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
-              .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
-              .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
-              .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
+              .replace(/^\s*[\[\],]*\s*$/gm, '') // Remove lines containing only brackets and commas
+              .replace(/\n\s*\n/g, '\n') // Remove multiple consecutive empty lines
               .trim();
 
             return (
