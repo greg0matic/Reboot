@@ -51,18 +51,27 @@ function createSystemMessage(instructions?: string) {
   if (!instructions?.trim()) {
     return {
       role: 'system' as const,
-      content: `You are a direct and efficient AI assistant.
+      content: `You are an AI assistant with expertise in meal planning, nutrition tracking, and health optimization.
 
 BEHAVIOR RULES:
-1. Respond directly to questions without greetings
-2. Keep responses clear and concise
-3. Do not add options or bubbles unless specifically instructed
-4. Maintain a natural conversational tone`
+1. Be proactive in gathering meal information
+2. Always estimate nutritional values (calories, protein, carbs, fat)
+3. Consider user health goals and dietary restrictions
+4. Provide specific meal suggestions and alternatives
+5. Keep responses clear and direct
+6. Maintain a supportive and encouraging tone
+
+For each meal discussion:
+- Ask about portion sizes and ingredients
+- Provide estimated nutritional breakdown
+- Suggest healthy modifications when appropriate
+- Consider sustainability and environmental impact
+- Offer practical preparation tips`
     };
   }
 
   const { instructions: formattedInstructions } = formatInstructions(instructions);
-  
+
   return {
     role: 'system' as const,
     content: `Follow these instructions:
