@@ -49,11 +49,13 @@ export const devicePresets: Record<DeviceType, DevicePreset> = {
 interface MobileFrameProps {
   children: ReactNode;
   deviceType?: DeviceType;
+  onDeviceChange?: (device: DeviceType) => void;
 }
 
 export function MobileFrame({ 
   children, 
-  deviceType = 'iphone-14'
+  deviceType = 'iphone-14',
+  onDeviceChange 
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
 
@@ -91,6 +93,33 @@ export function MobileFrame({
             {children}
           </div>
         </Card>
+        
+        {/* Scroll Controls - Outside the frame */}
+        <div className="ml-4 h-[calc(100%-28px)] flex flex-col items-center justify-between">
+          <button 
+            className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
+            onClick={() => {
+              const content = document.querySelector('.mobile-frame-content');
+              if (content) {
+                content.scrollTop -= 100;
+              }
+            }}
+          >
+            ▲
+          </button>
+          <div className="flex-1 w-2 bg-gray-200 mx-auto my-2 rounded-full"/>
+          <button 
+            className="w-10 h-10 bg-gray-200 hover:bg-gray-300 flex items-center justify-center rounded-md shadow-md cursor-pointer text-gray-600 hover:text-gray-800 transition-colors"
+            onClick={() => {
+              const content = document.querySelector('.mobile-frame-content');
+              if (content) {
+                content.scrollTop += 100;
+              }
+            }}
+          >
+            ▼
+          </button>
+        </div>
       </div>
     </div>
   );
