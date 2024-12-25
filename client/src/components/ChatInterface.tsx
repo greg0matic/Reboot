@@ -49,7 +49,7 @@ interface MealComponent {
 }
 
 // Function to parse JSON bubble options from the message content
-function parseBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
+function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
   try {
     const lines = content.split('\n');
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
@@ -225,7 +225,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         <div className="min-h-full space-y-2 p-2">
           {messages.map((message, i) => {
             // Extract bubble options from the message content
-            const options = parseBubbleOptions(message.content);
+            const bubbles = extractBubbleOptions(message.content);
 
             // Clean the content: remove markdown bullet points, JSON objects, and array syntax
             const cleanContent = message.content
@@ -258,9 +258,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   </div>
 
-                  {message.role === 'assistant' && options.length > 0 && (
+                  {message.role === 'assistant' && bubbles.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {options.map((option, index) => (
+                      {bubbles.map((option, index) => (
                         <button
                           key={index}
                           onClick={() => handleOptionClick(option.value)}
