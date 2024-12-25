@@ -102,16 +102,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             return (
               <div key={i} className={`flex flex-col ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <div className={`flex flex-col max-w-[85%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
-                  <span className={`text-xs font-medium mb-1 ${
-                    message.role === 'assistant' ? 'text-teal-600 self-start' : 'text-[#8C77EC] self-end'
-                  }`}>
-                    {message.role === 'assistant' ? 'AL' : 'You'}
-                  </span>
-                  <div className={`rounded-2xl px-4 py-2.5 ${
+                  <div className={`rounded-xl px-4 py-2.5 ${
                     message.role === 'user' 
                       ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white' 
                       : 'bg-white shadow-sm'
                   }`}>
+                    <span className={`text-xs font-medium block mb-1 ${
+                      message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
+                    }`}>
+                      {message.role === 'assistant' ? 'AL' : 'You'}
+                    </span>
                     <div className="whitespace-pre-wrap">{cleanContent}</div>
                   </div>
                 </div>
@@ -135,7 +135,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           hover:from-blue-500 hover:to-blue-600
                           active:from-blue-600 active:to-blue-700
                           text-sm font-medium text-white 
-                          rounded-full transition-all duration-200 
+                          rounded-xl transition-all duration-200 
                           border border-transparent
                           shadow-sm hover:shadow-lg 
                           focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
@@ -149,7 +149,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         <span className="relative">
                           {option.label}
                         </span>
-                        <span className="absolute inset-0 rounded-full bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                        <span className="absolute inset-0 rounded-xl bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
                       </button>
                     ))}
                   </div>
