@@ -67,6 +67,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const extractMealComponents = (content: string): MealBubble[] => {
     try {
+      const components: MealBubble[] = [];
+
       // First try to parse structured bubbles array
       const lines = content.split('\n');
       for (const line of lines) {
@@ -161,41 +163,45 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const extractBubbles = (content: string): Bubble[] => {
     try {
       const lines = content.split('\n');
-      let jsonContent = content;
+      let bubbles: Bubble[] = [];
 
-      // Find the line containing "bubbles" array
+      // Try to find and parse "bubbles" array first
       for (const line of lines) {
         if (line.includes('"bubbles":')) {
-          const match = line.match(/\{[\s\S]*\}/);
-          if (match) {
-            jsonContent = match[0];
-            break;
+          try {
+            // Match the entire object containing the bubbles array
+            const match = line.match(/\{[^}]*"bubbles"\s*:\s*(\[[^\]]*\])[^}]*\}/);
+            if (match && match[1]) {
+              const parsed = JSON.parse(`{"bubbles":${match[1]}}`);
+              if (Array.isArray(parsed.bubbles)) {
+                bubbles = parsed.bubbles;
+                console.log('Parsed bubbles array:', bubbles);
+                break;
+              }
+            }
+          } catch (err) {
+            console.warn('Failed to parse bubbles array:', err);
           }
         }
       }
 
-      try {
-        const parsed = JSON.parse(jsonContent);
-        if (Array.isArray(parsed.bubbles)) {
-          return parsed.bubbles;
+      // If no bubbles found in array format, try parsing individual bubbles
+      if (bubbles.length === 0) {
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const parsed = JSON.parse(line.trim());
+            if ((parsed.type === 'option' || parsed.type === 'meal_component') && 
+                (parsed.text || parsed.data)) {
+              bubbles.push(parsed);
+              console.log('Parsed individual bubble:', parsed);
+            }
+          } catch (err) {
+            // Skip non-JSON lines
+          }
         }
-      } catch (e) {
-        console.warn('Failed to parse complete JSON:', e);
       }
 
-      // If no bubbles array found, try parsing individual lines
-      const bubbles: Bubble[] = [];
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        try {
-          const parsed = JSON.parse(line.trim());
-          if (parsed.type === 'option' || parsed.type === 'meal_component') {
-            bubbles.push(parsed);
-          }
-        } catch (e) {
-          // Skip non-JSON lines
-        }
-      }
       return bubbles;
     } catch (error) {
       console.warn('Failed to extract bubbles:', error);
@@ -253,6 +259,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
             // Extract bubbles
             const bubbles = extractBubbles(message.content);
+            console.log('Extracted bubbles for message:', i, bubbles);
+
             const mealBubbles = bubbles.filter((bubble): bubble is MealBubble => 
               bubble.type === 'meal_component'
             );
