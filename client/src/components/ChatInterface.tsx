@@ -341,7 +341,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Send a message..."
-              className="w-full resize-none bg-gray-50/5 rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -353,7 +353,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             <button
               type="submit"
               disabled={isLoading}
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-200/10 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
             >
               {isLoading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
