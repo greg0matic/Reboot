@@ -73,9 +73,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      {/* Add the white frame at the top */}
-      <div className="bg-white h-[90px] p-4 shadow-sm flex items-center">
-        <div className="h-12 w-12 flex items-center justify-center">
+      {/* Top tracking frame */}
+      <div className="bg-white h-[90px] px-4 shadow-sm flex items-center gap-4">
+        {/* Icon */}
+        <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
           <svg
             viewBox="0 0 24 24"
             width="40"
@@ -102,7 +103,30 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             />
           </svg>
         </div>
-        {/* Content for the tracking frame will go here */}
+
+        {/* Metrics */}
+        <div className="flex-1 grid grid-cols-4 gap-2">
+          {/* Calories */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">540</span>
+            <span className="text-xs text-gray-600">calories</span>
+          </div>
+          {/* Fat */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">90</span>
+            <span className="text-xs text-gray-600">g fat</span>
+          </div>
+          {/* Protein */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">30</span>
+            <span className="text-xs text-gray-600">g protein</span>
+          </div>
+          {/* Carbs */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">100</span>
+            <span className="text-xs text-gray-600">g carbs</span>
+          </div>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
