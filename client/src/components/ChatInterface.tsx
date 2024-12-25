@@ -130,27 +130,27 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-background">
       {/* Metrics Display */}
-      <div className="flex items-center justify-between p-4 border-b">
+      <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-4">
           <img src="/meal_icon.png" alt="Meal" className="w-8 h-8" />
           <div className="grid grid-cols-4 gap-4">
             <div className="text-center">
-              <div>{cumulativeMetrics.calories}</div>
-              <div className="text-xs text-gray-500">calories</div>
+              <div className="font-medium">{cumulativeMetrics.calories}</div>
+              <div className="text-xs text-muted-foreground">calories</div>
             </div>
             <div className="text-center">
-              <div>{cumulativeMetrics.fat_g}g</div>
-              <div className="text-xs text-gray-500">fat</div>
+              <div className="font-medium">{cumulativeMetrics.fat_g}g</div>
+              <div className="text-xs text-muted-foreground">fat</div>
             </div>
             <div className="text-center">
-              <div>{cumulativeMetrics.protein_g}g</div>
-              <div className="text-xs text-gray-500">protein</div>
+              <div className="font-medium">{cumulativeMetrics.protein_g}g</div>
+              <div className="text-xs text-muted-foreground">protein</div>
             </div>
             <div className="text-center">
-              <div>{cumulativeMetrics.carbs_g}g</div>
-              <div className="text-xs text-gray-500">carbs</div>
+              <div className="font-medium">{cumulativeMetrics.carbs_g}g</div>
+              <div className="text-xs text-muted-foreground">carbs</div>
             </div>
           </div>
         </div>
@@ -169,12 +169,12 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
               <Card
                 className={`px-4 py-2 max-w-[80%] ${
                   message.role === 'user'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted'
                 }`}
               >
                 <div className="space-y-2">
-                  <div>{message.content}</div>
+                  <div className="whitespace-pre-wrap">{message.content}</div>
                   {message.options && message.options.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {message.options.map((option, optionIndex) => (
@@ -183,6 +183,7 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
                           variant={option.style === 'default' ? 'secondary' : 'outline'}
                           size="sm"
                           onClick={() => onSendMessage(option.value)}
+                          className="text-sm"
                         >
                           {option.label}
                         </Button>
@@ -198,7 +199,7 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
       </ScrollArea>
 
       {/* Input Area */}
-      <form onSubmit={handleSubmit} className="p-4 border-t">
+      <form onSubmit={handleSubmit} className="p-4 border-t border-border">
         <div className="flex gap-2">
           <Input
             value={input}
@@ -206,7 +207,7 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
             placeholder="Type a message..."
             className="flex-1"
           />
-          <Button type="submit">
+          <Button type="submit" size="icon">
             <Send className="h-4 w-4" />
           </Button>
         </div>
