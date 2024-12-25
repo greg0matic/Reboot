@@ -65,30 +65,43 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     carbs: 0
   });
 
-  const extractMealComponents = (content: string): MealBubble[] => {
+  const extractBubbles = (content: string): Bubble[] => {
     try {
-      const components: MealBubble[] = [];
-
-      // First try to parse structured bubbles array
-      const lines = content.split('\n');
-      for (const line of lines) {
-        if (!line.trim()) continue;
-
+      // Try to find and parse a complete bubbles array first
+      const bubblesMatch = content.match(/\{"bubbles":\s*(\[[\s\S]*?\])\}/);
+      if (bubblesMatch) {
         try {
-          const parsed = JSON.parse(line.trim());
-          if (parsed.type === 'meal_component' && 
-              parsed.data?.metrics &&
-              typeof parsed.data.metrics.calories === 'number') {
-            components.push(parsed);
-          }
+          const bubbleArray = JSON.parse(bubblesMatch[1]);
+          console.log('Found bubbles array:', bubbleArray);
+          return bubbleArray;
         } catch (err) {
-          // Skip non-JSON lines
+          console.warn('Failed to parse bubbles array:', err);
         }
       }
 
-      return components;
+      // If no bubbles array found, try parsing individual JSON objects
+      const bubbles: Bubble[] = [];
+      const lines = content.split('\n');
+
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine || !trimmedLine.startsWith('{')) continue;
+
+        try {
+          const parsed = JSON.parse(trimmedLine);
+          if (parsed.type === 'option' && parsed.text && parsed.value) {
+            bubbles.push(parsed as OptionBubble);
+          } else if (parsed.type === 'meal_component' && parsed.data?.metrics) {
+            bubbles.push(parsed as MealBubble);
+          }
+        } catch (err) {
+          // Skip invalid JSON lines
+        }
+      }
+
+      return bubbles;
     } catch (error) {
-      console.warn('Failed to extract meal components:', error);
+      console.warn('Failed to extract bubbles:', error);
       return [];
     }
   };
@@ -102,15 +115,17 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
     messages.forEach(message => {
       if (message.role === 'assistant') {
-        const components = extractMealComponents(message.content);
-        components.forEach(component => {
-          if (component.data?.metrics) {
-            totalCalories += Math.round(component.data.metrics.calories);
-            totalFat += Math.round(component.data.metrics.fat_g);
-            totalProtein += Math.round(component.data.metrics.protein_g);
-            totalCarbs += Math.round(component.data.metrics.carbs_g);
-          }
-        });
+        const bubbles = extractBubbles(message.content);
+        bubbles
+          .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
+          .forEach(bubble => {
+            if (bubble.data?.metrics) {
+              totalCalories += Math.round(bubble.data.metrics.calories);
+              totalFat += Math.round(bubble.data.metrics.fat_g);
+              totalProtein += Math.round(bubble.data.metrics.protein_g);
+              totalCarbs += Math.round(bubble.data.metrics.carbs_g);
+            }
+          });
       }
     });
 
@@ -160,55 +175,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  const extractBubbles = (content: string): Bubble[] => {
-    try {
-      const lines = content.split('\n');
-      let bubbles: Bubble[] = [];
-
-      // Try to find and parse "bubbles" array first
-      for (const line of lines) {
-        if (line.includes('"bubbles":')) {
-          try {
-            // Match the entire object containing the bubbles array
-            const match = line.match(/\{[^}]*"bubbles"\s*:\s*(\[[^\]]*\])[^}]*\}/);
-            if (match && match[1]) {
-              const parsed = JSON.parse(`{"bubbles":${match[1]}}`);
-              if (Array.isArray(parsed.bubbles)) {
-                bubbles = parsed.bubbles;
-                console.log('Parsed bubbles array:', bubbles);
-                break;
-              }
-            }
-          } catch (err) {
-            console.warn('Failed to parse bubbles array:', err);
-          }
-        }
-      }
-
-      // If no bubbles found in array format, try parsing individual bubbles
-      if (bubbles.length === 0) {
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          try {
-            const parsed = JSON.parse(line.trim());
-            if ((parsed.type === 'option' || parsed.type === 'meal_component') && 
-                (parsed.text || parsed.data)) {
-              bubbles.push(parsed);
-              console.log('Parsed individual bubble:', parsed);
-            }
-          } catch (err) {
-            // Skip non-JSON lines
-          }
-        }
-      }
-
-      return bubbles;
-    } catch (error) {
-      console.warn('Failed to extract bubbles:', error);
-      return [];
-    }
-  };
-
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       {/* Top tracking frame */}
@@ -253,7 +219,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             // Extract non-JSON content
             const cleanContent = message.content
               .split('\n')
-              .filter(line => !line.trim().startsWith('{') && !line.includes('"bubbles":'))
+              .filter(line => !line.trim().startsWith('{'))
               .join('\n')
               .trim();
 
@@ -292,35 +258,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   )}
 
-                  {/* Meal bubbles */}
-                  {message.role === 'assistant' && mealBubbles.map((bubble, index) => (
-                    <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
-                        <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
-                      <div className="grid grid-cols-4 gap-2 text-center">
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
-                          <div className="text-xs text-gray-500">cal</div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
-                          <div className="text-xs text-gray-500">fat</div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
-                          <div className="text-xs text-gray-500">protein</div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
-                          <div className="text-xs text-gray-500">carbs</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
                   {/* Option bubbles */}
                   {message.role === 'assistant' && optionBubbles.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -351,6 +288,35 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       ))}
                     </div>
                   )}
+
+                  {/* Meal bubbles */}
+                  {message.role === 'assistant' && mealBubbles.map((bubble, index) => (
+                    <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
+                        <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
+                      <div className="grid grid-cols-4 gap-2 text-center">
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
+                          <div className="text-xs text-gray-500">cal</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
+                          <div className="text-xs text-gray-500">fat</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
+                          <div className="text-xs text-gray-500">protein</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
+                          <div className="text-xs text-gray-500">carbs</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             );
