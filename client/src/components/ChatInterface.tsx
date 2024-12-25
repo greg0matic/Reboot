@@ -8,7 +8,7 @@ import mealIcon from '@/assets/meal_icon.svg';
 interface ResponseOption {
   label: string;
   value: string;
-  style?: 'default' | string;
+  style?: string;
 }
 
 interface Message {
@@ -163,29 +163,35 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       </div>
 
       {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message, i) => (
-          <ChatMessage 
-            key={i} 
-            message={message} 
-            onOptionClick={handleOptionClick} 
-            isLoading={isLoading}
-          />
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
+      <ScrollArea className="flex-1 px-4">
+        <div className="py-4 space-y-4">
+          {messages.map((message, i) => (
+            <ChatMessage 
+              key={i} 
+              message={message} 
+              onOptionClick={handleOptionClick} 
+              isLoading={isLoading}
+            />
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+      </ScrollArea>
 
       {/* Input Area */}
-      <div className="p-4 bg-white border-t">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <div className="px-4 py-3 bg-white border-t border-gray-100">
+        <form onSubmit={handleSubmit} className="relative flex gap-2">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message..."
             disabled={isLoading}
-            className="flex-1"
+            className="flex-1 pl-4 pr-12 py-3 h-12 resize-none bg-gray-50 border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent rounded-xl"
           />
-          <Button type="submit" disabled={isLoading}>
+          <Button 
+            type="submit" 
+            disabled={isLoading}
+            className="px-4 h-12 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors flex items-center justify-center min-w-[48px]"
+          >
             {isLoading ? (
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
             ) : (
