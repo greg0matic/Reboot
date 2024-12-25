@@ -119,7 +119,7 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
                 {message.role === 'assistant' && options && options.length > 0 && (
                   <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
                     <div className="pl-12">
-                      <div className="flex flex-wrap gap-2 mt-3">
+                      <div className="flex flex-wrap gap-2 mt-1">
                         {options.map((option, index) => (
                           <button
                             key={index}
@@ -134,14 +134,14 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
                             className={`
                               group relative inline-flex items-center 
                               px-4 py-2 mb-2
-                              bg-gradient-to-r from-teal-500 to-teal-600
-                              hover:from-teal-600 hover:to-teal-700
-                              active:from-teal-700 active:to-teal-800
+                              bg-gradient-to-r from-blue-400 to-blue-500
+                              hover:from-blue-500 hover:to-blue-600
+                              active:from-blue-600 active:to-blue-700
                               text-sm font-medium text-white 
                               rounded-full transition-all duration-200 
                               border border-transparent
                               shadow-sm hover:shadow-lg 
-                              focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-500 
+                              focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
                               transform hover:-translate-y-0.5 active:translate-y-0
                               cursor-pointer select-none
                               disabled:opacity-50 disabled:cursor-not-allowed
