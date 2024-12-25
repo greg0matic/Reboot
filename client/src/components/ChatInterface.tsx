@@ -38,7 +38,12 @@ type Bubble = OptionBubble | MealBubble;
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  bubbles?: Bubble[];
+  bubbles?: Array<{
+    type: string;
+    text: string;
+    value: string;
+    style?: string;
+  }>;
 }
 
 interface ChatInterfaceProps {
@@ -65,47 +70,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     carbs: 0
   });
 
-  const extractBubbles = (content: string): Bubble[] => {
-    try {
-      const bubbles: Bubble[] = [];
-      const lines = content.split('\n');
-
-      for (const line of lines) {
-        const trimmedLine = line.trim();
-        if (!trimmedLine) continue;
-
-        // Try to find JSON objects in the line
-        const matches = trimmedLine.match(/\{[^{}]*\}/g);
-        if (!matches) continue;
-
-        for (const match of matches) {
-          try {
-            const parsed = JSON.parse(match);
-            // Check for option bubble format
-            if (parsed.type === 'option' && parsed.text && parsed.value) {
-              console.log('Found option bubble:', parsed);
-              bubbles.push(parsed as OptionBubble);
-            }
-            // Check for meal component format
-            else if (parsed.type === 'meal_component' && parsed.data?.metrics) {
-              console.log('Found meal bubble:', parsed);
-              bubbles.push(parsed as MealBubble);
-            }
-          } catch (err) {
-            console.warn('Failed to parse JSON object:', err);
-            continue;
-          }
-        }
-      }
-
-      return bubbles;
-    } catch (error) {
-      console.warn('Failed to extract bubbles:', error);
-      return [];
-    }
-  };
-
-  // Update metrics calculation
+  // Update metrics calculation based on meal bubbles
   useEffect(() => {
     let totalCalories = 0;
     let totalFat = 0;
@@ -113,16 +78,18 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     let totalCarbs = 0;
 
     messages.forEach(message => {
-      if (message.role === 'assistant') {
-        const bubbles = extractBubbles(message.content);
-        bubbles
-          .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
+      if (message.role === 'assistant' && message.bubbles) {
+        message.bubbles
+          .filter(bubble => bubble.type === 'meal_component')
           .forEach(bubble => {
-            if (bubble.data?.metrics) {
-              totalCalories += Math.round(bubble.data.metrics.calories);
-              totalFat += Math.round(bubble.data.metrics.fat_g);
-              totalProtein += Math.round(bubble.data.metrics.protein_g);
-              totalCarbs += Math.round(bubble.data.metrics.carbs_g);
+            if (bubble.type === 'meal_component' && 'data' in bubble) {
+              const mealBubble = bubble as unknown as MealBubble;
+              if (mealBubble.data?.metrics) {
+                totalCalories += Math.round(mealBubble.data.metrics.calories);
+                totalFat += Math.round(mealBubble.data.metrics.fat_g);
+                totalProtein += Math.round(mealBubble.data.metrics.protein_g);
+                totalCarbs += Math.round(mealBubble.data.metrics.carbs_g);
+              }
             }
           });
       }
@@ -214,63 +181,33 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full p-4 space-y-4">
-          {messages.map((message, i) => {
-            // Extract non-bubble JSON from content
-            const cleanContent = message.content
-              .split('\n')
-              .filter(line => {
-                const trimmed = line.trim();
-                if (!trimmed) return false;
-                if (!trimmed.startsWith('{')) return true;
-                try {
-                  const parsed = JSON.parse(trimmed);
-                  // Keep the line if it's not a bubble
-                  return !(parsed.type === 'option' || parsed.type === 'meal_component');
-                } catch {
-                  return true;
-                }
-              })
-              .join('\n')
-              .trim();
-
-            // Extract bubbles
-            const bubbles = extractBubbles(message.content);
-            console.log('Extracted bubbles for message:', i, bubbles);
-
-            const mealBubbles = bubbles.filter((bubble): bubble is MealBubble => 
-              bubble.type === 'meal_component'
-            );
-            const optionBubbles = bubbles.filter((bubble): bubble is OptionBubble => 
-              bubble.type === 'option'
-            );
-
-            return (
-              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
-                <div className={`flex flex-col ${
-                    message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
+          {messages.map((message, i) => (
+            <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
+              <div className={`flex flex-col ${
+                message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
+              }`}>
+                {message.content && (
+                  <div className={`rounded-2xl px-4 py-3 shadow-sm ${
+                    message.role === 'user'
+                      ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
+                      : 'bg-white'
                   }`}>
-                  {/* Message bubble */}
-                  {cleanContent && (
-                    <div className={`rounded-2xl px-4 py-3 shadow-sm ${
-                      message.role === 'user'
-                        ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
-                        : 'bg-white'
+                    <span className={`text-xs font-medium block mb-1 ${
+                      message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
                     }`}>
-                      <span className={`text-xs font-medium block mb-1 ${
-                        message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
-                      }`}>
-                        {message.role === 'assistant' ? 'AL' : 'You'}
-                      </span>
-                      <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                        {cleanContent}
-                      </div>
+                      {message.role === 'assistant' ? 'AL' : 'You'}
+                    </span>
+                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                      {message.content}
                     </div>
-                  )}
+                  </div>
+                )}
 
-                  {/* Option bubbles */}
-                  {message.role === 'assistant' && optionBubbles.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {optionBubbles.map((bubble, index) => (
+                {message.role === 'assistant' && message.bubbles && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {message.bubbles
+                      .filter(bubble => bubble.type === 'option')
+                      .map((bubble, index) => (
                         <button
                           key={index}
                           onClick={() => handleOptionClick(bubble.value)}
@@ -295,41 +232,39 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           </span>
                         </button>
                       ))}
-                    </div>
-                  )}
+                  </div>
+                )}
 
-                  {/* Meal bubbles */}
-                  {message.role === 'assistant' && mealBubbles.map((bubble, index) => (
-                    <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
-                        <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
+                {message.role === 'assistant' && message.bubbles && message.bubbles.filter((bubble): bubble is MealBubble => bubble.type === 'meal_component').map((bubble, index) => (
+                  <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
+                      <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
+                    <div className="grid grid-cols-4 gap-2 text-center">
+                      <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
+                        <div className="text-xs text-gray-500">cal</div>
                       </div>
-                      <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
-                      <div className="grid grid-cols-4 gap-2 text-center">
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
-                          <div className="text-xs text-gray-500">cal</div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
-                          <div className="text-xs text-gray-500">fat</div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
-                          <div className="text-xs text-gray-500">protein</div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
-                          <div className="text-xs text-gray-500">carbs</div>
-                        </div>
+                      <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
+                        <div className="text-xs text-gray-500">fat</div>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
+                        <div className="text-xs text-gray-500">protein</div>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
+                        <div className="text-xs text-gray-500">carbs</div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-            );
-          })}
+            </div>
+          ))}
           <div ref={messagesEndRef} />
         </div>
       </div>
