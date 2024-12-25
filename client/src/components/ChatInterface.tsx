@@ -5,7 +5,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 
 // import the meal icon
-import mealIcon from '../../public/meal_icon.png';
+import mealIcon from '../assets/meal_icon.png';
 
 interface ResponseOption {
   label: string;
