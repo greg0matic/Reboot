@@ -3,12 +3,12 @@ import { sql } from "drizzle-orm";
 
 // Service state and configuration
 const WARMUP_CONFIG = {
-  INITIAL_DELAY: 15000,       // 15 seconds initial delay
-  MAX_DELAY: 60000,          // 60 seconds max delay
-  MAX_ATTEMPTS: 30,          // Maximum connection attempts
+  INITIAL_DELAY: 15000,        // 15 seconds initial delay
+  MAX_DELAY: 45000,          // 45 seconds max delay
+  MAX_ATTEMPTS: 12,          // Maximum connection attempts (reduced but with longer delays)
   WARMUP_TIMEOUT: 300000,    // 5 minutes warmup period
-  HEALTH_CHECK_INTERVAL: 15000, // 15 seconds between health checks
-  CONNECTION_TIMEOUT: 30000   // 30 seconds connection timeout
+  HEALTH_CHECK_INTERVAL: 10000, // 10 seconds between health checks
+  CONNECTION_TIMEOUT: 15000   // 15 seconds connection timeout
 };
 
 class DatabaseService {
@@ -19,33 +19,27 @@ class DatabaseService {
   private consecutiveEndpointDisabled = 0;
 
   constructor() {
+    console.log('Initializing database service with neon.tech configuration...');
     this.initialize();
   }
 
   private async initialize() {
-    console.log('Initializing database service...');
+    console.log('Starting database initialization with warmup handling...');
     await this.validateConnection();
   }
 
-  private calculateBackoff(attempt: number, isInWarmup: boolean): number {
-    // Base delay with exponential backoff
-    let delay = Math.min(
-      WARMUP_CONFIG.INITIAL_DELAY * Math.pow(1.5, attempt),
+  private calculateBackoff(attempt: number): number {
+    // For neon.tech, we want longer initial delays with slower backoff
+    const baseDelay = Math.min(
+      WARMUP_CONFIG.INITIAL_DELAY * Math.pow(1.3, attempt),
       WARMUP_CONFIG.MAX_DELAY
     );
 
-    // Add jitter (±15%) to prevent thundering herd
-    delay = delay * (0.85 + Math.random() * 0.3);
-
-    // During warmup, be more patient with endpoint disabled errors
-    if (isInWarmup && this.consecutiveEndpointDisabled > 0) {
-      delay *= Math.min(1.5 + (this.consecutiveEndpointDisabled * 0.5), 3);
-    }
-
-    return Math.min(Math.floor(delay), WARMUP_CONFIG.MAX_DELAY);
+    // Add jitter (±10%) to prevent thundering herd
+    return Math.floor(baseDelay * (0.9 + Math.random() * 0.2));
   }
 
-  private categorizeError(error: Error): string {
+  private categorizeError(error: Error): 'endpoint_disabled' | 'other' {
     const message = error.message.toLowerCase();
     if (message.includes('endpoint is disabled') || message.includes('console request failed')) {
       this.consecutiveEndpointDisabled++;
@@ -56,60 +50,57 @@ class DatabaseService {
   }
 
   async validateConnection(): Promise<boolean> {
-    const startTime = Date.now();
+    console.log('Starting database connection validation with neon.tech warmup handling...');
     let attempt = 0;
 
     while (attempt < WARMUP_CONFIG.MAX_ATTEMPTS) {
       try {
         if (attempt > 0) {
-          const elapsed = Date.now() - startTime;
-          const isInWarmup = elapsed < WARMUP_CONFIG.WARMUP_TIMEOUT;
-          const delay = this.calculateBackoff(attempt, isInWarmup);
-
-          console.log('Connection attempt:', {
-            attempt: attempt + 1,
-            delay: `${Math.floor(delay / 1000)}s`,
-            elapsed: `${Math.floor(elapsed / 1000)}s`,
-            isWarmup: isInWarmup,
-            consecutiveEndpointDisabled: this.consecutiveEndpointDisabled
-          });
-
+          const delay = this.calculateBackoff(attempt);
+          console.log(`Waiting for neon.tech endpoint (attempt ${attempt + 1}/${WARMUP_CONFIG.MAX_ATTEMPTS}, delay: ${delay}ms)...`);
           await new Promise(resolve => setTimeout(resolve, delay));
         }
 
-        const health = await checkDatabaseHealth();
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Connection timeout')), WARMUP_CONFIG.CONNECTION_TIMEOUT);
+        });
 
-        if (health.isHealthy) {
-          this.isWarmingUp = false;
-          this.connectionAttempts = 0;
-          this.lastError = null;
-          this.consecutiveEndpointDisabled = 0;
-          console.log('Database connection validated successfully');
-          return true;
-        }
+        const queryPromise = db.execute(sql`SELECT 1`);
+        await Promise.race([queryPromise, timeoutPromise]);
 
-        // Track the attempt
-        this.connectionAttempts++;
-        this.lastError = new Error(health.error || 'Unknown error');
-        this.categorizeError(this.lastError);
+        this.isWarmingUp = false;
+        this.connectionAttempts = 0;
+        this.lastError = null;
+        this.consecutiveEndpointDisabled = 0;
+        console.log('Database connection validated successfully');
+        return true;
 
       } catch (error: any) {
         this.lastError = error;
         this.connectionAttempts++;
-        this.categorizeError(error);
+        const errorType = this.categorizeError(error);
 
-        console.error('Database connection error:', {
+        console.log('Database connection attempt failed:', {
           attempt: attempt + 1,
           error: error.message,
-          category: this.categorizeError(error),
+          type: errorType,
           consecutiveEndpointDisabled: this.consecutiveEndpointDisabled
         });
-      }
 
+        // For endpoint disabled errors, we want to continue trying
+        if (errorType === 'endpoint_disabled' && attempt < WARMUP_CONFIG.MAX_ATTEMPTS - 1) {
+          attempt++;
+          continue;
+        }
+
+        if (this.connectionAttempts >= WARMUP_CONFIG.MAX_ATTEMPTS) {
+          throw new Error(`Maximum connection attempts reached (${WARMUP_CONFIG.MAX_ATTEMPTS})`);
+        }
+      }
       attempt++;
     }
 
-    throw new Error(`Failed to validate database connection after ${attempt} attempts`);
+    throw new Error('Failed to validate database connection after maximum attempts');
   }
 
   async isHealthy(): Promise<boolean> {
@@ -133,24 +124,6 @@ class DatabaseService {
     } catch (error) {
       console.error('Health check failed:', error);
       return false;
-    }
-  }
-
-  async executeQuery<T extends Record<string, unknown>>(query: string): Promise<T> {
-    if (this.isWarmingUp) {
-      throw new Error('Database is still warming up');
-    }
-
-    try {
-      return await db.execute(sql.raw(query));
-    } catch (error: any) {
-      // If query fails, verify connection health
-      const isHealthy = await this.isHealthy();
-      if (!isHealthy) {
-        this.isWarmingUp = true;
-        throw new Error('Database connection lost during query execution');
-      }
-      throw error;
     }
   }
 
