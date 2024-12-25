@@ -4,9 +4,6 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 
-// import the meal icon
-import mealIcon from '../assets/meal_icon.png';
-
 interface ResponseOption {
   label: string;
   value: string;
@@ -109,11 +106,22 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       {/* Add the white frame at the top */}
       <div className="bg-white h-[90px] p-4 shadow-sm flex items-center">
-        <img 
-          src={mealIcon}
-          alt="Meal tracking"
-          className="h-12 w-12 object-contain"
-        />
+        <div className="h-12 w-12 flex items-center justify-center">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-gray-900"
+          >
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M3 2h7M7 2v7"/>
+            <path d="M21 15v-3a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3m0 0 2 2 2-2"/>
+          </svg>
+        </div>
         {/* Content for the tracking frame will go here */}
       </div>
 
