@@ -2,6 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { databaseService } from "./services/database";
+import path from "path";
+import fs from "fs";
 
 // Custom error types for better error handling
 class DatabaseConnectionError extends Error {
@@ -90,7 +92,6 @@ const cleanup = (server: Server, signal: string) => {
 import { Server } from 'http';
 import net from 'net';
 
-
 (async () => {
   try {
     log('Starting server initialization...');
@@ -117,12 +118,50 @@ import net from 'net';
       res.status(status).json({ message });
     });
 
-    // Setup Vite or static files
+    // Setup Vite or static files based on environment
     if (process.env.NODE_ENV === "development") {
       await setupVite(app, server);
       log('Vite setup completed in development mode');
     } else {
-      serveStatic(app);
+      // In production, serve from the dist/public directory
+      const distPath = path.resolve(process.cwd(), "dist", "public");
+
+      // Verify dist/public directory exists
+      if (!fs.existsSync(distPath)) {
+        log(`Build directory not found at ${distPath}`);
+        log('Running build process...');
+        await new Promise((resolve, reject) => {
+          const { exec } = require('child_process');
+          exec('npm run build', (error: Error | null) => {
+            if (error) {
+              log(`Build failed: ${error.message}`);
+              reject(error);
+            } else {
+              log('Build completed successfully');
+              resolve(true);
+            }
+          });
+        });
+      }
+
+      // Double check the directory exists after potential build
+      if (!fs.existsSync(distPath)) {
+        throw new Error(`Build directory ${distPath} does not exist even after build attempt`);
+      }
+
+      // Serve static files
+      app.use(express.static(distPath));
+
+      // Serve index.html for all routes (SPA fallback)
+      const indexPath = path.join(distPath, 'index.html');
+      if (!fs.existsSync(indexPath)) {
+        throw new Error(`index.html not found at ${indexPath}`);
+      }
+
+      app.get('*', (_req, res) => {
+        res.sendFile(indexPath);
+      });
+
       log('Static files setup completed in production mode');
     }
 
