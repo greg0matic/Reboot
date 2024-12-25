@@ -47,38 +47,6 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Parse JSON from message content
-  const extractMealComponent = (content: string): MealComponent | null => {
-    try {
-      // Find JSON object in the message
-      const match = content.match(/\{[\s\S]*\}/);
-      if (!match) return null;
-
-      const parsed = JSON.parse(match[0]);
-      if (parsed.type === 'meal_component' && parsed.data?.metrics) {
-        return parsed;
-      }
-    } catch (error) {
-      console.error('Failed to parse meal component:', error);
-    }
-    return null;
-  };
-
-  // Update metrics whenever messages change
-  useEffect(() => {
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.role === 'assistant') {
-      const mealComponent = extractMealComponent(lastMessage.content);
-      if (mealComponent) {
-        setCumulativeMetrics(prev => ({
-          calories: prev.calories + mealComponent.data.metrics.calories,
-          fat_g: prev.fat_g + mealComponent.data.metrics.fat_g,
-          protein_g: prev.protein_g + mealComponent.data.metrics.protein_g,
-          carbs_g: prev.carbs_g + mealComponent.data.metrics.carbs_g
-        }));
-      }
-    }
-  }, [messages]);
 
   // Extract bubble options from message content
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
