@@ -13,17 +13,13 @@ interface PromptTemplate {
   content: string;
 }
 
-// Add type declarations for global customTemplates
-declare global {
-  var customTemplates: PromptTemplate[];
+interface MealMetrics {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
 }
 
-// Initialize custom templates if not exists
-if (typeof global.customTemplates === 'undefined') {
-  global.customTemplates = [];
-}
-
-// Chat context type definitions
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
@@ -35,12 +31,49 @@ interface ChatContext {
   hasInitialPrompt: boolean;
 }
 
-// Default tokens for chat completions
+// Add type declarations for global customTemplates
+declare global {
+  var customTemplates: PromptTemplate[];
+}
+
+// Initialize custom templates if not exists
+if (typeof global.customTemplates === 'undefined') {
+  global.customTemplates = [];
+}
+
 const DEFAULT_MAX_TOKENS = 500;
+
+function extractMealMetrics(content: string): MealMetrics | null {
+  try {
+    // Look for JSON structure in the content
+    const jsonMatch = content.match(/\{[\s\S]*?"calories"[\s\S]*?\}/);
+    if (!jsonMatch) return null;
+
+    const jsonStr = jsonMatch[0];
+    const metrics = JSON.parse(jsonStr);
+
+    // Validate the metrics object has required fields
+    if (typeof metrics.calories === 'number' &&
+        typeof metrics.protein === 'number' &&
+        typeof metrics.carbs === 'number' &&
+        typeof metrics.fat === 'number') {
+      return {
+        calories: metrics.calories,
+        protein: metrics.protein,
+        carbs: metrics.carbs,
+        fat: metrics.fat
+      };
+    }
+    return null;
+  } catch (error) {
+    console.warn('Failed to extract meal metrics:', error);
+    return null;
+  }
+}
 
 function createSystemPrompt(instructions?: string): string {
   if (!instructions?.trim()) {
-    return ''; // Return empty string if no custom instructions provided
+    return '';
   }
   return instructions.trim();
 }
@@ -63,15 +96,14 @@ export function registerRoutes(app: Express): Server {
       secure: false,
       httpOnly: true,
       sameSite: 'lax',
-      path: '/',
-      originalMaxAge: 86400000
+      path: '/'
     },
-    resave: true, // Changed to true to ensure session is saved
-    saveUninitialized: true, // Changed to true to ensure new sessions are saved
+    resave: true,
+    saveUninitialized: true,
     rolling: true
   }));
 
-  // Test endpoint
+  // Test endpoint for OpenAI connection
   app.get('/api/test-openai', async (_req, res) => {
     try {
       console.log('Testing OpenAI connection...');
@@ -108,7 +140,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint with enhanced logging
+  // Enhanced chat endpoint with meal metrics support
   app.post('/api/chat', async (req, res) => {
     const { prompt, message } = req.body;
 
@@ -139,32 +171,21 @@ export function registerRoutes(app: Express): Server {
         if (!chatContext.prompts.includes(prompt)) {
           try {
             console.log('Applying new instructions and generating initial response');
-
-            // Update context with new instructions
             updatePrompt(chatContext, prompt);
-
-            // Get OpenAI wrapper for initial conversation
             const wrapper = await getOpenAIWrapper();
-            console.log('Getting initial response from OpenAI');
 
-            // Modified initial prompt to encourage more natural conversation
-            const initialPrompt = `You are starting a new conversation. Your name is AL. Begin with a warm, natural greeting and ask what the user would like to discuss. 
+            const initialPrompt = `You are starting a new conversation. Your name is AL. Begin with a warm, natural greeting and ask what the user would like to discuss about their meal. Remember to:
 
-When offering choices or suggestions, ALWAYS use interactive response bubbles in this specific JSON format:
+1. Always include nutrition metrics in this exact JSON format when discussing meals:
+{
+  "calories": number,
+  "protein": number,
+  "carbs": number,
+  "fat": number
+}
 
-{"text": "Option 1", "value": "option_1", "style": "default"}
-{"text": "Option 2", "value": "option_2", "style": "default"}
-
-For example:
-{"text": "Yes, I'd like that", "value": "yes", "style": "default"}
-{"text": "No, something else", "value": "no", "style": "default"}
-
-Guidelines for response bubbles:
-1. Each option MUST be a separate JSON object on its own line
-2. Always include text, value, and style fields
-3. Do not use bullet points or other formats
-4. Keep responses natural but ensure options are in correct JSON format
-5. Only use response bubbles when offering specific choices`;
+2. When offering choices, use this format for interaction buttons:
+{"text": "Option text", "value": "option_value", "style": "default"}`;
 
             chatContext.messages.push({
               role: 'user',
@@ -180,8 +201,6 @@ Guidelines for response bubbles:
               throw new Error('Failed to get valid response from OpenAI');
             }
 
-            console.log('OpenAI Response:', result.response);
-
             // Remove the temporary prompt message
             chatContext.messages.pop();
 
@@ -190,6 +209,9 @@ Guidelines for response bubbles:
               role: 'assistant',
               content: result.response
             });
+
+            // Extract meal metrics if present
+            const metrics = extractMealMetrics(result.response);
 
             // Save updated context
             await new Promise<void>((resolve, reject) => {
@@ -206,6 +228,7 @@ Guidelines for response bubbles:
 
             return res.json({
               response: result.response,
+              metrics,
               model: result.details.model,
               contextSize: chatContext.messages.length,
               isInitialResponse: true
@@ -232,21 +255,19 @@ Guidelines for response bubbles:
         content: message
       });
 
-      console.log('Sending message to OpenAI:', {
-        message: message,
-        contextSize: chatContext.messages.length,
-        lastUserMessage: message
-      });
-
-      // Remind AI to maintain natural conversation
+      // Always remind AI about nutrition metrics format
       const conversationPrompt = `Remember to:
 1. Keep conversation natural and engaging
-2. When offering choices, ALWAYS use this exact JSON format:
-{"text": "Option text", "value": "option_value", "style": "default"}
+2. Always include nutrition metrics in JSON format when discussing meals:
+{
+  "calories": number,
+  "protein": number,
+  "carbs": number,
+  "fat": number
+}
 
-3. Each option must be a separate JSON object on its own line
-4. Include all three fields: text, value, and style
-5. Only use response bubbles for specific choices
+3. When offering choices, use this format:
+{"text": "Option text", "value": "option_value", "style": "default"}
 
 User's message: ${message}`;
 
@@ -265,10 +286,11 @@ User's message: ${message}`;
         throw new Error('Failed to get valid response from OpenAI');
       }
 
-      console.log('Received response from OpenAI:', result.response);
-
       // Remove the temporary system prompt
       chatContext.messages.pop();
+
+      // Extract meal metrics if present
+      const metrics = extractMealMetrics(result.response);
 
       // Add assistant's response to context
       chatContext.messages.push({
@@ -291,6 +313,7 @@ User's message: ${message}`;
 
       return res.json({
         response: result.response,
+        metrics,
         model: result.details.model,
         contextSize: chatContext.messages.length
       });
@@ -341,21 +364,17 @@ User's message: ${message}`;
   app.post('/api/reset', async (req, res) => {
     try {
       console.log('Starting reset process...');
-
-      // Reset OpenAI instance first
       await resetInstance();
 
-      // Create new session data
       const newContext: ChatContext = {
         messages: [{
-          role: 'system' as const,
+          role: 'system',
           content: createSystemPrompt()
         }],
         prompts: [],
         hasInitialPrompt: false
       };
 
-      // Regenerate session
       req.session.regenerate((err) => {
         if (err) {
           console.error('Failed to regenerate session:', err);
@@ -365,10 +384,7 @@ User's message: ${message}`;
           });
         }
 
-        // Set new context
         req.session.chatContext = newContext;
-
-        // Save session
         req.session.save((saveErr) => {
           if (saveErr) {
             console.error('Failed to save session:', saveErr);
@@ -401,7 +417,6 @@ User's message: ${message}`;
     }
   });
 
-
   // Template Management Endpoints
   app.get('/api/templates', (_req, res) => {
     res.json(global.customTemplates);
@@ -422,6 +437,5 @@ User's message: ${message}`;
     res.sendStatus(204);
   });
 
-  // Create and return the server instance
   return createServer(app);
 }

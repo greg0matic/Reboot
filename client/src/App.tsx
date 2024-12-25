@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
-import Home from "@/pages/Home";
+import { HomePage } from "@/pages/HomePage";
 import { useToast } from "@/hooks/use-toast";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 
@@ -29,7 +29,6 @@ function App() {
   const [screenshotMode, setScreenshotMode] = useState(false);
   const { toast } = useToast();
 
-  // Handle screenshot mode toggle based on URL parameter
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const isScreenshotMode = urlParams.get('screenshot') === 'true';
@@ -45,7 +44,6 @@ function App() {
     };
   }, []);
 
-  // Initialize the application and restore session state
   useEffect(() => {
     let isSubscribed = true;
     let initializationTimer: number | null = null;
@@ -58,7 +56,6 @@ function App() {
           screenshotMode
         });
 
-        // Always reset the application state on fresh load
         console.log('Resetting application state...');
         const resetResponse = await fetch('/api/reset', { method: 'POST' });
         if (!resetResponse.ok) {
@@ -66,7 +63,6 @@ function App() {
         }
         console.log('Application state reset successfully');
 
-        // Test OpenAI connection with improved error handling
         console.log('[OpenAI] Testing connection...');
         const openaiResponse = await fetch('/api/test-openai');
         const responseData = await openaiResponse.json();
@@ -81,7 +77,6 @@ function App() {
           throw new Error(responseData.error || 'Failed to connect to AI assistant');
         }
 
-        // Ensure loading spinner shows for at least 1 second
         initializationTimer = window.setTimeout(() => {
           if (isSubscribed) {
             console.log('Application initialization completed');
@@ -123,14 +118,14 @@ function App() {
 
   if (appState === 'error') {
     return (
-      <div className="fixed inset-0 w-screen h-screen bg-[#343541] flex items-center justify-center z-[9999]">
+      <div className="fixed inset-0 w-screen h-screen bg-background flex items-center justify-center z-[9999]">
         <Card className="w-full max-w-md mx-4">
           <CardContent className="pt-6">
             <div className="flex mb-4 gap-2">
-              <AlertCircle className="h-8 w-8 text-red-500" />
-              <h1 className="text-2xl font-bold text-gray-900">Initialization Failed</h1>
+              <AlertCircle className="h-8 w-8 text-destructive" />
+              <h1 className="text-2xl font-bold">Initialization Failed</h1>
             </div>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-sm text-muted-foreground">
               Please try refreshing the page.
             </p>
           </CardContent>
@@ -141,7 +136,7 @@ function App() {
 
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={HomePage} />
       <Route component={NotFound} />
     </Switch>
   );
