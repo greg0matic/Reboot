@@ -11,25 +11,29 @@ interface SplitLayoutProps {
 
 export function SplitLayout({ children }: SplitLayoutProps) {
   return (
-    <PanelGroup
-      direction="horizontal"
-      className="h-full"
-    >
-      <Panel
-        defaultSize={50}
-        minSize={30}
+    <div className="h-screen w-full">
+      <PanelGroup
+        direction="horizontal"
+        className="h-full"
       >
-        {children[0]}
-      </Panel>
+        <Panel
+          defaultSize={50}
+          minSize={30}
+          className="h-full"
+        >
+          {children[0]}
+        </Panel>
 
-      <PanelResizeHandle className="w-2 bg-border hover:bg-primary/50 transition-colors" />
+        <PanelResizeHandle className="w-2 bg-border hover:bg-primary/50 transition-colors" />
 
-      <Panel
-        defaultSize={50}
-        minSize={30}
-      >
-        {children[1]}
-      </Panel>
-    </PanelGroup>
+        <Panel
+          defaultSize={50}
+          minSize={30}
+          className="h-full"
+        >
+          {children[1]}
+        </Panel>
+      </PanelGroup>
+    </div>
   );
 }
