@@ -27,34 +27,21 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
     const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      // Try to match bullet point format first
-      const bulletMatch = line.match(/[-*]\s*\*\*(.*?)\*\*:\s*"(.*?)"/);
-      if (bulletMatch) {
-        bubbles.push({
-          label: bulletMatch[2],
-          value: bulletMatch[2],
-          style: 'default'
-        });
-        continue;
-      }
-
-      // Then try to find JSON objects
       try {
-        if (line.includes('{"text":')) {
-          const jsonMatch = line.match(/\{[^}]+\}/);
-          if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (parsed.text) {
-              bubbles.push({
-                label: parsed.text,
-                value: parsed.value || parsed.text,
-                style: parsed.style || 'default'
-              });
-            }
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+          const parsed = JSON.parse(trimmedLine);
+          if (parsed.text) {
+            bubbles.push({
+              label: parsed.text,
+              value: parsed.value || parsed.text,
+              style: parsed.style || 'default'
+            });
           }
         }
       } catch (err) {
         // Skip invalid JSON
+        continue;
       }
     }
 
