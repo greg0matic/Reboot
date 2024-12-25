@@ -53,7 +53,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Initialize metrics state
+  // Initialize metrics state with default values
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
     fat: 0,
@@ -61,6 +61,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     carbs: 0
   });
 
+  // Function to extract meal components from message content
   const extractMealComponents = (content: string): MealComponent[] => {
     try {
       const components: MealComponent[] = [];
