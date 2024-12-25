@@ -3,12 +3,12 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
-import mealIcon from '@/assets/meal_icon.svg';
+import mealIcon from '@/assets/meal_icon.png';
 
 interface ResponseOption {
   label: string;
   value: string;
-  style?: string;
+  style?: 'default' | string;
 }
 
 interface Message {
@@ -52,6 +52,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Initialize metrics state
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
     fat: 0,
@@ -62,20 +64,20 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const extractMealComponents = (content: string): MealComponent[] => {
     try {
       const components: MealComponent[] = [];
-      const jsonRegex = /{[\s\S]*?"type"\s*:\s*"meal_component"[\s\S]*?}/g;
-      const matches = content.match(jsonRegex);
+      const lines = content.split('\n');
 
-      if (matches) {
-        matches.forEach(match => {
+      for (const line of lines) {
+        if (line.includes('"type": "meal_component"')) {
           try {
-            const component = JSON.parse(match) as MealComponent;
+            const jsonStr = line.trim();
+            const component = JSON.parse(jsonStr) as MealComponent;
             if (component.type === 'meal_component') {
               components.push(component);
             }
           } catch (err) {
             console.warn('Failed to parse meal component:', err);
           }
-        });
+        }
       }
 
       return components;
@@ -85,6 +87,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
+  // Update metrics when messages change
   useEffect(() => {
     let totalCalories = 0;
     let totalFat = 0;
@@ -102,10 +105,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     });
 
     setMetrics({
-      calories: Math.round(totalCalories),
-      fat: Math.round(totalFat),
-      protein: Math.round(totalProtein),
-      carbs: Math.round(totalCarbs)
+      calories: totalCalories,
+      fat: totalFat,
+      protein: totalProtein,
+      carbs: totalCarbs
     });
   }, [messages]);
 
@@ -122,14 +125,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     if (!input.trim() || isLoading) return;
 
     setIsLoading(true);
-    const currentInput = input;
     setInput('');
 
     try {
-      await onSendMessage(currentInput);
+      await onSendMessage(input);
     } catch (error) {
       console.error('Failed to send message:', error);
-      setInput(currentInput);
+      setInput(input);
     } finally {
       setIsLoading(false);
     }
@@ -137,6 +139,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleOptionClick = async (optionValue: string) => {
     if (isLoading) return;
+
     setIsLoading(true);
     try {
       await onSendMessage(optionValue);
@@ -149,122 +152,137 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      {/* Metrics Panel */}
+      {/* Top tracking frame */}
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
+        {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <img src={mealIcon} alt="Meal Icon" className="h-10 w-10 object-contain" />
+          <img 
+            src={mealIcon}
+            alt="Meal Icon"
+            className="h-10 w-10 object-contain"
+          />
         </div>
+
+        {/* Metrics */}
         <div className="flex-1 grid grid-cols-4 gap-2">
-          <MetricDisplay value={metrics.calories} label="calories" />
-          <MetricDisplay value={metrics.fat} label="g fat" />
-          <MetricDisplay value={metrics.protein} label="g protein" />
-          <MetricDisplay value={metrics.carbs} label="g carbs" />
+          {/* Calories */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
+            <span className="text-xs text-gray-600">calories</span>
+          </div>
+          {/* Fat */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
+            <span className="text-xs text-gray-600">g fat</span>
+          </div>
+          {/* Protein */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
+            <span className="text-xs text-gray-600">g protein</span>
+          </div>
+          {/* Carbs */}
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
+            <span className="text-xs text-gray-600">g carbs</span>
+          </div>
         </div>
       </div>
 
-      {/* Chat Messages */}
-      <ScrollArea className="flex-1 px-4">
-        <div className="py-4 space-y-4">
-          {messages.map((message, i) => (
-            <ChatMessage 
-              key={i} 
-              message={message} 
-              onOptionClick={handleOptionClick} 
-              isLoading={isLoading}
-            />
-          ))}
+      <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
+        <div className="min-h-full space-y-2 p-2">
+          {messages.map((message, i) => {
+            const cleanContent = message.content
+              .split('\n')
+              .filter(line => !line.trim().startsWith('{') && line.trim())
+              .join('\n')
+              .trim();
+
+            return (
+              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`flex flex-col ${
+                    message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
+                  }`}>
+                  <div className={`rounded-xl px-4 py-2.5 ${
+                      message.role === 'user'
+                        ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
+                        : 'bg-white shadow-sm'
+                    }`}>
+                    <span className={`text-xs font-medium block mb-1 ${
+                        message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
+                      }`}>
+                      {message.role === 'assistant' ? 'AL' : 'You'}
+                    </span>
+                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                      {cleanContent}
+                    </div>
+                  </div>
+
+                  {message.role === 'assistant' && message.options && message.options.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2 justify-end">
+                      {message.options.map((option, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleOptionClick(option.value)}
+                          disabled={isLoading}
+                          className={`
+                            group relative inline-flex items-center 
+                            px-4 py-2
+                            bg-gradient-to-r from-blue-50 to-blue-100
+                            text-sm text-gray-900 
+                            rounded-xl transition-all duration-200 
+                            shadow-sm hover:shadow 
+                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
+                            transform hover:-translate-y-0.5 active:translate-y-0
+                            cursor-pointer select-none
+                            disabled:opacity-50 disabled:cursor-not-allowed
+                            disabled:hover:transform-none disabled:hover:shadow-sm
+                            ${option.style === 'highlight' ? 'animate-pulse' : ''}
+                          `}
+                        >
+                          <span className="relative">
+                            {option.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
           <div ref={messagesEndRef} />
         </div>
-      </ScrollArea>
-
-      {/* Input Area */}
-      <div className="px-4 py-3 bg-white border-t border-gray-100">
-        <form onSubmit={handleSubmit} className="relative flex gap-2">
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type a message..."
-            disabled={isLoading}
-            className="flex-1 pl-4 pr-12 py-3 h-12 resize-none bg-gray-50 border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent rounded-xl"
-          />
-          <Button 
-            type="submit" 
-            disabled={isLoading}
-            className="px-4 h-12 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors flex items-center justify-center min-w-[48px]"
-          >
-            {isLoading ? (
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            ) : (
-              <Send className="h-5 w-5" />
-            )}
-          </Button>
-        </form>
       </div>
-    </div>
-  );
-}
 
-function MetricDisplay({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center">
-      <span className="text-2xl font-bold text-gray-900">{value}</span>
-      <span className="text-xs text-gray-600">{label}</span>
-    </div>
-  );
-}
-
-function ChatMessage({ 
-  message, 
-  onOptionClick, 
-  isLoading 
-}: { 
-  message: Message; 
-  onOptionClick: (value: string) => Promise<void>;
-  isLoading: boolean;
-}) {
-  const cleanContent = message.content
-    .replace(/\{[\s\S]*?"type"\s*:\s*"meal_component"[\s\S]*?\}/g, '')
-    .trim();
-
-  return (
-    <div className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-      <div className={`flex flex-col gap-2 ${
-        message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
-      }`}>
-        <div className={`rounded-xl px-4 py-2.5 ${
-          message.role === 'user'
-            ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
-            : 'bg-white shadow-sm'
-        }`}>
-          <div className="whitespace-pre-wrap">
-            {cleanContent}
+      <div className="p-2">
+        <form onSubmit={handleSubmit}>
+          <div className="relative">
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Send a message..."
+              className="w-full resize-none bg-white rounded-lg pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              rows={1}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSubmit(e);
+                }
+              }}
+            />
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+            >
+              {isLoading ? (
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
+              ) : (
+                <Send className="h-5 w-5" />
+              )}
+            </button>
           </div>
-        </div>
-
-        {message.role === 'assistant' && message.options && message.options.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {message.options.map((option, index) => (
-              <button
-                key={index}
-                onClick={() => onOptionClick(option.value)}
-                disabled={isLoading}
-                className={`
-                  px-4 py-2
-                  bg-gradient-to-r from-blue-50 to-blue-100
-                  text-sm text-gray-900 
-                  rounded-xl transition-all duration-200 
-                  shadow-sm hover:shadow 
-                  transform hover:-translate-y-0.5 active:translate-y-0
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  disabled:hover:transform-none disabled:hover:shadow-sm
-                  ${option.style === 'highlight' ? 'animate-pulse' : ''}
-                `}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
+        </form>
       </div>
     </div>
   );
