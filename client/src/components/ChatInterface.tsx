@@ -87,9 +87,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-[#F5F7FB] [background-image:radial-gradient(#E2E7F3_2px,transparent_2px)] [background-size:24px_24px]">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
-        <div className="min-h-full bg-white space-y-2">
+        <div className="min-h-full space-y-2">
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
 
@@ -102,7 +102,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
             return (
               <div key={i}>
-                <div className={`${message.role === 'assistant' ? 'bg-gray-50' : ''}`}>
+                <div className={`${message.role === 'assistant' ? 'bg-white' : 'bg-transparent'}`}>
                   <div className="max-w-3xl mx-auto px-4 py-2">
                     <div className="flex flex-col">
                       <span className={`text-xs font-medium mb-1 ${
