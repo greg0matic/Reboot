@@ -92,7 +92,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
-        <div className="min-h-full space-y-4 p-4">
+        <div className="min-h-full space-y-2 p-2">
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
 
@@ -167,7 +167,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="p-4">
+      <div className="p-2">
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
