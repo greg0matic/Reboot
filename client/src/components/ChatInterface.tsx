@@ -210,7 +210,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           className={`
                             group relative inline-flex items-center 
                             px-4 py-2
-                            bg-white
+                            bg-blue-50
                             text-sm text-gray-900 
                             rounded-xl transition-all duration-200 
                             shadow-sm hover:shadow 
@@ -219,7 +219,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                             cursor-pointer select-none
                             disabled:opacity-50 disabled:cursor-not-allowed
                             disabled:hover:transform-none disabled:hover:shadow-sm
-                            ${bubble.style === 'highlight' ? 'bg-blue-50' : ''}
+                            ${bubble.style === 'highlight' ? 'bg-blue-100' : ''}
                           `}
                         >
                           <span className="relative">
@@ -233,26 +233,26 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 {message.role === 'assistant' && message.bubbles && message.bubbles
                   .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
                   .map((bubble, index) => (
-                    <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
+                    <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
                         <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
                       </div>
                       <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
                       <div className="grid grid-cols-4 gap-2 text-center">
-                        <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="bg-white/80 rounded-lg p-2">
                           <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
                           <div className="text-xs text-gray-500">cal</div>
                         </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="bg-white/80 rounded-lg p-2">
                           <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
                           <div className="text-xs text-gray-500">fat</div>
                         </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="bg-white/80 rounded-lg p-2">
                           <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
                           <div className="text-xs text-gray-500">protein</div>
                         </div>
-                        <div className="bg-gray-50 rounded-lg p-2">
+                        <div className="bg-white/80 rounded-lg p-2">
                           <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
                           <div className="text-xs text-gray-500">carbs</div>
                         </div>
