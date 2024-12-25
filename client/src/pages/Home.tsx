@@ -31,27 +31,28 @@ function extractBubbleOptions(content: string): Array<{ type: string; text: stri
     const lines = content.split('\n');
     let bubbles: Array<{ type: string; text: string; value: string; style?: string }> = [];
 
+    // Collect all JSON objects
+    const jsonObjects = [];
     for (const line of lines) {
       try {
         const trimmedLine = line.trim();
-        // Look for both individual bubbles and bubble arrays
-        if (trimmedLine.startsWith('{') || trimmedLine.startsWith('[')) {
+        if (trimmedLine.startsWith('{')) {
           const parsed = JSON.parse(trimmedLine);
-
-          if (Array.isArray(parsed)) {
-            // Handle bubble array format
-            bubbles = parsed.filter(item => 
-              item.type === 'option' && item.text && item.value
-            );
-          } else if (parsed.type === 'option' && parsed.text && parsed.value) {
-            // Handle individual bubble format for backward compatibility
-            bubbles.push(parsed);
-          }
+          jsonObjects.push(parsed);
         }
       } catch (err) {
-        // Skip invalid JSON
         continue;
       }
+    }
+
+    // Process collected objects
+    if (jsonObjects.length > 0) {
+      bubbles = jsonObjects.map(obj => ({
+        type: 'option',
+        text: obj.text,
+        value: obj.value,
+        style: obj.style || 'default'
+      }));
     }
 
     return bubbles;
