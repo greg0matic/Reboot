@@ -71,56 +71,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
-    try {
-      const lines = content.split('\n');
-      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
-
-      for (const line of lines) {
-        try {
-          const trimmedLine = line.trim();
-          if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
-            const parsed = JSON.parse(trimmedLine);
-            if (parsed.text) {
-              bubbles.push({
-                label: parsed.text,
-                value: parsed.value || parsed.text,
-                style: parsed.style || 'default'
-              });
-            }
-          }
-        } catch (err) {
-          // Skip invalid JSON
-          continue;
-        }
-      }
-
-      return bubbles;
-    } catch (error) {
-      console.warn('Failed to parse bubble options:', error);
-      return [];
-    }
-  }
-
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       {/* Add the white frame at the top */}
       <div className="bg-white h-[90px] p-4 shadow-sm flex items-center">
         <div className="h-12 w-12 flex items-center justify-center">
-          <svg
-            width="48"
-            height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-gray-900"
-          >
-            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M3 2h7M7 2v7"/>
-            <path d="M21 15v-3a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3m0 0 2 2 2-2"/>
-          </svg>
+          <img 
+            src="/attached_assets/meal_icon.png"
+            alt="Meal tracking"
+            className="h-10 w-10 object-contain"
+          />
         </div>
         {/* Content for the tracking frame will go here */}
       </div>
@@ -128,8 +88,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full space-y-2 p-2">
           {messages.map((message, i) => {
-            const options = message.options || extractBubbleOptions(message.content);
-
             const cleanContent = message.content
               .split('\n')
               .filter(line => !line.trim().startsWith('{') && line.trim())
@@ -156,9 +114,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   </div>
                 </div>
-                {message.role === 'assistant' && options && options.length > 0 && (
+                {message.role === 'assistant' && message.options && message.options.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2 justify-end w-full">
-                    {options.map((option, index) => (
+                    {message.options.map((option, index) => (
                       <button
                         key={index}
                         onClick={() => handleOptionClick(option.value)}
