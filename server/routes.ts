@@ -53,7 +53,7 @@ export function registerRoutes(app: Express): Server {
     stale: false,
   });
 
-  // Session middleware setup with corrected cookie configuration
+  // Session middleware setup with complete cookie configuration
   app.use(session({
     store: memoryStore,
     secret: process.env.SESSION_SECRET || 'your-secret-key',
@@ -63,10 +63,11 @@ export function registerRoutes(app: Express): Server {
       secure: false,
       httpOnly: true,
       sameSite: 'lax',
-      path: '/'
+      path: '/',
+      originalMaxAge: 86400000
     },
-    resave: true,
-    saveUninitialized: true,
+    resave: true, // Changed to true to ensure session is saved
+    saveUninitialized: true, // Changed to true to ensure new sessions are saved
     rolling: true
   }));
 

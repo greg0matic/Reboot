@@ -48,44 +48,12 @@ interface MealComponent {
   };
 }
 
-// Function to parse JSON bubble options from the message content
-function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
-  try {
-    const lines = content.split('\n');
-    const bubbles: Array<{ label: string; value: string; style?: string }> = [];
-
-    for (const line of lines) {
-      try {
-        const trimmedLine = line.trim();
-        if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
-          const parsed = JSON.parse(trimmedLine);
-          if (parsed.text) {
-            bubbles.push({
-              label: parsed.text,
-              value: parsed.value || parsed.text,
-              style: parsed.style || 'default'
-            });
-          }
-        }
-      } catch (err) {
-        // Skip invalid JSON
-        continue;
-      }
-    }
-
-    return bubbles;
-  } catch (error) {
-    console.warn('Failed to parse bubble options:', error);
-    return [];
-  }
-}
-
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Initialize metrics state with default values
+  // Initialize metrics state
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
     fat: 0,
@@ -93,7 +61,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     carbs: 0
   });
 
-  // Function to extract meal components from message content
   const extractMealComponents = (content: string): MealComponent[] => {
     try {
       const components: MealComponent[] = [];
@@ -224,18 +191,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full space-y-2 p-2">
           {messages.map((message, i) => {
-            // Extract bubble options from the message content
-            const bubbles = extractBubbleOptions(message.content);
-
-            // Clean the content: remove markdown bullet points, JSON objects, and array syntax
             const cleanContent = message.content
-              .replace(/^[-*]\s+/gm, '') // Remove bullet points
-              .replace(/^•\s+/gm, '') // Remove bullet points (dot)
-              .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
-              .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
-              .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
-              .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
-              .replace(/^\s*-\s+/gm, '') // Remove any remaining dashes
+              .split('\n')
+              .filter(line => !line.trim().startsWith('{') && line.trim())
+              .join('\n')
               .trim();
 
             return (
@@ -258,9 +217,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   </div>
 
-                  {message.role === 'assistant' && bubbles.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {bubbles.map((option, index) => (
+                  {message.role === 'assistant' && message.options && message.options.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2 justify-end">
+                      {message.options.map((option, index) => (
                         <button
                           key={index}
                           onClick={() => handleOptionClick(option.value)}
