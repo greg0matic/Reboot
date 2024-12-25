@@ -18,25 +18,34 @@ import {
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  options?: Array<{ label: string; value: string; style?: string }>;
+  bubbles?: Array<{
+    type: string;
+    text: string;
+    value: string;
+    style?: string;
+  }>;
 }
 
-function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
+function extractBubbleOptions(content: string): Array<{ type: string; text: string; value: string; style?: string }> {
   try {
     const lines = content.split('\n');
-    const bubbles: Array<{ label: string; value: string; style?: string }> = [];
+    let bubbles: Array<{ type: string; text: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
       try {
         const trimmedLine = line.trim();
-        if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+        // Look for both individual bubbles and bubble arrays
+        if (trimmedLine.startsWith('{') || trimmedLine.startsWith('[')) {
           const parsed = JSON.parse(trimmedLine);
-          if (parsed.text) {
-            bubbles.push({
-              label: parsed.text,
-              value: parsed.value || parsed.text,
-              style: parsed.style || 'default'
-            });
+
+          if (Array.isArray(parsed)) {
+            // Handle bubble array format
+            bubbles = parsed.filter(item => 
+              item.type === 'option' && item.text && item.value
+            );
+          } else if (parsed.type === 'option' && parsed.text && parsed.value) {
+            // Handle individual bubble format for backward compatibility
+            bubbles.push(parsed);
           }
         }
       } catch (err) {
@@ -136,7 +145,7 @@ export default function Home() {
       setChatHistory(prev => [...prev, {
         role: 'assistant',
         content: cleanContent,
-        options: bubbleOptions
+        bubbles: bubbleOptions
       }]);
     } catch (error: any) {
       console.error('Chat error:', error);
