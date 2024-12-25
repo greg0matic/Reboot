@@ -8,6 +8,7 @@ import { Send } from 'lucide-react';
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
+  options?: Array<{ label: string; value: string; style?: string }>;
 }
 
 interface MealMetrics {
@@ -18,7 +19,7 @@ interface MealMetrics {
 }
 
 interface MealComponent {
-  type: string;
+  type: 'meal_component';
   data: {
     name: string;
     description: string;
@@ -50,15 +51,11 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
   const extractMealComponent = (content: string): MealComponent | null => {
     try {
       // Find JSON object in the message
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) return null;
+      const match = content.match(/\{[\s\S]*\}/);
+      if (!match) return null;
 
-      const parsed = JSON.parse(jsonMatch[0]);
-
-      // Validate the structure
-      if (parsed.type === 'meal_component' && 
-          parsed.data?.metrics &&
-          typeof parsed.data.metrics.calories === 'number') {
+      const parsed = JSON.parse(match[0]);
+      if (parsed.type === 'meal_component' && parsed.data?.metrics) {
         return parsed;
       }
     } catch (error) {
@@ -82,6 +79,38 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
       }
     }
   }, [messages]);
+
+  // Extract bubble options from message content
+  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
+    try {
+      const lines = content.split('\n');
+      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
+
+      for (const line of lines) {
+        try {
+          const trimmedLine = line.trim();
+          if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+            const parsed = JSON.parse(trimmedLine);
+            if (parsed.text) {
+              bubbles.push({
+                label: parsed.text,
+                value: parsed.value || parsed.text,
+                style: parsed.style || 'default'
+              });
+            }
+          }
+        } catch (err) {
+          // Skip invalid JSON
+          continue;
+        }
+      }
+
+      return bubbles;
+    } catch (error) {
+      console.warn('Failed to parse bubble options:', error);
+      return [];
+    }
+  }
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -140,7 +169,23 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
                     : 'bg-gray-100'
                 }`}
               >
-                {message.content}
+                <div className="space-y-2">
+                  <div>{message.content}</div>
+                  {message.options && message.options.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {message.options.map((option, optionIndex) => (
+                        <Button
+                          key={optionIndex}
+                          variant={option.style === 'default' ? 'secondary' : 'outline'}
+                          size="sm"
+                          onClick={() => onSendMessage(option.value)}
+                        >
+                          {option.label}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </Card>
             </div>
           ))}
