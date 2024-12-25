@@ -21,6 +21,14 @@ interface ChatInterfaceProps {
   onSendMessage: (message: string) => Promise<void>;
 }
 
+// Pastel color combinations for the interactive bubbles
+const BUBBLE_COLORS = [
+  'from-rose-300 to-rose-400',
+  'from-sky-300 to-sky-400',
+  'from-violet-300 to-violet-400',
+  'from-emerald-300 to-emerald-400',
+];
+
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -36,20 +44,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    const trimmedInput = input.trim();
-    if (!trimmedInput) {
-      return;
-    }
+    if (!input.trim()) return;
 
     setInput('');
     setIsLoading(true);
 
     try {
-      await onSendMessage(trimmedInput);
+      await onSendMessage(input);
     } catch (error) {
       console.error('Failed to send message:', error);
-      setInput(trimmedInput);
+      setInput(input);
     } finally {
       setIsLoading(false);
     }
@@ -118,7 +122,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   </div>
                 </div>
                 {message.role === 'assistant' && options && options.length > 0 && (
-                  <div className="pl-12 mt-2 flex flex-wrap gap-2">
+                  <div className="pl-12 mt-2 flex flex-wrap gap-2 self-end">
                     {options.map((option, index) => (
                       <button
                         key={index}
@@ -133,9 +137,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         className={`
                           group relative inline-flex items-center 
                           px-4 py-2
-                          bg-gradient-to-r from-blue-400 to-blue-500
-                          hover:from-blue-500 hover:to-blue-600
-                          active:from-blue-600 active:to-blue-700
+                          bg-gradient-to-r ${BUBBLE_COLORS[index % BUBBLE_COLORS.length]}
+                          hover:brightness-105 active:brightness-95
                           text-sm font-medium text-white 
                           rounded-xl transition-all duration-200 
                           border border-transparent
@@ -151,7 +154,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         <span className="relative">
                           {option.label}
                         </span>
-                        <span className="absolute inset-0 rounded-xl bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                        <span className="absolute inset-0 rounded-xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
                       </button>
                     ))}
                   </div>
