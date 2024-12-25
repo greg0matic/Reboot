@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
+import mealIcon from '@/assets/meal_icon.png';
 
 interface ResponseOption {
   label: string;
@@ -85,31 +86,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
         {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <svg
-            viewBox="0 0 24 24"
-            width="40"
-            height="40"
-            fill="currentColor"
-            className="text-gray-900"
-          >
-            <circle cx="12" cy="12" r="11" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1"/>
-            <path 
-              d="M7 5v8c0 .5.5 1 1 1h2c.5 0 1-.5 1-1V5M7 5h4M9 5v8" 
-              stroke="currentColor" 
-              strokeWidth="1.5" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-              fill="none"
-            />
-            <path 
-              d="M13 5l4 8M17 5l-4 8" 
-              stroke="currentColor" 
-              strokeWidth="1.5" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </svg>
+          <img 
+            src={mealIcon}
+            alt="Meal Icon"
+            className="h-10 w-10 object-contain"
+          />
         </div>
 
         {/* Metrics */}
