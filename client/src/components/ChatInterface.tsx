@@ -133,7 +133,7 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
                             disabled={isLoading}
                             className={`
                               group relative inline-flex items-center 
-                              px-4 py-2 mb-2
+                              px-4 py-2
                               bg-gradient-to-r from-blue-400 to-blue-500
                               hover:from-blue-500 hover:to-blue-600
                               active:from-blue-600 active:to-blue-700
