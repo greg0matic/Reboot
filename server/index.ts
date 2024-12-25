@@ -1,8 +1,30 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { createServer as createHttpServer } from "http";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { db } from "@db";
+import { users } from "@db/schema";
+import { Server } from 'http';
 import net from 'net';
+
+// Validate environment and connections
+async function validateEnvironment() {
+  // Check critical environment variables
+  const requiredEnvVars = ['DATABASE_URL'];
+  const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+
+  if (missingVars.length > 0) {
+    throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
+  }
+
+  // Validate database connection
+  try {
+    // Execute a simple query to verify connection
+    await db.select().from(users).limit(1);
+    log('Database connection validated successfully');
+  } catch (error: any) {
+    throw new Error(`Database connection failed: ${error.message}`);
+  }
+}
 
 const app = express();
 app.use(express.json());
@@ -64,7 +86,7 @@ const findAvailablePort = async (startPort: number, endPort: number): Promise<nu
 };
 
 // Enhanced cleanup function
-const cleanup = (server: net.Server, signal: string) => {
+const cleanup = (server: Server, signal: string) => {
   log(`Received ${signal}, initiating graceful shutdown...`);
 
   const forceExit = setTimeout(() => {
@@ -81,22 +103,30 @@ const cleanup = (server: net.Server, signal: string) => {
 
 (async () => {
   try {
-    // Create server instance first
+    log('Starting server initialization...');
+
+    // Validate environment and connections first
+    await validateEnvironment();
+    log('Environment validation completed');
+
+    // Create server instance
     const server = registerRoutes(app);
 
     // Error handling middleware
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
+      log(`Error encountered: ${message}`);
       res.status(status).json({ message });
-      throw err;
     });
 
     // Setup Vite in development
     if (app.get("env") === "development") {
       await setupVite(app, server);
+      log('Vite setup completed in development mode');
     } else {
       serveStatic(app);
+      log('Static files setup completed in production mode');
     }
 
     // Find available port and start server
@@ -104,6 +134,7 @@ const cleanup = (server: net.Server, signal: string) => {
     const MAX_PORT = 5050;
 
     const port = await findAvailablePort(PREFERRED_PORT, MAX_PORT);
+    log(`Found available port: ${port}`);
 
     server.listen(port, "0.0.0.0", () => {
       log(`Server started successfully on port ${port}`);
