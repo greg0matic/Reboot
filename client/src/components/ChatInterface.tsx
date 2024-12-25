@@ -204,7 +204,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 )}
 
                 {message.role === 'assistant' && message.bubbles && (
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2 justify-end">
                     {message.bubbles
                       .filter(bubble => bubble.type === 'option')
                       .map((bubble, index) => (
