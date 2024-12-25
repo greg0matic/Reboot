@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { db, validateConnection } from "@db";
+import { db, validateConnection, checkDatabaseHealth } from "@db";
 import { Server } from 'http';
 import net from 'net';
 
@@ -29,11 +29,34 @@ async function validateEnvironment() {
     log('The application will continue but some features may be limited');
   }
 
-  // Validate database connection
+  // Validate database connection with detailed error reporting
   log('Validating database connection...');
   try {
-    await validateConnection();
-    log('Database connection validated successfully');
+    const startTime = Date.now();
+    const MAX_VALIDATION_TIME = 30000; // 30 seconds
+
+    // Create a timeout promise
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Database validation timed out')), MAX_VALIDATION_TIME);
+    });
+
+    // Create a validation promise
+    const validationPromise = validateConnection();
+
+    // Race between validation and timeout
+    const isConnected = await Promise.race([validationPromise, timeoutPromise]);
+
+    if (!isConnected) {
+      throw new Error('Database connection validation failed');
+    }
+
+    const duration = Date.now() - startTime;
+    log(`Database connection validated successfully in ${duration}ms`);
+
+    // Additional health check
+    const health = await checkDatabaseHealth();
+    log('Database health check:', health);
+
   } catch (error: any) {
     log(`Database validation failed: ${error.message}`);
     throw error;
