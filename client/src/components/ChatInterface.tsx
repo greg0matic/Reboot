@@ -74,42 +74,27 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         const trimmedLine = line.trim();
         if (!trimmedLine) continue;
 
-        // Skip non-JSON looking lines
-        if (!trimmedLine.startsWith('{')) continue;
+        // Try to find JSON objects in the line
+        const matches = trimmedLine.match(/\{[^{}]*\}/g);
+        if (!matches) continue;
 
-        try {
-          const parsed = JSON.parse(trimmedLine);
-          // Check for option bubble format
-          if (parsed.type === 'option' && parsed.text && parsed.value) {
-            console.log('Found option bubble:', parsed);
-            bubbles.push(parsed as OptionBubble);
+        for (const match of matches) {
+          try {
+            const parsed = JSON.parse(match);
+            // Check for option bubble format
+            if (parsed.type === 'option' && parsed.text && parsed.value) {
+              console.log('Found option bubble:', parsed);
+              bubbles.push(parsed as OptionBubble);
+            }
+            // Check for meal component format
+            else if (parsed.type === 'meal_component' && parsed.data?.metrics) {
+              console.log('Found meal bubble:', parsed);
+              bubbles.push(parsed as MealBubble);
+            }
+          } catch (err) {
+            console.warn('Failed to parse JSON object:', err);
+            continue;
           }
-          // Check for meal component format
-          else if (parsed.type === 'meal_component' && parsed.data?.metrics) {
-            console.log('Found meal bubble:', parsed);
-            bubbles.push(parsed as MealBubble);
-          }
-        } catch (err) {
-          // Skip invalid JSON lines
-          continue;
-        }
-      }
-
-      // If we found any bubbles, return them
-      if (bubbles.length > 0) {
-        console.log('Total bubbles found:', bubbles.length);
-        return bubbles;
-      }
-
-      // As a fallback, try to find and parse a complete bubbles array
-      const bubblesMatch = content.match(/\{"bubbles":\s*(\[[\s\S]*?\])\}/);
-      if (bubblesMatch) {
-        try {
-          const parsedBubbles = JSON.parse(bubblesMatch[1]);
-          console.log('Found bubbles array:', parsedBubbles);
-          return parsedBubbles;
-        } catch (err) {
-          console.warn('Failed to parse bubbles array:', err);
         }
       }
 
