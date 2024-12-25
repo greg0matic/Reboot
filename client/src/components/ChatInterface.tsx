@@ -89,11 +89,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   return (
     <div className="flex flex-col h-full bg-[#F5F7FB] [background-image:radial-gradient(#E2E7F3_2px,transparent_2px)] [background-size:24px_24px]">
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
-        <div className="min-h-full space-y-2">
+        <div className="min-h-full space-y-4 p-4">
           {messages.map((message, i) => {
             const options = message.options || extractBubbleOptions(message.content);
 
-            // Only clean up empty lines and extra whitespace
             const cleanContent = message.content
               .split('\n')
               .filter(line => !line.trim().startsWith('{') && line.trim())
@@ -101,62 +100,58 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               .trim();
 
             return (
-              <div key={i}>
-                <div className={`${message.role === 'assistant' ? 'bg-white' : 'bg-transparent'}`}>
-                  <div className="max-w-3xl mx-auto px-4 py-2">
-                    <div className="flex flex-col">
-                      <span className={`text-xs font-medium mb-1 ${
-                        message.role === 'assistant' ? 'text-teal-600' : 'text-[#8C77EC]'
-                      }`}>
-                        {message.role === 'assistant' ? 'AL' : 'You'}
-                      </span>
-                      <div className="whitespace-pre-wrap text-gray-900">
-                        {cleanContent}
-                      </div>
-                    </div>
+              <div key={i} className={`flex flex-col ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
+                <div className={`flex flex-col max-w-[85%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
+                  <span className={`text-xs font-medium mb-1 ${
+                    message.role === 'assistant' ? 'text-teal-600 self-start' : 'text-[#8C77EC] self-end'
+                  }`}>
+                    {message.role === 'assistant' ? 'AL' : 'You'}
+                  </span>
+                  <div className={`rounded-2xl px-4 py-2.5 ${
+                    message.role === 'user' 
+                      ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white' 
+                      : 'bg-white shadow-sm'
+                  }`}>
+                    <div className="whitespace-pre-wrap">{cleanContent}</div>
                   </div>
                 </div>
                 {message.role === 'assistant' && options && options.length > 0 && (
-                  <div className="max-w-3xl mx-auto px-4 py-1">
-                    <div className="pl-12">
-                      <div className="flex flex-wrap gap-2 -mt-1">
-                        {options.map((option, index) => (
-                          <button
-                            key={index}
-                            onClick={() => {
-                              setIsLoading(true);
-                              const button = document.activeElement as HTMLElement;
-                              button?.blur();
-                              onSendMessage(option.value)
-                                .finally(() => setIsLoading(false));
-                            }}
-                            disabled={isLoading}
-                            className={`
-                              group relative inline-flex items-center 
-                              px-4 py-2
-                              bg-gradient-to-r from-blue-400 to-blue-500
-                              hover:from-blue-500 hover:to-blue-600
-                              active:from-blue-600 active:to-blue-700
-                              text-sm font-medium text-white 
-                              rounded-full transition-all duration-200 
-                              border border-transparent
-                              shadow-sm hover:shadow-lg 
-                              focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
-                              transform hover:-translate-y-0.5 active:translate-y-0
-                              cursor-pointer select-none
-                              disabled:opacity-50 disabled:cursor-not-allowed
-                              disabled:hover:transform-none disabled:hover:shadow-sm
-                              ${option.style === 'highlight' ? 'animate-pulse' : ''}
-                            `}
-                          >
-                            <span className="relative">
-                              {option.label}
-                            </span>
-                            <span className="absolute inset-0 rounded-full bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                  <div className="pl-12 mt-2 flex flex-wrap gap-2">
+                    {options.map((option, index) => (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          setIsLoading(true);
+                          const button = document.activeElement as HTMLElement;
+                          button?.blur();
+                          onSendMessage(option.value)
+                            .finally(() => setIsLoading(false));
+                        }}
+                        disabled={isLoading}
+                        className={`
+                          group relative inline-flex items-center 
+                          px-4 py-2
+                          bg-gradient-to-r from-blue-400 to-blue-500
+                          hover:from-blue-500 hover:to-blue-600
+                          active:from-blue-600 active:to-blue-700
+                          text-sm font-medium text-white 
+                          rounded-full transition-all duration-200 
+                          border border-transparent
+                          shadow-sm hover:shadow-lg 
+                          focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
+                          transform hover:-translate-y-0.5 active:translate-y-0
+                          cursor-pointer select-none
+                          disabled:opacity-50 disabled:cursor-not-allowed
+                          disabled:hover:transform-none disabled:hover:shadow-sm
+                          ${option.style === 'highlight' ? 'animate-pulse' : ''}
+                        `}
+                      >
+                        <span className="relative">
+                          {option.label}
+                        </span>
+                        <span className="absolute inset-0 rounded-full bg-blue-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
