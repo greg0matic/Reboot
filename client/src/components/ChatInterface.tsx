@@ -5,16 +5,40 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 import mealIcon from '@/assets/meal_icon.png';
 
-interface ResponseOption {
+interface ButtonComponent {
+  type: 'button';
   label: string;
   value: string;
-  style?: 'default' | string;
+  style?: 'default' | 'highlight';
 }
+
+interface MealMetrics {
+  calories: number;
+  fat_g: number;
+  protein_g: number;
+  carbs_g: number;
+}
+
+interface MealComponent {
+  type: 'meal_component';
+  data: {
+    name: string;
+    description: string;
+    metrics: MealMetrics;
+    category: string;
+    context: {
+      meal_type: string;
+      tracking_time: string;
+    };
+  };
+}
+
+type MessageComponent = ButtonComponent | MealComponent;
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  options?: ResponseOption[];
+  options?: ButtonComponent[];
 }
 
 interface ChatInterfaceProps {
@@ -29,31 +53,11 @@ interface NutritionMetrics {
   carbs: number;
 }
 
-interface MealComponent {
-  type: 'meal_component';
-  data: {
-    name: string;
-    description: string;
-    metrics: {
-      calories: number;
-      fat_g: number;
-      protein_g: number;
-      carbs_g: number;
-    };
-    category: string;
-    context: {
-      meal_type: string;
-      tracking_time: string;
-    };
-  };
-}
-
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Initialize metrics state
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
     fat: 0,
@@ -70,16 +74,15 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
       for (const line of lines) {
         const trimmedLine = line.trim();
-        // Skip empty lines or lines that are clearly button options
-        if (!trimmedLine || trimmedLine.includes('"text":') || trimmedLine.includes('"label":')) {
+        // Skip empty lines or lines that are button components
+        if (!trimmedLine || trimmedLine.includes('"type":"button"')) {
           continue;
         }
 
         // Only process lines that look like meal components
-        if (trimmedLine.startsWith('{"type":"meal_component"') || 
-            trimmedLine.startsWith('{"type": "meal_component"')) {
+        if (trimmedLine.startsWith('{"type":') && trimmedLine.includes('"meal_component"')) {
           try {
-            const component = JSON.parse(trimmedLine) as MealComponent;
+            const component = JSON.parse(trimmedLine) as MessageComponent;
             if (component.type === 'meal_component' && 
                 component.data?.metrics &&
                 typeof component.data.metrics.calories === 'number') {
