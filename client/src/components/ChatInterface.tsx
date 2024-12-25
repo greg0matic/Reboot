@@ -165,37 +165,38 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       {cleanContent}
                     </div>
                   </div>
+
+                  {message.role === 'assistant' && message.options && message.options.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {message.options.map((option, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleOptionClick(option.value)}
+                          disabled={isLoading}
+                          className={`
+                            group relative inline-flex items-center 
+                            px-4 py-2
+                            bg-gradient-to-r from-blue-50 to-blue-100
+                            text-sm text-gray-900 
+                            rounded-xl transition-all duration-200 
+                            border border-blue-200
+                            shadow-sm hover:shadow 
+                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
+                            transform hover:-translate-y-0.5 active:translate-y-0
+                            cursor-pointer select-none
+                            disabled:opacity-50 disabled:cursor-not-allowed
+                            disabled:hover:transform-none disabled:hover:shadow-sm
+                            ${option.style === 'highlight' ? 'animate-pulse' : ''}
+                          `}
+                        >
+                          <span className="relative">
+                            {option.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {message.role === 'assistant' && message.options && message.options.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2 justify-start w-full"> {/* Changed justify-end to justify-start */}
-                    {message.options.map((option, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleOptionClick(option.value)}
-                        disabled={isLoading}
-                        className={`
-                          group relative inline-flex items-center 
-                          px-4 py-2
-                          bg-gradient-to-r from-blue-50 to-blue-100
-                          text-sm text-gray-900 
-                          rounded-xl transition-all duration-200 
-                          border border-blue-200
-                          shadow-sm hover:shadow 
-                          focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
-                          transform hover:-translate-y-0.5 active:translate-y-0
-                          cursor-pointer select-none
-                          disabled:opacity-50 disabled:cursor-not-allowed
-                          disabled:hover:transform-none disabled:hover:shadow-sm
-                          ${option.style === 'highlight' ? 'animate-pulse' : ''}
-                        `}
-                      >
-                        <span className="relative">
-                          {option.label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
             );
           })}
