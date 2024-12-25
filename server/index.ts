@@ -5,6 +5,21 @@ import { db, validateConnection, checkDatabaseHealth } from "@db";
 import { Server } from 'http';
 import net from 'net';
 
+// Custom error types for better error handling
+class DatabaseConnectionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'DatabaseConnectionError';
+  }
+}
+
+class ConfigurationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConfigurationError';
+  }
+}
+
 // Validate environment and connections
 async function validateEnvironment() {
   log('Starting environment validation...');
@@ -19,7 +34,7 @@ async function validateEnvironment() {
   // Check critical variables (fail if missing)
   const missingCritical = criticalEnvVars.filter(varName => !process.env[varName]);
   if (missingCritical.length > 0) {
-    throw new Error(`Missing critical environment variables: ${missingCritical.join(', ')}`);
+    throw new ConfigurationError(`Missing critical environment variables: ${missingCritical.join(', ')}`);
   }
 
   // Check warning variables (log warning if missing)
@@ -33,11 +48,11 @@ async function validateEnvironment() {
   log('Validating database connection...');
   try {
     const startTime = Date.now();
-    const MAX_VALIDATION_TIME = 30000; // 30 seconds
+    const MAX_VALIDATION_TIME = 60000; // 60 seconds for initial validation
 
     // Create a timeout promise
     const timeoutPromise = new Promise((_, reject) => {
-      setTimeout(() => reject(new Error('Database validation timed out')), MAX_VALIDATION_TIME);
+      setTimeout(() => reject(new DatabaseConnectionError('Database validation timed out')), MAX_VALIDATION_TIME);
     });
 
     // Create a validation promise
@@ -47,19 +62,24 @@ async function validateEnvironment() {
     const isConnected = await Promise.race([validationPromise, timeoutPromise]);
 
     if (!isConnected) {
-      throw new Error('Database connection validation failed');
+      throw new DatabaseConnectionError('Database connection validation failed');
     }
 
     const duration = Date.now() - startTime;
     log(`Database connection validated successfully in ${duration}ms`);
 
-    // Additional health check
+    // Additional health check with proper type handling
     const health = await checkDatabaseHealth();
-    log('Database health check:', health);
+    log('Database health check result:', JSON.stringify({
+      isHealthy: health.isHealthy,
+      error: health.error,
+      lastAttempt: new Date(health.lastAttempt).toISOString(),
+      connectionStats: health.connectionStats
+    }));
 
   } catch (error: any) {
     log(`Database validation failed: ${error.message}`);
-    throw error;
+    throw new DatabaseConnectionError(`Database initialization failed: ${error.message}`);
   }
 }
 
@@ -122,7 +142,7 @@ const findAvailablePort = async (startPort: number, endPort: number): Promise<nu
   throw new Error(`No available ports found between ${startPort} and ${endPort}`);
 };
 
-// Enhanced cleanup function
+// Enhanced cleanup function with logging
 const cleanup = (server: Server, signal: string) => {
   log(`Received ${signal}, initiating graceful shutdown...`);
 
@@ -142,16 +162,32 @@ const cleanup = (server: Server, signal: string) => {
   try {
     log('Starting server initialization...');
 
-    // Validate environment and connections first
-    await validateEnvironment();
+    // Validate environment and wait for database warmup
+    let retries = 3;
+    while (retries > 0) {
+      try {
+        await validateEnvironment();
+        break;
+      } catch (error: any) {
+        retries--;
+        if (retries === 0) {
+          throw error;
+        }
+        log(`Retrying environment validation (${retries} attempts remaining)...`);
+        await new Promise(resolve => setTimeout(resolve, 5000));
+      }
+    }
+
     log('Environment validation completed');
 
-    // Create server instance
-    const server = registerRoutes(app);
+    // Create server instance with async routes registration
+    const server = await registerRoutes(app);
 
-    // Error handling middleware
-    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err.status || err.statusCode || 500;
+    // Error handling middleware with proper typing
+    app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err instanceof DatabaseConnectionError ? 503 
+        : err instanceof ConfigurationError ? 500 
+        : 500;
       const message = err.message || "Internal Server Error";
       log(`Error encountered: ${message}`);
       res.status(status).json({ message });
