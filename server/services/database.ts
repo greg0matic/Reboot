@@ -1,4 +1,4 @@
-import { db, validateConnection, checkDatabaseHealth } from "@db";
+import { db } from "@db";
 import { sql } from "drizzle-orm";
 
 // Service state and configuration
@@ -112,17 +112,26 @@ class DatabaseService {
         return !this.isWarmingUp;
       }
 
-      const health = await checkDatabaseHealth();
-      this.lastHealthCheck = now;
-      this.isWarmingUp = !health.isHealthy;
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Health check timeout')), WARMUP_CONFIG.CONNECTION_TIMEOUT);
+      });
 
-      if (health.isHealthy) {
-        this.consecutiveEndpointDisabled = 0;
+      const queryPromise = db.execute(sql`SELECT 1`);
+      await Promise.race([queryPromise, timeoutPromise]);
+
+      this.lastHealthCheck = now;
+      this.isWarmingUp = false;
+      this.consecutiveEndpointDisabled = 0;
+
+      return true;
+    } catch (error: any) {
+      console.error('Health check failed:', error.message);
+
+      if (error.message.includes('endpoint is disabled')) {
+        this.isWarmingUp = true;
+        this.consecutiveEndpointDisabled++;
       }
 
-      return health.isHealthy;
-    } catch (error) {
-      console.error('Health check failed:', error);
       return false;
     }
   }

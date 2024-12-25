@@ -5,13 +5,12 @@ import * as schema from "@db/schema";
 
 // Connection state tracking and configuration
 let connectionAttempts = 0;
-const MAX_RETRIES = 15;  // Reduced for faster feedback
-const INITIAL_RETRY_DELAY = 5000; // 5 seconds initial delay
-const MAX_RETRY_DELAY = 30000; // 30 seconds max delay
-const MAX_CONNECTION_ATTEMPTS = 20;
-const CONNECTION_TIMEOUT = 10000; // 10 seconds
-const WARMUP_TIMEOUT = 300000; // 5 minutes for initial warmup
-const CLEANUP_TIMEOUT = 3000; // 3 seconds for cleanup operations
+const MAX_RETRIES = 30;  // Increased for longer wait time
+const INITIAL_RETRY_DELAY = 10000; // 10 seconds initial delay
+const MAX_RETRY_DELAY = 45000; // 45 seconds max delay
+const MAX_CONNECTION_ATTEMPTS = 40;
+const CONNECTION_TIMEOUT = 15000; // 15 seconds
+const WARMUP_TIMEOUT = 600000; // 10 minutes for initial warmup
 
 if (!process.env.DATABASE_URL) {
   throw new Error(
@@ -24,15 +23,6 @@ export const db = drizzle({
   schema,
   ws: ws,
 });
-
-// Helper to categorize errors
-function categorizeError(error: Error): string {
-  const message = error.message.toLowerCase();
-  if (message.includes('endpoint is disabled') || message.includes('console request failed')) {
-    return 'endpoint_disabled';
-  }
-  return 'other';
-}
 
 function calculateDelay(attempt: number): number {
   // Base delay with exponential backoff
@@ -50,7 +40,7 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
   const startTime = Date.now();
   let lastError: Error | null = null;
 
-  console.log('Starting database connection validation...');
+  console.log('Starting database connection validation with extended timeout...');
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
@@ -64,25 +54,33 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         setTimeout(() => reject(new Error('Connection timeout')), CONNECTION_TIMEOUT);
       });
 
-      const queryPromise = db.execute(sql`SELECT 1`);
+      const queryPromise = db.execute(sql`SELECT version()`);
       await Promise.race([queryPromise, timeoutPromise]);
 
       console.log('Database connection successful');
+      connectionAttempts = 0; // Reset attempts on success
       return true;
 
     } catch (error: any) {
       lastError = error;
       connectionAttempts++;
 
-      console.error('Database connection error:', {
+      // Log detailed error information
+      console.log('Database connection attempt failed:', {
         attempt: attempt + 1,
         error: error.message,
-        category: categorizeError(error),
-        connectionAttempts
+        connectionAttempts,
+        timeElapsed: `${Math.floor((Date.now() - startTime) / 1000)}s`
       });
 
       if (connectionAttempts >= MAX_CONNECTION_ATTEMPTS) {
         throw new Error(`Maximum connection attempts (${MAX_CONNECTION_ATTEMPTS}) reached`);
+      }
+
+      // Special handling for endpoint disabled errors
+      if (error.message.includes('endpoint is disabled')) {
+        console.log('Endpoint is still warming up, continuing to retry...');
+        continue;
       }
 
       if (attempt === retries - 1) {
@@ -100,15 +98,19 @@ export async function checkDatabaseHealth(): Promise<{
   connectionStats: {
     attempts: number;
     maxAttempts: number;
+    timeInWarmup?: number;
   };
 }> {
+  const startTime = Date.now();
+
   try {
     await validateConnection(1);
     return {
       isHealthy: true,
       connectionStats: {
         attempts: connectionAttempts,
-        maxAttempts: MAX_CONNECTION_ATTEMPTS
+        maxAttempts: MAX_CONNECTION_ATTEMPTS,
+        timeInWarmup: Date.now() - startTime
       }
     };
   } catch (error: any) {
@@ -117,7 +119,8 @@ export async function checkDatabaseHealth(): Promise<{
       error: error.message,
       connectionStats: {
         attempts: connectionAttempts,
-        maxAttempts: MAX_CONNECTION_ATTEMPTS
+        maxAttempts: MAX_CONNECTION_ATTEMPTS,
+        timeInWarmup: Date.now() - startTime
       }
     };
   }
