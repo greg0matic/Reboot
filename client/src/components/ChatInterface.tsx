@@ -73,13 +73,20 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   useEffect(() => {
     const updateMetricsFromMessage = (content: string) => {
       try {
-        // Look for meal component JSON in the message
-        const matches = content.match(/\{[\s\S]*?"type"\s*:\s*"meal_component"[\s\S]*?\}/g);
+        // Extract complete JSON objects
+        const jsonMatches = content.match(/\{[\s\S]*?type[\s\S]*?meal_component[\s\S]*?\}/g);
 
-        if (matches) {
-          const components = matches.map(match => JSON.parse(match) as MealComponent);
+        if (jsonMatches) {
+          const components = jsonMatches.map(match => {
+            try {
+              return JSON.parse(match) as MealComponent;
+            } catch (err) {
+              console.warn('Failed to parse component:', err);
+              return null;
+            }
+          }).filter(comp => comp !== null) as MealComponent[];
 
-          // Calculate new cumulative metrics
+          // Calculate new cumulative metrics from all valid components
           const newMetrics = components.reduce((acc, component) => {
             return {
               calories: acc.calories + component.data.metrics.calories,
@@ -87,17 +94,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               protein: acc.protein + component.data.metrics.protein_g,
               carbs: acc.carbs + component.data.metrics.carbs_g
             };
-          }, {
-            calories: metrics.calories,
-            fat: metrics.fat,
-            protein: metrics.protein,
-            carbs: metrics.carbs
-          });
+          }, metrics);
 
           setMetrics(newMetrics);
         }
       } catch (error) {
-        console.warn('Failed to parse meal component data:', error);
+        console.warn('Failed to process meal component data:', error);
       }
     };
 
@@ -146,6 +148,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       protein: 0,
       carbs: 0
     });
+  };
+
+  const cleanMessageContent = (content: string) => {
+    // Remove complete meal component JSON objects
+    return content
+      .replace(/\{[\s\S]*?type[\s\S]*?meal_component[\s\S]*?\}/g, '')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0)
+      .join('\n');
   };
 
   return (
@@ -209,75 +221,58 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
           <div className="min-h-full space-y-2 p-2">
-            {messages.map((message, i) => {
-              const cleanContent = message.content
-                .split('\n')
-                .filter(line => {
-                  // Filter out complete meal component JSON objects
-                  const trimmedLine = line.trim();
-                  return !(
-                    trimmedLine.includes('"type": "meal_component"') ||
-                    (trimmedLine.startsWith('{') && 
-                     (trimmedLine.includes('"metrics"') || 
-                      trimmedLine.includes('"context"')))
-                  );
-                })
-                .join('\n')
-                .trim();
-
-              return (
-                <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`flex flex-col ${
-                      message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
+            {messages.map((message, i) => (
+              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`flex flex-col ${
+                    message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
+                  }`}>
+                  <div className={`rounded-xl px-4 py-2.5 ${
+                      message.role === 'user'
+                        ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
+                        : 'bg-white shadow-sm'
                     }`}>
-                    <div className={`rounded-xl px-4 py-2.5 ${
-                        message.role === 'user'
-                          ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
-                          : 'bg-white shadow-sm'
+                    <span className={`text-xs font-medium block mb-1 ${
+                        message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
                       }`}>
-                      <span className={`text-xs font-medium block mb-1 ${
-                          message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
-                        }`}>
-                        {message.role === 'assistant' ? 'AL' : 'You'}
-                      </span>
-                      <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                        {cleanContent}
-                      </div>
+                      {message.role === 'assistant' ? 'AL' : 'You'}
+                    </span>
+                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                      {cleanMessageContent(message.content)}
                     </div>
-
-                    {message.role === 'assistant' && message.options && message.options.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-2 justify-end">
-                        {message.options.map((option, index) => (
-                          <button
-                            key={index}
-                            onClick={() => handleOptionClick(option.value)}
-                            disabled={isLoading}
-                            className={`
-                              group relative inline-flex items-center 
-                              px-4 py-2
-                              bg-gradient-to-r from-blue-50 to-blue-100
-                              text-sm text-gray-900 
-                              rounded-xl transition-all duration-200 
-                              shadow-sm hover:shadow 
-                              focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
-                              transform hover:-translate-y-0.5 active:translate-y-0
-                              cursor-pointer select-none
-                              disabled:opacity-50 disabled:cursor-not-allowed
-                              disabled:hover:transform-none disabled:hover:shadow-sm
-                              ${option.style === 'highlight' ? 'animate-pulse' : ''}
-                            `}
-                          >
-                            <span className="relative">
-                              {option.label}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
+
+                  {message.role === 'assistant' && message.options && message.options.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2 justify-end">
+                      {message.options.map((option, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleOptionClick(option.value)}
+                          disabled={isLoading}
+                          className={`
+                            group relative inline-flex items-center 
+                            px-4 py-2
+                            bg-gradient-to-r from-blue-50 to-blue-100
+                            text-sm text-gray-900 
+                            rounded-xl transition-all duration-200 
+                            shadow-sm hover:shadow 
+                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
+                            transform hover:-translate-y-0.5 active:translate-y-0
+                            cursor-pointer select-none
+                            disabled:opacity-50 disabled:cursor-not-allowed
+                            disabled:hover:transform-none disabled:hover:shadow-sm
+                            ${option.style === 'highlight' ? 'animate-pulse' : ''}
+                          `}
+                        >
+                          <span className="relative">
+                            {option.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              );
-            })}
+              </div>
+            ))}
             <div ref={messagesEndRef} />
           </div>
       </div>
