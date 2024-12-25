@@ -80,7 +80,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         }
 
         // Only process lines that look like meal components
-        if (trimmedLine.startsWith('{"type":') && trimmedLine.includes('"meal_component"')) {
+        if (trimmedLine.startsWith('{') && trimmedLine.includes('"type":"meal_component"')) {
           try {
             const component = JSON.parse(trimmedLine) as MessageComponent;
             if (component.type === 'meal_component' && 
@@ -207,36 +207,74 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       </div>
 
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
-        <div className="min-h-full space-y-2 p-2">
+        <div className="min-h-full p-4 space-y-4">
           {messages.map((message, i) => {
+            // Extract non-JSON content
             const cleanContent = message.content
               .split('\n')
               .filter(line => !line.trim().startsWith('{') && line.trim())
               .join('\n')
               .trim();
 
+            // Extract meal components
+            const mealComponents = extractMealComponents(message.content);
+
             return (
-              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
                 <div className={`flex flex-col ${
                     message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
                   }`}>
-                  <div className={`rounded-xl px-4 py-2.5 ${
+
+                  {/* Message bubble */}
+                  {cleanContent && (
+                    <div className={`rounded-2xl px-4 py-3 shadow-sm ${
                       message.role === 'user'
                         ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
-                        : 'bg-white shadow-sm'
+                        : 'bg-white'
                     }`}>
-                    <span className={`text-xs font-medium block mb-1 ${
+                      <span className={`text-xs font-medium block mb-1 ${
                         message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
                       }`}>
-                      {message.role === 'assistant' ? 'AL' : 'You'}
-                    </span>
-                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                      {cleanContent}
+                        {message.role === 'assistant' ? 'AL' : 'You'}
+                      </span>
+                      <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                        {cleanContent}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
+                  {/* Meal components */}
+                  {message.role === 'assistant' && mealComponents.map((component, index) => (
+                    <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-semibold text-gray-900">{component.data.name}</h3>
+                        <span className="text-xs text-gray-500">{component.data.context.meal_type}</span>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-3">{component.data.description}</p>
+                      <div className="grid grid-cols-4 gap-2 text-center">
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(component.data.metrics.calories)}</div>
+                          <div className="text-xs text-gray-500">cal</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(component.data.metrics.fat_g)}g</div>
+                          <div className="text-xs text-gray-500">fat</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(component.data.metrics.protein_g)}g</div>
+                          <div className="text-xs text-gray-500">protein</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(component.data.metrics.carbs_g)}g</div>
+                          <div className="text-xs text-gray-500">carbs</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Button options */}
                   {message.role === 'assistant' && message.options && message.options.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2 justify-end">
+                    <div className="mt-2 flex flex-wrap gap-2">
                       {message.options.map((option, index) => (
                         <button
                           key={index}
@@ -245,7 +283,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           className={`
                             group relative inline-flex items-center 
                             px-4 py-2
-                            bg-gradient-to-r from-blue-50 to-blue-100
+                            bg-white
                             text-sm text-gray-900 
                             rounded-xl transition-all duration-200 
                             shadow-sm hover:shadow 
@@ -254,7 +292,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                             cursor-pointer select-none
                             disabled:opacity-50 disabled:cursor-not-allowed
                             disabled:hover:transform-none disabled:hover:shadow-sm
-                            ${option.style === 'highlight' ? 'animate-pulse' : ''}
+                            ${option.style === 'highlight' ? 'bg-blue-50' : ''}
                           `}
                         >
                           <span className="relative">
@@ -272,14 +310,14 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="p-2">
+      <div className="p-4 bg-white border-t">
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Send a message..."
-              className="w-full resize-none bg-white rounded-lg pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              className="w-full resize-none bg-gray-50 rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -291,7 +329,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             <button
               type="submit"
               disabled={isLoading}
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-200 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
             >
               {isLoading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
