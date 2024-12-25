@@ -49,30 +49,31 @@ interface MealComponent {
 }
 
 // Function to parse JSON bubble options from the message content
-function parseBubbleOptions(content: string): ResponseOption[] {
+function parseBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
   try {
-    const options: ResponseOption[] = [];
     const lines = content.split('\n');
+    const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
     for (const line of lines) {
-      const trimmedLine = line.trim();
-      if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
-        try {
-          const option = JSON.parse(trimmedLine);
-          if (option.text) {
-            options.push({
-              label: option.text,
-              value: option.value || option.text,
-              style: option.style || 'default'
+      try {
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+          const parsed = JSON.parse(trimmedLine);
+          if (parsed.text) {
+            bubbles.push({
+              label: parsed.text,
+              value: parsed.value || parsed.text,
+              style: parsed.style || 'default'
             });
           }
-        } catch (err) {
-          console.warn('Failed to parse bubble option:', err);
         }
+      } catch (err) {
+        // Skip invalid JSON
+        continue;
       }
     }
 
-    return options;
+    return bubbles;
   } catch (error) {
     console.warn('Failed to parse bubble options:', error);
     return [];
@@ -223,14 +224,18 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full space-y-2 p-2">
           {messages.map((message, i) => {
-            // Parse bubble options from the message content
+            // Extract bubble options from the message content
             const options = parseBubbleOptions(message.content);
 
-            // Clean the content by removing JSON objects
+            // Clean the content: remove markdown bullet points, JSON objects, and array syntax
             const cleanContent = message.content
-              .split('\n')
-              .filter(line => !(line.trim().startsWith('{') && line.trim().endsWith('}')))
-              .join('\n')
+              .replace(/^[-*]\s+/gm, '') // Remove bullet points
+              .replace(/^•\s+/gm, '') // Remove bullet points (dot)
+              .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
+              .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
+              .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
+              .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
+              .replace(/^\s*-\s+/gm, '') // Remove any remaining dashes
               .trim();
 
             return (
