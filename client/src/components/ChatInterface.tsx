@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 
+// import the meal icon
+import mealIcon from '../../public/meal_icon.png';
+
 interface ResponseOption {
   label: string;
   value: string;
@@ -107,7 +110,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       {/* Add the white frame at the top */}
       <div className="bg-white h-[90px] p-4 shadow-sm flex items-center">
         <img 
-          src="/meal_icon.png" 
+          src={mealIcon}
           alt="Meal tracking"
           className="h-12 w-12 object-contain"
         />
