@@ -67,35 +67,49 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const extractBubbles = (content: string): Bubble[] => {
     try {
-      // Try to find and parse a complete bubbles array first
-      const bubblesMatch = content.match(/\{"bubbles":\s*(\[[\s\S]*?\])\}/);
-      if (bubblesMatch) {
-        try {
-          const bubbleArray = JSON.parse(bubblesMatch[1]);
-          console.log('Found bubbles array:', bubbleArray);
-          return bubbleArray;
-        } catch (err) {
-          console.warn('Failed to parse bubbles array:', err);
-        }
-      }
-
-      // If no bubbles array found, try parsing individual JSON objects
       const bubbles: Bubble[] = [];
       const lines = content.split('\n');
 
       for (const line of lines) {
         const trimmedLine = line.trim();
-        if (!trimmedLine || !trimmedLine.startsWith('{')) continue;
+        if (!trimmedLine) continue;
+
+        // Skip non-JSON looking lines
+        if (!trimmedLine.startsWith('{')) continue;
 
         try {
           const parsed = JSON.parse(trimmedLine);
+          // Check for option bubble format
           if (parsed.type === 'option' && parsed.text && parsed.value) {
+            console.log('Found option bubble:', parsed);
             bubbles.push(parsed as OptionBubble);
-          } else if (parsed.type === 'meal_component' && parsed.data?.metrics) {
+          }
+          // Check for meal component format
+          else if (parsed.type === 'meal_component' && parsed.data?.metrics) {
+            console.log('Found meal bubble:', parsed);
             bubbles.push(parsed as MealBubble);
           }
         } catch (err) {
           // Skip invalid JSON lines
+          continue;
+        }
+      }
+
+      // If we found any bubbles, return them
+      if (bubbles.length > 0) {
+        console.log('Total bubbles found:', bubbles.length);
+        return bubbles;
+      }
+
+      // As a fallback, try to find and parse a complete bubbles array
+      const bubblesMatch = content.match(/\{"bubbles":\s*(\[[\s\S]*?\])\}/);
+      if (bubblesMatch) {
+        try {
+          const parsedBubbles = JSON.parse(bubblesMatch[1]);
+          console.log('Found bubbles array:', parsedBubbles);
+          return parsedBubbles;
+        } catch (err) {
+          console.warn('Failed to parse bubbles array:', err);
         }
       }
 
@@ -216,10 +230,21 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full p-4 space-y-4">
           {messages.map((message, i) => {
-            // Extract non-JSON content
+            // Extract non-bubble JSON from content
             const cleanContent = message.content
               .split('\n')
-              .filter(line => !line.trim().startsWith('{'))
+              .filter(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return false;
+                if (!trimmed.startsWith('{')) return true;
+                try {
+                  const parsed = JSON.parse(trimmed);
+                  // Keep the line if it's not a bubble
+                  return !(parsed.type === 'option' || parsed.type === 'meal_component');
+                } catch {
+                  return true;
+                }
+              })
               .join('\n')
               .trim();
 
@@ -239,7 +264,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 <div className={`flex flex-col ${
                     message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
                   }`}>
-
                   {/* Message bubble */}
                   {cleanContent && (
                     <div className={`rounded-2xl px-4 py-3 shadow-sm ${
