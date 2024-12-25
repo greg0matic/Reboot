@@ -1,28 +1,42 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { db } from "@db";
-import { users } from "@db/schema";
+import { db, validateConnection } from "@db";
 import { Server } from 'http';
 import net from 'net';
 
 // Validate environment and connections
 async function validateEnvironment() {
-  // Check critical environment variables
-  const requiredEnvVars = ['DATABASE_URL'];
-  const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+  log('Starting environment validation...');
 
-  if (missingVars.length > 0) {
-    throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
+  // Set defaults for non-critical variables
+  process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+
+  // Check critical environment variables
+  const criticalEnvVars = ['DATABASE_URL'];
+  const warningEnvVars = ['SESSION_SECRET'];
+
+  // Check critical variables (fail if missing)
+  const missingCritical = criticalEnvVars.filter(varName => !process.env[varName]);
+  if (missingCritical.length > 0) {
+    throw new Error(`Missing critical environment variables: ${missingCritical.join(', ')}`);
+  }
+
+  // Check warning variables (log warning if missing)
+  const missingWarnings = warningEnvVars.filter(varName => !process.env[varName]);
+  if (missingWarnings.length > 0) {
+    log(`Warning: Missing recommended environment variables: ${missingWarnings.join(', ')}`);
+    log('The application will continue but some features may be limited');
   }
 
   // Validate database connection
+  log('Validating database connection...');
   try {
-    // Execute a simple query to verify connection
-    await db.select().from(users).limit(1);
+    await validateConnection();
     log('Database connection validated successfully');
   } catch (error: any) {
-    throw new Error(`Database connection failed: ${error.message}`);
+    log(`Database validation failed: ${error.message}`);
+    throw error;
   }
 }
 
@@ -30,7 +44,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Logging middleware
+// Enhanced logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -121,7 +135,7 @@ const cleanup = (server: Server, signal: string) => {
     });
 
     // Setup Vite in development
-    if (app.get("env") === "development") {
+    if (process.env.NODE_ENV === "development") {
       await setupVite(app, server);
       log('Vite setup completed in development mode');
     } else {
