@@ -1,1 +1,167 @@
-(?:json)?\n[\s\S]*?
+import { useState, useEffect, useRef } from 'react';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
+import { Send } from 'lucide-react';
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+interface MealMetrics {
+  calories: number;
+  fat_g: number;
+  protein_g: number;
+  carbs_g: number;
+}
+
+interface MealComponent {
+  type: string;
+  data: {
+    name: string;
+    description: string;
+    metrics: MealMetrics;
+    category: string;
+    context: {
+      meal_type: string;
+      tracking_time: string;
+    };
+  };
+}
+
+interface Props {
+  messages: ChatMessage[];
+  onSendMessage: (message: string) => void;
+}
+
+export function ChatInterface({ messages, onSendMessage }: Props) {
+  const [input, setInput] = useState('');
+  const [cumulativeMetrics, setCumulativeMetrics] = useState<MealMetrics>({
+    calories: 0,
+    fat_g: 0,
+    protein_g: 0,
+    carbs_g: 0
+  });
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Parse JSON from message content
+  const extractMealComponent = (content: string): MealComponent | null => {
+    try {
+      // Find JSON object in the message
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return null;
+
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      // Validate the structure
+      if (parsed.type === 'meal_component' && 
+          parsed.data?.metrics &&
+          typeof parsed.data.metrics.calories === 'number') {
+        return parsed;
+      }
+    } catch (error) {
+      console.error('Failed to parse meal component:', error);
+    }
+    return null;
+  };
+
+  // Update metrics whenever messages change
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === 'assistant') {
+      const mealComponent = extractMealComponent(lastMessage.content);
+      if (mealComponent) {
+        setCumulativeMetrics(prev => ({
+          calories: prev.calories + mealComponent.data.metrics.calories,
+          fat_g: prev.fat_g + mealComponent.data.metrics.fat_g,
+          protein_g: prev.protein_g + mealComponent.data.metrics.protein_g,
+          carbs_g: prev.carbs_g + mealComponent.data.metrics.carbs_g
+        }));
+      }
+    }
+  }, [messages]);
+
+  // Scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    onSendMessage(input);
+    setInput('');
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-white">
+      {/* Metrics Display */}
+      <div className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center gap-4">
+          <img src="/meal_icon.png" alt="Meal" className="w-8 h-8" />
+          <div className="grid grid-cols-4 gap-4">
+            <div className="text-center">
+              <div>{cumulativeMetrics.calories}</div>
+              <div className="text-xs text-gray-500">calories</div>
+            </div>
+            <div className="text-center">
+              <div>{cumulativeMetrics.fat_g}g</div>
+              <div className="text-xs text-gray-500">fat</div>
+            </div>
+            <div className="text-center">
+              <div>{cumulativeMetrics.protein_g}g</div>
+              <div className="text-xs text-gray-500">protein</div>
+            </div>
+            <div className="text-center">
+              <div>{cumulativeMetrics.carbs_g}g</div>
+              <div className="text-xs text-gray-500">carbs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chat Messages */}
+      <ScrollArea className="flex-1 p-4">
+        <div className="space-y-4">
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={`flex ${
+                message.role === 'user' ? 'justify-end' : 'justify-start'
+              }`}
+            >
+              <Card
+                className={`px-4 py-2 max-w-[80%] ${
+                  message.role === 'user'
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-100'
+                }`}
+              >
+                {message.content}
+              </Card>
+            </div>
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+      </ScrollArea>
+
+      {/* Input Area */}
+      <form onSubmit={handleSubmit} className="p-4 border-t">
+        <div className="flex gap-2">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type a message..."
+            className="flex-1"
+          />
+          <Button type="submit">
+            <Send className="h-4 w-4" />
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
