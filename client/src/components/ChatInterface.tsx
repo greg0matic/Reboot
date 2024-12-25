@@ -74,7 +74,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       {/* Top tracking frame */}
-      <div className="bg-white h-[90px] px-4 shadow-sm flex items-center gap-4">
+      <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
         {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
           <svg
