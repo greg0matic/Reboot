@@ -167,7 +167,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   </div>
 
                   {message.role === 'assistant' && message.options && message.options.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-2 flex flex-wrap gap-2 justify-end">
                       {message.options.map((option, index) => (
                         <button
                           key={index}
@@ -179,7 +179,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                             bg-gradient-to-r from-blue-50 to-blue-100
                             text-sm text-gray-900 
                             rounded-xl transition-all duration-200 
-                            border border-blue-200
                             shadow-sm hover:shadow 
                             focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
                             transform hover:-translate-y-0.5 active:translate-y-0
