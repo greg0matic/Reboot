@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 import { ChatInterface } from '@/components/ChatInterface';
-import { Save } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { SplitLayout } from '@/components/SplitLayout';
 import { MobileFrame, type DeviceType } from '@/components/MobileFrame';
@@ -54,15 +51,17 @@ export function HomePage() {
   };
 
   return (
-    <div className="h-screen">
+    <div className="h-screen w-full">
       <SplitLayout>
-        <div className="h-full overflow-hidden flex items-center justify-center bg-gray-100">
-          <MobileFrame deviceType={currentDevice}>
-            <ChatInterface
-              messages={messages}
-              onSendMessage={handleSendMessage}
-            />
-          </MobileFrame>
+        <div className="h-full flex items-center justify-center bg-gray-100">
+          <div className="relative">
+            <MobileFrame deviceType={currentDevice}>
+              <ChatInterface
+                messages={messages}
+                onSendMessage={handleSendMessage}
+              />
+            </MobileFrame>
+          </div>
         </div>
         <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
           <div className="flex-1">
