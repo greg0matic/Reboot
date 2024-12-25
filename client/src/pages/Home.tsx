@@ -15,39 +15,46 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-  bubbles?: Array<{
-    type: string;
-    text: string;
-    value: string;
-    style?: string;
-  }>;
+interface Bubble {
+  type: string;
+  text?: string;
+  value?: string;
+  style?: string;
+  data?: Record<string, any>;
 }
 
-function extractBubbleOptions(content: string): Array<{ type: string; text: string; value: string; style?: string }> {
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+  bubbles?: Bubble[];
+}
+
+function extractBubbleOptions(content: string): Bubble[] {
   try {
     const lines = content.split('\n');
-    let bubbles: Array<{ type: string; text: string; value: string; style?: string }> = [];
+    const bubbles: Bubble[] = [];
+    let inBubblesArray = false;
 
-    // Collect all JSON objects
     for (const line of lines) {
-      try {
-        const trimmedLine = line.trim();
-        if (trimmedLine.startsWith('{')) {
-          const parsed = JSON.parse(trimmedLine);
-          if (parsed.text && parsed.value) {
-            bubbles.push({
-              type: 'option',
-              text: parsed.text,
-              value: parsed.value,
-              style: parsed.style || 'default'
-            });
-          }
-        }
-      } catch (err) {
+      const trimmedLine = line.trim();
+
+      if (trimmedLine.includes('"bubbles":')) {
+        inBubblesArray = true;
         continue;
+      }
+
+      if (inBubblesArray && trimmedLine.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmedLine.replace(/,$/, ''));
+          bubbles.push(parsed);
+        } catch (err) {
+          // Skip unparseable lines
+          continue;
+        }
+      }
+
+      if (inBubblesArray && trimmedLine === ']') {
+        inBubblesArray = false;
       }
     }
 
@@ -58,11 +65,46 @@ function extractBubbleOptions(content: string): Array<{ type: string; text: stri
   }
 }
 
+function cleanContent(content: string): string {
+  try {
+    const lines = content.split('\n');
+    const cleanedLines: string[] = [];
+    let inBubblesArray = false;
+
+    for (const line of lines) {
+      const trimmedLine = line.trim();
+
+      // Skip the bubbles array and its contents
+      if (trimmedLine.includes('"bubbles":')) {
+        inBubblesArray = true;
+        continue;
+      }
+
+      if (inBubblesArray) {
+        if (trimmedLine === ']') {
+          inBubblesArray = false;
+        }
+        continue;
+      }
+
+      // Include non-JSON lines in the cleaned content
+      if (!trimmedLine.startsWith('{') && !trimmedLine.startsWith('[')) {
+        cleanedLines.push(line);
+      }
+    }
+
+    return cleanedLines.join('\n').trim();
+  } catch (error) {
+    console.warn('Failed to clean content:', error);
+    return content;
+  }
+}
+
 export default function Home() {
   const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
   const [prompt, setPrompt] = useState('');
-  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [chatHistory, setChatHistory] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -124,14 +166,14 @@ export default function Home() {
 
       const data = await response.json();
 
-      // Extract bubble options
+      // Extract bubble options and clean content
       const bubbleOptions = extractBubbleOptions(data.response);
-
+      const cleanedContent = cleanContent(data.response);
 
       // Add the message to chat history with options
       setChatHistory(prev => [...prev, {
         role: 'assistant',
-        content: data.response, //No more cleaning needed
+        content: cleanedContent,
         bubbles: bubbleOptions
       }]);
     } catch (error: any) {

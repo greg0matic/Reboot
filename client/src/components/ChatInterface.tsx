@@ -5,45 +5,18 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 import mealIcon from '@/assets/meal_icon.png';
 
-interface OptionBubble {
-  type: 'option';
-  text: string;
-  value: string;
-  style?: 'default' | 'highlight';
+interface Bubble {
+  type: string;
+  text?: string;
+  value?: string;
+  style?: string;
+  data?: Record<string, any>;
 }
-
-interface MealMetrics {
-  calories: number;
-  fat_g: number;
-  protein_g: number;
-  carbs_g: number;
-}
-
-interface MealBubble {
-  type: 'meal_component';
-  data: {
-    name: string;
-    description: string;
-    metrics: MealMetrics;
-    category: string;
-    context: {
-      meal_type: string;
-      tracking_time: string;
-    };
-  };
-}
-
-type Bubble = OptionBubble | MealBubble;
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  bubbles?: Array<{
-    type: string;
-    text: string;
-    value: string;
-    style?: string;
-  }>;
+  bubbles?: Bubble[];
 }
 
 interface ChatInterfaceProps {
@@ -80,16 +53,14 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     messages.forEach(message => {
       if (message.role === 'assistant' && message.bubbles) {
         message.bubbles
-          .filter(bubble => bubble.type === 'meal_component')
+          .filter(bubble => bubble.type === 'meal_component' && bubble.data)
           .forEach(bubble => {
-            if (bubble.type === 'meal_component' && 'data' in bubble) {
-              const mealBubble = bubble as unknown as MealBubble;
-              if (mealBubble.data?.metrics) {
-                totalCalories += Math.round(mealBubble.data.metrics.calories);
-                totalFat += Math.round(mealBubble.data.metrics.fat_g);
-                totalProtein += Math.round(mealBubble.data.metrics.protein_g);
-                totalCarbs += Math.round(mealBubble.data.metrics.carbs_g);
-              }
+            const mealBubble = bubble.data as any; //Type assertion to access data.
+            if (mealBubble?.metrics) {
+              totalCalories += Math.round(mealBubble.metrics.calories);
+              totalFat += Math.round(mealBubble.metrics.fat_g);
+              totalProtein += Math.round(mealBubble.metrics.protein_g);
+              totalCarbs += Math.round(mealBubble.metrics.carbs_g);
             }
           });
       }
@@ -147,7 +118,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
         {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <img 
+          <img
             src={mealIcon}
             alt="Meal Icon"
             className="h-10 w-10 object-contain"
@@ -207,11 +178,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 {message.role === 'assistant' && message.bubbles && message.bubbles.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2 justify-end w-full">
                     {message.bubbles
-                      .filter(bubble => bubble.type === 'option')
+                      .filter(bubble => bubble.type === 'option' && bubble.text && bubble.value)
                       .map((bubble, index) => (
                         <button
                           key={index}
-                          onClick={() => handleOptionClick(bubble.value)}
+                          onClick={() => handleOptionClick(bubble.value!)}
                           disabled={isLoading}
                           className={`
                             group relative inline-flex items-center 
@@ -235,29 +206,28 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       ))}
                   </div>
                 )}
-
-                {message.role === 'assistant' && message.bubbles && message.bubbles.filter((bubble): bubble is MealBubble => bubble.type === 'meal_component').map((bubble, index) => (
+                {message.role === 'assistant' && message.bubbles && message.bubbles.filter((bubble): bubble is Bubble => bubble.type === 'meal_component' && bubble.data).map((bubble, index) => (
                   <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
                     <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
-                      <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
+                      <h3 className="font-semibold text-gray-900">{bubble.data?.name}</h3>
+                      <span className="text-xs text-gray-500">{bubble.data?.context?.meal_type}</span>
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
+                    <p className="text-sm text-gray-600 mb-3">{bubble.data?.description}</p>
                     <div className="grid grid-cols-4 gap-2 text-center">
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.calories || 0)}</div>
                         <div className="text-xs text-gray-500">cal</div>
                       </div>
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.fat_g || 0)}g</div>
                         <div className="text-xs text-gray-500">fat</div>
                       </div>
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.protein_g || 0)}g</div>
                         <div className="text-xs text-gray-500">protein</div>
                       </div>
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
+                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.carbs_g || 0)}g</div>
                         <div className="text-xs text-gray-500">carbs</div>
                       </div>
                     </div>
