@@ -3,12 +3,11 @@ import { sql } from "drizzle-orm";
 
 // Service state and configuration
 const WARMUP_CONFIG = {
-  INITIAL_DELAY: 15000,        // 15 seconds initial delay
-  MAX_DELAY: 45000,          // 45 seconds max delay
-  MAX_ATTEMPTS: 12,          // Maximum connection attempts (reduced but with longer delays)
-  WARMUP_TIMEOUT: 300000,    // 5 minutes warmup period
-  HEALTH_CHECK_INTERVAL: 10000, // 10 seconds between health checks
-  CONNECTION_TIMEOUT: 15000   // 15 seconds connection timeout
+  INITIAL_RETRY_DELAY: 5000,     // 5 seconds initial delay
+  MAX_RETRY_DELAY: 30000,        // 30 seconds max delay
+  MAX_ATTEMPTS: 20,              // Maximum connection attempts
+  HEALTH_CHECK_INTERVAL: 10000,  // 10 seconds between health checks
+  CONNECTION_TIMEOUT: 15000      // 15 seconds connection timeout
 };
 
 class DatabaseService {
@@ -19,7 +18,7 @@ class DatabaseService {
   private consecutiveEndpointDisabled = 0;
 
   constructor() {
-    console.log('Initializing database service with neon.tech configuration...');
+    console.log('Initializing database service...');
     this.initialize();
   }
 
@@ -29,12 +28,10 @@ class DatabaseService {
   }
 
   private calculateBackoff(attempt: number): number {
-    // For neon.tech, we want longer initial delays with slower backoff
     const baseDelay = Math.min(
-      WARMUP_CONFIG.INITIAL_DELAY * Math.pow(1.3, attempt),
-      WARMUP_CONFIG.MAX_DELAY
+      WARMUP_CONFIG.INITIAL_RETRY_DELAY * Math.pow(1.5, attempt),
+      WARMUP_CONFIG.MAX_RETRY_DELAY
     );
-
     // Add jitter (±10%) to prevent thundering herd
     return Math.floor(baseDelay * (0.9 + Math.random() * 0.2));
   }
@@ -50,14 +47,13 @@ class DatabaseService {
   }
 
   async validateConnection(): Promise<boolean> {
-    console.log('Starting database connection validation with neon.tech warmup handling...');
     let attempt = 0;
 
     while (attempt < WARMUP_CONFIG.MAX_ATTEMPTS) {
       try {
         if (attempt > 0) {
           const delay = this.calculateBackoff(attempt);
-          console.log(`Waiting for neon.tech endpoint (attempt ${attempt + 1}/${WARMUP_CONFIG.MAX_ATTEMPTS}, delay: ${delay}ms)...`);
+          console.log(`Waiting for database endpoint (attempt ${attempt + 1}/${WARMUP_CONFIG.MAX_ATTEMPTS}, delay: ${delay}ms)...`);
           await new Promise(resolve => setTimeout(resolve, delay));
         }
 
@@ -65,7 +61,7 @@ class DatabaseService {
           setTimeout(() => reject(new Error('Connection timeout')), WARMUP_CONFIG.CONNECTION_TIMEOUT);
         });
 
-        const queryPromise = db.execute(sql`SELECT 1`);
+        const queryPromise = db.execute(sql`SELECT NOW()`);
         await Promise.race([queryPromise, timeoutPromise]);
 
         this.isWarmingUp = false;
@@ -87,20 +83,20 @@ class DatabaseService {
           consecutiveEndpointDisabled: this.consecutiveEndpointDisabled
         });
 
-        // For endpoint disabled errors, we want to continue trying
+        // Handle endpoint disabled errors
         if (errorType === 'endpoint_disabled' && attempt < WARMUP_CONFIG.MAX_ATTEMPTS - 1) {
           attempt++;
           continue;
         }
 
         if (this.connectionAttempts >= WARMUP_CONFIG.MAX_ATTEMPTS) {
-          throw new Error(`Maximum connection attempts reached (${WARMUP_CONFIG.MAX_ATTEMPTS})`);
+          throw new Error(`Maximum connection attempts (${WARMUP_CONFIG.MAX_ATTEMPTS}) reached`);
         }
       }
       attempt++;
     }
 
-    throw new Error('Failed to validate database connection after maximum attempts');
+    return false;
   }
 
   async isHealthy(): Promise<boolean> {
@@ -121,15 +117,13 @@ class DatabaseService {
 
       this.lastHealthCheck = now;
       this.isWarmingUp = false;
-      this.consecutiveEndpointDisabled = 0;
-
       return true;
+
     } catch (error: any) {
       console.error('Health check failed:', error.message);
 
       if (error.message.includes('endpoint is disabled')) {
         this.isWarmingUp = true;
-        this.consecutiveEndpointDisabled++;
       }
 
       return false;
