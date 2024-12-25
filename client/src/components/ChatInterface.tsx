@@ -55,36 +55,36 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
-  try {
-    const lines = content.split('\n');
-    const bubbles: Array<{ label: string; value: string; style?: string }> = [];
+  function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
+    try {
+      const lines = content.split('\n');
+      const bubbles: Array<{ label: string; value: string; style?: string }> = [];
 
-    for (const line of lines) {
-      try {
-        const trimmedLine = line.trim();
-        if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
-          const parsed = JSON.parse(trimmedLine);
-          if (parsed.text) {
-            bubbles.push({
-              label: parsed.text,
-              value: parsed.value || parsed.text,
-              style: parsed.style || 'default'
-            });
+      for (const line of lines) {
+        try {
+          const trimmedLine = line.trim();
+          if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+            const parsed = JSON.parse(trimmedLine);
+            if (parsed.text) {
+              bubbles.push({
+                label: parsed.text,
+                value: parsed.value || parsed.text,
+                style: parsed.style || 'default'
+              });
+            }
           }
+        } catch (err) {
+          // Skip invalid JSON
+          continue;
         }
-      } catch (err) {
-        // Skip invalid JSON
-        continue;
       }
-    }
 
-    return bubbles;
-  } catch (error) {
-    console.warn('Failed to parse bubble options:', error);
-    return [];
+      return bubbles;
+    } catch (error) {
+      console.warn('Failed to parse bubble options:', error);
+      return [];
+    }
   }
-}
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -104,13 +104,13 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
               <div key={i}>
                 <div className={`${message.role === 'assistant' ? 'bg-gray-50' : ''}`}>
                   <div className="max-w-3xl mx-auto px-4 py-2">
-                    <div className={`flex gap-4`}>
-                      <div className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 text-white ${
-                        message.role === 'assistant' ? 'bg-teal-500' : 'bg-[#8C77EC]'
+                    <div className="flex flex-col">
+                      <span className={`text-xs font-medium mb-1 ${
+                        message.role === 'assistant' ? 'text-teal-600' : 'text-[#8C77EC]'
                       }`}>
                         {message.role === 'assistant' ? 'AL' : 'You'}
-                      </div>
-                      <div className="flex-1 whitespace-pre-wrap text-gray-900">
+                      </span>
+                      <div className="whitespace-pre-wrap text-gray-900">
                         {cleanContent}
                       </div>
                     </div>
