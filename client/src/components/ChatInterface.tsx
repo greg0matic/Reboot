@@ -29,17 +29,36 @@ interface NutritionMetrics {
   carbs: number;
 }
 
+interface MealComponent {
+  type: 'meal_component';
+  data: {
+    name: string;
+    description: string;
+    metrics: {
+      calories: number;
+      fat_g: number;
+      protein_g: number;
+      carbs_g: number;
+    };
+    category: string;
+    context: {
+      meal_type: string;
+      tracking_time: string;
+    };
+  };
+}
+
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Default nutrition metrics
+  // Initialize nutrition metrics state
   const [metrics, setMetrics] = useState<NutritionMetrics>({
-    calories: 540,
-    fat: 90,
-    protein: 30,
-    carbs: 100
+    calories: 0,
+    fat: 0,
+    protein: 0,
+    carbs: 0
   });
 
   const scrollToBottom = () => {
@@ -48,6 +67,45 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   useEffect(() => {
     scrollToBottom();
+  }, [messages]);
+
+  // Parse message content for meal component data and update metrics
+  useEffect(() => {
+    const updateMetricsFromMessage = (content: string) => {
+      try {
+        // Look for meal component JSON in the message
+        const matches = content.match(/\{[\s\S]*?"type"\s*:\s*"meal_component"[\s\S]*?\}/g);
+
+        if (matches) {
+          const components = matches.map(match => JSON.parse(match) as MealComponent);
+
+          // Calculate new cumulative metrics
+          const newMetrics = components.reduce((acc, component) => {
+            return {
+              calories: acc.calories + component.data.metrics.calories,
+              fat: acc.fat + component.data.metrics.fat_g,
+              protein: acc.protein + component.data.metrics.protein_g,
+              carbs: acc.carbs + component.data.metrics.carbs_g
+            };
+          }, {
+            calories: metrics.calories,
+            fat: metrics.fat,
+            protein: metrics.protein,
+            carbs: metrics.carbs
+          });
+
+          setMetrics(newMetrics);
+        }
+      } catch (error) {
+        console.warn('Failed to parse meal component data:', error);
+      }
+    };
+
+    // Process the latest message if it's from the assistant
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === 'assistant') {
+      updateMetricsFromMessage(lastMessage.content);
+    }
   }, [messages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -80,9 +138,19 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
+  // Reset metrics handler
+  const handleResetMetrics = () => {
+    setMetrics({
+      calories: 0,
+      fat: 0,
+      protein: 0,
+      carbs: 0
+    });
+  };
+
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      {/* Top tracking frame */}
+      {/* Top metrics frame */}
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
         {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
@@ -93,29 +161,50 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
           />
         </div>
 
-        {/* Metrics */}
+        {/* Metrics with hover effects and animations */}
         <div className="flex-1 grid grid-cols-4 gap-2">
-          {/* Calories */}
-          <div className="flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center justify-center transition-all duration-300 hover:transform hover:scale-105">
             <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
             <span className="text-xs text-gray-600">calories</span>
           </div>
-          {/* Fat */}
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
-            <span className="text-xs text-gray-600">g fat</span>
+          <div className="flex flex-col items-center justify-center transition-all duration-300 hover:transform hover:scale-105">
+            <span className="text-2xl font-bold text-gray-900">{metrics.fat}g</span>
+            <span className="text-xs text-gray-600">fat</span>
           </div>
-          {/* Protein */}
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
-            <span className="text-xs text-gray-600">g protein</span>
+          <div className="flex flex-col items-center justify-center transition-all duration-300 hover:transform hover:scale-105">
+            <span className="text-2xl font-bold text-gray-900">{metrics.protein}g</span>
+            <span className="text-xs text-gray-600">protein</span>
           </div>
-          {/* Carbs */}
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
-            <span className="text-xs text-gray-600">g carbs</span>
+          <div className="flex flex-col items-center justify-center transition-all duration-300 hover:transform hover:scale-105">
+            <span className="text-2xl font-bold text-gray-900">{metrics.carbs}g</span>
+            <span className="text-xs text-gray-600">carbs</span>
           </div>
         </div>
+
+        {/* Reset button */}
+        <button
+          onClick={handleResetMetrics}
+          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+          title="Reset metrics"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4 text-gray-500"
+          >
+            <path d="M21 12a9 9 0 0 0-9-9" />
+            <path d="M3 12a9 9 0 0 1 9-9" />
+            <path d="m17 3-5 5" />
+            <path d="m7 21 5-5" />
+            <path d="M21 12a9 9 0 0 1-9 9" />
+            <path d="M3 12a9 9 0 0 0 9 9" />
+          </svg>
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
