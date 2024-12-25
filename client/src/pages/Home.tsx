@@ -32,27 +32,23 @@ function extractBubbleOptions(content: string): Array<{ type: string; text: stri
     let bubbles: Array<{ type: string; text: string; value: string; style?: string }> = [];
 
     // Collect all JSON objects
-    const jsonObjects = [];
     for (const line of lines) {
       try {
         const trimmedLine = line.trim();
         if (trimmedLine.startsWith('{')) {
           const parsed = JSON.parse(trimmedLine);
-          jsonObjects.push(parsed);
+          if (parsed.text && parsed.value) {
+            bubbles.push({
+              type: 'option',
+              text: parsed.text,
+              value: parsed.value,
+              style: parsed.style || 'default'
+            });
+          }
         }
       } catch (err) {
         continue;
       }
-    }
-
-    // Process collected objects
-    if (jsonObjects.length > 0) {
-      bubbles = jsonObjects.map(obj => ({
-        type: 'option',
-        text: obj.text,
-        value: obj.value,
-        style: obj.style || 'default'
-      }));
     }
 
     return bubbles;
@@ -131,21 +127,11 @@ export default function Home() {
       // Extract bubble options
       const bubbleOptions = extractBubbleOptions(data.response);
 
-      // Clean the content: remove markdown bullet points, JSON objects, and array syntax
-      const cleanContent = data.response
-        .replace(/^[-*]\s+/gm, '') // Remove bullet points
-        .replace(/^•\s+/gm, '') // Remove bullet points (dot)
-        .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
-        .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
-        .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
-        .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
-        .replace(/^\s*-\s+/gm, '') // Remove any remaining dashes
-        .trim();
 
       // Add the message to chat history with options
       setChatHistory(prev => [...prev, {
         role: 'assistant',
-        content: cleanContent,
+        content: data.response, //No more cleaning needed
         bubbles: bubbleOptions
       }]);
     } catch (error: any) {
