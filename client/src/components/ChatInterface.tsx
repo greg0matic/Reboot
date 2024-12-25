@@ -23,13 +23,9 @@ interface ChatInterfaceProps {
 
 // Pastel color combinations for the interactive bubbles
 const BUBBLE_COLORS = [
-  'from-rose-300 to-rose-400',
-  'from-orange-200 to-orange-300',
-  'from-yellow-200 to-yellow-300',
-  'from-green-200 to-green-300',
-  'from-cyan-200 to-cyan-300',
-  'from-blue-200 to-blue-300',
-  'from-purple-200 to-purple-300'
+  'from-[#D9EDE3] to-[#C9E3D7]',
+  'from-[#EBDFD2] to-[#E0D0C0]',
+  'from-[#D1E7F7] to-[#C0DCEF]'
 ];
 
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
