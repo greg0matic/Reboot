@@ -43,7 +43,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     carbs: 0
   });
 
-  // Update metrics calculation based on meal bubbles
   useEffect(() => {
     let totalCalories = 0;
     let totalFat = 0;
@@ -55,12 +54,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         message.bubbles
           .filter(bubble => bubble.type === 'meal_component' && bubble.data)
           .forEach(bubble => {
-            const mealBubble = bubble.data as any; //Type assertion to access data.
-            if (mealBubble?.metrics) {
-              totalCalories += Math.round(mealBubble.metrics.calories);
-              totalFat += Math.round(mealBubble.metrics.fat_g);
-              totalProtein += Math.round(mealBubble.metrics.protein_g);
-              totalCarbs += Math.round(mealBubble.metrics.carbs_g);
+            if (bubble.data?.metrics) {
+              totalCalories += Math.round(bubble.data.metrics.calories || 0);
+              totalFat += Math.round(bubble.data.metrics.fat_g || 0);
+              totalProtein += Math.round(bubble.data.metrics.protein_g || 0);
+              totalCarbs += Math.round(bubble.data.metrics.carbs_g || 0);
             }
           });
       }
@@ -74,12 +72,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     });
   }, [messages]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -101,7 +95,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleOptionClick = async (optionValue: string) => {
     if (isLoading) return;
-
     setIsLoading(true);
     try {
       await onSendMessage(optionValue);
@@ -114,35 +107,24 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      {/* Top tracking frame */}
+      {/* Metrics header */}
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
-        {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <img
-            src={mealIcon}
-            alt="Meal Icon"
-            className="h-10 w-10 object-contain"
-          />
+          <img src={mealIcon} alt="Meal Icon" className="h-10 w-10 object-contain" />
         </div>
-
-        {/* Metrics */}
         <div className="flex-1 grid grid-cols-4 gap-2">
-          {/* Calories */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
             <span className="text-xs text-gray-600">calories</span>
           </div>
-          {/* Fat */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
             <span className="text-xs text-gray-600">g fat</span>
           </div>
-          {/* Protein */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
             <span className="text-xs text-gray-600">g protein</span>
           </div>
-          {/* Carbs */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
             <span className="text-xs text-gray-600">g carbs</span>
@@ -150,31 +132,23 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
+      {/* Chat messages */}
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full p-4 space-y-4">
           {messages.map((message, i) => (
             <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
-              <div className={`flex flex-col ${
-                message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
-              }`}>
-                {message.content && (
-                  <div className={`rounded-2xl px-4 py-3 shadow-sm ${
-                    message.role === 'user'
-                      ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
-                      : 'bg-white'
-                  }`}>
-                    <span className={`text-xs font-medium block mb-1 ${
-                      message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
-                    }`}>
+              <div className={`flex flex-col ${message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'}`}>
+                {message.content && message.content.trim() && (
+                  <div className={`rounded-2xl px-4 py-3 shadow-sm ${message.role === 'user' ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white' : 'bg-white'}`}>
+                    <span className={`text-xs font-medium block mb-1 ${message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'}`}>
                       {message.role === 'assistant' ? 'AL' : 'You'}
                     </span>
-                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                    <div className={message.role === 'assistant' ? 'text-gray-900' : ''}>
                       {message.content}
                     </div>
                   </div>
                 )}
 
-                {/* Bubble Options */}
                 {message.role === 'assistant' && message.bubbles && message.bubbles.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2 justify-end w-full">
                     {message.bubbles
@@ -184,55 +158,43 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           key={index}
                           onClick={() => handleOptionClick(bubble.value!)}
                           disabled={isLoading}
-                          className={`
-                            group relative inline-flex items-center 
-                            px-4 py-2
-                            bg-white
-                            text-sm text-gray-900 
-                            rounded-xl transition-all duration-200 
-                            shadow-sm hover:shadow 
-                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
-                            transform hover:-translate-y-0.5 active:translate-y-0
-                            cursor-pointer select-none
-                            disabled:opacity-50 disabled:cursor-not-allowed
-                            disabled:hover:transform-none disabled:hover:shadow-sm
-                            ${bubble.style === 'highlight' ? 'bg-blue-50' : ''}
-                          `}
+                          className={`group relative inline-flex items-center px-4 py-2 bg-white text-sm text-gray-900 rounded-xl transition-all duration-200 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none disabled:hover:shadow-sm ${bubble.style === 'highlight' ? 'bg-blue-50' : ''}`}
                         >
-                          <span className="relative">
-                            {bubble.text}
-                          </span>
+                          {bubble.text}
                         </button>
                       ))}
                   </div>
                 )}
-                {message.role === 'assistant' && message.bubbles && message.bubbles.filter((bubble): bubble is Bubble => bubble.type === 'meal_component' && bubble.data).map((bubble, index) => (
-                  <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-semibold text-gray-900">{bubble.data?.name}</h3>
-                      <span className="text-xs text-gray-500">{bubble.data?.context?.meal_type}</span>
+
+                {message.role === 'assistant' && message.bubbles && message.bubbles
+                  .filter(bubble => bubble.type === 'meal_component' && bubble.data)
+                  .map((bubble, index) => (
+                    <div key={`meal-${index}`} className="mt-2 bg-white rounded-2xl p-4 shadow-sm w-full">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-semibold text-gray-900">{bubble.data?.name}</h3>
+                        <span className="text-xs text-gray-500">{bubble.data?.context?.meal_type}</span>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-3">{bubble.data?.description}</p>
+                      <div className="grid grid-cols-4 gap-2 text-center">
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.calories || 0)}</div>
+                          <div className="text-xs text-gray-500">cal</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.fat_g || 0)}g</div>
+                          <div className="text-xs text-gray-500">fat</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.protein_g || 0)}g</div>
+                          <div className="text-xs text-gray-500">protein</div>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.carbs_g || 0)}g</div>
+                          <div className="text-xs text-gray-500">carbs</div>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">{bubble.data?.description}</p>
-                    <div className="grid grid-cols-4 gap-2 text-center">
-                      <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.calories || 0)}</div>
-                        <div className="text-xs text-gray-500">cal</div>
-                      </div>
-                      <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.fat_g || 0)}g</div>
-                        <div className="text-xs text-gray-500">fat</div>
-                      </div>
-                      <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.protein_g || 0)}g</div>
-                        <div className="text-xs text-gray-500">protein</div>
-                      </div>
-                      <div className="bg-gray-50 rounded-lg p-2">
-                        <div className="font-semibold text-gray-900">{Math.round(bubble.data?.metrics?.carbs_g || 0)}g</div>
-                        <div className="text-xs text-gray-500">carbs</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
           ))}
@@ -240,6 +202,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
+      {/* Input area */}
       <div className="p-4 border-t border-gray-200/10">
         <form onSubmit={handleSubmit}>
           <div className="relative">

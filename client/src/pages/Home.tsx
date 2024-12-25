@@ -31,34 +31,24 @@ interface Message {
 
 function extractBubbleOptions(content: string): Bubble[] {
   try {
-    const lines = content.split('\n');
-    const bubbles: Bubble[] = [];
-    let inBubblesArray = false;
-
-    for (const line of lines) {
-      const trimmedLine = line.trim();
-
-      if (trimmedLine.includes('"bubbles":')) {
-        inBubblesArray = true;
-        continue;
-      }
-
-      if (inBubblesArray && trimmedLine.startsWith('{')) {
-        try {
-          const parsed = JSON.parse(trimmedLine.replace(/,$/, ''));
-          bubbles.push(parsed);
-        } catch (err) {
-          // Skip unparseable lines
-          continue;
+    // Look for individual JSON objects, not an array
+    const matches = content.match(/\{[^{}]*\}/g) || [];
+    return matches.map(jsonStr => {
+      try {
+        const parsed = JSON.parse(jsonStr);
+        if (parsed.type === 'option' && parsed.text && parsed.value) {
+          return {
+            type: 'option',
+            text: parsed.text,
+            value: parsed.value,
+            style: parsed.style || 'default'
+          };
         }
+        return null;
+      } catch {
+        return null;
       }
-
-      if (inBubblesArray && trimmedLine === ']') {
-        inBubblesArray = false;
-      }
-    }
-
-    return bubbles;
+    }).filter((bubble): bubble is Bubble => bubble !== null);
   } catch (error) {
     console.warn('Failed to parse bubble options:', error);
     return [];
@@ -67,33 +57,14 @@ function extractBubbleOptions(content: string): Bubble[] {
 
 function cleanContent(content: string): string {
   try {
-    const lines = content.split('\n');
-    const cleanedLines: string[] = [];
-    let inBubblesArray = false;
-
-    for (const line of lines) {
-      const trimmedLine = line.trim();
-
-      // Skip the bubbles array and its contents
-      if (trimmedLine.includes('"bubbles":')) {
-        inBubblesArray = true;
-        continue;
-      }
-
-      if (inBubblesArray) {
-        if (trimmedLine === ']') {
-          inBubblesArray = false;
-        }
-        continue;
-      }
-
-      // Include non-JSON lines in the cleaned content
-      if (!trimmedLine.startsWith('{') && !trimmedLine.startsWith('[')) {
-        cleanedLines.push(line);
-      }
-    }
-
-    return cleanedLines.join('\n').trim();
+    // Remove standalone JSON objects only
+    return content
+      .replace(/\{[^{}]*\}/g, '')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0)
+      .join('\n')
+      .trim();
   } catch (error) {
     console.warn('Failed to clean content:', error);
     return content;
@@ -142,7 +113,6 @@ export default function Home() {
     },
   });
 
-  // Initialize component state
   useEffect(() => {
     setInitialized(true);
   }, []);
@@ -165,20 +135,21 @@ export default function Home() {
       }
 
       const data = await response.json();
+      console.log('API Response:', data.response); // Debug log
 
-      // Extract bubble options and clean content
-      const bubbleOptions = extractBubbleOptions(data.response);
+      const bubbles = extractBubbleOptions(data.response);
+      console.log('Extracted bubbles:', bubbles); // Debug log
+
       const cleanedContent = cleanContent(data.response);
+      console.log('Cleaned content:', cleanedContent); // Debug log
 
-      // Add the message to chat history with options
       setChatHistory(prev => [...prev, {
         role: 'assistant',
         content: cleanedContent,
-        bubbles: bubbleOptions
+        bubbles,
       }]);
     } catch (error: any) {
       console.error('Chat error:', error);
-
       const errorMessage = error.name === 'AbortError'
         ? 'Request timeout. Please try a shorter message.'
         : 'Failed to get AI response. Please try again.';
