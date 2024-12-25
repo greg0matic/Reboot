@@ -8,9 +8,21 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground text-sm; 
     margin: 0;
     padding: 0;
+  }
+
+  h1 {
+    @apply text-2xl font-bold; 
+  }
+
+  h2 {
+    @apply text-xl font-semibold; 
+  }
+
+  h3 {
+    @apply text-lg font-semibold; 
   }
 }
 
