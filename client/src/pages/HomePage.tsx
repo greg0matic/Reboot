@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { SplitLayout } from '@/components/SplitLayout';
+import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -10,6 +12,7 @@ interface Message {
 
 export function HomePage() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [prompt, setPrompt] = useState('');
 
   const handleSendMessage = async (message: string) => {
     // Add user message
@@ -21,7 +24,7 @@ export function HomePage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, prompt }),
       });
 
       if (!response.ok) {
@@ -46,10 +49,22 @@ export function HomePage() {
   return (
     <ErrorBoundary>
       <div className="h-screen">
-        <ChatInterface
-          messages={messages}
-          onSendMessage={handleSendMessage}
-        />
+        <SplitLayout>
+          <div className="h-full overflow-hidden flex items-center justify-center bg-gray-100">
+            <ChatInterface
+              messages={messages}
+              onSendMessage={handleSendMessage}
+            />
+          </div>
+          <div className="h-full flex flex-col bg-[#202123] border-l border-[#2A2B32]">
+            <div className="flex-1">
+              <InstructionCollaborator
+                currentInstructions={prompt}
+                onSaveInstructions={setPrompt}
+              />
+            </div>
+          </div>
+        </SplitLayout>
       </div>
     </ErrorBoundary>
   );
