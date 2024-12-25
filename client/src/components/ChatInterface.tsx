@@ -48,6 +48,37 @@ interface MealComponent {
   };
 }
 
+// Function to parse JSON bubble options from the message content
+function parseBubbleOptions(content: string): ResponseOption[] {
+  try {
+    const options: ResponseOption[] = [];
+    const lines = content.split('\n');
+
+    for (const line of lines) {
+      const trimmedLine = line.trim();
+      if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
+        try {
+          const option = JSON.parse(trimmedLine);
+          if (option.text) {
+            options.push({
+              label: option.text,
+              value: option.value || option.text,
+              style: option.style || 'default'
+            });
+          }
+        } catch (err) {
+          console.warn('Failed to parse bubble option:', err);
+        }
+      }
+    }
+
+    return options;
+  } catch (error) {
+    console.warn('Failed to parse bubble options:', error);
+    return [];
+  }
+}
+
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -192,9 +223,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
         <div className="min-h-full space-y-2 p-2">
           {messages.map((message, i) => {
+            // Parse bubble options from the message content
+            const options = parseBubbleOptions(message.content);
+
+            // Clean the content by removing JSON objects
             const cleanContent = message.content
               .split('\n')
-              .filter(line => !line.trim().startsWith('{') && line.trim())
+              .filter(line => !(line.trim().startsWith('{') && line.trim().endsWith('}')))
               .join('\n')
               .trim();
 
@@ -218,9 +253,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   </div>
 
-                  {message.role === 'assistant' && message.options && message.options.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2 justify-end">
-                      {message.options.map((option, index) => (
+                  {message.role === 'assistant' && options.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {options.map((option, index) => (
                         <button
                           key={index}
                           onClick={() => handleOptionClick(option.value)}
