@@ -48,34 +48,55 @@ async function validateEnvironment() {
   log('Validating database connection...');
   try {
     const startTime = Date.now();
-    const MAX_VALIDATION_TIME = 60000; // 60 seconds for initial validation
+    const INITIAL_WARMUP_TIME = 180000; // 3 minutes for initial warmup
+    const MAX_VALIDATION_TIME = 300000; // 5 minutes total for initial validation
 
     // Create a timeout promise
     const timeoutPromise = new Promise((_, reject) => {
       setTimeout(() => reject(new DatabaseConnectionError('Database validation timed out')), MAX_VALIDATION_TIME);
     });
 
-    // Create a validation promise
-    const validationPromise = validateConnection();
+    // Enhanced validation with warmup period handling
+    const validationPromise = new Promise(async (resolve, reject) => {
+      const maxAttempts = 15; // Increased number of attempts
+      let attempt = 0;
+
+      while (attempt < maxAttempts) {
+        try {
+          const health = await checkDatabaseHealth();
+
+          if (health.isHealthy) {
+            const duration = Date.now() - startTime;
+            log(`Database connection validated successfully in ${duration}ms`);
+            return resolve(true);
+          }
+
+          // If we're still in warmup period, be more patient
+          const elapsed = Date.now() - startTime;
+          if (elapsed < INITIAL_WARMUP_TIME) {
+            const delay = Math.min(30000, 5000 * Math.pow(2, attempt)); // Exponential backoff capped at 30s
+            log(`Database in warmup (${elapsed}ms elapsed), waiting ${delay}ms before retry...`);
+            await new Promise(r => setTimeout(r, delay));
+          } else {
+            log('Warmup period exceeded, accelerating retry attempts...');
+            await new Promise(r => setTimeout(r, 5000)); // Faster retries after warmup
+          }
+        } catch (error) {
+          if (attempt === maxAttempts - 1) {
+            return reject(error);
+          }
+        }
+        attempt++;
+      }
+      reject(new Error('Maximum validation attempts reached'));
+    });
 
     // Race between validation and timeout
-    const isConnected = await Promise.race([validationPromise, timeoutPromise]);
+    await Promise.race([validationPromise, timeoutPromise]);
 
-    if (!isConnected) {
-      throw new DatabaseConnectionError('Database connection validation failed');
-    }
-
-    const duration = Date.now() - startTime;
-    log(`Database connection validated successfully in ${duration}ms`);
-
-    // Additional health check with proper type handling
+    // Additional health check
     const health = await checkDatabaseHealth();
-    log('Database health check result:', JSON.stringify({
-      isHealthy: health.isHealthy,
-      error: health.error,
-      lastAttempt: new Date(health.lastAttempt).toISOString(),
-      connectionStats: health.connectionStats
-    }));
+    log('Database health check result:', JSON.stringify(health));
 
   } catch (error: any) {
     log(`Database validation failed: ${error.message}`);
@@ -185,8 +206,8 @@ const cleanup = (server: Server, signal: string) => {
 
     // Error handling middleware with proper typing
     app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err instanceof DatabaseConnectionError ? 503 
-        : err instanceof ConfigurationError ? 500 
+      const status = err instanceof DatabaseConnectionError ? 503
+        : err instanceof ConfigurationError ? 500
         : 500;
       const message = err.message || "Internal Server Error";
       log(`Error encountered: ${message}`);

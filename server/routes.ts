@@ -1,9 +1,28 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
-import { db, validateConnection } from "@db";
+import { databaseService } from "./services/database";
 import { sql } from "drizzle-orm";
+
+// Middleware to handle database warmup period
+const handleDatabaseWarmup = async (req: Request, res: Response, next: NextFunction) => {
+  // Skip health check endpoint
+  if (req.path === '/api/health') {
+    return next();
+  }
+
+  const isHealthy = await databaseService.isHealthy();
+  if (!isHealthy) {
+    return res.status(503).json({
+      error: 'Service temporarily degraded',
+      message: 'Database is warming up, please try again in a few moments',
+      retryAfter: 30
+    });
+  }
+
+  next();
+};
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Enhanced session store configuration with proper error handling
@@ -31,18 +50,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     rolling: true
   }));
 
+  // Apply database warmup handling middleware
+  app.use('/api', handleDatabaseWarmup);
+
   // Enhanced health check endpoint with database validation
-  app.get('/api/health', async (req, res) => {
+  app.get('/api/health', async (_req, res) => {
     try {
-      // Verify database connection
-      const dbConnected = await validateConnection(1); // Quick check with single attempt
-      const dbResponse = dbConnected ? await db.execute(sql`SELECT NOW()`) : null;
+      const isHealthy = await databaseService.isHealthy();
+      const status = databaseService.getStatus();
 
       res.json({ 
-        status: dbConnected ? 'ok' : 'degraded',
+        status: isHealthy ? 'healthy' : 'warming_up',
         database: {
-          connected: dbConnected,
-          timestamp: dbResponse ? new Date().toISOString() : null
+          ...status,
+          timestamp: new Date().toISOString()
         },
         environment: process.env.NODE_ENV,
         timestamp: new Date().toISOString()
