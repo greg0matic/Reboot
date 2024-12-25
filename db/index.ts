@@ -5,12 +5,12 @@ import * as schema from "@db/schema";
 
 // Connection state tracking and configuration
 let connectionAttempts = 0;
-const MAX_RETRIES = 10;  // Increased for initial warmup period
-const INITIAL_RETRY_DELAY = 2000; // 2 seconds
-const MAX_RETRY_DELAY = 20000; // 20 seconds
-const MAX_CONNECTION_ATTEMPTS = 15;
+const MAX_RETRIES = 20;  // Increased for extended warmup period
+const INITIAL_RETRY_DELAY = 5000; // 5 seconds initial delay
+const MAX_RETRY_DELAY = 45000; // 45 seconds max delay
+const MAX_CONNECTION_ATTEMPTS = 25;
 const CONNECTION_TIMEOUT = 30000; // 30 seconds
-const WARMUP_TIMEOUT = 60000; // 60 seconds for initial warmup
+const WARMUP_TIMEOUT = 180000; // 180 seconds for initial warmup
 const CLEANUP_TIMEOUT = 3000; // 3 seconds for cleanup operations
 
 // Enhanced error categories with specific handling strategies
@@ -45,24 +45,39 @@ function categorizeError(error: Error): typeof ErrorCategories[keyof typeof Erro
   return ErrorCategories.UNKNOWN;
 }
 
-// Enhanced delay calculation with progressive backoff for warmup period
-function calculateDelay(category: typeof ErrorCategories[keyof typeof ErrorCategories], attempt: number): number {
+// Enhanced delay calculation with progressive backoff and jitter
+function calculateDelay(category: typeof ErrorCategories[keyof typeof ErrorCategories], attempt: number, isWarmup: boolean): number {
   // Base delay with progressive backoff
   const baseDelay = Math.min(
-    INITIAL_RETRY_DELAY * Math.pow(1.5, attempt),
+    INITIAL_RETRY_DELAY * Math.pow(2, attempt),
     MAX_RETRY_DELAY
   );
 
-  // Add jitter (±15%) to prevent thundering herd
-  const jitter = baseDelay * (0.85 + Math.random() * 0.3);
+  // Add jitter (±25%) to prevent thundering herd
+  const jitter = baseDelay * (0.75 + Math.random() * 0.5);
 
-  // Warmup-specific handling
-  if (category === ErrorCategories.ENDPOINT_DISABLED) {
-    // For disabled endpoint during warmup, use longer delays
-    return Math.min(jitter * 2, MAX_RETRY_DELAY);
+  // Extended delays during warmup period
+  if (isWarmup) {
+    const warmupMultiplier = {
+      [ErrorCategories.ENDPOINT_DISABLED]: 3,
+      [ErrorCategories.TOO_MANY_CLIENTS]: 2,
+      [ErrorCategories.TIMEOUT]: 2.5,
+      [ErrorCategories.CONNECTION_REFUSED]: 2,
+      [ErrorCategories.UNKNOWN]: 1.5
+    };
+    return Math.min(jitter * warmupMultiplier[category], MAX_RETRY_DELAY);
   }
 
-  return Math.floor(jitter);
+  // Regular operation multipliers
+  const categoryMultiplier = {
+    [ErrorCategories.ENDPOINT_DISABLED]: 2,
+    [ErrorCategories.TOO_MANY_CLIENTS]: 1.5,
+    [ErrorCategories.TIMEOUT]: 1.8,
+    [ErrorCategories.CONNECTION_REFUSED]: 1.3,
+    [ErrorCategories.UNKNOWN]: 1
+  };
+
+  return Math.floor(jitter * categoryMultiplier[category]);
 }
 
 // Cleanup function with enhanced error handling
@@ -86,30 +101,31 @@ async function cleanup(): Promise<void> {
 // Enhanced connection validation with warmup handling
 export async function validateConnection(retries = MAX_RETRIES): Promise<boolean> {
   const startTime = Date.now();
+  let lastError: Error | null = null;
+  let warmupRetryCount = 0;
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
       if (attempt > 0) {
-        const lastError = categorizeError(new Error('Previous attempt failed'));
-        const delay = calculateDelay(lastError, attempt);
-
-        // Enhanced logging for warmup period
         const elapsedTime = Date.now() - startTime;
         const isWarmupPeriod = elapsedTime < WARMUP_TIMEOUT;
+        const errorCategory = lastError ? categorizeError(lastError) : ErrorCategories.UNKNOWN;
+        const delay = calculateDelay(errorCategory, attempt, isWarmupPeriod);
 
-        console.log(`Database connection attempt ${attempt + 1}/${retries}:`, {
-          delay,
-          elapsedTime,
-          isWarmupPeriod,
-          connectionAttempts,
-          timestamp: new Date().toISOString()
-        });
+        if (isWarmupPeriod) {
+          warmupRetryCount++;
+          console.log('Warmup period connection attempt:', {
+            warmupRetryCount,
+            totalElapsedTime: Math.floor(elapsedTime / 1000) + 's',
+            nextDelay: Math.floor(delay / 1000) + 's',
+            errorCategory
+          });
+        }
 
         await new Promise(resolve => setTimeout(resolve, delay));
-        await cleanup();
+        if (attempt % 3 === 0) await cleanup(); // Periodic cleanup
       }
 
-      // Connection attempt with timeout
       const timeoutPromise = new Promise((_, reject) => {
         setTimeout(() => reject(new Error('Connection timeout')), CONNECTION_TIMEOUT);
       });
@@ -121,6 +137,7 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         attempt: attempt + 1,
         totalAttempts: connectionAttempts + 1,
         elapsedTime: Date.now() - startTime,
+        warmupRetryCount,
         timestamp: new Date().toISOString()
       });
 
@@ -128,9 +145,11 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
       return true;
 
     } catch (error: any) {
+      lastError = error;
       connectionAttempts++;
       const errorCategory = categorizeError(error);
       const elapsedTime = Date.now() - startTime;
+      const isWarmupPeriod = elapsedTime < WARMUP_TIMEOUT;
 
       console.error('Database connection error:', {
         attempt: attempt + 1,
@@ -138,16 +157,18 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         error: error.message,
         connectionAttempts,
         elapsedTime,
-        isWarmupPeriod: elapsedTime < WARMUP_TIMEOUT,
+        isWarmupPeriod,
+        warmupRetryCount,
         timestamp: new Date().toISOString()
       });
 
       // Enhanced warmup period handling
-      if (elapsedTime < WARMUP_TIMEOUT && errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
-        console.log('Database is in warmup period, implementing extended delay strategy...');
-        continue;
+      if (isWarmupPeriod && errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
+        console.log('Database is in warmup period, implementing extended retry strategy...');
+        if (attempt < retries - 1) continue;
       }
 
+      // Fail fast on certain conditions
       if (connectionAttempts >= MAX_CONNECTION_ATTEMPTS) {
         throw new Error(`Maximum connection attempts (${MAX_CONNECTION_ATTEMPTS}) reached. Database appears to be unavailable.`);
       }
@@ -161,7 +182,7 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
   return false;
 }
 
-// Enhanced health check with warmup period awareness
+// Enhanced health check with detailed diagnostics
 export async function checkDatabaseHealth(): Promise<{ 
   isHealthy: boolean; 
   error?: string;
