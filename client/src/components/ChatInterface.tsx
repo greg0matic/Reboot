@@ -125,7 +125,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   </div>
                 </div>
                 {message.role === 'assistant' && options && options.length > 0 && (
-                  <div className="pl-12 mt-2 flex flex-wrap gap-2 self-end">
+                  <div className="mt-2 flex flex-wrap gap-2 justify-end w-full">
                     {options.map((option, index) => (
                       <button
                         key={index}
