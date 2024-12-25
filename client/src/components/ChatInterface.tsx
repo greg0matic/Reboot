@@ -140,7 +140,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           px-4 py-2
                           bg-gradient-to-r ${BUBBLE_COLORS[index % BUBBLE_COLORS.length]}
                           hover:brightness-105 active:brightness-95
-                          text-sm font-medium text-white 
+                          text-sm font-medium text-gray-900 
                           rounded-xl transition-all duration-200 
                           border border-transparent
                           shadow-sm hover:shadow-lg 
