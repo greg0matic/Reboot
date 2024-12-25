@@ -103,8 +103,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               <div key={i} className={`flex flex-col ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <div className={`flex flex-col max-w-[85%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
                   <div className={`rounded-xl px-4 py-2.5 ${
-                    message.role === 'user' 
-                      ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white' 
+                    message.role === 'user'
+                      ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
                       : 'bg-white shadow-sm'
                   }`}>
                     <span className={`text-xs font-medium block mb-1 ${
@@ -112,7 +112,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     }`}>
                       {message.role === 'assistant' ? 'AL' : 'You'}
                     </span>
-                    <div className="whitespace-pre-wrap">{cleanContent}</div>
+                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                      {cleanContent}
+                    </div>
                   </div>
                 </div>
                 {message.role === 'assistant' && options && options.length > 0 && (
