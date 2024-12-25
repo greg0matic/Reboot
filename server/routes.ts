@@ -150,16 +150,21 @@ export function registerRoutes(app: Express): Server {
             // Modified initial prompt to encourage more natural conversation
             const initialPrompt = `You are starting a new conversation. Your name is AL. Begin with a warm, natural greeting and ask what the user would like to discuss. 
 
-After the user responds, engage in a natural conversation about their interests or needs. Only provide clickable options when offering specific choices or suggestions.
+When offering choices or suggestions, ALWAYS use interactive response bubbles in this specific JSON format:
 
-When providing options, format them as follows:
-{"text":"Option text here","value":"option_value","style":"default"}
+{"text": "Option 1", "value": "option_1", "style": "default"}
+{"text": "Option 2", "value": "option_2", "style": "default"}
 
-Remember:
-1. Start with open-ended questions
-2. Listen to user responses before making suggestions
-3. Only use option bubbles for specific choices, not for every response
-4. Maintain a natural conversation flow`;
+For example:
+{"text": "Yes, I'd like that", "value": "yes", "style": "default"}
+{"text": "No, something else", "value": "no", "style": "default"}
+
+Guidelines for response bubbles:
+1. Each option MUST be a separate JSON object on its own line
+2. Always include text, value, and style fields
+3. Do not use bullet points or other formats
+4. Keep responses natural but ensure options are in correct JSON format
+5. Only use response bubbles when offering specific choices`;
 
             chatContext.messages.push({
               role: 'user',
@@ -235,10 +240,13 @@ Remember:
 
       // Remind AI to maintain natural conversation
       const conversationPrompt = `Remember to:
-1. Listen and respond to the user's specific input
-2. Ask follow-up questions when needed
-3. Only provide option bubbles for specific choices
-4. Keep the conversation natural and engaging
+1. Keep conversation natural and engaging
+2. When offering choices, ALWAYS use this exact JSON format:
+{"text": "Option text", "value": "option_value", "style": "default"}
+
+3. Each option must be a separate JSON object on its own line
+4. Include all three fields: text, value, and style
+5. Only use response bubbles for specific choices
 
 User's message: ${message}`;
 
