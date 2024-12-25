@@ -92,7 +92,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       {/* Add the white frame at the top */}
-      <div className="bg-white h-[60px] p-4 shadow-sm">
+      <div className="bg-white h-[90px] p-4 shadow-sm">
         {/* Content for the tracking frame will go here */}
       </div>
 
