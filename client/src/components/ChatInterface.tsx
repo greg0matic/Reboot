@@ -29,18 +29,88 @@ interface NutritionMetrics {
   carbs: number;
 }
 
+interface MealComponent {
+  type: 'meal_component';
+  data: {
+    name: string;
+    description: string;
+    metrics: {
+      calories: number;
+      fat_g: number;
+      protein_g: number;
+      carbs_g: number;
+    };
+    category: string;
+    context: {
+      meal_type: string;
+      tracking_time: string;
+    };
+  };
+}
+
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Default nutrition metrics
+  // Initialize metrics state
   const [metrics, setMetrics] = useState<NutritionMetrics>({
-    calories: 540,
-    fat: 90,
-    protein: 30,
-    carbs: 100
+    calories: 0,
+    fat: 0,
+    protein: 0,
+    carbs: 0
   });
+
+  const extractMealComponents = (content: string): MealComponent[] => {
+    try {
+      const components: MealComponent[] = [];
+      const lines = content.split('\n');
+
+      for (const line of lines) {
+        if (line.includes('"type": "meal_component"')) {
+          try {
+            const jsonStr = line.trim();
+            const component = JSON.parse(jsonStr) as MealComponent;
+            if (component.type === 'meal_component') {
+              components.push(component);
+            }
+          } catch (err) {
+            console.warn('Failed to parse meal component:', err);
+          }
+        }
+      }
+
+      return components;
+    } catch (error) {
+      console.warn('Failed to extract meal components:', error);
+      return [];
+    }
+  };
+
+  // Update metrics when messages change
+  useEffect(() => {
+    let totalCalories = 0;
+    let totalFat = 0;
+    let totalProtein = 0;
+    let totalCarbs = 0;
+
+    messages.forEach(message => {
+      const components = extractMealComponents(message.content);
+      components.forEach(component => {
+        totalCalories += component.data.metrics.calories;
+        totalFat += component.data.metrics.fat_g;
+        totalProtein += component.data.metrics.protein_g;
+        totalCarbs += component.data.metrics.carbs_g;
+      });
+    });
+
+    setMetrics({
+      calories: totalCalories,
+      fat: totalFat,
+      protein: totalProtein,
+      carbs: totalCarbs
+    });
+  }, [messages]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
