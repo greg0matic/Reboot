@@ -5,12 +5,12 @@ import * as schema from "@db/schema";
 
 // Connection state tracking and configuration
 let connectionAttempts = 0;
-const MAX_RETRIES = 30;  // Increased for extended warmup period
-const INITIAL_RETRY_DELAY = 10000; // 10 seconds initial delay
-const MAX_RETRY_DELAY = 60000; // 60 seconds max delay
-const MAX_CONNECTION_ATTEMPTS = 35;
+const MAX_RETRIES = 45;  // Increased for extended warmup period
+const INITIAL_RETRY_DELAY = 20000; // 20 seconds initial delay
+const MAX_RETRY_DELAY = 120000; // 2 minutes max delay
+const MAX_CONNECTION_ATTEMPTS = 50;
 const CONNECTION_TIMEOUT = 30000; // 30 seconds
-const WARMUP_TIMEOUT = 300000; // 5 minutes for initial warmup
+const WARMUP_TIMEOUT = 600000; // 10 minutes for initial warmup
 const CLEANUP_TIMEOUT = 3000; // 3 seconds for cleanup operations
 
 // Enhanced error categories with specific handling strategies
@@ -28,7 +28,6 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Initialize database with enhanced warmup handling
 export const db = drizzle({
   connection: process.env.DATABASE_URL,
   schema,
@@ -39,7 +38,6 @@ export const db = drizzle({
 function categorizeError(error: Error): typeof ErrorCategories[keyof typeof ErrorCategories] {
   const message = error.message.toLowerCase();
 
-  // Enhanced error pattern matching
   if (message.includes('endpoint is disabled') || message.includes('console request failed')) {
     return ErrorCategories.ENDPOINT_DISABLED;
   }
@@ -55,33 +53,27 @@ function categorizeError(error: Error): typeof ErrorCategories[keyof typeof Erro
   return ErrorCategories.UNKNOWN;
 }
 
-// Enhanced delay calculation with progressive backoff and jitter
 function calculateDelay(category: typeof ErrorCategories[keyof typeof ErrorCategories], attempt: number, isWarmup: boolean): number {
-  // Base delay with progressive backoff
+  // Base delay starts higher and grows more slowly
   let baseDelay = Math.min(
-    INITIAL_RETRY_DELAY * Math.pow(1.5, attempt),
+    INITIAL_RETRY_DELAY * Math.pow(1.3, attempt), // Reduced exponential factor
     MAX_RETRY_DELAY
   );
 
-  // Warmup period multipliers
-  if (isWarmup) {
-    const warmupMultiplier = {
-      [ErrorCategories.ENDPOINT_DISABLED]: 2.5,
-      [ErrorCategories.TOO_MANY_CLIENTS]: 2,
-      [ErrorCategories.TIMEOUT]: 2,
-      [ErrorCategories.CONNECTION_REFUSED]: 1.5,
-      [ErrorCategories.UNKNOWN]: 1.2
-    };
-    baseDelay *= warmupMultiplier[category];
+  // Special handling for endpoint disabled during warmup
+  if (isWarmup && category === ErrorCategories.ENDPOINT_DISABLED) {
+    // Start with longer delays for endpoint disabled errors
+    baseDelay = Math.max(baseDelay, 45000); // Minimum 45s delay
+    // Increase delay more gradually
+    baseDelay *= 1.2;
   }
 
-  // Add jitter (±15%) to prevent thundering herd
-  const jitter = baseDelay * (0.85 + Math.random() * 0.3);
+  // Add jitter (±10%) to prevent thundering herd
+  const jitter = baseDelay * (0.9 + Math.random() * 0.2);
 
   return Math.min(Math.floor(jitter), MAX_RETRY_DELAY);
 }
 
-// Cleanup function with enhanced error handling
 async function cleanup(): Promise<void> {
   try {
     await Promise.race([
@@ -98,12 +90,16 @@ async function cleanup(): Promise<void> {
   }
 }
 
-// Enhanced connection validation with warmup handling
 export async function validateConnection(retries = MAX_RETRIES): Promise<boolean> {
   const startTime = Date.now();
   let lastError: Error | null = null;
-  let warmupRetryCount = 0;
   let consecutiveEndpointDisabled = 0;
+
+  console.log('Starting database connection validation...', {
+    maxRetries: retries,
+    warmupTimeout: WARMUP_TIMEOUT / 1000 + 's',
+    initialDelay: INITIAL_RETRY_DELAY / 1000 + 's'
+  });
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
@@ -112,25 +108,29 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         const isWarmupPeriod = elapsedTime < WARMUP_TIMEOUT;
         const errorCategory = lastError ? categorizeError(lastError) : ErrorCategories.UNKNOWN;
 
-        // Calculate delay based on error type and warmup status
+        // Update consecutive endpoint disabled counter
+        if (errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
+          consecutiveEndpointDisabled++;
+        } else {
+          consecutiveEndpointDisabled = 0;
+        }
+
         const delay = calculateDelay(errorCategory, attempt, isWarmupPeriod);
 
-        // Enhanced logging for warmup period
-        if (isWarmupPeriod) {
-          warmupRetryCount++;
-          console.log('Warmup period connection attempt:', {
-            warmupRetryCount,
-            totalElapsedTime: Math.floor(elapsedTime / 1000) + 's',
-            nextDelay: Math.floor(delay / 1000) + 's',
-            errorCategory,
-            consecutiveEndpointDisabled
-          });
-        }
+        console.log('Connection attempt details:', {
+          attempt: attempt + 1,
+          totalAttempts: retries,
+          elapsedTime: Math.floor(elapsedTime / 1000) + 's',
+          delay: Math.floor(delay / 1000) + 's',
+          errorCategory,
+          consecutiveEndpointDisabled,
+          isWarmupPeriod
+        });
 
         await new Promise(resolve => setTimeout(resolve, delay));
 
-        // Periodic cleanup, more frequent during high endpoint disabled errors
-        if (attempt % (consecutiveEndpointDisabled > 3 ? 2 : 3) === 0) {
+        // More frequent cleanup during endpoint disabled errors
+        if (consecutiveEndpointDisabled > 0 && attempt % 2 === 0) {
           await cleanup();
         }
       }
@@ -144,30 +144,17 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
 
       console.log('Database connection successful:', {
         attempt: attempt + 1,
-        totalAttempts: connectionAttempts + 1,
-        elapsedTime: Date.now() - startTime,
-        warmupRetryCount,
-        consecutiveEndpointDisabled,
-        timestamp: new Date().toISOString()
+        totalElapsedTime: Math.floor((Date.now() - startTime) / 1000) + 's',
+        consecutiveEndpointDisabled
       });
 
-      // Reset counters on success
-      connectionAttempts = 0;
-      consecutiveEndpointDisabled = 0;
       return true;
 
     } catch (error: any) {
       lastError = error;
       connectionAttempts++;
+
       const errorCategory = categorizeError(error);
-
-      // Track consecutive endpoint disabled errors
-      if (errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
-        consecutiveEndpointDisabled++;
-      } else {
-        consecutiveEndpointDisabled = 0;
-      }
-
       const elapsedTime = Date.now() - startTime;
       const isWarmupPeriod = elapsedTime < WARMUP_TIMEOUT;
 
@@ -176,20 +163,20 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         category: errorCategory,
         error: error.message,
         connectionAttempts,
-        elapsedTime,
+        elapsedTime: Math.floor(elapsedTime / 1000) + 's',
         isWarmupPeriod,
-        warmupRetryCount,
-        consecutiveEndpointDisabled,
-        timestamp: new Date().toISOString()
+        consecutiveEndpointDisabled
       });
 
-      // Enhanced warmup period handling
+      // Special handling for endpoint disabled during warmup
       if (isWarmupPeriod && errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
-        console.log('Database endpoint is disabled, implementing extended warmup strategy...');
-        if (attempt < retries - 1) continue;
+        if (attempt < retries - 1) {
+          console.log('Database endpoint disabled during warmup, continuing with extended delays...');
+          continue;
+        }
       }
 
-      // Fail fast conditions
+      // Check maximum attempts
       if (connectionAttempts >= MAX_CONNECTION_ATTEMPTS) {
         throw new Error(`Maximum connection attempts (${MAX_CONNECTION_ATTEMPTS}) reached. Database appears to be unavailable.`);
       }
@@ -203,7 +190,6 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
   return false;
 }
 
-// Enhanced health check with detailed diagnostics
 export async function checkDatabaseHealth(): Promise<{ 
   isHealthy: boolean; 
   error?: string;
@@ -214,7 +200,7 @@ export async function checkDatabaseHealth(): Promise<{
   };
 }> {
   try {
-    await validateConnection(1); // Single attempt for health check
+    await validateConnection(1);
     return {
       isHealthy: true,
       lastAttempt: Date.now(),
