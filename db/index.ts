@@ -5,12 +5,12 @@ import * as schema from "@db/schema";
 
 // Connection state tracking and configuration
 let connectionAttempts = 0;
-const MAX_RETRIES = 20;  // Increased for extended warmup period
-const INITIAL_RETRY_DELAY = 5000; // 5 seconds initial delay
-const MAX_RETRY_DELAY = 45000; // 45 seconds max delay
-const MAX_CONNECTION_ATTEMPTS = 25;
+const MAX_RETRIES = 30;  // Increased for extended warmup period
+const INITIAL_RETRY_DELAY = 10000; // 10 seconds initial delay
+const MAX_RETRY_DELAY = 60000; // 60 seconds max delay
+const MAX_CONNECTION_ATTEMPTS = 35;
 const CONNECTION_TIMEOUT = 30000; // 30 seconds
-const WARMUP_TIMEOUT = 180000; // 180 seconds for initial warmup
+const WARMUP_TIMEOUT = 300000; // 5 minutes for initial warmup
 const CLEANUP_TIMEOUT = 3000; // 3 seconds for cleanup operations
 
 // Enhanced error categories with specific handling strategies
@@ -38,46 +38,47 @@ export const db = drizzle({
 // Helper to categorize errors with enhanced pattern matching
 function categorizeError(error: Error): typeof ErrorCategories[keyof typeof ErrorCategories] {
   const message = error.message.toLowerCase();
-  if (message.includes('endpoint is disabled')) return ErrorCategories.ENDPOINT_DISABLED;
-  if (message.includes('connection refused')) return ErrorCategories.CONNECTION_REFUSED;
-  if (message.includes('timeout')) return ErrorCategories.TIMEOUT;
-  if (message.includes('too many clients')) return ErrorCategories.TOO_MANY_CLIENTS;
+
+  // Enhanced error pattern matching
+  if (message.includes('endpoint is disabled') || message.includes('console request failed')) {
+    return ErrorCategories.ENDPOINT_DISABLED;
+  }
+  if (message.includes('connection refused') || message.includes('could not connect')) {
+    return ErrorCategories.CONNECTION_REFUSED;
+  }
+  if (message.includes('timeout') || message.includes('timed out')) {
+    return ErrorCategories.TIMEOUT;
+  }
+  if (message.includes('too many clients') || message.includes('too many connections')) {
+    return ErrorCategories.TOO_MANY_CLIENTS;
+  }
   return ErrorCategories.UNKNOWN;
 }
 
 // Enhanced delay calculation with progressive backoff and jitter
 function calculateDelay(category: typeof ErrorCategories[keyof typeof ErrorCategories], attempt: number, isWarmup: boolean): number {
   // Base delay with progressive backoff
-  const baseDelay = Math.min(
-    INITIAL_RETRY_DELAY * Math.pow(2, attempt),
+  let baseDelay = Math.min(
+    INITIAL_RETRY_DELAY * Math.pow(1.5, attempt),
     MAX_RETRY_DELAY
   );
 
-  // Add jitter (±25%) to prevent thundering herd
-  const jitter = baseDelay * (0.75 + Math.random() * 0.5);
-
-  // Extended delays during warmup period
+  // Warmup period multipliers
   if (isWarmup) {
     const warmupMultiplier = {
-      [ErrorCategories.ENDPOINT_DISABLED]: 3,
+      [ErrorCategories.ENDPOINT_DISABLED]: 2.5,
       [ErrorCategories.TOO_MANY_CLIENTS]: 2,
-      [ErrorCategories.TIMEOUT]: 2.5,
-      [ErrorCategories.CONNECTION_REFUSED]: 2,
-      [ErrorCategories.UNKNOWN]: 1.5
+      [ErrorCategories.TIMEOUT]: 2,
+      [ErrorCategories.CONNECTION_REFUSED]: 1.5,
+      [ErrorCategories.UNKNOWN]: 1.2
     };
-    return Math.min(jitter * warmupMultiplier[category], MAX_RETRY_DELAY);
+    baseDelay *= warmupMultiplier[category];
   }
 
-  // Regular operation multipliers
-  const categoryMultiplier = {
-    [ErrorCategories.ENDPOINT_DISABLED]: 2,
-    [ErrorCategories.TOO_MANY_CLIENTS]: 1.5,
-    [ErrorCategories.TIMEOUT]: 1.8,
-    [ErrorCategories.CONNECTION_REFUSED]: 1.3,
-    [ErrorCategories.UNKNOWN]: 1
-  };
+  // Add jitter (±15%) to prevent thundering herd
+  const jitter = baseDelay * (0.85 + Math.random() * 0.3);
 
-  return Math.floor(jitter * categoryMultiplier[category]);
+  return Math.min(Math.floor(jitter), MAX_RETRY_DELAY);
 }
 
 // Cleanup function with enhanced error handling
@@ -94,7 +95,6 @@ async function cleanup(): Promise<void> {
     ]);
   } catch (error) {
     console.warn('Cleanup operation failed:', error);
-    // Non-blocking error - we continue even if cleanup fails
   }
 }
 
@@ -103,6 +103,7 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
   const startTime = Date.now();
   let lastError: Error | null = null;
   let warmupRetryCount = 0;
+  let consecutiveEndpointDisabled = 0;
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
@@ -110,20 +111,28 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         const elapsedTime = Date.now() - startTime;
         const isWarmupPeriod = elapsedTime < WARMUP_TIMEOUT;
         const errorCategory = lastError ? categorizeError(lastError) : ErrorCategories.UNKNOWN;
+
+        // Calculate delay based on error type and warmup status
         const delay = calculateDelay(errorCategory, attempt, isWarmupPeriod);
 
+        // Enhanced logging for warmup period
         if (isWarmupPeriod) {
           warmupRetryCount++;
           console.log('Warmup period connection attempt:', {
             warmupRetryCount,
             totalElapsedTime: Math.floor(elapsedTime / 1000) + 's',
             nextDelay: Math.floor(delay / 1000) + 's',
-            errorCategory
+            errorCategory,
+            consecutiveEndpointDisabled
           });
         }
 
         await new Promise(resolve => setTimeout(resolve, delay));
-        if (attempt % 3 === 0) await cleanup(); // Periodic cleanup
+
+        // Periodic cleanup, more frequent during high endpoint disabled errors
+        if (attempt % (consecutiveEndpointDisabled > 3 ? 2 : 3) === 0) {
+          await cleanup();
+        }
       }
 
       const timeoutPromise = new Promise((_, reject) => {
@@ -138,16 +147,27 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         totalAttempts: connectionAttempts + 1,
         elapsedTime: Date.now() - startTime,
         warmupRetryCount,
+        consecutiveEndpointDisabled,
         timestamp: new Date().toISOString()
       });
 
-      connectionAttempts = 0; // Reset counter on success
+      // Reset counters on success
+      connectionAttempts = 0;
+      consecutiveEndpointDisabled = 0;
       return true;
 
     } catch (error: any) {
       lastError = error;
       connectionAttempts++;
       const errorCategory = categorizeError(error);
+
+      // Track consecutive endpoint disabled errors
+      if (errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
+        consecutiveEndpointDisabled++;
+      } else {
+        consecutiveEndpointDisabled = 0;
+      }
+
       const elapsedTime = Date.now() - startTime;
       const isWarmupPeriod = elapsedTime < WARMUP_TIMEOUT;
 
@@ -159,16 +179,17 @@ export async function validateConnection(retries = MAX_RETRIES): Promise<boolean
         elapsedTime,
         isWarmupPeriod,
         warmupRetryCount,
+        consecutiveEndpointDisabled,
         timestamp: new Date().toISOString()
       });
 
       // Enhanced warmup period handling
       if (isWarmupPeriod && errorCategory === ErrorCategories.ENDPOINT_DISABLED) {
-        console.log('Database is in warmup period, implementing extended retry strategy...');
+        console.log('Database endpoint is disabled, implementing extended warmup strategy...');
         if (attempt < retries - 1) continue;
       }
 
-      // Fail fast on certain conditions
+      // Fail fast conditions
       if (connectionAttempts >= MAX_CONNECTION_ATTEMPTS) {
         throw new Error(`Maximum connection attempts (${MAX_CONNECTION_ATTEMPTS}) reached. Database appears to be unavailable.`);
       }
