@@ -139,7 +139,6 @@ export function registerRoutes(app: Express): Server {
         if (!chatContext.prompts.includes(prompt)) {
           try {
             console.log('Applying new instructions and generating initial response');
-            console.log('Current prompt content:', prompt);
 
             // Update context with new instructions
             updatePrompt(chatContext, prompt);
@@ -148,18 +147,19 @@ export function registerRoutes(app: Express): Server {
             const wrapper = await getOpenAIWrapper();
             console.log('Getting initial response from OpenAI');
 
-            // Prepare the initial message request
-            const initialPrompt = `You are starting a new conversation. Begin with a warm greeting, introduce yourself as AL, and ask about what the user would like to discuss.
-            
-IMPORTANT: For ALL response options, you must format them EXACTLY as shown below, with one JSON object per line:
-{"text":"Option text here","value":"Option text here","style":"default"}
+            // Modified initial prompt to encourage more natural conversation
+            const initialPrompt = `You are starting a new conversation. Your name is AL. Begin with a warm, natural greeting and ask what the user would like to discuss. 
 
-Example format:
-{"text":"Pizza","value":"pizza","style":"default"}
-{"text":"Burger","value":"burger","style":"default"}
-{"text":"Salad","value":"salad","style":"default"}
+After the user responds, engage in a natural conversation about their interests or needs. Only provide clickable options when offering specific choices or suggestions.
 
-DO NOT use any other format like markdown, bullet points, or arrays. ONLY use the exact JSON format shown above.`;
+When providing options, format them as follows:
+{"text":"Option text here","value":"option_value","style":"default"}
+
+Remember:
+1. Start with open-ended questions
+2. Listen to user responses before making suggestions
+3. Only use option bubbles for specific choices, not for every response
+4. Maintain a natural conversation flow`;
 
             chatContext.messages.push({
               role: 'user',
@@ -172,7 +172,6 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
             });
 
             if (!result?.success || !result?.response) {
-              console.error('Failed to get valid response from OpenAI:', result);
               throw new Error('Failed to get valid response from OpenAI');
             }
 
@@ -211,8 +210,6 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
             console.error('Error processing new instructions:', error);
             throw error;
           }
-        } else {
-          console.log('Prompt already exists in context, maintaining current instructions');
         }
       }
 
@@ -224,9 +221,30 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
       // Get OpenAI wrapper
       const wrapper = await getOpenAIWrapper();
 
+      // Add user message to context
+      chatContext.messages.push({
+        role: 'user',
+        content: message
+      });
+
       console.log('Sending message to OpenAI:', {
         message: message,
-        contextSize: chatContext.messages.length
+        contextSize: chatContext.messages.length,
+        lastUserMessage: message
+      });
+
+      // Remind AI to maintain natural conversation
+      const conversationPrompt = `Remember to:
+1. Listen and respond to the user's specific input
+2. Ask follow-up questions when needed
+3. Only provide option bubbles for specific choices
+4. Keep the conversation natural and engaging
+
+User's message: ${message}`;
+
+      chatContext.messages.push({
+        role: 'system',
+        content: conversationPrompt
       });
 
       // Make chat completion request
@@ -240,6 +258,9 @@ DO NOT use any other format like markdown, bullet points, or arrays. ONLY use th
       }
 
       console.log('Received response from OpenAI:', result.response);
+
+      // Remove the temporary system prompt
+      chatContext.messages.pop();
 
       // Add assistant's response to context
       chatContext.messages.push({
