@@ -43,16 +43,29 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() || isLoading) return;
 
-    setInput('');
     setIsLoading(true);
+    setInput('');
 
     try {
       await onSendMessage(input);
     } catch (error) {
       console.error('Failed to send message:', error);
       setInput(input);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleOptionClick = async (optionValue: string) => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    try {
+      await onSendMessage(optionValue);
+    } catch (error) {
+      console.error('Failed to send option:', error);
     } finally {
       setIsLoading(false);
     }
@@ -132,13 +145,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     {options.map((option, index) => (
                       <button
                         key={index}
-                        onClick={() => {
-                          setIsLoading(true);
-                          const button = document.activeElement as HTMLElement;
-                          button?.blur();
-                          onSendMessage(option.value)
-                            .finally(() => setIsLoading(false));
-                        }}
+                        onClick={() => handleOptionClick(option.value)}
                         disabled={isLoading}
                         className={`
                           group relative inline-flex items-center 
