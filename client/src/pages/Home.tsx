@@ -15,59 +15,50 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface Bubble {
-  type: string;
-  text?: string;
-  value?: string;
-  style?: string;
-  data?: Record<string, any>;
-}
-
-interface Message {
+interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  bubbles?: Bubble[];
+  bubbles?: Array<{
+    type: string;
+    text: string;
+    value: string;
+    style?: string;
+  }>;
 }
 
-function extractBubbleOptions(content: string): Bubble[] {
+function extractBubbleOptions(content: string): Array<{ type: string; text: string; value: string; style?: string }> {
   try {
-    // Look for individual JSON objects, not an array
-    const matches = content.match(/\{[^{}]*\}/g) || [];
-    return matches.map(jsonStr => {
+    const lines = content.split('\n');
+    let bubbles: Array<{ type: string; text: string; value: string; style?: string }> = [];
+
+    // Collect all JSON objects
+    const jsonObjects = [];
+    for (const line of lines) {
       try {
-        const parsed = JSON.parse(jsonStr);
-        if (parsed.type === 'option' && parsed.text && parsed.value) {
-          return {
-            type: 'option',
-            text: parsed.text,
-            value: parsed.value,
-            style: parsed.style || 'default'
-          };
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('{')) {
+          const parsed = JSON.parse(trimmedLine);
+          jsonObjects.push(parsed);
         }
-        return null;
-      } catch {
-        return null;
+      } catch (err) {
+        continue;
       }
-    }).filter((bubble): bubble is Bubble => bubble !== null);
+    }
+
+    // Process collected objects
+    if (jsonObjects.length > 0) {
+      bubbles = jsonObjects.map(obj => ({
+        type: 'option',
+        text: obj.text,
+        value: obj.value,
+        style: obj.style || 'default'
+      }));
+    }
+
+    return bubbles;
   } catch (error) {
     console.warn('Failed to parse bubble options:', error);
     return [];
-  }
-}
-
-function cleanContent(content: string): string {
-  try {
-    // Remove standalone JSON objects only
-    return content
-      .replace(/\{[^{}]*\}/g, '')
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0)
-      .join('\n')
-      .trim();
-  } catch (error) {
-    console.warn('Failed to clean content:', error);
-    return content;
   }
 }
 
@@ -75,7 +66,7 @@ export default function Home() {
   const [initialized, setInitialized] = useState(false);
   const [currentDevice, setCurrentDevice] = useState<DeviceType>('iphone-14');
   const [prompt, setPrompt] = useState('');
-  const [chatHistory, setChatHistory] = useState<Message[]>([]);
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -113,6 +104,7 @@ export default function Home() {
     },
   });
 
+  // Initialize component state
   useEffect(() => {
     setInitialized(true);
   }, []);
@@ -135,21 +127,30 @@ export default function Home() {
       }
 
       const data = await response.json();
-      console.log('API Response:', data.response); // Debug log
 
-      const bubbles = extractBubbleOptions(data.response);
-      console.log('Extracted bubbles:', bubbles); // Debug log
+      // Extract bubble options
+      const bubbleOptions = extractBubbleOptions(data.response);
 
-      const cleanedContent = cleanContent(data.response);
-      console.log('Cleaned content:', cleanedContent); // Debug log
+      // Clean the content: remove markdown bullet points, JSON objects, and array syntax
+      const cleanContent = data.response
+        .replace(/^[-*]\s+/gm, '') // Remove bullet points
+        .replace(/^•\s+/gm, '') // Remove bullet points (dot)
+        .replace(/\{"text":[^}]+\}/g, '') // Remove JSON bubble objects
+        .replace(/\[\s*(?:\{[^}]*\}\s*,?\s*)*\]/g, '') // Remove array syntax with objects
+        .replace(/^\s*\[\s*,?\s*\]\s*$/gm, '') // Remove empty arrays
+        .replace(/\[\s*\]/g, '') // Remove any remaining empty arrays
+        .replace(/^\s*-\s+/gm, '') // Remove any remaining dashes
+        .trim();
 
+      // Add the message to chat history with options
       setChatHistory(prev => [...prev, {
         role: 'assistant',
-        content: cleanedContent,
-        bubbles,
+        content: cleanContent,
+        bubbles: bubbleOptions
       }]);
     } catch (error: any) {
       console.error('Chat error:', error);
+
       const errorMessage = error.name === 'AbortError'
         ? 'Request timeout. Please try a shorter message.'
         : 'Failed to get AI response. Please try again.';
