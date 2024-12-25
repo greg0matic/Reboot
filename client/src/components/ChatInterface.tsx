@@ -117,9 +117,9 @@ function extractBubbleOptions(content: string): Array<{ label: string; value: st
                   </div>
                 </div>
                 {message.role === 'assistant' && options && options.length > 0 && (
-                  <div className="max-w-3xl mx-auto px-4 py-2 mt-2">
+                  <div className="max-w-3xl mx-auto px-4 py-1">
                     <div className="pl-12">
-                      <div className="flex flex-wrap gap-2 mt-1">
+                      <div className="flex flex-wrap gap-2 -mt-1">
                         {options.map((option, index) => (
                           <button
                             key={index}
