@@ -21,17 +21,25 @@ interface ChatInterfaceProps {
   onSendMessage: (message: string) => Promise<void>;
 }
 
-// Pastel color combinations for the interactive bubbles
-const BUBBLE_COLORS = [
-  'from-[#D9EDE3] to-[#C9E3D7]',
-  'from-[#EBDFD2] to-[#E0D0C0]',
-  'from-[#D1E7F7] to-[#C0DCEF]'
-];
+interface NutritionMetrics {
+  calories: number;
+  fat: number;
+  protein: number;
+  carbs: number;
+}
 
 export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Default nutrition metrics
+  const [metrics, setMetrics] = useState<NutritionMetrics>({
+    calories: 540,
+    fat: 90,
+    protein: 30,
+    carbs: 100
+  });
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -108,22 +116,22 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         <div className="flex-1 grid grid-cols-4 gap-2">
           {/* Calories */}
           <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">540</span>
+            <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
             <span className="text-xs text-gray-600">calories</span>
           </div>
           {/* Fat */}
           <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">90</span>
+            <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
             <span className="text-xs text-gray-600">g fat</span>
           </div>
           {/* Protein */}
           <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">30</span>
+            <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
             <span className="text-xs text-gray-600">g protein</span>
           </div>
           {/* Carbs */}
           <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">100</span>
+            <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
             <span className="text-xs text-gray-600">g carbs</span>
           </div>
         </div>
@@ -139,7 +147,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               .trim();
 
             return (
-              <div key={i} className={`flex flex-col ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
+              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`flex flex-col ${
                     message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
                   }`}>
@@ -168,12 +176,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         className={`
                           group relative inline-flex items-center 
                           px-4 py-2
-                          bg-gradient-to-r ${BUBBLE_COLORS[index % BUBBLE_COLORS.length]}
-                          hover:brightness-105 active:brightness-95
+                          bg-white hover:bg-gray-50
                           text-sm text-gray-900 
                           rounded-xl transition-all duration-200 
-                          border border-transparent
-                          shadow-sm hover:shadow-lg 
+                          border border-gray-200
+                          shadow-sm hover:shadow 
                           focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
                           transform hover:-translate-y-0.5 active:translate-y-0
                           cursor-pointer select-none
@@ -185,7 +192,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         <span className="relative">
                           {option.label}
                         </span>
-                        <span className="absolute inset-0 rounded-xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
                       </button>
                     ))}
                   </div>
