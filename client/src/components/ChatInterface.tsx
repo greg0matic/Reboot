@@ -47,7 +47,6 @@ export function ChatInterface({ messages, onSendMessage }: Props) {
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-
   // Extract bubble options from message content
   function extractBubbleOptions(content: string): Array<{ label: string; value: string; style?: string }> {
     try {
