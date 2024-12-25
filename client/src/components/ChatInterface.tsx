@@ -64,19 +64,28 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const extractMealComponents = (content: string): MealComponent[] => {
     try {
       const components: MealComponent[] = [];
+      // Split content by lines and process each line
       const lines = content.split('\n');
 
       for (const line of lines) {
-        if (line.includes('"type": "meal_component"')) {
-          try {
-            const jsonStr = line.trim();
-            const component = JSON.parse(jsonStr) as MealComponent;
-            if (component.type === 'meal_component') {
-              components.push(component);
+        // Skip empty lines
+        if (!line.trim()) continue;
+
+        // Try to find complete JSON objects in the line
+        try {
+          // Look for JSON-like structures with meal_component type
+          if (line.includes('"type":"meal_component"') || line.includes('"type": "meal_component"')) {
+            // Extract the JSON object using regex
+            const jsonMatch = line.match(/\{[^}]+\}/);
+            if (jsonMatch) {
+              const component = JSON.parse(jsonMatch[0]) as MealComponent;
+              if (component.type === 'meal_component' && component.data) {
+                components.push(component);
+              }
             }
-          } catch (err) {
-            console.warn('Failed to parse meal component:', err);
           }
+        } catch (err) {
+          console.warn('Failed to parse line as meal component:', err);
         }
       }
 
@@ -87,7 +96,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
-  // Update metrics when messages change
+  // Update metrics calculation to be more precise
   useEffect(() => {
     let totalCalories = 0;
     let totalFat = 0;
@@ -95,13 +104,17 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     let totalCarbs = 0;
 
     messages.forEach(message => {
-      const components = extractMealComponents(message.content);
-      components.forEach(component => {
-        totalCalories += component.data.metrics.calories;
-        totalFat += component.data.metrics.fat_g;
-        totalProtein += component.data.metrics.protein_g;
-        totalCarbs += component.data.metrics.carbs_g;
-      });
+      if (message.role === 'assistant') {
+        const components = extractMealComponents(message.content);
+        components.forEach(component => {
+          if (component.data && component.data.metrics) {
+            totalCalories += Math.round(component.data.metrics.calories || 0);
+            totalFat += Math.round(component.data.metrics.fat_g || 0);
+            totalProtein += Math.round(component.data.metrics.protein_g || 0);
+            totalCarbs += Math.round(component.data.metrics.carbs_g || 0);
+          }
+        });
+      }
     });
 
     setMetrics({
