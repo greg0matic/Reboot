@@ -1,106 +1,71 @@
-') || trimmedLine.startsWith('`')) {
-        inCodeBlock = !inCodeBlock;
-        if (!inCodeBlock && currentBlock) {
-          try {
-            const jsonContent = JSON.parse(currentBlock);
-            if (jsonContent.text && jsonContent.value) {
-              bubbles.push({
-                type: 'option',
-                text: jsonContent.text,
-                value: jsonContent.value,
-                style: jsonContent.style || 'default'
-              });
-            }
-          } catch (err) {
-            // Not valid JSON, ignore
-          }
-          currentBlock = '';
-        }
-        continue;
-      }
+import { useState } from 'react';
+import { ChatInterface } from '@/components/ChatInterface';
+import { useToast } from '@/hooks/use-toast';
+import type { Message, OptionBubble } from '@/components/ChatInterface';
 
-      // Collect content inside code blocks
-      if (inCodeBlock) {
-        currentBlock += trimmedLine + '\n';
-        continue;
-      }
+function extractBubbleOptions(content: string): {
+  bubbles: OptionBubble[];
+  cleanContent: string;
+} {
+  try {
+    const bubbles: OptionBubble[] = [];
+    const lines = content.split('\n');
+    let cleanedContent = '';
 
-      // Handle inline JSON objects
+    for (const line of lines) {
+      const trimmedLine = line.trim();
       if (trimmedLine.startsWith('{') && trimmedLine.endsWith('}')) {
         try {
           const parsed = JSON.parse(trimmedLine);
-          if (parsed.text && parsed.value) {
+          if (
+            parsed.text && 
+            typeof parsed.text === 'string' &&
+            parsed.value && 
+            typeof parsed.value === 'string'
+          ) {
             bubbles.push({
               type: 'option',
               text: parsed.text,
               value: parsed.value,
               style: parsed.style || 'default'
             });
+            continue;
           }
         } catch (err) {
-          // Not valid JSON, ignore
+          cleanedContent += line + '\n';
         }
+      } else {
+        cleanedContent += line + '\n';
       }
     }
 
-    return bubbles;
+    return {
+      bubbles,
+      cleanContent: cleanedContent.trim()
+    };
   } catch (error) {
-    console.warn('Failed to parse bubble options:', error);
-    return [];
+    console.error('Failed to parse bubble options:', error);
+    return {
+      bubbles: [],
+      cleanContent: content
+    };
   }
 }
 
 export default function Home() {
-  const [prompt, setPrompt] = useState('');
-  const [chatHistory, setChatHistory] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const { toast } = useToast();
-
-  // Save template mutation
-  const saveTemplate = useMutation({
-    mutationFn: async () => {
-      const response = await fetch('/api/templates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: Date.now().toString(),
-          name: 'Custom Instructions',
-          description: 'Saved custom instructions',
-          content: prompt,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to save instructions');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Instructions saved successfully',
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
-    },
-  });
 
   const handleSendMessage = async (message: string) => {
     if (!message.trim()) return;
 
-    // Add user message to chat history
-    setChatHistory(prev => [...prev, { role: 'user', content: message }]);
+    setMessages(prev => [...prev, { role: 'user', content: message }]);
 
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, message }),
+        body: JSON.stringify({ message }),
       });
 
       if (!response.ok) {
@@ -108,14 +73,30 @@ export default function Home() {
       }
 
       const data = await response.json();
+      const { bubbles, cleanContent } = extractBubbleOptions(data.response);
 
-      // Extract bubble options from the response
-      const bubbles = extractBubbleOptions(data.response);
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: cleanContent,
+        bubbles
+      }]);
 
-      // Clean the content by removing JSON objects and formatting
-      const cleanContent = data.response
-        .split('\n')
-        .filter(line => {
-          const trimmed = line.trim();
-          return !(
-            trimmed.startsWith('
+    } catch (error) {
+      console.error('Chat error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to send message. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  return (
+    <div className="h-screen bg-background">
+      <ChatInterface
+        messages={messages}
+        onSendMessage={handleSendMessage}
+      />
+    </div>
+  );
+}
