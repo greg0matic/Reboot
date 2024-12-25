@@ -15,21 +15,47 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+// Align with ChatInterface.tsx definitions
+interface OptionBubble {
+  type: 'option';
+  text: string;
+  value: string;
+  style?: 'default' | 'highlight';
+}
+
+interface MealMetrics {
+  calories: number;
+  fat_g: number;
+  protein_g: number;
+  carbs_g: number;
+}
+
+interface MealBubble {
+  type: 'meal_component';
+  data: {
+    name: string;
+    description: string;
+    metrics: MealMetrics;
+    category: string;
+    context: {
+      meal_type: string;
+      tracking_time: string;
+    };
+  };
+}
+
+type Bubble = OptionBubble | MealBubble;
+
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  bubbles?: Array<{
-    type: string;
-    text: string;
-    value: string;
-    style?: string;
-  }>;
+  bubbles?: Bubble[];
 }
 
-function extractBubbleOptions(content: string): Array<{ type: string; text: string; value: string; style?: string }> {
+function extractBubbleOptions(content: string): Bubble[] {
   try {
     const lines = content.split('\n');
-    let bubbles: Array<{ type: string; text: string; value: string; style?: string }> = [];
+    let bubbles: Bubble[] = [];
 
     // Collect all JSON objects
     const jsonObjects = [];
@@ -52,7 +78,7 @@ function extractBubbleOptions(content: string): Array<{ type: string; text: stri
         text: obj.text,
         value: obj.value,
         style: obj.style || 'default'
-      }));
+      } as OptionBubble));
     }
 
     return bubbles;
