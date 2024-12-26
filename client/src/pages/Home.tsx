@@ -3,6 +3,7 @@ import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
 import type { Message, OptionBubble } from '@/components/ChatInterface';
+import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 
 function extractBubbleOptions(content: string): {
   bubbles: OptionBubble[];
@@ -55,6 +56,7 @@ function extractBubbleOptions(content: string): {
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [currentInstructions, setCurrentInstructions] = useState<string>('');
   const { toast } = useToast();
 
   const handleSendMessage = async (message: string) => {
@@ -93,25 +95,54 @@ export default function Home() {
   };
 
   const handleImportInstructions = () => {
-    // TODO: Implement import instructions functionality
-    toast({
-      title: 'Import Instructions',
-      description: 'This feature will be implemented soon.',
-    });
+    document.getElementById('instruction-file-input')?.click();
   };
 
-  const handleResetApp = () => {
-    // TODO: Implement reset app functionality
-    toast({
-      title: 'Reset App',
-      description: 'This feature will be implemented soon.',
-    });
+  const handleSaveInstructions = async (instructions: string) => {
+    try {
+      await fetch('/api/chat/instructions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instructions }),
+      });
+      setCurrentInstructions(instructions);
+      toast({
+        title: 'Success',
+        description: 'Instructions updated successfully.',
+      });
+    } catch (error) {
+      console.error('Failed to save instructions:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update instructions.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleResetApp = async () => {
+    try {
+      await fetch('/api/chat/reset', { method: 'POST' });
+      setMessages([]);
+      setCurrentInstructions('');
+      toast({
+        title: 'Success',
+        description: 'Application has been reset successfully.',
+      });
+    } catch (error) {
+      console.error('Failed to reset app:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reset the application.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleResetChat = () => {
     setMessages([]);
     toast({
-      title: 'Chat Reset',
+      title: 'Success',
       description: 'Chat history has been cleared.',
     });
   };
@@ -125,10 +156,17 @@ export default function Home() {
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
         >
-          <ChatInterface
-            messages={messages}
-            onSendMessage={handleSendMessage}
-          />
+          {currentInstructions ? (
+            <ChatInterface
+              messages={messages}
+              onSendMessage={handleSendMessage}
+            />
+          ) : (
+            <InstructionCollaborator
+              onSaveInstructions={handleSaveInstructions}
+              currentInstructions={currentInstructions}
+            />
+          )}
         </MobileFrame>
       </div>
     </div>
