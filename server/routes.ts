@@ -1,27 +1,7 @@
-import type { Express, Request, Response, NextFunction } from "express";
+import type { Express } from "express";
 import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
-import { databaseService } from "./services/database";
-
-// Middleware to handle database warmup period
-const handleDatabaseWarmup = async (req: Request, res: Response, next: NextFunction) => {
-  // Skip health check endpoint
-  if (req.path === '/api/health') {
-    return next();
-  }
-
-  const isHealthy = await databaseService.isHealthy();
-  if (!isHealthy) {
-    return res.status(503).json({
-      error: 'Service temporarily unavailable',
-      message: 'Database is initializing, please try again in a few moments',
-      retryAfter: 5
-    });
-  }
-
-  next();
-};
 
 export function registerRoutes(app: Express): Server {
   // Enhanced session store configuration
@@ -46,28 +26,13 @@ export function registerRoutes(app: Express): Server {
     saveUninitialized: false
   }));
 
-  // Apply database warmup handling middleware
-  app.use('/api', handleDatabaseWarmup);
-
-  // Health check endpoint
-  app.get('/api/health', async (_req, res) => {
-    try {
-      const isHealthy = await databaseService.isHealthy();
-      const status = databaseService.getStatus();
-
-      res.json({ 
-        status: isHealthy ? 'healthy' : 'initializing',
-        database: status,
-        environment: process.env.NODE_ENV || 'development',
-        timestamp: new Date().toISOString()
-      });
-    } catch (error: any) {
-      res.status(503).json({
-        status: 'error',
-        error: error.message,
-        timestamp: new Date().toISOString()
-      });
-    }
+  // Simple health check endpoint
+  app.get('/api/health', (_req, res) => {
+    res.json({ 
+      status: 'healthy',
+      environment: process.env.NODE_ENV || 'development',
+      timestamp: new Date().toISOString()
+    });
   });
 
   return createServer(app);

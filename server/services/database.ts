@@ -1,4 +1,4 @@
-import { db, testConnection } from "@db";
+import { db } from "@db";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import path from "path";
 
@@ -9,28 +9,27 @@ class DatabaseService {
     console.log('Initializing SQLite database connection...');
 
     try {
-      // Test the connection
-      const connected = await testConnection();
-      if (!connected) {
-        throw new Error('SQLite database connection test failed');
-      }
-
-      // Mark as connected if test passed
-      this.isConnected = true;
-      console.log('SQLite database connection established successfully');
-
-      // Run migrations if available
+      // Initialize the database schema
       const migrationsFolder = path.join(process.cwd(), 'migrations');
       try {
         await migrate(db, { migrationsFolder });
         console.log('Migrations completed successfully');
       } catch (error: any) {
-        console.warn('No migrations found or error running migrations:', error.message);
+        // Only log a warning for missing migrations, don't treat it as an error
+        if (error.message.includes('not found')) {
+          console.log('No migrations found, skipping migration step');
+        } else {
+          throw error;
+        }
       }
+
+      // Mark as connected since SQLite is file-based
+      this.isConnected = true;
+      console.log('SQLite database connection established successfully');
 
     } catch (error: any) {
       console.error('Database initialization failed:', error.message);
-      throw new Error(`Failed to connect to SQLite database: ${error.message}`);
+      throw new Error(`Failed to initialize SQLite database: ${error.message}`);
     }
   }
 
@@ -40,7 +39,9 @@ class DatabaseService {
     }
 
     try {
-      return await testConnection();
+      // Simple query to test database connection
+      const result = db.run('SELECT 1 as test');
+      return true;
     } catch (error) {
       console.error('Health check failed:', error);
       return false;

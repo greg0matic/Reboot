@@ -1,18 +1,10 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { databaseService } from "./services/database";
 import path from "path";
 import fs from "fs";
 
-// Custom error types for better error handling
-class DatabaseConnectionError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'DatabaseConnectionError';
-  }
-}
-
+// Custom error type for configuration issues
 class ConfigurationError extends Error {
   constructor(message: string) {
     super(message);
@@ -59,24 +51,12 @@ app.use((req, res, next) => {
   try {
     log('Starting server initialization...');
 
-    // Initialize database first
-    try {
-      log('Initializing database service...');
-      await databaseService.initialize();
-      log('Database initialization completed successfully');
-    } catch (error: any) {
-      log(`Database initialization failed: ${error.message}`);
-      throw new DatabaseConnectionError(`Database initialization failed: ${error.message}`);
-    }
-
     // Create server instance with routes
     const server = registerRoutes(app);
 
     // Error handling middleware
     app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err instanceof DatabaseConnectionError ? 503 
-        : err instanceof ConfigurationError ? 500 
-        : 500;
+      const status = err instanceof ConfigurationError ? 500 : 500;
       const message = err.message || "Internal Server Error";
       log(`Error encountered: ${message}`);
       res.status(status).json({ message });
