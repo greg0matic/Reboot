@@ -1,8 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import path from "path";
-import fs from "fs";
 
 // Custom error type for configuration issues
 class ConfigurationError extends Error {
@@ -67,18 +65,8 @@ app.use((req, res, next) => {
       await setupVite(app, server);
       log('Vite setup completed in development mode');
     } else {
-      const distPath = path.resolve(process.cwd(), "dist", "public");
-
-      if (!fs.existsSync(distPath)) {
-        log('Production build directory not found, serving development build');
-        await setupVite(app, server);
-      } else {
-        app.use(express.static(distPath));
-        app.get('*', (_req, res) => {
-          res.sendFile(path.join(distPath, 'index.html'));
-        });
-        log('Static files setup completed in production mode');
-      }
+      serveStatic(app);
+      log('Static files setup completed in production mode');
     }
 
     // Start server
