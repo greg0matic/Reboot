@@ -5,21 +5,21 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 import mealIcon from '@/assets/meal_icon.png';
 
-interface OptionBubble {
+export interface OptionBubble {
   type: 'option';
   text: string;
   value: string;
   style?: 'default' | 'highlight';
 }
 
-interface MealMetrics {
+export interface MealMetrics {
   calories: number;
   fat_g: number;
   protein_g: number;
   carbs_g: number;
 }
 
-interface MealBubble {
+export interface MealBubble {
   type: 'meal_component';
   data: {
     name: string;
@@ -33,9 +33,9 @@ interface MealBubble {
   };
 }
 
-type Bubble = OptionBubble | MealBubble;
+export type Bubble = OptionBubble | MealBubble;
 
-interface Message {
+export interface Message {
   role: 'user' | 'assistant';
   content: string;
   bubbles?: Bubble[];
