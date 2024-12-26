@@ -65,7 +65,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     carbs: 0
   });
 
-  // Update metrics calculation based on meal bubbles
   useEffect(() => {
     let totalCalories = 0;
     let totalFat = 0;
@@ -138,9 +137,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      {/* Top tracking frame */}
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
-        {/* Icon */}
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
           <img 
             src={mealIcon}
@@ -149,24 +146,19 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
           />
         </div>
 
-        {/* Metrics */}
         <div className="flex-1 grid grid-cols-4 gap-2">
-          {/* Calories */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
             <span className="text-xs text-gray-600">calories</span>
           </div>
-          {/* Fat */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
             <span className="text-xs text-gray-600">g fat</span>
           </div>
-          {/* Protein */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
             <span className="text-xs text-gray-600">g protein</span>
           </div>
-          {/* Carbs */}
           <div className="flex flex-col items-center justify-center">
             <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
             <span className="text-xs text-gray-600">g carbs</span>
@@ -199,7 +191,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 )}
 
                 {message.role === 'assistant' && message.bubbles && (
-                  <div className="mt-2 w-full space-y-2">
+                  <div className="mt-2 space-y-2">
                     {message.bubbles
                       .filter((bubble): bubble is OptionBubble => bubble.type === 'option')
                       .map((bubble, index) => (
@@ -207,27 +199,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           key={index}
                           onClick={() => handleOptionClick(bubble.value)}
                           disabled={isLoading}
-                          className={`
-                            w-full text-left
-                            px-4 py-2.5
-                            bg-white
-                            text-gray-900 
-                            rounded-lg
-                            transition-all duration-200 
-                            shadow-sm hover:shadow 
-                            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
-                            transform hover:-translate-y-0.5 active:translate-y-0
-                            cursor-pointer select-none
-                            disabled:opacity-50 disabled:cursor-not-allowed
-                            disabled:hover:transform-none disabled:hover:shadow-sm
-                          `}
+                          className="w-full flex items-start px-4 py-3 bg-white text-gray-900 rounded-xl hover:bg-gray-50 transition-colors duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed text-left"
                         >
                           {bubble.text}
                         </button>
                       ))}
                   </div>
                 )}
-
                 {message.role === 'assistant' && message.bubbles && message.bubbles
                   .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
                   .map((bubble, index) => (
