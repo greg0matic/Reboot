@@ -26,6 +26,14 @@ export default function Home() {
       }
 
       const data = await response.json();
+
+      // Log the API response data to inspect the structure
+      console.log('API Response Data:', {
+        response: data.response,
+        bubbles: data.bubbles,
+        fullData: data
+      });
+
       setMessages((prev) => [
         ...prev,
         {
