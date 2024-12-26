@@ -124,7 +124,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const handleOptionClick = async (optionValue: string) => {
     if (isLoading) return;
-
     setIsLoading(true);
     try {
       await onSendMessage(optionValue);
@@ -135,11 +134,33 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
+  const renderOptionBubbles = (message: Message) => {
+    if (!message.bubbles) return null;
+
+    const options = message.bubbles.filter((bubble): bubble is OptionBubble => bubble.type === 'option');
+    if (options.length === 0) return null;
+
+    return (
+      <div className="flex flex-col space-y-2 mt-2">
+        {options.map((option, index) => (
+          <button
+            key={`option-${index}`}
+            onClick={() => handleOptionClick(option.value)}
+            disabled={isLoading}
+            className="w-full bg-white text-gray-900 px-4 py-3 rounded-lg shadow-sm hover:bg-gray-50 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {option.text}
+          </button>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <img 
+          <img
             src={mealIcon}
             alt="Meal Icon"
             className="h-10 w-10 object-contain"
@@ -166,7 +187,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto mobile-frame-content [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
+      <div className="flex-1 overflow-y-auto mobile-frame-content">
         <div className="min-h-full p-4 space-y-4">
           {messages.map((message, i) => (
             <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
@@ -190,22 +211,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   </div>
                 )}
 
-                {message.role === 'assistant' && message.bubbles && (
-                  <div className="mt-2 space-y-2">
-                    {message.bubbles
-                      .filter((bubble): bubble is OptionBubble => bubble.type === 'option')
-                      .map((bubble, index) => (
-                        <button
-                          key={index}
-                          onClick={() => handleOptionClick(bubble.value)}
-                          disabled={isLoading}
-                          className="w-full flex items-start px-4 py-3 bg-white text-gray-900 rounded-xl hover:bg-gray-50 transition-colors duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed text-left"
-                        >
-                          {bubble.text}
-                        </button>
-                      ))}
-                  </div>
-                )}
+                {message.role === 'assistant' && renderOptionBubbles(message)}
+
                 {message.role === 'assistant' && message.bubbles && message.bubbles
                   .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
                   .map((bubble, index) => (
