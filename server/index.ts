@@ -1,47 +1,24 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import path from "path";
+import { fileURLToPath } from "url";
+import { dirname } from "path";
 
-// Custom error type for configuration issues
-class ConfigurationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ConfigurationError';
-  }
-}
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Enhanced logging middleware
+// Simple logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
   res.on("finish", () => {
     const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
-    }
+    console.log(`${req.method} ${req.path} ${res.statusCode} in ${duration}ms`);
   });
-
   next();
 });
 
@@ -52,12 +29,10 @@ app.use((req, res, next) => {
     // Create server instance with routes
     const server = registerRoutes(app);
 
-    // Error handling middleware
-    app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err instanceof ConfigurationError ? 500 : 500;
-      const message = err.message || "Internal Server Error";
-      log(`Error encountered: ${message}`);
-      res.status(status).json({ message });
+    // Basic error handling
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      console.error('Error:', err.message);
+      res.status(500).json({ message: err.message || 'Internal Server Error' });
     });
 
     // Setup Vite or static files based on environment
@@ -65,7 +40,12 @@ app.use((req, res, next) => {
       await setupVite(app, server);
       log('Vite setup completed in development mode');
     } else {
-      serveStatic(app);
+      // Serve static files from the dist/public directory
+      const staticPath = path.resolve(__dirname, "..", "dist", "public");
+      app.use(express.static(staticPath));
+      app.get("*", (_req, res) => {
+        res.sendFile(path.resolve(staticPath, "index.html"));
+      });
       log('Static files setup completed in production mode');
     }
 
@@ -75,24 +55,21 @@ app.use((req, res, next) => {
       log(`Server started successfully on port ${PORT}`);
     });
 
-    // Handle cleanup
-    const cleanup = (signal: string) => {
-      log(`Received ${signal}, initiating graceful shutdown...`);
+    // Basic cleanup
+    process.on('SIGTERM', () => {
+      log('Received SIGTERM, shutting down gracefully');
       server.close(() => {
         log('Server closed successfully');
         process.exit(0);
       });
-    };
-
-    process.on('SIGTERM', () => cleanup('SIGTERM'));
-    process.on('SIGINT', () => cleanup('SIGINT'));
-    process.on('uncaughtException', (error) => {
-      log(`Uncaught Exception: ${error.message}`);
-      cleanup('uncaughtException');
     });
-    process.on('unhandledRejection', (reason) => {
-      log(`Unhandled Rejection: ${reason}`);
-      cleanup('unhandledRejection');
+
+    process.on('SIGINT', () => {
+      log('Received SIGINT, shutting down gracefully');
+      server.close(() => {
+        log('Server closed successfully');
+        process.exit(0);
+      });
     });
 
   } catch (error: any) {
