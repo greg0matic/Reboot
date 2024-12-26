@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import { ChevronUp, ChevronDown, Volume2, Lock } from 'lucide-react';
+import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -51,12 +52,18 @@ interface MobileFrameProps {
   children: ReactNode;
   deviceType?: DeviceType;
   onDeviceChange?: (device: DeviceType) => void;
+  onImportInstructions?: () => void;
+  onResetApp?: () => void;
+  onResetChat?: () => void;
 }
 
 export function MobileFrame({ 
   children, 
   deviceType = 'iphone-14',
-  onDeviceChange 
+  onDeviceChange,
+  onImportInstructions,
+  onResetApp,
+  onResetChat
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
 
@@ -138,6 +145,36 @@ export function MobileFrame({
             >
               <ChevronDown className="w-6 h-6" />
             </button>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col gap-2 w-40">
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={onImportInstructions}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Import Instructions
+            </Button>
+
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={onResetApp}
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Reset App
+            </Button>
+
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={onResetChat}
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Reset Chat
+            </Button>
           </div>
         </div>
       </div>

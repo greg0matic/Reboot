@@ -92,10 +92,39 @@ export default function Home() {
     }
   };
 
+  const handleImportInstructions = () => {
+    // TODO: Implement import instructions functionality
+    toast({
+      title: 'Import Instructions',
+      description: 'This feature will be implemented soon.',
+    });
+  };
+
+  const handleResetApp = () => {
+    // TODO: Implement reset app functionality
+    toast({
+      title: 'Reset App',
+      description: 'This feature will be implemented soon.',
+    });
+  };
+
+  const handleResetChat = () => {
+    setMessages([]);
+    toast({
+      title: 'Chat Reset',
+      description: 'Chat history has been cleared.',
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 p-4">
       <div className="container mx-auto max-w-6xl">
-        <MobileFrame deviceType="iphone-14">
+        <MobileFrame 
+          deviceType="iphone-14"
+          onImportInstructions={handleImportInstructions}
+          onResetApp={handleResetApp}
+          onResetChat={handleResetChat}
+        >
           <ChatInterface
             messages={messages}
             onSendMessage={handleSendMessage}
