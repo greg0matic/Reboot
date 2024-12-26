@@ -86,22 +86,11 @@ Always begin conversations by:
 
 ${formattedInstructions}
 
-Response Format Rules:
-1. When presenting options, ALWAYS use this JSON structure between ---OPTIONS START--- and ---OPTIONS END--- markers:
-{
-  "bubbles": [
-    {
-      "type": "option",
-      "text": "Display text for the option",
-      "value": "action value when clicked"
-    }
-  ]
-}
-
-2. Never use bullet points or plain text lists
-3. Each option must be a clickable bubble with the proper JSON structure
-4. Keep responses clear and direct
-5. Maintain natural conversation flow
+Response Rules:
+1. Use only the content from instructions above
+2. Keep responses clear and direct
+3. No default greetings or generic phrases
+4. Maintain natural conversation flow
 ${startPoint ? `\nInitial Conversation Start Point:\n${startPoint}` : ''}`
   };
 }
@@ -113,29 +102,31 @@ function getInitialAssistantMessage(instructions?: string): { role: 'assistant';
       role: 'assistant' as const,
       content: `Hi there! I'm AL, your meal planning assistant. I'm here to help you make delicious and nutritious food choices! 
 
+I can help you with:
+- Planning your daily meals
+- Calculating nutritional information
+- Suggesting healthy alternatives
+- Creating shopping lists
+
 ---OPTIONS START---
 {
   "bubbles": [
     {
-      "type": "option",
       "text": "Help me plan today's meals",
-      "value": "plan_meals",
+      "value": "plan meals",
       "style": "highlight"
     },
     {
-      "type": "option",
       "text": "Calculate nutrition for a meal",
-      "value": "calculate_nutrition"
+      "value": "calculate nutrition"
     },
     {
-      "type": "option",
       "text": "Get healthy meal ideas",
-      "value": "meal_ideas"
+      "value": "meal ideas"
     },
     {
-      "type": "option",
       "text": "Create a shopping list",
-      "value": "shopping_list"
+      "value": "shopping list"
     }
   ]
 }
