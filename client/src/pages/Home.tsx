@@ -4,53 +4,6 @@ import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
 import type { Message, OptionBubble } from '@/components/ChatInterface';
 
-function extractBubbleOptions(content: string): {
-  bubbles: OptionBubble[];
-  cleanContent: string;
-} {
-  try {
-    // Initialize return values
-    const bubbles: OptionBubble[] = [];
-    let cleanContent = content;
-
-    // Try to parse any JSON objects in the content
-    const jsonMatches = content.match(/\{[^{}]*\}/g) || [];
-    for (const jsonStr of jsonMatches) {
-      try {
-        const parsed = JSON.parse(jsonStr);
-        // Check if this is a valid bubble option
-        if (
-          parsed.type === 'option' &&
-          typeof parsed.text === 'string' &&
-          typeof parsed.value === 'string'
-        ) {
-          bubbles.push({
-            type: 'option',
-            text: parsed.text,
-            value: parsed.value,
-            style: parsed.style || 'default',
-          });
-          // Remove the JSON string from clean content
-          cleanContent = cleanContent.replace(jsonStr, '');
-        }
-      } catch (err) {
-        console.error('Failed to parse individual bubble:', err);
-      }
-    }
-
-    return {
-      bubbles,
-      cleanContent: cleanContent.trim(),
-    };
-  } catch (error) {
-    console.error('Failed to parse bubble options:', error);
-    return {
-      bubbles: [],
-      cleanContent: content,
-    };
-  }
-}
-
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -73,29 +26,14 @@ export default function Home() {
       }
 
       const data = await response.json();
-
-      // If the response already includes parsed bubbles, use them directly
-      if (data.bubbles && Array.isArray(data.bubbles)) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: data.response || '',
-            bubbles: data.bubbles,
-          },
-        ]);
-      } else {
-        // Otherwise try to extract bubbles from the response text
-        const { bubbles, cleanContent } = extractBubbleOptions(data.response);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: cleanContent,
-            bubbles,
-          },
-        ]);
-      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: data.response,
+          bubbles: data.bubbles,
+        },
+      ]);
     } catch (error) {
       console.error('Chat error:', error);
       toast({
