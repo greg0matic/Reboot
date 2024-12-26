@@ -12,6 +12,16 @@ interface RetryConfig {
   maxDelay?: number;
 }
 
+// Add interface for API logs
+interface APILog {
+  timestamp: string;
+  requestData: any;
+  responseData: any;
+  model: string;
+  sessionId?: string;
+  error?: string;
+}
+
 const DEFAULT_RETRY_CONFIG: RetryConfig = {
   maxRetries: MAX_RETRIES,
   initialDelay: INITIAL_RETRY_DELAY,
@@ -23,6 +33,39 @@ let openaiClient: OpenAI | null = null;
 let lastConnectionAttempt = 0;
 let consecutiveFailures = 0;
 
+// In-memory storage for API logs (will be moved to file system storage later)
+let apiLogs: APILog[] = [];
+
+// Function to add a new log entry
+function addApiLog(log: APILog) {
+  apiLogs.push(log);
+  // Keep only last 1000 logs in memory
+  if (apiLogs.length > 1000) {
+    apiLogs = apiLogs.slice(-1000);
+  }
+  console.log('API Log added:', {
+    timestamp: log.timestamp,
+    model: log.model,
+    hasError: !!log.error
+  });
+}
+
+// Function to get all logs
+export function getApiLogs(): APILog[] {
+  return apiLogs;
+}
+
+// Function to export logs as text
+export function exportLogsAsText(): string {
+  return apiLogs.map(log => {
+    return `[${log.timestamp}] ${log.model}\n` +
+           `Request: ${JSON.stringify(log.requestData, null, 2)}\n` +
+           `Response: ${JSON.stringify(log.responseData, null, 2)}\n` +
+           (log.error ? `Error: ${log.error}\n` : '') +
+           '----------------------------------------\n';
+  }).join('\n');
+}
+
 export async function testConnection(): Promise<{
   success: boolean;
   message?: string;
@@ -30,7 +73,7 @@ export async function testConnection(): Promise<{
   details?: any;
 }> {
   console.log('Starting OpenAI connection test...');
-  
+
   try {
     // 1. Verify API key presence and format
     if (!process.env.OPENAI_API_KEY) {
@@ -123,18 +166,19 @@ interface ChatOptions {
   presencePenalty?: number;
   frequencyPenalty?: number;
   stop?: string[];
+  sessionId?: string;
 }
 
 export class OpenAIWrapper {
   private client: OpenAI;
   private retryConfig: RetryConfig;
   private lastError: Error | null = null;
-  
+
   constructor(apiKey: string, retryConfig: RetryConfig = DEFAULT_RETRY_CONFIG) {
     if (!apiKey?.trim()) {
       throw new Error('OpenAI API key is required');
     }
-    
+
     this.retryConfig = retryConfig;
     this.client = new OpenAI({
       apiKey: apiKey.trim(),
@@ -168,7 +212,7 @@ export class OpenAIWrapper {
         }
 
         const result = await operation();
-        
+
         // Reset failure counters on success
         if (attempt > 0) {
           console.log('Operation succeeded after retry');
@@ -180,7 +224,7 @@ export class OpenAIWrapper {
       } catch (error: any) {
         lastError = error;
         consecutiveFailures++;
-        
+
         // Enhanced error logging
         console.error(`Attempt ${attempt + 1} failed:`, {
           message: error.message,
@@ -230,14 +274,15 @@ export class OpenAIWrapper {
     this.lastError = lastError;
     throw lastError;
   }
-  
+
   async chat({
     messages,
     maxTokens = 500,
     temperature = 0.7,
     presencePenalty = 0.6,
     frequencyPenalty = 0.5,
-    stop = ["---OPTIONS END---"]
+    stop = ["---OPTIONS END---"],
+    sessionId
   }: ChatOptions) {
     return this.withRetry(async () => {
       try {
@@ -247,8 +292,8 @@ export class OpenAIWrapper {
         const RATE_LIMIT_THRESHOLD = 80; // Reset instance if we hit 80% of rate limit
 
         // More frequent health checks if we've had recent failures
-        const checkInterval = consecutiveFailures > 0 ? 
-          CONNECTION_CHECK_INTERVAL / (consecutiveFailures + 1) : 
+        const checkInterval = consecutiveFailures > 0 ?
+          CONNECTION_CHECK_INTERVAL / (consecutiveFailures + 1) :
           CONNECTION_CHECK_INTERVAL;
 
         if (now - lastConnectionAttempt > checkInterval) {
@@ -265,7 +310,7 @@ export class OpenAIWrapper {
             throw new Error('Connection health check failed');
           }
           lastConnectionAttempt = now;
-          
+
           // Reset failure counter on successful health check
           if (consecutiveFailures > 0) {
             console.log('Resetting failure counter after successful health check');
@@ -288,31 +333,30 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Log request details
-        console.log('Sending chat completion request:', {
-          modelVersion: MODEL_VERSION,
-          messageCount: messages.length,
-          maxTokens,
-          timestamp: new Date().toISOString()
-        });
+        // Log request data
+        const requestData = {
+          model: MODEL_VERSION,
+          messages,
+          temperature,
+          max_tokens: maxTokens,
+          presence_penalty: presencePenalty,
+          frequency_penalty: frequencyPenalty,
+          stop,
+          response_format: { type: "text" }
+        };
 
         // Enhanced chat completion configuration
-        const completion = await this.client.chat.completions.create({
+        const completion = await this.client.chat.completions.create(requestData);
+
+        // Log successful response
+        addApiLog({
+          timestamp: new Date().toISOString(),
+          requestData,
+          responseData: completion,
           model: MODEL_VERSION,
-          messages: messages.map(msg => ({
-            role: msg.role,
-            content: msg.content
-          })),
-          temperature: 0.7, // Balanced between creativity and consistency
-          max_tokens: maxTokens,
-          presence_penalty: 0.6, // Encourage varied responses
-          frequency_penalty: 0.5, // Reduce repetition
-          stop,
-          // Request a non-empty, complete response
-          seed: Date.now(), // Ensure fresh responses
-          response_format: { type: "text" }
+          sessionId
         });
-        
+
         // Enhanced response validation
         if (!completion?.choices?.length) {
           throw new Error('Empty response from OpenAI');
@@ -323,82 +367,27 @@ export class OpenAIWrapper {
           throw new Error('Empty content in OpenAI response');
         }
 
-        // Log successful response
-        console.log('Chat completion succeeded:', {
-          contentLength: responseContent.length,
-          tokensUsed: completion.usage?.total_tokens,
-          model: completion.model
-        });
-
         return {
           success: true,
           response: responseContent,
           details: completion
         };
       } catch (error: any) {
-        // Enhanced error logging with detailed diagnostics
-        console.error('Chat completion failed:', {
-          error: error.message,
-          name: error.name,
-          status: error.status,
-          code: error.code,
-          type: error.type,
+        // Log error response
+        addApiLog({
           timestamp: new Date().toISOString(),
-          consecutiveFailures,
-          lastConnectionCheck: new Date(lastConnectionAttempt).toISOString(),
-          timeSinceLastSuccess: lastConnectionAttempt ? Date.now() - lastConnectionAttempt : null
+          requestData: {
+            model: MODEL_VERSION,
+            messages,
+            temperature,
+            max_tokens: maxTokens
+          },
+          responseData: null,
+          model: MODEL_VERSION,
+          sessionId,
+          error: error.message
         });
 
-        if (error.response?.data) {
-          console.error('API Error details:', error.response.data);
-        }
-
-        // Track consecutive failures
-        consecutiveFailures++;
-        
-        // Enhanced error handling and recovery with exponential backoff
-        let clientMessage = 'Failed to get AI response. Please try again.';
-        let shouldResetInstance = false;
-        let retryDelay = Math.min(1000 * Math.pow(2, consecutiveFailures - 1), 10000); // Exponential backoff with 10s max
-
-        switch (true) {
-          case error.status === 429:
-            clientMessage = 'Rate limit exceeded. Please try again in a moment.';
-            shouldResetInstance = true;
-            retryDelay = 2000 * (consecutiveFailures + 1); // Progressive backoff
-            break;
-          case error.code === 'ECONNREFUSED' || error.code === 'ETIMEDOUT':
-            clientMessage = 'Connection to AI service failed. Please try again.';
-            shouldResetInstance = true;
-            retryDelay = 1500 * (consecutiveFailures + 1);
-            break;
-          case error.status === 500:
-            clientMessage = 'AI service encountered an error. Please try again.';
-            shouldResetInstance = consecutiveFailures > 2;
-            retryDelay = 1000 * (consecutiveFailures + 1);
-            break;
-          case error.status === 401:
-            clientMessage = 'Authentication error. Please check API configuration.';
-            shouldResetInstance = true;
-            break;
-          default:
-            shouldResetInstance = consecutiveFailures > 3;
-            retryDelay = 1000 * Math.min(consecutiveFailures + 1, 5);
-        }
-
-        if (shouldResetInstance) {
-          console.log('Resetting OpenAI instance due to error condition:', {
-            error: error.message,
-            consecutiveFailures,
-            retryDelay
-          });
-          await resetInstance();
-        }
-
-        // Add retry delay and error context
-        error.clientMessage = clientMessage;
-        error.retryAfter = retryDelay;
-        error.consecutiveFailures = consecutiveFailures;
         throw error;
       }
     });
@@ -412,11 +401,11 @@ export async function getOpenAIWrapper() {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OpenAI API key is not configured');
   }
-  
+
   if (!instance) {
     instance = new OpenAIWrapper(process.env.OPENAI_API_KEY);
   }
-  
+
   return instance;
 }
 
