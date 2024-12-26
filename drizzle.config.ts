@@ -1,4 +1,5 @@
 import { defineConfig } from "drizzle-kit";
+import type { Config } from "drizzle-kit";
 
 export default defineConfig({
   schema: "./db/schema.ts",
@@ -6,7 +7,7 @@ export default defineConfig({
   dbCredentials: {
     url: "./sqlite.db"
   },
-  out: "./migrations",
   verbose: true,
-  strict: true
-});
+  strict: true,
+  out: "./migrations"
+} satisfies Config);

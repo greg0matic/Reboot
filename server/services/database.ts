@@ -1,26 +1,25 @@
-import { db } from "@db";
-import { sql } from "drizzle-orm";
+import { db, testConnection } from "@db";
 
 class DatabaseService {
   private isConnected = false;
 
   async initialize(): Promise<void> {
-    console.log('Initializing database connection...');
+    console.log('Initializing SQLite database connection...');
 
     try {
-      // Test connection with a simple query using SQLite syntax
-      const result = await db.get(sql`SELECT 1 as test`);
-
-      if (!result) {
-        throw new Error('Database connection test failed');
+      // Test the connection
+      const connected = await testConnection();
+      if (!connected) {
+        throw new Error('SQLite database connection test failed');
       }
 
+      // Mark as connected if test passed
       this.isConnected = true;
-      console.log('Database connection established successfully');
-      return;
+      console.log('SQLite database connection established successfully');
+
     } catch (error: any) {
       console.error('Database initialization failed:', error.message);
-      throw new Error(`Failed to connect to database: ${error.message}`);
+      throw new Error(`Failed to connect to SQLite database: ${error.message}`);
     }
   }
 
@@ -30,8 +29,7 @@ class DatabaseService {
     }
 
     try {
-      const result = await db.get(sql`SELECT 1 as test`);
-      return result !== undefined;
+      return await testConnection();
     } catch (error) {
       console.error('Health check failed:', error);
       return false;
@@ -41,6 +39,8 @@ class DatabaseService {
   getStatus() {
     return {
       isConnected: this.isConnected,
+      type: 'sqlite',
+      path: 'sqlite.db',
       timestamp: new Date().toISOString()
     };
   }
