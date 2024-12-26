@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
+import { getOpenAIWrapper } from "./lib/openai";
 
 export function registerRoutes(app: Express): Server {
   // Health check endpoint with detailed status
@@ -13,6 +15,134 @@ export function registerRoutes(app: Express): Server {
       res.status(500).json({
         status: 'error',
         message: 'Health check failed',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  // Chat endpoint with context middleware
+  app.post('/api/chat', contextMiddleware, async (req, res) => {
+    try {
+      const { message } = req.body;
+      if (!message?.trim()) {
+        return res.status(400).send('Message is required');
+      }
+
+      // Add user message to context
+      req.session.chatContext.messages.push({
+        role: 'user',
+        content: message
+      });
+
+      // Get OpenAI wrapper
+      const openai = await getOpenAIWrapper();
+
+      // Get chat completion
+      const result = await openai.chat({
+        messages: req.session.chatContext.messages,
+      });
+
+      if (!result.success) {
+        throw new Error('Failed to get chat completion');
+      }
+
+      // Add assistant response to context
+      req.session.chatContext.messages.push({
+        role: 'assistant',
+        content: result.response
+      });
+
+      // Save the session
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
+
+      return res.json({ response: result.response });
+    } catch (error: any) {
+      console.error('Chat error:', error);
+      res.status(500).json({ 
+        error: error.message || 'Internal server error',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  // Update instructions endpoint
+  app.post('/api/chat/instructions', contextMiddleware, async (req, res) => {
+    try {
+      const { instructions } = req.body;
+      if (!instructions?.trim()) {
+        return res.status(400).send('Instructions are required');
+      }
+
+      updatePrompt(req.session.chatContext, instructions);
+
+      // Save the session
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
+
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error('Update instructions error:', error);
+      res.status(500).json({ 
+        error: error.message || 'Internal server error',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  // Reset chat endpoint
+  app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
+    try {
+      // Reset context to initial state
+      req.session.chatContext.messages = [];
+      req.session.chatContext.prompts = [];
+      req.session.chatContext.hasInitialPrompt = false;
+
+      // Add system message
+      const systemMessage = {
+        role: 'system' as const,
+        content: `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
+
+BEHAVIOR RULES:
+1. Always start conversations with a warm greeting and helpful suggestions
+2. Be proactive in gathering meal information
+3. Always estimate nutritional values (calories, protein, carbs, fat)
+4. Consider user health goals and dietary restrictions
+5. Provide specific meal suggestions and alternatives
+6. Keep responses clear and direct
+7. Maintain a supportive and encouraging tone
+
+For each meal discussion:
+- Ask about portion sizes and ingredients
+- Provide estimated nutritional breakdown
+- Suggest healthy modifications when appropriate
+- Consider sustainability and environmental impact
+- Offer practical preparation tips`
+      };
+
+      req.session.chatContext.messages = [systemMessage];
+
+      // Save the session
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
+
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error('Reset chat error:', error);
+      res.status(500).json({ 
+        error: error.message || 'Internal server error',
         timestamp: new Date().toISOString()
       });
     }
