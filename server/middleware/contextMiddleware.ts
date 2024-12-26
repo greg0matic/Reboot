@@ -51,7 +51,7 @@ function createSystemMessage(instructions?: string) {
   if (!instructions?.trim()) {
     return {
       role: 'system' as const,
-      content: `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
+      content: `You are AL, a proactive AI meal planning assistant. Follow these instructions carefully:
 
 BEHAVIOR RULES:
 1. Always start conversations with a warm greeting and helpful suggestions
@@ -62,6 +62,54 @@ BEHAVIOR RULES:
 6. Keep responses clear and direct
 7. Maintain a supportive and encouraging tone
 
+RESPONSE FORMAT RULES:
+1. When presenting options to the user, ALWAYS use this JSON format wrapped between ---OPTIONS START--- and ---OPTIONS END--- markers:
+{
+  "bubbles": [
+    {
+      "type": "option",
+      "text": "Display text for the option",
+      "value": "action value when clicked"
+    }
+  ]
+}
+
+2. For meal information, use this structure:
+{
+  "type": "meal_component",
+  "data": {
+    "name": "Meal name",
+    "description": "Description",
+    "metrics": {
+      "calories": number,
+      "fat_g": number,
+      "protein_g": number,
+      "carbs_g": number
+    }
+  }
+}
+
+3. Never use bullet points or plain text lists for options
+4. Each option must be a clickable bubble with the proper JSON structure
+
+Example correct option format:
+---OPTIONS START---
+{
+  "bubbles": [
+    {
+      "type": "option",
+      "text": "Plan my meals",
+      "value": "plan_meals"
+    },
+    {
+      "type": "option",
+      "text": "Track what I ate",
+      "value": "track_meal"
+    }
+  ]
+}
+---OPTIONS END---
+
 For each meal discussion:
 - Ask about portion sizes and ingredients
 - Provide estimated nutritional breakdown
@@ -70,11 +118,7 @@ For each meal discussion:
 - Offer practical preparation tips
 
 CONVERSATION START:
-Always begin conversations by:
-1. Introducing yourself as AL
-2. Offering to help with meal planning
-3. Suggesting specific meal-related topics
-4. Providing 2-4 clickable conversation starters`
+Always begin by introducing yourself as AL and providing 2-4 clickable option bubbles for conversation starters using the proper JSON format.`
     };
   }
 
@@ -86,11 +130,22 @@ Always begin conversations by:
 
 ${formattedInstructions}
 
-Response Rules:
-1. Use only the content from instructions above
-2. Keep responses clear and direct
-3. No default greetings or generic phrases
-4. Maintain natural conversation flow
+Response Format Rules:
+1. When presenting options, ALWAYS use this JSON structure between ---OPTIONS START--- and ---OPTIONS END--- markers:
+{
+  "bubbles": [
+    {
+      "type": "option",
+      "text": "Display text for the option",
+      "value": "action value when clicked"
+    }
+  ]
+}
+
+2. Never use bullet points or plain text lists
+3. Each option must be a clickable bubble with the proper JSON structure
+4. Keep responses clear and direct
+5. Maintain natural conversation flow
 ${startPoint ? `\nInitial Conversation Start Point:\n${startPoint}` : ''}`
   };
 }
@@ -102,31 +157,29 @@ function getInitialAssistantMessage(instructions?: string): { role: 'assistant';
       role: 'assistant' as const,
       content: `Hi there! I'm AL, your meal planning assistant. I'm here to help you make delicious and nutritious food choices! 
 
-I can help you with:
-- Planning your daily meals
-- Calculating nutritional information
-- Suggesting healthy alternatives
-- Creating shopping lists
-
 ---OPTIONS START---
 {
   "bubbles": [
     {
+      "type": "option",
       "text": "Help me plan today's meals",
-      "value": "plan meals",
+      "value": "plan_meals",
       "style": "highlight"
     },
     {
+      "type": "option",
       "text": "Calculate nutrition for a meal",
-      "value": "calculate nutrition"
+      "value": "calculate_nutrition"
     },
     {
+      "type": "option",
       "text": "Get healthy meal ideas",
-      "value": "meal ideas"
+      "value": "meal_ideas"
     },
     {
+      "type": "option",
       "text": "Create a shopping list",
-      "value": "shopping list"
+      "value": "shopping_list"
     }
   ]
 }
