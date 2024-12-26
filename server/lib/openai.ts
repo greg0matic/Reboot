@@ -62,7 +62,7 @@ export function exportLogsAsText(): string {
            `Request: ${JSON.stringify(log.requestData, null, 2)}\n` +
            `Response: ${JSON.stringify(log.responseData, null, 2)}\n` +
            (log.error ? `Error: ${log.error}\n` : '') +
-           '----------------------------------------\n';
+           '----------------------------------------\n\n\n';
   }).join('\n');
 }
 
