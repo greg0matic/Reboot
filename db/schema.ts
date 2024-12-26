@@ -1,29 +1,31 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { relations } from 'drizzle-orm';
 
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").unique().notNull(),
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  username: text("username").notNull().unique(),
   password: text("password").notNull(),
 });
 
-export const flows = pgTable("flows", {
-  id: serial("id").primaryKey(),
+export const flows = sqliteTable("flows", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   description: text("description"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
 });
 
-export const nodes = pgTable("nodes", {
-  id: serial("id").primaryKey(),
-  flowId: integer("flow_id").references(() => flows.id).notNull(),
-  type: text("type", { enum: ['user', 'assistant', 'system'] }).notNull(),
+export const nodes = sqliteTable("nodes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  flowId: integer("flow_id")
+    .references(() => flows.id)
+    .notNull(),
+  type: text("type").notNull(),
   content: text("content").notNull(),
-  nextNodeId: integer("next_node_id"),
+  nextNodeId: integer("next_node_id").references(() => nodes.id),
   order: integer("order").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: text("created_at").notNull(),
 });
 
 export const flowsRelations = relations(flows, ({ many }) => ({
