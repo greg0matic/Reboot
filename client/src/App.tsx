@@ -26,69 +26,41 @@ function NotFound() {
 
 function App() {
   const [appState, setAppState] = useState<'loading' | 'initialized' | 'error'>('loading');
-  const [screenshotMode, setScreenshotMode] = useState(false);
+  const [initError, setInitError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Handle screenshot mode toggle based on URL parameter
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const isScreenshotMode = urlParams.get('screenshot') === 'true';
-    setScreenshotMode(isScreenshotMode);
-
-    if (isScreenshotMode) {
-      console.log('Screenshot mode enabled');
-      document.documentElement.classList.add('screenshot-mode');
-    }
-
-    return () => {
-      document.documentElement.classList.remove('screenshot-mode');
-    };
-  }, []);
-
-  // Initialize the application and restore session state
+  // Initialize the application
   useEffect(() => {
     let isSubscribed = true;
     let initializationTimer: number | null = null;
 
     const initializeApp = async () => {
       try {
-        console.log('[Initialization] Starting application initialization...', {
-          timestamp: new Date().toISOString(),
-          environment: import.meta.env.MODE,
-          screenshotMode
-        });
+        console.log('Starting application initialization...');
 
-        // Always reset the application state on fresh load
-        console.log('Resetting application state...');
-        const resetResponse = await fetch('/api/reset', { method: 'POST' });
-        if (!resetResponse.ok) {
-          throw new Error(`Reset failed: ${resetResponse.statusText}`);
+        // Check API health
+        const healthResponse = await fetch('/api/health');
+        if (!healthResponse.ok) {
+          throw new Error('API health check failed');
         }
-        console.log('Application state reset successfully');
+        const healthData = await healthResponse.json();
+        console.log('Health check successful:', healthData);
 
-        // Test OpenAI connection with improved error handling
-        console.log('[OpenAI] Testing connection...');
-        const openaiResponse = await fetch('/api/test-openai');
-        const responseData = await openaiResponse.json();
-
-        console.log('OpenAI test response:', {
-          status: openaiResponse.status,
-          ok: openaiResponse.ok,
-          data: responseData
-        });
-
-        if (!openaiResponse.ok || !responseData.success) {
-          throw new Error(responseData.error || 'Failed to connect to AI assistant');
+        // Check nutrition tracking status
+        const nutritionResponse = await fetch('/api/nutrition/status');
+        if (!nutritionResponse.ok) {
+          throw new Error('Nutrition tracking service unavailable');
         }
+        const nutritionData = await nutritionResponse.json();
+        console.log('Nutrition service status:', nutritionData);
 
-        // Ensure loading spinner shows for at least 1 second
-        initializationTimer = window.setTimeout(() => {
-          if (isSubscribed) {
+        if (isSubscribed) {
+          // Ensure loading spinner shows for at least 1 second
+          initializationTimer = window.setTimeout(() => {
             console.log('Application initialization completed');
             setAppState('initialized');
-          }
-        }, 1000);
-
+          }, 1000);
+        }
       } catch (error: any) {
         console.error('Initialization error:', {
           message: error.message,
@@ -97,9 +69,10 @@ function App() {
         });
 
         if (isSubscribed) {
+          setInitError(error.message);
           setAppState('error');
           toast({
-            title: 'Error',
+            title: 'Initialization Error',
             description: error.message || 'Failed to initialize application',
             variant: 'destructive',
           });
@@ -115,7 +88,7 @@ function App() {
         window.clearTimeout(initializationTimer);
       }
     };
-  }, [toast, screenshotMode]);
+  }, [toast]);
 
   if (appState === 'loading') {
     return <LoadingSpinner />;
@@ -123,7 +96,7 @@ function App() {
 
   if (appState === 'error') {
     return (
-      <div className="fixed inset-0 w-screen h-screen bg-[#343541] flex items-center justify-center z-[9999]">
+      <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
         <Card className="w-full max-w-md mx-4">
           <CardContent className="pt-6">
             <div className="flex mb-4 gap-2">
@@ -131,7 +104,7 @@ function App() {
               <h1 className="text-2xl font-bold text-gray-900">Initialization Failed</h1>
             </div>
             <p className="mt-4 text-sm text-gray-600">
-              Please try refreshing the page.
+              {initError || 'An unexpected error occurred. Please try refreshing the page.'}
             </p>
           </CardContent>
         </Card>
