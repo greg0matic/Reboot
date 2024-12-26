@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send } from 'lucide-react';
+import { Send, Download } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import mealIcon from '@/assets/meal_icon.png';
 
 export interface OptionBubble {
@@ -44,6 +45,7 @@ export interface Message {
 interface ChatInterfaceProps {
   messages: Message[];
   onSendMessage: (message: string) => Promise<void>;
+  onReset?: () => Promise<void>;
 }
 
 interface NutritionMetrics {
@@ -53,10 +55,11 @@ interface NutritionMetrics {
   carbs: number;
 }
 
-export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
+export function ChatInterface({ messages, onSendMessage, onReset }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
@@ -156,6 +159,40 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     );
   };
 
+  const handleExportLogs = async () => {
+    try {
+      const response = await fetch('/api/logs/export');
+      if (!response.ok) {
+        throw new Error('Failed to export logs');
+      }
+
+      const contentDisposition = response.headers.get('content-disposition');
+      const filename = contentDisposition?.split('filename=')[1] || 'openai-logs.txt';
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: 'Success',
+        description: 'Logs exported successfully',
+      });
+    } catch (error) {
+      console.error('Export logs error:', error);
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to export logs',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
@@ -184,6 +221,28 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
             <span className="text-xs text-gray-600">g carbs</span>
           </div>
+        </div>
+
+        <div className="flex gap-2">
+          {onReset && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onReset}
+              className="whitespace-nowrap"
+            >
+              Reset Chat
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportLogs}
+            className="whitespace-nowrap"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Export Logs
+          </Button>
         </div>
       </div>
 

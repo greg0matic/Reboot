@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
-import { getOpenAIWrapper } from "./lib/openai";
+import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
 
 export function registerRoutes(app: Express): Server {
   // Health check endpoint with detailed status
@@ -159,6 +159,22 @@ For each meal discussion:
       res.status(500).json({
         status: 'error',
         message: 'Nutrition service status check failed',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  // Add new endpoint to export OpenAI API logs
+  app.get('/api/logs/export', (_req, res) => {
+    try {
+      const logs = exportLogsAsText();
+      res.setHeader('Content-Type', 'text/plain');
+      res.setHeader('Content-Disposition', 'attachment; filename=openai-logs.txt');
+      res.send(logs);
+    } catch (error: any) {
+      console.error('Export logs error:', error);
+      res.status(500).json({ 
+        error: error.message || 'Failed to export logs',
         timestamp: new Date().toISOString()
       });
     }
