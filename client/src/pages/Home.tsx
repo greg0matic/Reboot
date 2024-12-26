@@ -9,6 +9,21 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const parseOptionsFromText = (text: string): OptionBubble[] => {
+    // Look for bullet points in the text (both - and • are supported)
+    const bulletPointRegex = /[-•]\s*([^\n]+)/g;
+    const matches = Array.from(text.matchAll(bulletPointRegex));
+
+    if (matches.length > 0) {
+      return matches.map((match) => ({
+        type: 'option',
+        text: match[1].trim(),
+        value: match[1].trim(),
+      }));
+    }
+    return [];
+  };
+
   const handleSendMessage = async (message: string) => {
     if (!message.trim()) return;
 
@@ -34,12 +49,18 @@ export default function Home() {
         fullData: data
       });
 
+      // Parse options from the text if they exist
+      const optionBubbles = parseOptionsFromText(data.response);
+
+      // Extract the main message without the bullet points
+      const mainContent = data.response.split(/\n[-•]/)[0].trim();
+
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          content: data.response,
-          bubbles: data.bubbles,
+          content: mainContent,
+          bubbles: optionBubbles.length > 0 ? optionBubbles : data.bubbles,
         },
       ]);
     } catch (error) {
