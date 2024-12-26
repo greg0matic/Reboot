@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw } from 'lucide-react';
+import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -66,6 +67,41 @@ export function MobileFrame({
   onResetChat
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
+  const { toast } = useToast();
+
+  const handleExportLogs = async () => {
+    try {
+      const response = await fetch('/api/logs/export');
+      if (!response.ok) {
+        throw new Error('Failed to export logs');
+      }
+
+      const contentDisposition = response.headers.get('content-disposition');
+      const filename = contentDisposition?.split('filename=')[1] || 'openai-logs.txt';
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: 'Success',
+        description: 'Logs exported successfully',
+      });
+    } catch (error) {
+      console.error('Export logs error:', error);
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to export logs',
+        variant: 'destructive',
+      });
+    }
+  };
 
   return (
     <div className="flex items-center justify-center p-4">
@@ -174,6 +210,15 @@ export function MobileFrame({
             >
               <RefreshCw className="w-4 h-4 mr-2" />
               Reset Chat
+            </Button>
+
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={handleExportLogs}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export Logs
             </Button>
           </div>
         </div>

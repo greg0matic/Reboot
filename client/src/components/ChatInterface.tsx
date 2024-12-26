@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Download } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import mealIcon from '@/assets/meal_icon.png';
 
@@ -45,7 +45,6 @@ export interface Message {
 interface ChatInterfaceProps {
   messages: Message[];
   onSendMessage: (message: string) => Promise<void>;
-  onReset?: () => Promise<void>;
 }
 
 interface NutritionMetrics {
@@ -55,7 +54,7 @@ interface NutritionMetrics {
   carbs: number;
 }
 
-export function ChatInterface({ messages, onSendMessage, onReset }: ChatInterfaceProps) {
+export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -221,28 +220,6 @@ export function ChatInterface({ messages, onSendMessage, onReset }: ChatInterfac
             <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
             <span className="text-xs text-gray-600">g carbs</span>
           </div>
-        </div>
-
-        <div className="flex gap-2">
-          {onReset && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onReset}
-              className="whitespace-nowrap"
-            >
-              Reset Chat
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportLogs}
-            className="whitespace-nowrap"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export Logs
-          </Button>
         </div>
       </div>
 
