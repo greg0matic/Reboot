@@ -9,21 +9,6 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const parseOptionsFromText = (text: string): OptionBubble[] => {
-    // Look for bullet points in the text (both - and • are supported)
-    const bulletPointRegex = /[-•]\s*([^\n]+)/g;
-    const matches = Array.from(text.matchAll(bulletPointRegex));
-
-    if (matches.length > 0) {
-      return matches.map((match) => ({
-        type: 'option',
-        text: match[1].trim(),
-        value: match[1].trim(),
-      }));
-    }
-    return [];
-  };
-
   const handleSendMessage = async (message: string) => {
     if (!message.trim()) return;
 
@@ -49,18 +34,33 @@ export default function Home() {
         fullData: data
       });
 
-      // Parse options from the text if they exist
-      const optionBubbles = parseOptionsFromText(data.response);
+      // Split the response into message and options
+      const parts = data.response.split('\n\n');
+      const mainMessage = parts[0];
 
-      // Extract the main message without the bullet points
-      const mainContent = data.response.split(/\n[-•]/)[0].trim();
+      // Extract option bubbles if present
+      const optionBubbles: OptionBubble[] = [];
+      if (parts.length > 1) {
+        const optionsText = parts[1];
+        const optionLines = optionsText.split('\n');
+        optionLines.forEach(line => {
+          const match = line.match(/^[-•]\s*(.+)/);
+          if (match) {
+            optionBubbles.push({
+              type: 'option',
+              text: match[1].trim(),
+              value: match[1].trim()
+            });
+          }
+        });
+      }
 
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          content: mainContent,
-          bubbles: optionBubbles.length > 0 ? optionBubbles : data.bubbles,
+          content: mainMessage,
+          bubbles: optionBubbles.length > 0 ? optionBubbles : undefined
         },
       ]);
     } catch (error) {
