@@ -143,13 +143,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     if (options.length === 0) return null;
 
     return (
-      <div className="flex flex-col space-y-2 mt-2">
+      <div className="flex flex-wrap justify-end gap-2 mt-2">
         {options.map((option, index) => (
           <button
             key={`option-${index}`}
             onClick={() => handleOptionClick(option.value)}
             disabled={isLoading}
-            className="w-full bg-white text-gray-900 px-4 py-3 rounded-lg shadow-sm hover:bg-gray-50 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex px-4 py-2 rounded-lg bg-white text-gray-900 shadow-sm hover:bg-gray-50 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {option.text}
           </button>
