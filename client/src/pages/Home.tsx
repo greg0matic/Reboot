@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
@@ -55,6 +55,7 @@ function extractBubbleOptions(content: string): {
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleSendMessage = async (message: string) => {
@@ -95,10 +96,46 @@ export default function Home() {
   };
 
   const handleImportInstructions = () => {
-    toast({
-      title: 'Import Instructions',
-      description: 'This feature will be implemented soon.',
-    });
+    // Trigger the hidden file input
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const instructions = text.trim();
+
+      // Send instructions to the server
+      const response = await fetch('/api/chat/instructions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instructions }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to import instructions');
+      }
+
+      toast({
+        title: 'Success',
+        description: 'Instructions imported successfully.',
+      });
+
+      // Reset the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (error) {
+      console.error('Failed to import instructions:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to import instructions. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleResetApp = async () => {
@@ -130,6 +167,13 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-100 p-4">
       <div className="container mx-auto max-w-6xl">
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept=".txt,.md"
+          onChange={handleFileSelect}
+        />
         <MobileFrame
           deviceType="iphone-14"
           onImportInstructions={handleImportInstructions}
