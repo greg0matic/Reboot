@@ -20,24 +20,6 @@ class ConfigurationError extends Error {
   }
 }
 
-// Initialize database in background
-async function initializeDatabaseInBackground() {
-  while (true) {
-    try {
-      const isHealthy = await databaseService.isHealthy();
-      if (isHealthy) {
-        log('Database connection established successfully');
-        return true;
-      }
-      log('Database not ready, retrying in background...');
-      await new Promise(resolve => setTimeout(resolve, 5000));
-    } catch (error: any) {
-      log(`Database initialization attempt failed: ${error.message}`);
-      await new Promise(resolve => setTimeout(resolve, 5000));
-    }
-  }
-}
-
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -90,7 +72,6 @@ const cleanup = (server: Server, signal: string) => {
 };
 
 import { Server } from 'http';
-import net from 'net';
 
 (async () => {
   try {
@@ -100,10 +81,15 @@ import net from 'net';
       throw new ConfigurationError('Missing DATABASE_URL environment variable');
     }
 
-    // Start database initialization in background
-    initializeDatabaseInBackground().catch(error => {
-      log(`Background database initialization error: ${error.message}`);
-    });
+    // Initialize database first
+    try {
+      log('Initializing database service...');
+      await databaseService.initialize();
+      log('Database initialization completed successfully');
+    } catch (error: any) {
+      log(`Database initialization failed: ${error.message}`);
+      throw new DatabaseConnectionError(`Database initialization failed: ${error.message}`);
+    }
 
     // Create server instance with routes
     const server = await registerRoutes(app);
@@ -123,46 +109,18 @@ import net from 'net';
       await setupVite(app, server);
       log('Vite setup completed in development mode');
     } else {
-      // In production, serve from the dist/public directory
       const distPath = path.resolve(process.cwd(), "dist", "public");
 
-      // Verify dist/public directory exists
       if (!fs.existsSync(distPath)) {
-        log(`Build directory not found at ${distPath}`);
-        log('Running build process...');
-        await new Promise((resolve, reject) => {
-          const { exec } = require('child_process');
-          exec('npm run build', (error: Error | null) => {
-            if (error) {
-              log(`Build failed: ${error.message}`);
-              reject(error);
-            } else {
-              log('Build completed successfully');
-              resolve(true);
-            }
-          });
+        log('Production build directory not found, serving development build');
+        await setupVite(app, server);
+      } else {
+        app.use(express.static(distPath));
+        app.get('*', (_req, res) => {
+          res.sendFile(path.join(distPath, 'index.html'));
         });
+        log('Static files setup completed in production mode');
       }
-
-      // Double check the directory exists after potential build
-      if (!fs.existsSync(distPath)) {
-        throw new Error(`Build directory ${distPath} does not exist even after build attempt`);
-      }
-
-      // Serve static files
-      app.use(express.static(distPath));
-
-      // Serve index.html for all routes (SPA fallback)
-      const indexPath = path.join(distPath, 'index.html');
-      if (!fs.existsSync(indexPath)) {
-        throw new Error(`index.html not found at ${indexPath}`);
-      }
-
-      app.get('*', (_req, res) => {
-        res.sendFile(indexPath);
-      });
-
-      log('Static files setup completed in production mode');
     }
 
     // Start server
