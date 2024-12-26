@@ -3,7 +3,6 @@ import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
 import type { Message, OptionBubble } from '@/components/ChatInterface';
-import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 
 function extractBubbleOptions(content: string): {
   bubbles: OptionBubble[];
@@ -20,16 +19,16 @@ function extractBubbleOptions(content: string): {
         try {
           const parsed = JSON.parse(trimmedLine);
           if (
-            parsed.text && 
+            parsed.text &&
             typeof parsed.text === 'string' &&
-            parsed.value && 
+            parsed.value &&
             typeof parsed.value === 'string'
           ) {
             bubbles.push({
               type: 'option',
               text: parsed.text,
               value: parsed.value,
-              style: parsed.style || 'default'
+              style: parsed.style || 'default',
             });
             continue;
           }
@@ -43,26 +42,25 @@ function extractBubbleOptions(content: string): {
 
     return {
       bubbles,
-      cleanContent: cleanedContent.trim()
+      cleanContent: cleanedContent.trim(),
     };
   } catch (error) {
     console.error('Failed to parse bubble options:', error);
     return {
       bubbles: [],
-      cleanContent: content
+      cleanContent: content,
     };
   }
 }
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentInstructions, setCurrentInstructions] = useState<string>('');
   const { toast } = useToast();
 
   const handleSendMessage = async (message: string) => {
     if (!message.trim()) return;
 
-    setMessages(prev => [...prev, { role: 'user', content: message }]);
+    setMessages((prev) => [...prev, { role: 'user', content: message }]);
 
     try {
       const response = await fetch('/api/chat', {
@@ -78,12 +76,14 @@ export default function Home() {
       const data = await response.json();
       const { bubbles, cleanContent } = extractBubbleOptions(data.response);
 
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: cleanContent,
-        bubbles
-      }]);
-
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: cleanContent,
+          bubbles,
+        },
+      ]);
     } catch (error) {
       console.error('Chat error:', error);
       toast({
@@ -95,36 +95,16 @@ export default function Home() {
   };
 
   const handleImportInstructions = () => {
-    document.getElementById('instruction-file-input')?.click();
-  };
-
-  const handleSaveInstructions = async (instructions: string) => {
-    try {
-      await fetch('/api/chat/instructions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instructions }),
-      });
-      setCurrentInstructions(instructions);
-      toast({
-        title: 'Success',
-        description: 'Instructions updated successfully.',
-      });
-    } catch (error) {
-      console.error('Failed to save instructions:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to update instructions.',
-        variant: 'destructive',
-      });
-    }
+    toast({
+      title: 'Import Instructions',
+      description: 'This feature will be implemented soon.',
+    });
   };
 
   const handleResetApp = async () => {
     try {
       await fetch('/api/chat/reset', { method: 'POST' });
       setMessages([]);
-      setCurrentInstructions('');
       toast({
         title: 'Success',
         description: 'Application has been reset successfully.',
@@ -150,24 +130,17 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-100 p-4">
       <div className="container mx-auto max-w-6xl">
-        {!currentInstructions ? (
-          <InstructionCollaborator
-            onSaveInstructions={handleSaveInstructions}
-            currentInstructions={currentInstructions}
+        <MobileFrame
+          deviceType="iphone-14"
+          onImportInstructions={handleImportInstructions}
+          onResetApp={handleResetApp}
+          onResetChat={handleResetChat}
+        >
+          <ChatInterface
+            messages={messages}
+            onSendMessage={handleSendMessage}
           />
-        ) : (
-          <MobileFrame 
-            deviceType="iphone-14"
-            onImportInstructions={handleImportInstructions}
-            onResetApp={handleResetApp}
-            onResetChat={handleResetChat}
-          >
-            <ChatInterface
-              messages={messages}
-              onSendMessage={handleSendMessage}
-            />
-          </MobileFrame>
-        )}
+        </MobileFrame>
       </div>
     </div>
   );
