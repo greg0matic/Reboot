@@ -62,20 +62,7 @@ export function MobileFrame({
 
   return (
     <div className="flex items-center justify-center p-4">
-      <div className="relative flex items-start">
-        {/* Side Buttons - Left */}
-        <div className="absolute -left-3 top-24 flex flex-col gap-6">
-          {/* Volume Up */}
-          <div className="w-1 h-16 bg-black rounded-l-lg shadow-inner" />
-          {/* Volume Down */}
-          <div className="w-1 h-16 bg-black rounded-l-lg shadow-inner" />
-        </div>
-
-        {/* Power Button - Right */}
-        <div className="absolute -right-3 top-32">
-          <div className="w-1 h-16 bg-black rounded-r-lg shadow-inner" />
-        </div>
-
+      <div className="relative flex items-start gap-6">
         {/* Phone Frame */}
         <Card 
           className="relative border-[14px] border-black overflow-hidden shadow-xl bg-background transition-all duration-300"
@@ -113,10 +100,10 @@ export function MobileFrame({
           )}
         </Card>
 
-        {/* Scroll Controls - Right Side */}
-        <div className="ml-6 h-[calc(100%-28px)] flex flex-col items-center justify-between">
+        {/* Right Side Panel */}
+        <div className="flex flex-col items-start gap-4">
           {/* Device Info */}
-          <div className="w-36 p-3 bg-white rounded-lg shadow-md mb-4">
+          <div className="w-40 p-4 bg-white rounded-lg shadow-md">
             <p className="text-sm font-medium text-gray-700">{preset.name}</p>
             <div className="flex items-center gap-2 mt-2">
               <Volume2 className="w-4 h-4 text-gray-500" />
@@ -125,9 +112,9 @@ export function MobileFrame({
           </div>
 
           {/* Scroll Controls */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col items-center gap-4 bg-white p-4 rounded-lg shadow-md w-40">
             <button 
-              className="w-10 h-10 bg-white hover:bg-gray-50 flex items-center justify-center rounded-lg shadow-md cursor-pointer text-gray-700 hover:text-gray-900 transition-colors"
+              className="w-10 h-10 bg-white hover:bg-gray-50 flex items-center justify-center rounded-lg shadow-sm border border-gray-200 cursor-pointer text-gray-700 hover:text-gray-900 transition-colors"
               onClick={() => {
                 const content = document.querySelector('.mobile-frame-content');
                 if (content) {
@@ -138,10 +125,10 @@ export function MobileFrame({
               <ChevronUp className="w-6 h-6" />
             </button>
 
-            <div className="w-2 h-32 bg-gray-200 mx-auto rounded-full"/>
+            <div className="w-2 h-32 bg-gray-200 rounded-full"/>
 
             <button 
-              className="w-10 h-10 bg-white hover:bg-gray-50 flex items-center justify-center rounded-lg shadow-md cursor-pointer text-gray-700 hover:text-gray-900 transition-colors"
+              className="w-10 h-10 bg-white hover:bg-gray-50 flex items-center justify-center rounded-lg shadow-sm border border-gray-200 cursor-pointer text-gray-700 hover:text-gray-900 transition-colors"
               onClick={() => {
                 const content = document.querySelector('.mobile-frame-content');
                 if (content) {
