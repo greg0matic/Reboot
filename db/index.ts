@@ -1,20 +1,19 @@
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import * as schema from "@db/schema";
 
-// Create SQLite database file
-const sqlite = new Database("sqlite.db");
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL environment variable is required");
+}
 
-export const db = drizzle(sqlite, { schema });
-
-// Export raw sqlite instance for direct queries when needed
-export const rawDb = sqlite;
+const client = postgres(process.env.DATABASE_URL);
+export const db = drizzle(client, { schema });
 
 // Helper function to test database connection
 export async function testConnection() {
   try {
-    const result = sqlite.prepare('SELECT 1 as test').get();
-    return Boolean(result && result.test === 1);
+    const result = await client`SELECT 1 as test`;
+    return Boolean(result && result[0] && result[0].test === 1);
   } catch (error) {
     console.error('Database connection test failed:', error);
     return false;
@@ -23,15 +22,15 @@ export async function testConnection() {
 
 // Ensure we close the database connection when the application exits
 process.on('exit', () => {
-  sqlite.close();
+  client.end();
 });
 
 process.on('SIGINT', () => {
-  sqlite.close();
+  client.end();
   process.exit(0);
 });
 
 process.on('SIGTERM', () => {
-  sqlite.close();
+  client.end();
   process.exit(0);
 });

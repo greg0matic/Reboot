@@ -1,13 +1,16 @@
 import { defineConfig } from "drizzle-kit";
-import type { Config } from "drizzle-kit";
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL environment variable is required");
+}
 
 export default defineConfig({
+  out: "./migrations",
   schema: "./db/schema.ts",
-  driver: "better-sqlite3",
+  driver: "pg",
   dbCredentials: {
-    url: "./sqlite.db"
+    connectionString: process.env.DATABASE_URL,
   },
   verbose: true,
   strict: true,
-  out: "./migrations"
-} satisfies Config);
+});
