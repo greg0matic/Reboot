@@ -55,31 +55,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// Clean shutdown handler
-const cleanup = (server: Server, signal: string) => {
-  log(`Received ${signal}, initiating graceful shutdown...`);
-
-  const forceExit = setTimeout(() => {
-    log('Forcing exit after timeout');
-    process.exit(1);
-  }, 5000);
-
-  server.close(() => {
-    clearTimeout(forceExit);
-    log('Server closed successfully');
-    process.exit(0);
-  });
-};
-
-import { Server } from 'http';
-
 (async () => {
   try {
     log('Starting server initialization...');
-
-    if (!process.env.DATABASE_URL) {
-      throw new ConfigurationError('Missing DATABASE_URL environment variable');
-    }
 
     // Initialize database first
     try {
@@ -92,12 +70,12 @@ import { Server } from 'http';
     }
 
     // Create server instance with routes
-    const server = await registerRoutes(app);
+    const server = registerRoutes(app);
 
     // Error handling middleware
     app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err instanceof DatabaseConnectionError ? 503
-        : err instanceof ConfigurationError ? 500
+      const status = err instanceof DatabaseConnectionError ? 503 
+        : err instanceof ConfigurationError ? 500 
         : 500;
       const message = err.message || "Internal Server Error";
       log(`Error encountered: ${message}`);
@@ -130,15 +108,23 @@ import { Server } from 'http';
     });
 
     // Handle cleanup
-    process.on('SIGTERM', () => cleanup(server, 'SIGTERM'));
-    process.on('SIGINT', () => cleanup(server, 'SIGINT'));
+    const cleanup = (signal: string) => {
+      log(`Received ${signal}, initiating graceful shutdown...`);
+      server.close(() => {
+        log('Server closed successfully');
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGTERM', () => cleanup('SIGTERM'));
+    process.on('SIGINT', () => cleanup('SIGINT'));
     process.on('uncaughtException', (error) => {
       log(`Uncaught Exception: ${error.message}`);
-      cleanup(server, 'uncaughtException');
+      cleanup('uncaughtException');
     });
     process.on('unhandledRejection', (reason) => {
       log(`Unhandled Rejection: ${reason}`);
-      cleanup(server, 'unhandledRejection');
+      cleanup('unhandledRejection');
     });
 
   } catch (error: any) {
