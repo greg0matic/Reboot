@@ -158,6 +158,7 @@ export default function Home() {
           <ChatInterface
             messages={messages}
             onSendMessage={handleSendMessage}
+            onReset={handleResetChat}
           />
         </MobileFrame>
       </div>
