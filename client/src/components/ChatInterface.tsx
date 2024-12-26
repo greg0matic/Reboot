@@ -199,7 +199,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 )}
 
                 {message.role === 'assistant' && message.bubbles && (
-                  <div className="mt-2 space-y-2">
+                  <div className="mt-2 w-full space-y-2">
                     {message.bubbles
                       .filter((bubble): bubble is OptionBubble => bubble.type === 'option')
                       .map((bubble, index) => (
@@ -209,10 +209,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                           disabled={isLoading}
                           className={`
                             w-full text-left
-                            px-4 py-3
+                            px-4 py-2.5
                             bg-white
                             text-gray-900 
-                            rounded-xl
+                            rounded-lg
                             transition-all duration-200 
                             shadow-sm hover:shadow 
                             focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-400 
