@@ -150,24 +150,24 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-100 p-4">
       <div className="container mx-auto max-w-6xl">
-        <MobileFrame 
-          deviceType="iphone-14"
-          onImportInstructions={handleImportInstructions}
-          onResetApp={handleResetApp}
-          onResetChat={handleResetChat}
-        >
-          {currentInstructions ? (
+        {!currentInstructions ? (
+          <InstructionCollaborator
+            onSaveInstructions={handleSaveInstructions}
+            currentInstructions={currentInstructions}
+          />
+        ) : (
+          <MobileFrame 
+            deviceType="iphone-14"
+            onImportInstructions={handleImportInstructions}
+            onResetApp={handleResetApp}
+            onResetChat={handleResetChat}
+          >
             <ChatInterface
               messages={messages}
               onSendMessage={handleSendMessage}
             />
-          ) : (
-            <InstructionCollaborator
-              onSaveInstructions={handleSaveInstructions}
-              currentInstructions={currentInstructions}
-            />
-          )}
-        </MobileFrame>
+          </MobileFrame>
+        )}
       </div>
     </div>
   );
