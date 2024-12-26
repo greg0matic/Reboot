@@ -1,79 +1,52 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import path from "path";
-import { fileURLToPath } from "url";
-import { dirname } from "path";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 const app = express();
+
+// Basic middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Simple logging middleware
+// Simple request logging
 app.use((req, res, next) => {
   const start = Date.now();
   res.on("finish", () => {
     const duration = Date.now() - start;
-    console.log(`${req.method} ${req.path} ${res.statusCode} in ${duration}ms`);
+    log(`${req.method} ${req.path} ${res.statusCode} in ${duration}ms`);
   });
   next();
 });
 
 (async () => {
   try {
-    log('Starting server initialization...');
-
-    // Create server instance with routes
     const server = registerRoutes(app);
 
-    // Basic error handling
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-      console.error('Error:', err.message);
-      res.status(500).json({ message: err.message || 'Internal Server Error' });
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+
+      res.status(status).json({ message });
+      throw err;
     });
 
-    // Setup Vite or static files based on environment
-    if (process.env.NODE_ENV === "development") {
+    // importantly only setup vite in development and after
+    // setting up all the other routes so the catch-all route
+    // doesn't interfere with the other routes
+    if (app.get("env") === "development") {
       await setupVite(app, server);
-      log('Vite setup completed in development mode');
     } else {
-      // Serve static files from the dist/public directory
-      const staticPath = path.resolve(__dirname, "..", "dist", "public");
-      app.use(express.static(staticPath));
-      app.get("*", (_req, res) => {
-        res.sendFile(path.resolve(staticPath, "index.html"));
-      });
-      log('Static files setup completed in production mode');
+      serveStatic(app);
     }
 
-    // Start server
+    // ALWAYS serve the app on port 5000
+    // this serves both the API and the client
     const PORT = 5000;
     server.listen(PORT, "0.0.0.0", () => {
-      log(`Server started successfully on port ${PORT}`);
+      log(`serving on port ${PORT}`);
     });
-
-    // Basic cleanup
-    process.on('SIGTERM', () => {
-      log('Received SIGTERM, shutting down gracefully');
-      server.close(() => {
-        log('Server closed successfully');
-        process.exit(0);
-      });
-    });
-
-    process.on('SIGINT', () => {
-      log('Received SIGINT, shutting down gracefully');
-      server.close(() => {
-        log('Server closed successfully');
-        process.exit(0);
-      });
-    });
-
   } catch (error: any) {
-    log(`Failed to start server: ${error.message}`);
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 })();

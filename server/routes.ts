@@ -4,38 +4,51 @@ import { createServer, type Server } from "http";
 export function registerRoutes(app: Express): Server {
   // Health check endpoint with detailed status
   app.get('/api/health', (_req, res) => {
-    res.json({ 
-      status: 'healthy',
-      environment: process.env.NODE_ENV || 'development',
-      timestamp: new Date().toISOString(),
-      services: {
-        api: true,
-        database: true
-      }
-    });
+    try {
+      res.json({ 
+        status: 'healthy',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      res.status(500).json({
+        status: 'error',
+        message: 'Health check failed',
+        timestamp: new Date().toISOString()
+      });
+    }
   });
 
   // Initialize nutrition tracking endpoints
   app.get('/api/nutrition/status', (_req, res) => {
-    res.json({
-      ready: true,
-      features: ['chat', 'tracking', 'visualization'],
-      version: '1.0.0',
-      services: {
-        chat: true,
-        tracking: true,
-        visualization: true
-      }
-    });
+    try {
+      res.json({
+        status: 'ready',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      res.status(500).json({
+        status: 'error',
+        message: 'Nutrition service status check failed',
+        timestamp: new Date().toISOString()
+      });
+    }
   });
 
-  // Error handling middleware
+  // Global error handler
   app.use((err: any, _req: any, res: any, next: any) => {
     console.error('API Error:', err);
+
+    // Don't expose internal error details in production
+    const message = process.env.NODE_ENV === 'production' 
+      ? 'Internal Server Error' 
+      : err.message;
+
     res.status(err.status || 500).json({
-      error: err.message || 'Internal Server Error',
+      status: 'error',
+      message,
       timestamp: new Date().toISOString()
     });
+
     next(err);
   });
 
