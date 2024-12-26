@@ -1,25 +1,22 @@
-import { neon } from '@neondatabase/serverless';
-import { drizzle } from "drizzle-orm/neon-http";
-import ws from 'ws';
+import { drizzle } from "drizzle-orm/neon-serverless";
+import { Pool } from "@neondatabase/serverless";
 import * as schema from "@db/schema";
 
 if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL environment variable is required");
+  throw new Error(
+    "DATABASE_URL must be set. Did you forget to provision a database?",
+  );
 }
 
-// Create neon sql instance with WebSocket support
-const sql = neon(process.env.DATABASE_URL, {
-  webSocketConstructor: ws
-});
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-// Create drizzle database instance
-export const db = drizzle(sql, { schema });
+export const db = drizzle(pool, { schema });
 
 // Simple connection test function
 export async function testConnection() {
   try {
-    const result = await sql`SELECT 1 as test`;
-    return result && result[0]?.test === 1;
+    const result = await pool.query('SELECT 1 as test');
+    return result && result.rows[0]?.test === 1;
   } catch (error) {
     console.error('Database connection test failed:', error);
     return false;
