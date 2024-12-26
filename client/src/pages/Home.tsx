@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
+import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
 import type { Message, OptionBubble } from '@/components/ChatInterface';
 
@@ -92,11 +93,15 @@ export default function Home() {
   };
 
   return (
-    <div className="h-screen bg-background">
-      <ChatInterface
-        messages={messages}
-        onSendMessage={handleSendMessage}
-      />
+    <div className="min-h-screen bg-gray-100 p-4">
+      <div className="container mx-auto max-w-6xl">
+        <MobileFrame deviceType="iphone-14">
+          <ChatInterface
+            messages={messages}
+            onSendMessage={handleSendMessage}
+          />
+        </MobileFrame>
+      </div>
     </div>
   );
 }
