@@ -32,6 +32,7 @@ export default function Home() {
       // Initialize bubbles array
       const bubbles: Bubble[] = [];
       let mainMessage = data.response;
+      let metrics = undefined;
 
       // Check for metrics JSON (delimited by \n\n`)
       const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
@@ -39,6 +40,16 @@ export default function Home() {
         try {
           const jsonStr = metricsMatch[1].trim();
           const metricsData = JSON.parse(jsonStr);
+
+          // Extract metrics if available
+          if (metricsData.data?.metrics) {
+            metrics = {
+              calories: metricsData.data.metrics.calories,
+              fat_g: metricsData.data.metrics.fat_g,
+              protein_g: metricsData.data.metrics.protein_g,
+              carbs_g: metricsData.data.metrics.carbs_g
+            };
+          }
 
           // Remove the metrics JSON from the main message
           mainMessage = data.response.slice(0, data.response.indexOf('\n\n`'));
@@ -76,7 +87,8 @@ export default function Home() {
         {
           role: 'assistant',
           content: mainMessage.trim(),
-          bubbles: bubbles.length > 0 ? bubbles : undefined
+          bubbles: bubbles.length > 0 ? bubbles : undefined,
+          metrics: metrics
         },
       ]);
     } catch (error) {
