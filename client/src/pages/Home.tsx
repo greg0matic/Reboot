@@ -38,39 +38,60 @@ export default function Home() {
       if (metricsMatch) {
         try {
           const jsonStr = metricsMatch[1].trim();
-          console.log('Attempting to parse JSON metrics:', jsonStr);
+          console.log('Raw metrics JSON string:', jsonStr);
 
-          const metricsData = JSON.parse(jsonStr);
-          console.log('Parsed metrics data:', metricsData);
+          // Attempt to clean the JSON string
+          const cleanJsonStr = jsonStr.replace(/[\u200B-\u200D\uFEFF]/g, '');
+          console.log('Cleaned metrics JSON string:', cleanJsonStr);
 
-          if (metricsData.type === 'meal_component' && metricsData.data?.metrics) {
-            bubbles.push(metricsData as MealBubble);
+          let metricsData;
+          try {
+            metricsData = JSON.parse(cleanJsonStr);
+            console.log('Successfully parsed metrics data:', metricsData);
+          } catch (parseError) {
+            console.error('JSON.parse error:', parseError);
+            console.error('Failed JSON string:', cleanJsonStr);
+            throw parseError;
+          }
 
-            // Keep both parts of the text (before and after metrics)
-            const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-            const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+          if (metricsData && typeof metricsData === 'object') {
+            if (metricsData.type === 'meal_component' && metricsData.data?.metrics) {
+              bubbles.push(metricsData as MealBubble);
 
-            // Extract calories with fallback
-            const calories = metricsData.data.metrics?.calories 
-              ? Math.round(metricsData.data.metrics.calories)
-              : 'N/A';
+              // Keep both parts of the text (before and after metrics)
+              const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+              const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-            console.log('Extracted calories:', calories);
+              // Extract calories with validation
+              const calories = metricsData.data.metrics?.calories 
+                ? Math.round(Number(metricsData.data.metrics.calories))
+                : 'N/A';
 
-            // Format the message with the calorie value
-            mainMessage = beforeMetrics;
-            if (calories !== 'N/A') {
-              mainMessage += '\n\nCalories: ' + calories;
-            }
-            if (afterMetrics) {
-              mainMessage += '\n\n' + afterMetrics;
+              // Validate calories is a number
+              if (calories !== 'N/A' && !isNaN(calories)) {
+                mainMessage = beforeMetrics;
+                mainMessage += '\n\nCalories: ' + calories;
+                if (afterMetrics) {
+                  mainMessage += '\n\n' + afterMetrics;
+                }
+              } else {
+                console.warn('Invalid calories value:', metricsData.data.metrics?.calories);
+                mainMessage = beforeMetrics;
+                if (afterMetrics) {
+                  mainMessage += '\n\n' + afterMetrics;
+                }
+              }
+            } else {
+              console.warn('Invalid metrics format - missing required fields:', metricsData);
             }
           } else {
-            console.warn('Invalid metrics format:', metricsData);
+            console.warn('Parsed data is not an object:', metricsData);
           }
         } catch (error) {
-          console.error('Failed to parse metrics JSON:', error);
-          console.error('Raw JSON string:', metricsMatch[1].trim());
+          console.error('Metrics processing error:', error);
+          console.error('Raw metrics match:', metricsMatch[1]);
+          // Continue with the original message if metrics parsing fails
+          mainMessage = data.response;
         }
       }
 
@@ -105,7 +126,7 @@ export default function Home() {
       console.error('Chat error:', error);
       toast({
         title: 'Error',
-        description: 'Failed to send message. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to send message. Please try again.',
         variant: 'destructive',
       });
     }
