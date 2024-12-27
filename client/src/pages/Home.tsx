@@ -42,8 +42,10 @@ export default function Home() {
           if (metricsData.type === 'meal_component') {
             bubbles.push(metricsData as MealBubble);
           }
-          // Update mainMessage to exclude the metrics part
-          mainMessage = data.response.slice(0, data.response.indexOf('\n\n`'));
+          // Keep both parts of the text (before and after metrics)
+          const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+          const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+          mainMessage = beforeMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
         }
