@@ -46,11 +46,10 @@ export default function Home() {
           const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
           const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-          // Extract only the metrics portion
-          const metrics = metricsData.data.metrics;
-          const formattedMetrics = JSON.stringify(metrics, null, 4);
+          // Extract only the calories value
+          const calories = Math.round(metricsData.data.metrics.calories);
 
-          mainMessage = beforeMetrics + '\n\n' + formattedMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
+          mainMessage = beforeMetrics + '\n\n' + calories + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
         }
