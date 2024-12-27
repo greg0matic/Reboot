@@ -17,7 +17,7 @@ export default function Home() {
     }
 
     try {
-      console.log('Sending message to chat API:', message); // Debug log
+      console.log('[DEBUG] Sending message:', message);
 
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -30,7 +30,7 @@ export default function Home() {
       }
 
       const data = await response.json();
-      console.log('Received response from API:', data); // Debug log
+      console.log('[DEBUG] Server response:', data);
 
       // Initialize bubbles array
       const bubbles: Bubble[] = [];
@@ -38,34 +38,35 @@ export default function Home() {
 
       // Check for metrics JSON (delimited by \n\n`)
       const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
+      console.log('[DEBUG] Metrics match:', metricsMatch);
+
       if (metricsMatch) {
         try {
           const jsonStr = metricsMatch[1].trim();
-          console.log('Raw JSON string to parse:', jsonStr); // Debug log
+          console.log('[DEBUG] Attempting to parse JSON:', jsonStr);
 
           const metricsData = JSON.parse(jsonStr);
-          console.log('Successfully parsed metrics data:', metricsData); // Debug log
+          console.log('[DEBUG] Parsed metrics data:', metricsData);
 
-          // Add the metrics bubble regardless of type
+          // Add the metrics bubble
           bubbles.push(metricsData as MealBubble);
 
           // Keep both parts of the text (before and after metrics)
           const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
           const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-          // Extract calories with fallback
+          // Extract calories
           const calories = metricsData.data?.metrics?.calories 
             ? Math.round(metricsData.data.metrics.calories)
             : 'N/A';
 
-          console.log('Extracted calorie value:', calories); // Debug log
-          console.log('Message parts:', { 
-            beforeMetrics, 
-            calories, 
-            afterMetrics 
-          }); // Debug log
+          console.log('[DEBUG] Extracted data:', {
+            beforeMetrics,
+            calories,
+            afterMetrics
+          });
 
-          // Format the message with the calorie value
+          // Format the message
           mainMessage = beforeMetrics;
           if (calories !== 'N/A') {
             mainMessage += '\n\nCalories: ' + calories;
@@ -74,14 +75,19 @@ export default function Home() {
             mainMessage += '\n\n' + afterMetrics;
           }
 
-          console.log('Final formatted message:', mainMessage); // Debug log
+          console.log('[DEBUG] Final formatted message:', mainMessage);
         } catch (error) {
-          console.error('Failed to parse metrics JSON:', error);
-          console.error('Raw JSON string that failed:', metricsMatch[1].trim());
+          console.error('[DEBUG] JSON parsing error:', error);
+          console.error('[DEBUG] Failed JSON string:', metricsMatch[1].trim());
+          toast({
+            title: 'Warning',
+            description: 'Failed to parse meal metrics',
+            variant: 'destructive',
+          });
         }
       }
 
-      // Check for option bubbles (delimited by \n\n)
+      // Check for option bubbles
       const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
       if (optionsMatch) {
         const optionsText = optionsMatch[1];
@@ -100,10 +106,10 @@ export default function Home() {
         mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
       }
 
-      console.log('Final message and bubbles:', { 
-        mainMessage, 
-        bubbles 
-      }); // Debug log
+      console.log('[DEBUG] Final message state:', {
+        mainMessage,
+        bubbles
+      });
 
       setMessages((prev) => [
         ...prev,
@@ -114,7 +120,7 @@ export default function Home() {
         },
       ]);
     } catch (error) {
-      console.error('Chat error:', error);
+      console.error('[DEBUG] Error in handleSendMessage:', error);
       toast({
         title: 'Error',
         description: 'Failed to send message. Please try again.',
