@@ -4,12 +4,9 @@ import { useToast } from '@/hooks/use-toast';
 import { MobileFrame } from '@/components/MobileFrame';
 import { Button } from '@/components/ui/button';
 import { Download, RefreshCw, Settings } from 'lucide-react';
-import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [showInstructionCollaborator, setShowInstructionCollaborator] = useState(false);
-  const [currentInstructions, setCurrentInstructions] = useState('');
   const { toast } = useToast();
 
   const handleSendMessage = async (message: string) => {
@@ -97,44 +94,99 @@ export default function Home() {
   };
 
   const handleImportInstructions = () => {
-    console.log('Opening instruction collaborator...');
-    setShowInstructionCollaborator(true);
-  };
-
-  const handleSaveInstructions = async (instructions: string) => {
-    try {
-      const response = await fetch('/api/instructions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ instructions })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to save instructions');
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.txt,.json';
+    input.onchange = async (event) => {
+      const file = (event.target as HTMLInputElement).files?.[0];
+      if (!file) {
+        toast({
+          title: 'Error',
+          description: 'No file selected',
+          variant: 'destructive',
+        });
+        return;
       }
 
-      setCurrentInstructions(instructions);
-      setShowInstructionCollaborator(false);
-      toast({
-        title: 'Success',
-        description: 'Instructions saved successfully',
-      });
-    } catch (error) {
-      console.error('Save instructions error:', error);
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to save instructions',
-        variant: 'destructive',
-      });
-    }
+      // Validate file size (max 1MB)
+      if (file.size > 1024 * 1024) {
+        toast({
+          title: 'Error',
+          description: 'File too large. Maximum size is 1MB',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      try {
+        const content = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target?.result as string);
+          reader.onerror = (e) => reject(e);
+          reader.readAsText(file);
+        });
+
+        let instructions = '';
+
+        // Try parsing as JSON first
+        try {
+          const jsonContent = JSON.parse(content);
+          // Handle various JSON formats
+          if (typeof jsonContent === 'string') {
+            instructions = jsonContent;
+          } else if (typeof jsonContent === 'object') {
+            // Check common fields that might contain instructions
+            instructions =
+              jsonContent.instructions ||
+              jsonContent.prompt ||
+              jsonContent.content ||
+              jsonContent.text ||
+              jsonContent.message ||
+              JSON.stringify(jsonContent, null, 2); // Fallback to formatted JSON
+          }
+        } catch {
+          // If not JSON, use as plain text if it's not empty
+          if (content.trim()) {
+            instructions = content.trim();
+          } else {
+            throw new Error('File content is empty');
+          }
+        }
+
+        if (!instructions) {
+          throw new Error('Could not extract valid instructions from file');
+        }
+
+        // Apply instructions
+        const response = await fetch('/api/instructions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ instructions }),
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to apply imported instructions');
+        }
+
+        toast({
+          title: 'Success',
+          description: 'Instructions imported successfully',
+        });
+      } catch (error) {
+        console.error('Import error:', error);
+        toast({
+          title: 'Error',
+          description: error instanceof Error ? error.message : 'Failed to import instructions',
+          variant: 'destructive',
+        });
+      }
+    };
+    input.click();
   };
 
   const handleResetApp = () => {
     console.log('Resetting app...');
     setMessages([]);
-    setCurrentInstructions('');
     toast({
       title: 'Success',
       description: 'App has been reset',
@@ -152,26 +204,17 @@ export default function Home() {
   return (
     <div className="flex min-h-screen bg-gray-100">
       <div className="flex-1 flex items-center justify-center p-4">
-        {showInstructionCollaborator ? (
-          <div className="w-full max-w-3xl bg-white rounded-lg shadow-lg overflow-hidden">
-            <InstructionCollaborator
-              onSaveInstructions={handleSaveInstructions}
-              currentInstructions={currentInstructions}
-            />
-          </div>
-        ) : (
-          <MobileFrame
-            onStart={handleStart}
-            onImportInstructions={handleImportInstructions}
-            onResetApp={handleResetApp}
-            onResetChat={handleClearChat}
-          >
-            <ChatInterface 
-              messages={messages}
-              onSendMessage={handleSendMessage}
-            />
-          </MobileFrame>
-        )}
+        <MobileFrame
+          onStart={handleStart}
+          onImportInstructions={handleImportInstructions}
+          onResetApp={handleResetApp}
+          onResetChat={handleClearChat}
+        >
+          <ChatInterface 
+            messages={messages}
+            onSendMessage={handleSendMessage}
+          />
+        </MobileFrame>
       </div>
       <div className="w-64 bg-white border-l border-gray-200 p-4 flex flex-col gap-4">
         <Button 
