@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
-import type { Message, OptionBubble } from '@/components/ChatInterface';
+import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -29,33 +29,51 @@ export default function Home() {
 
       const data = await response.json();
 
-      // Split the response into message and options
-      const parts = data.response.split('\n\n');
-      const mainMessage = parts[0];
+      // Initialize bubbles array
+      const bubbles: Bubble[] = [];
+      let mainMessage = data.response;
 
-      // Extract option bubbles if present
-      const optionBubbles: OptionBubble[] = [];
-      if (parts.length > 1) {
-        const optionsText = parts[1];
+      // Check for metrics JSON (delimited by \n\n`)
+      const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
+      if (metricsMatch) {
+        try {
+          const jsonStr = metricsMatch[1].trim();
+          const metricsData = JSON.parse(jsonStr);
+          if (metricsData.type === 'meal_component') {
+            bubbles.push(metricsData as MealBubble);
+          }
+          // Update mainMessage to exclude the metrics part
+          mainMessage = data.response.slice(0, data.response.indexOf('\n\n`'));
+        } catch (error) {
+          console.error('Failed to parse metrics JSON:', error);
+        }
+      }
+
+      // Check for option bubbles (delimited by \n\n-)
+      const optionsMatch = mainMessage.match(/\n\n-([\s\S]*)$/);
+      if (optionsMatch) {
+        const optionsText = optionsMatch[1];
         const optionLines = optionsText.split('\n');
         optionLines.forEach(line => {
           const match = line.match(/^[-•]\s*(.+)/);
           if (match) {
-            optionBubbles.push({
+            bubbles.push({
               type: 'option',
               text: match[1].trim(),
               value: match[1].trim()
             });
           }
         });
+        // Update mainMessage to exclude the options part
+        mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n-'));
       }
 
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          content: mainMessage,
-          bubbles: optionBubbles.length > 0 ? optionBubbles : undefined
+          content: mainMessage.trim(),
+          bubbles: bubbles.length > 0 ? bubbles : undefined
         },
       ]);
     } catch (error) {
