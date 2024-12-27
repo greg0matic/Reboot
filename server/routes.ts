@@ -20,12 +20,17 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint with context middleware
+  // Chat endpoint with optimized context handling
   app.post('/api/chat', contextMiddleware, async (req, res) => {
     try {
       const { message } = req.body;
       if (!message?.trim()) {
         return res.status(400).send('Message is required');
+      }
+
+      // Ensure chat context exists
+      if (!req.session.chatContext) {
+        throw new Error('Chat context not initialized');
       }
 
       // Add user message to context
@@ -37,9 +42,10 @@ export function registerRoutes(app: Express): Server {
       // Get OpenAI wrapper
       const openai = await getOpenAIWrapper();
 
-      // Get chat completion
+      // Get chat completion with existing context (including system message)
       const result = await openai.chat({
         messages: req.session.chatContext.messages,
+        sessionId: req.sessionID,
       });
 
       if (!result.success) {

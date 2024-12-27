@@ -342,10 +342,10 @@ export class OpenAIWrapper {
           presence_penalty: presencePenalty,
           frequency_penalty: frequencyPenalty,
           stop,
-          response_format: { type: "text" }
+          response_format: { type: "text" } // Explicitly set as text for chat interface
         };
 
-        // Enhanced chat completion configuration
+        // Enhanced chat completion configuration - now with proper response_format
         const completion = await this.client.chat.completions.create(requestData);
 
         // Log successful response
