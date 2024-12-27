@@ -35,7 +35,7 @@ export default function Home() {
 
       try {
         // Look for JSON payload between backticks after double newlines
-        const matches = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
+        const matches = data.response.match(/\n\n```(?:json)?\n([\s\S]*?)\n```([\s\S]*)?$/);
 
         if (matches) {
           const [fullMatch, jsonPart, remainingText = ''] = matches;
