@@ -1,11 +1,10 @@
-json');
-    let mainContent = message.content;
-    let metricsData = null;
-    let remainingContent = '';
+json\n');
+    if (parts.length === 1) {
+      return <p className="whitespace-pre-wrap">{message.content}</p>;
+    }
 
-    if (parts.length > 1) {
-      // First part is the text before the JSON
-      mainContent = parts[0];
+    let mainContent = parts[0];
+    const nutritionMetrics = parseNutritionPayload(message.content);
 
-      // Find the end of JSON and any remaining content
-      const afterJsonParts = parts[1].split('
+    // Find any remaining content after the JSON block
+    const remainingContent = parts[1].split('\n
