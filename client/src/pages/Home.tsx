@@ -43,30 +43,27 @@ export default function Home() {
           const metricsData = JSON.parse(jsonStr);
           console.log('Parsed metrics data:', metricsData);
 
-          if (metricsData.type === 'meal_component' && metricsData.data?.metrics) {
-            bubbles.push(metricsData as MealBubble);
+          // Add the metrics bubble regardless of type
+          bubbles.push(metricsData as MealBubble);
 
-            // Keep both parts of the text (before and after metrics)
-            const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-            const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+          // Keep both parts of the text (before and after metrics)
+          const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+          const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-            // Extract calories with fallback
-            const calories = metricsData.data.metrics?.calories 
-              ? Math.round(metricsData.data.metrics.calories)
-              : 'N/A';
+          // Extract calories with fallback
+          const calories = metricsData.data?.metrics?.calories 
+            ? Math.round(metricsData.data.metrics.calories)
+            : 'N/A';
 
-            console.log('Extracted calories:', calories);
+          console.log('Extracted calories:', calories);
 
-            // Format the message with the calorie value
-            mainMessage = beforeMetrics;
-            if (calories !== 'N/A') {
-              mainMessage += '\n\nCalories: ' + calories;
-            }
-            if (afterMetrics) {
-              mainMessage += '\n\n' + afterMetrics;
-            }
-          } else {
-            console.warn('Invalid metrics format:', metricsData);
+          // Format the message with the calorie value
+          mainMessage = beforeMetrics;
+          if (calories !== 'N/A') {
+            mainMessage += '\n\nCalories: ' + calories;
+          }
+          if (afterMetrics) {
+            mainMessage += '\n\n' + afterMetrics;
           }
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
