@@ -49,8 +49,8 @@ export default function Home() {
         }
       }
 
-      // Check for option bubbles (delimited by \n\n-)
-      const optionsMatch = mainMessage.match(/\n\n-([\s\S]*)$/);
+      // Check for option bubbles (delimited by \n\n)
+      const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
       if (optionsMatch) {
         const optionsText = optionsMatch[1];
         const optionLines = optionsText.split('\n');
@@ -65,7 +65,7 @@ export default function Home() {
           }
         });
         // Update mainMessage to exclude the options part
-        mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n-'));
+        mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
       }
 
       setMessages((prev) => [
