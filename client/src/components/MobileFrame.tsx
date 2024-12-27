@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download } from 'lucide-react';
+import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 
@@ -56,6 +56,7 @@ interface MobileFrameProps {
   onImportInstructions?: () => void;
   onResetApp?: () => void;
   onResetChat?: () => void;
+  onStart?: () => void;
 }
 
 export function MobileFrame({ 
@@ -64,7 +65,8 @@ export function MobileFrame({
   onDeviceChange,
   onImportInstructions,
   onResetApp,
-  onResetChat
+  onResetChat,
+  onStart
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
   const { toast } = useToast();
@@ -185,6 +187,15 @@ export function MobileFrame({
 
           {/* Action Buttons */}
           <div className="flex flex-col gap-2 w-40">
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={onStart}
+            >
+              <PlayCircle className="w-4 h-4 mr-2" />
+              Start
+            </Button>
+
             <Button
               variant="outline"
               className="w-full justify-start"
