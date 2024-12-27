@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+.mobile-frame-content {
+  scrollbar-width: thin;
+}
+
+.mobile-frame-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.mobile-frame-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mobile-frame-content::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+}
+
 @layer base {
   * {
     @apply border-border;
