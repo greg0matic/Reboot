@@ -17,8 +17,6 @@ export default function Home() {
     }
 
     try {
-      console.log('[DEBUG] Sending message:', message);
-
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -30,7 +28,6 @@ export default function Home() {
       }
 
       const data = await response.json();
-      console.log('[DEBUG] Server response:', data);
 
       // Initialize bubbles array
       const bubbles: Bubble[] = [];
@@ -38,56 +35,46 @@ export default function Home() {
 
       // Check for metrics JSON (delimited by \n\n`)
       const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
-      console.log('[DEBUG] Metrics match:', metricsMatch);
-
       if (metricsMatch) {
         try {
           const jsonStr = metricsMatch[1].trim();
-          console.log('[DEBUG] Attempting to parse JSON:', jsonStr);
+          console.log('Attempting to parse JSON metrics:', jsonStr);
 
           const metricsData = JSON.parse(jsonStr);
-          console.log('[DEBUG] Parsed metrics data:', metricsData);
+          console.log('Parsed metrics data:', metricsData);
 
-          // Add the metrics bubble
-          bubbles.push(metricsData as MealBubble);
+          if (metricsData.type === 'meal_component' && metricsData.data?.metrics) {
+            bubbles.push(metricsData as MealBubble);
 
-          // Keep both parts of the text (before and after metrics)
-          const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-          const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+            // Keep both parts of the text (before and after metrics)
+            const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+            const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-          // Extract calories
-          const calories = metricsData.data?.metrics?.calories 
-            ? Math.round(metricsData.data.metrics.calories)
-            : 'N/A';
+            // Extract calories with fallback
+            const calories = metricsData.data.metrics?.calories 
+              ? Math.round(metricsData.data.metrics.calories)
+              : 'N/A';
 
-          console.log('[DEBUG] Extracted data:', {
-            beforeMetrics,
-            calories,
-            afterMetrics
-          });
+            console.log('Extracted calories:', calories);
 
-          // Format the message
-          mainMessage = beforeMetrics;
-          if (calories !== 'N/A') {
-            mainMessage += '\n\nCalories: ' + calories;
+            // Format the message with the calorie value
+            mainMessage = beforeMetrics;
+            if (calories !== 'N/A') {
+              mainMessage += '\n\nCalories: ' + calories;
+            }
+            if (afterMetrics) {
+              mainMessage += '\n\n' + afterMetrics;
+            }
+          } else {
+            console.warn('Invalid metrics format:', metricsData);
           }
-          if (afterMetrics) {
-            mainMessage += '\n\n' + afterMetrics;
-          }
-
-          console.log('[DEBUG] Final formatted message:', mainMessage);
         } catch (error) {
-          console.error('[DEBUG] JSON parsing error:', error);
-          console.error('[DEBUG] Failed JSON string:', metricsMatch[1].trim());
-          toast({
-            title: 'Warning',
-            description: 'Failed to parse meal metrics',
-            variant: 'destructive',
-          });
+          console.error('Failed to parse metrics JSON:', error);
+          console.error('Raw JSON string:', metricsMatch[1].trim());
         }
       }
 
-      // Check for option bubbles
+      // Check for option bubbles (delimited by \n\n)
       const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
       if (optionsMatch) {
         const optionsText = optionsMatch[1];
@@ -106,11 +93,6 @@ export default function Home() {
         mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
       }
 
-      console.log('[DEBUG] Final message state:', {
-        mainMessage,
-        bubbles
-      });
-
       setMessages((prev) => [
         ...prev,
         {
@@ -120,7 +102,7 @@ export default function Home() {
         },
       ]);
     } catch (error) {
-      console.error('[DEBUG] Error in handleSendMessage:', error);
+      console.error('Chat error:', error);
       toast({
         title: 'Error',
         description: 'Failed to send message. Please try again.',
