@@ -2,12 +2,26 @@ import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
+import NutritionPage from './NutritionPage';
+import ExercisePage from './ExercisePage';
 import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [currentPage, setCurrentPage] = useState<'meal' | 'nutrition' | 'exercise'>('meal');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  const handlePageChange = (direction: 'prev' | 'next') => {
+    const pages: ('meal' | 'nutrition' | 'exercise')[] = ['nutrition', 'meal', 'exercise'];
+    const currentIndex = pages.indexOf(currentPage);
+    
+    if (direction === 'prev' && currentIndex > 0) {
+      setCurrentPage(pages[currentIndex - 1]);
+    } else if (direction === 'next' && currentIndex < pages.length - 1) {
+      setCurrentPage(pages[currentIndex + 1]);
+    }
+  };
 
   const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
     if (!message.trim()) return;
@@ -189,11 +203,16 @@ export default function Home() {
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
           onStart={handleStart}
+          onPageChange={handlePageChange}
         >
-          <ChatInterface
-            messages={messages}
-            onSendMessage={handleSendMessage}
-          />
+          {currentPage === 'meal' && (
+            <ChatInterface
+              messages={messages}
+              onSendMessage={handleSendMessage}
+            />
+          )}
+          {currentPage === 'nutrition' && <NutritionPage />}
+          {currentPage === 'exercise' && <ExercisePage />}
         </MobileFrame>
       </div>
     </div>
