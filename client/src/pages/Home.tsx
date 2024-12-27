@@ -4,9 +4,12 @@ import { useToast } from '@/hooks/use-toast';
 import { MobileFrame } from '@/components/MobileFrame';
 import { Button } from '@/components/ui/button';
 import { Download, RefreshCw, Settings } from 'lucide-react';
+import { InstructionCollaborator } from '@/components/InstructionCollaborator';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [showInstructionCollaborator, setShowInstructionCollaborator] = useState(false);
+  const [currentInstructions, setCurrentInstructions] = useState('');
   const { toast } = useToast();
 
   const handleSendMessage = async (message: string) => {
@@ -94,16 +97,44 @@ export default function Home() {
   };
 
   const handleImportInstructions = () => {
-    console.log('Importing instructions...');
-    toast({
-      title: 'Info',
-      description: 'Import feature coming soon!',
-    });
+    console.log('Opening instruction collaborator...');
+    setShowInstructionCollaborator(true);
+  };
+
+  const handleSaveInstructions = async (instructions: string) => {
+    try {
+      const response = await fetch('/api/instructions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ instructions })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save instructions');
+      }
+
+      setCurrentInstructions(instructions);
+      setShowInstructionCollaborator(false);
+      toast({
+        title: 'Success',
+        description: 'Instructions saved successfully',
+      });
+    } catch (error) {
+      console.error('Save instructions error:', error);
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to save instructions',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleResetApp = () => {
     console.log('Resetting app...');
     setMessages([]);
+    setCurrentInstructions('');
     toast({
       title: 'Success',
       description: 'App has been reset',
@@ -121,17 +152,26 @@ export default function Home() {
   return (
     <div className="flex min-h-screen bg-gray-100">
       <div className="flex-1 flex items-center justify-center p-4">
-        <MobileFrame
-          onStart={handleStart}
-          onImportInstructions={handleImportInstructions}
-          onResetApp={handleResetApp}
-          onResetChat={handleClearChat}
-        >
-          <ChatInterface 
-            messages={messages}
-            onSendMessage={handleSendMessage}
-          />
-        </MobileFrame>
+        {showInstructionCollaborator ? (
+          <div className="w-full max-w-3xl bg-white rounded-lg shadow-lg overflow-hidden">
+            <InstructionCollaborator
+              onSaveInstructions={handleSaveInstructions}
+              currentInstructions={currentInstructions}
+            />
+          </div>
+        ) : (
+          <MobileFrame
+            onStart={handleStart}
+            onImportInstructions={handleImportInstructions}
+            onResetApp={handleResetApp}
+            onResetChat={handleClearChat}
+          >
+            <ChatInterface 
+              messages={messages}
+              onSendMessage={handleSendMessage}
+            />
+          </MobileFrame>
+        )}
       </div>
       <div className="w-64 bg-white border-l border-gray-200 p-4 flex flex-col gap-4">
         <Button 
