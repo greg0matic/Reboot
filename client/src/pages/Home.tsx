@@ -17,6 +17,8 @@ export default function Home() {
     }
 
     try {
+      console.log('Sending message to chat API:', message); // Debug log
+
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -28,6 +30,7 @@ export default function Home() {
       }
 
       const data = await response.json();
+      console.log('Received response from API:', data); // Debug log
 
       // Initialize bubbles array
       const bubbles: Bubble[] = [];
@@ -38,10 +41,10 @@ export default function Home() {
       if (metricsMatch) {
         try {
           const jsonStr = metricsMatch[1].trim();
-          console.log('Attempting to parse JSON metrics:', jsonStr);
+          console.log('Raw JSON string to parse:', jsonStr); // Debug log
 
           const metricsData = JSON.parse(jsonStr);
-          console.log('Parsed metrics data:', metricsData);
+          console.log('Successfully parsed metrics data:', metricsData); // Debug log
 
           // Add the metrics bubble regardless of type
           bubbles.push(metricsData as MealBubble);
@@ -55,7 +58,12 @@ export default function Home() {
             ? Math.round(metricsData.data.metrics.calories)
             : 'N/A';
 
-          console.log('Extracted calories:', calories);
+          console.log('Extracted calorie value:', calories); // Debug log
+          console.log('Message parts:', { 
+            beforeMetrics, 
+            calories, 
+            afterMetrics 
+          }); // Debug log
 
           // Format the message with the calorie value
           mainMessage = beforeMetrics;
@@ -65,9 +73,11 @@ export default function Home() {
           if (afterMetrics) {
             mainMessage += '\n\n' + afterMetrics;
           }
+
+          console.log('Final formatted message:', mainMessage); // Debug log
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
-          console.error('Raw JSON string:', metricsMatch[1].trim());
+          console.error('Raw JSON string that failed:', metricsMatch[1].trim());
         }
       }
 
@@ -89,6 +99,11 @@ export default function Home() {
         // Update mainMessage to exclude the options part
         mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
       }
+
+      console.log('Final message and bubbles:', { 
+        mainMessage, 
+        bubbles 
+      }); // Debug log
 
       setMessages((prev) => [
         ...prev,
