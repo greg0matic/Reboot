@@ -49,19 +49,8 @@ export default function Home() {
               // Extract text before the JSON
               const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
 
-              // Format the message
-              mainMessage = beforeMetrics;
-
-              // Add calorie information if available
-              const calories = metricsData.data.metrics?.calories;
-              if (typeof calories === 'number') {
-                mainMessage += `\n\nCalories: ${Math.round(calories)}`;
-              }
-
-              // Add any remaining text
-              if (remainingText.trim()) {
-                mainMessage += '\n\n' + remainingText.trim();
-              }
+              // Only show the text after metrics
+              mainMessage = remainingText ? remainingText.trim() : '';
             }
           } catch (jsonError) {
             console.warn('Failed to parse metrics JSON:', jsonError);
