@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ChatInterface, type Message } from '@/components/ChatInterface';
 import { useToast } from '@/hooks/use-toast';
+import { MobileFrame } from '@/components/MobileFrame';
+import { Button } from '@/components/ui/button';
+import { Download, RefreshCw, Settings } from 'lucide-react';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -49,12 +52,71 @@ export default function Home() {
     }
   };
 
+  const handleExportLogs = async () => {
+    try {
+      const response = await fetch('/api/logs/export');
+      if (!response.ok) {
+        throw new Error('Failed to export logs');
+      }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'chat-logs.txt';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast({
+        title: 'Success',
+        description: 'Logs exported successfully',
+      });
+    } catch (error) {
+      console.error('Export error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to export logs',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
-      <ChatInterface 
-        messages={messages}
-        onSendMessage={handleSendMessage}
-      />
+    <div className="flex min-h-screen bg-gray-100">
+      <div className="flex-1 flex items-center justify-center p-4">
+        <MobileFrame>
+          <ChatInterface 
+            messages={messages}
+            onSendMessage={handleSendMessage}
+          />
+        </MobileFrame>
+      </div>
+
+      <div className="w-64 bg-white border-l border-gray-200 p-4 flex flex-col gap-4">
+        <Button 
+          variant="outline" 
+          className="w-full justify-start gap-2" 
+          onClick={() => setMessages([])}
+        >
+          <RefreshCw className="h-4 w-4" />
+          Clear Chat
+        </Button>
+        <Button 
+          variant="outline" 
+          className="w-full justify-start gap-2"
+          onClick={handleExportLogs}
+        >
+          <Download className="h-4 w-4" />
+          Export Logs
+        </Button>
+        <Button 
+          variant="outline" 
+          className="w-full justify-start gap-2"
+        >
+          <Settings className="h-4 w-4" />
+          Settings
+        </Button>
+      </div>
     </div>
   );
 }
