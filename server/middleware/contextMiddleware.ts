@@ -11,7 +11,6 @@ declare module 'express-session' {
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
-      systemMessageInitialized?: boolean; // New flag to track system message initialization
     };
   }
 }
@@ -23,11 +22,13 @@ function formatInstructions(rawPrompt: string): { instructions: string; startPoi
   try {
     const parsed = JSON.parse(rawPrompt);
     if (typeof parsed === 'object') {
+      // Check for start property first
       if (parsed.start && typeof parsed.start === 'string') {
         console.log('Found start point in instructions:', parsed.start);
         startPoint = parsed.start;
       }
 
+      // Extract content
       if (parsed.content) {
         instructions = parsed.content;
       } else if (parsed.instructions) {
@@ -72,6 +73,7 @@ For each meal discussion:
 
   const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
 
+  // Optimize system message format for better context retention
   return {
     role: 'system' as const,
     content: `${formattedInstructions}
@@ -91,20 +93,19 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
   console.log('Processing prompt update:', {
     isFirstPrompt: !context.hasInitialPrompt,
-    currentPrompts: context.prompts.length,
-    systemMessageInitialized: context.systemMessageInitialized
+    currentPrompts: context.prompts.length
   });
 
   // Reset context for new instructions
   context.prompts = [prompt];
   context.messages = [];
   context.hasInitialPrompt = true;
-  context.systemMessageInitialized = false; // Reset system message initialization flag
 
   // Create optimized system message
   const systemMessage = createSystemMessage(prompt);
   context.messages = [systemMessage];
 
+  // Log context update
   console.log('Updated context with optimized system message:', {
     promptCount: context.prompts.length,
     messageCount: context.messages.length,
@@ -119,13 +120,14 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize context if needed
+    // Initialize or validate context with optimized system message handling
     if (!req.session.chatContext || 
         !Array.isArray(req.session.chatContext.messages) || 
         !Array.isArray(req.session.chatContext.prompts)) {
 
-      console.log('Initializing new chat context', { 
-        sessionID: req.sessionID
+      console.log('Initializing chat context with optimized system message', { 
+        sessionID: req.sessionID,
+        existingContext: !!req.session.chatContext
       });
 
       // Create fresh context with system message
@@ -133,19 +135,20 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       req.session.chatContext = {
         messages: [systemMessage],
         prompts: [],
-        hasInitialPrompt: false,
-        systemMessageInitialized: true // Mark system message as initialized
+        hasInitialPrompt: false
       };
 
+      // Save the optimized context
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Initial context saved with system message', { 
+            console.log('Optimized context saved', { 
               sessionID: req.sessionID,
-              messageCount: 1
+              messageCount: req.session.chatContext?.messages.length,
+              promptCount: req.session.chatContext?.prompts.length
             });
             resolve();
           }
@@ -154,11 +157,11 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
     }
 
     // Log context state for debugging
-    console.log('Context state:', {
+    console.log('Context state (pre-process):', {
       sessionID: req.sessionID,
       messageCount: req.session.chatContext.messages.length,
-      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
-      systemMessageInitialized: req.session.chatContext.systemMessageInitialized
+      promptCount: req.session.chatContext.prompts.length,
+      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system'
     });
 
     next();
