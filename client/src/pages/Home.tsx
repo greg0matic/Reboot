@@ -40,17 +40,18 @@ export default function Home() {
           const jsonStr = metricsMatch[1].trim();
           const metricsData = JSON.parse(jsonStr);
 
+          // Add metrics data as a bubble if it's a meal component
           if (metricsData.type === 'meal_component') {
-            // Add the meal component bubble
             bubbles.push(metricsData as MealBubble);
           }
 
-          // Extract text content before and after metrics JSON
-          const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-          const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+          // Remove the metrics JSON from the main message
+          mainMessage = data.response.slice(0, data.response.indexOf('\n\n`'));
 
-          // Combine the text content without the raw JSON
-          mainMessage = beforeMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
+          // Add any text that comes after the JSON block
+          if (metricsMatch[2]) {
+            mainMessage += '\n\n' + metricsMatch[2].trim();
+          }
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
         }
@@ -71,7 +72,7 @@ export default function Home() {
             });
           }
         });
-        // Update mainMessage to exclude the options part
+        // Remove the options part from the main message
         mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
       }
 
