@@ -29,70 +29,72 @@ export default function Home() {
 
       const data = await response.json();
 
-      // Initialize bubbles array
+      // Initialize bubbles array and set default message
       const bubbles: Bubble[] = [];
       let mainMessage = data.response;
 
-      // Check for metrics JSON (delimited by \n\n`)
-      const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
-      if (metricsMatch) {
-        try {
-          const jsonStr = metricsMatch[1].trim();
-          console.log('Attempting to parse JSON metrics:', jsonStr);
+      try {
+        // Look for JSON payload between backticks after double newlines
+        const matches = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
 
-          const metricsData = JSON.parse(jsonStr);
-          console.log('Parsed metrics data:', metricsData);
+        if (matches) {
+          const [fullMatch, jsonPart, remainingText = ''] = matches;
 
-          if (metricsData.type === 'meal_component' && metricsData.data?.metrics) {
-            bubbles.push(metricsData as MealBubble);
+          try {
+            const metricsData = JSON.parse(jsonPart.trim());
 
-            // Keep both parts of the text (before and after metrics)
-            const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-            const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+            if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
+              bubbles.push(metricsData as MealBubble);
 
-            // Extract calories with fallback
-            const calories = metricsData.data.metrics?.calories 
-              ? Math.round(metricsData.data.metrics.calories)
-              : 'N/A';
+              // Extract text before the JSON
+              const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
 
-            console.log('Extracted calories:', calories);
+              // Format the message
+              mainMessage = beforeMetrics;
 
-            // Format the message with the calorie value
-            mainMessage = beforeMetrics;
-            if (calories !== 'N/A') {
-              mainMessage += '\n\nCalories: ' + calories;
+              // Add calorie information if available
+              const calories = metricsData.data.metrics?.calories;
+              if (typeof calories === 'number') {
+                mainMessage += `\n\nCalories: ${Math.round(calories)}`;
+              }
+
+              // Add any remaining text
+              if (remainingText.trim()) {
+                mainMessage += '\n\n' + remainingText.trim();
+              }
             }
-            if (afterMetrics) {
-              mainMessage += '\n\n' + afterMetrics;
-            }
-          } else {
-            console.warn('Invalid metrics format:', metricsData);
+          } catch (jsonError) {
+            console.warn('Failed to parse metrics JSON:', jsonError);
+            // Keep the original message intact if JSON parsing fails
           }
-        } catch (error) {
-          console.error('Failed to parse metrics JSON:', error);
-          console.error('Raw JSON string:', metricsMatch[1].trim());
         }
+
+        // Process option bubbles (if any) after handling metrics
+        const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
+        if (optionsMatch) {
+          const optionsText = optionsMatch[1];
+          const optionLines = optionsText.split('\n');
+
+          optionLines.forEach(line => {
+            const match = line.match(/^[-•]\s*(.+)/);
+            if (match) {
+              bubbles.push({
+                type: 'option',
+                text: match[1].trim(),
+                value: match[1].trim()
+              });
+            }
+          });
+
+          // Remove options from main message
+          mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
+        }
+      } catch (parseError) {
+        console.warn('Error processing response format:', parseError);
+        // Keep original message if any parsing fails
       }
 
-      // Check for option bubbles (delimited by \n\n)
-      const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
-      if (optionsMatch) {
-        const optionsText = optionsMatch[1];
-        const optionLines = optionsText.split('\n');
-        optionLines.forEach(line => {
-          const match = line.match(/^[-•]\s*(.+)/);
-          if (match) {
-            bubbles.push({
-              type: 'option',
-              text: match[1].trim(),
-              value: match[1].trim()
-            });
-          }
-        });
-        // Update mainMessage to exclude the options part
-        mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
-      }
-
+      // Add the processed message to the chat
       setMessages((prev) => [
         ...prev,
         {
