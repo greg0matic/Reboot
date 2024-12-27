@@ -1,5 +1,8 @@
 import OpenAI from "openai";
 
+// Add to the top level
+let systemMessageInitialized = false; // Persistent across instances
+
 // For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
 export const MODEL_VERSION = "gpt-4-turbo-preview";
 export const TIMEOUT = 30000; // 30 seconds
@@ -173,7 +176,6 @@ export class OpenAIWrapper {
   private client: OpenAI;
   private retryConfig: RetryConfig;
   private lastError: Error | null = null;
-  private hasInitializedSystem: boolean = false;
 
   constructor(apiKey: string, retryConfig: RetryConfig = DEFAULT_RETRY_CONFIG) {
     if (!apiKey?.trim()) {
@@ -335,17 +337,18 @@ export class OpenAIWrapper {
         }
 
         // Optimize message handling for system instructions
-        let optimizedMessages = [...messages];
+        let optimizedMessages;
         const systemMessage = messages.find(msg => msg.role === 'system');
 
-        if (systemMessage && this.hasInitializedSystem) {
-          // If system message exists and we've already initialized, remove it from subsequent calls
-          console.log('System message already initialized, skipping in this call');
+        if (!systemMessageInitialized && systemMessage) {
+          // First time seeing system message in any instance
+          console.log('Initializing system message for the first time globally');
+          optimizedMessages = [...messages];
+          systemMessageInitialized = true;
+        } else {
+          // System already initialized, filter it out
+          console.log('System message already initialized globally, filtering out system message');
           optimizedMessages = messages.filter(msg => msg.role !== 'system');
-        } else if (systemMessage) {
-          // First time seeing system message, mark as initialized
-          console.log('Initializing system message for the first time');
-          this.hasInitializedSystem = true;
         }
 
         // Log request data
@@ -359,6 +362,12 @@ export class OpenAIWrapper {
           stop
         };
 
+        console.log('Sending optimized messages to OpenAI:', {
+          totalMessages: optimizedMessages.length,
+          hasSystemMessage: optimizedMessages.some(m => m.role === 'system'),
+          systemInitialized: systemMessageInitialized
+        });
+
         // Enhanced chat completion configuration with optimized messages
         const completion = await this.client.chat.completions.create(requestData);
 
@@ -371,7 +380,6 @@ export class OpenAIWrapper {
           sessionId
         });
 
-        // Enhanced response validation
         if (!completion?.choices?.length) {
           throw new Error('Empty response from OpenAI');
         }
@@ -425,4 +433,5 @@ export async function getOpenAIWrapper() {
 
 export async function resetInstance() {
   instance = null;
+  systemMessageInitialized = false; //reset the global flag on reset
 }
