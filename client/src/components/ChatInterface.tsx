@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
+import { FC, useState, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import mealIcon from '@/assets/meal_icon.png';
+import { NutritionMetrics } from './NutritionMetrics';
 
 export interface OptionBubble {
   type: 'option';
@@ -36,25 +37,27 @@ export interface MealBubble {
 
 export type Bubble = OptionBubble | MealBubble;
 
-export interface Message {
+interface Message {
   role: 'user' | 'assistant';
   content: string;
   bubbles?: Bubble[];
+  metrics?: {
+    calories: number;
+    fat_g: number;
+    protein_g: number;
+    carbs_g: number;
+  };
 }
 
 interface ChatInterfaceProps {
   messages: Message[];
-  onSendMessage: (message: string) => Promise<void>;
+  onSendMessage: (message: string) => void;
 }
 
-interface NutritionMetrics {
-  calories: number;
-  fat: number;
-  protein: number;
-  carbs: number;
-}
-
-export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
+export const ChatInterface: FC<ChatInterfaceProps> = ({
+  messages,
+  onSendMessage,
+}) => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -193,40 +196,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
-        <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <img
-            src={mealIcon}
-            alt="Meal Icon"
-            className="h-10 w-10 object-contain"
-          />
-        </div>
-
-        <div className="flex-1 grid grid-cols-4 gap-2">
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
-            <span className="text-xs text-gray-600">calories</span>
-          </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
-            <span className="text-xs text-gray-600">g fat</span>
-          </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
-            <span className="text-xs text-gray-600">g protein</span>
-          </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
-            <span className="text-xs text-gray-600">g carbs</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto mobile-frame-content">
-        <div className="min-h-full p-4 space-y-4">
-          {messages.map((message, i) => (
-            <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
+    <div className="flex flex-col h-full bg-gray-50">
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-4">
+          {messages.map((message, index) => (
+            <div key={index} className="flex">
               <div className={`flex flex-col ${
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
@@ -247,8 +221,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   </div>
                 )}
 
-                {message.role === 'assistant' && renderOptionBubbles(message)}
+                {message.role === 'assistant' && message.metrics && (
+                  <div className="mt-2 w-full">
+                    <NutritionMetrics metrics={message.metrics} />
+                  </div>
+                )}
 
+                {message.role === 'assistant' && renderOptionBubbles(message)}
                 {message.role === 'assistant' && message.bubbles && message.bubbles
                   .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
                   .map((bubble, index) => (
@@ -317,4 +296,4 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       </div>
     </div>
   );
-}
+};
