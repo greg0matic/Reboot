@@ -27,13 +27,6 @@ export default function Home() {
 
       const data = await response.json();
 
-      // Log the API response data to inspect the structure
-      console.log('API Response Data:', {
-        response: data.response,
-        bubbles: data.bubbles,
-        fullData: data
-      });
-
       // Split the response into message and options
       const parts = data.response.split('\n\n');
       const mainMessage = parts[0];
@@ -71,6 +64,10 @@ export default function Home() {
         variant: 'destructive',
       });
     }
+  };
+
+  const handleStart = async () => {
+    await handleSendMessage('hi');
   };
 
   const handleImportInstructions = () => {
@@ -154,11 +151,11 @@ export default function Home() {
           onImportInstructions={handleImportInstructions}
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
+          onStart={handleStart}
         >
           <ChatInterface
             messages={messages}
             onSendMessage={handleSendMessage}
-            onReset={handleResetChat}
           />
         </MobileFrame>
       </div>
