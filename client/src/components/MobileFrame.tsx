@@ -67,7 +67,8 @@ export function MobileFrame({
   onImportInstructions,
   onResetApp,
   onResetChat,
-  onStart
+  onStart,
+  onPageChange
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
   const { toast } = useToast();
