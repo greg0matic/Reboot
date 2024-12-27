@@ -173,6 +173,7 @@ export class OpenAIWrapper {
   private client: OpenAI;
   private retryConfig: RetryConfig;
   private lastError: Error | null = null;
+  private hasInitializedSystem: boolean = false;
 
   constructor(apiKey: string, retryConfig: RetryConfig = DEFAULT_RETRY_CONFIG) {
     if (!apiKey?.trim()) {
@@ -333,19 +334,32 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
+        // Optimize message handling for system instructions
+        let optimizedMessages = [...messages];
+        const systemMessage = messages.find(msg => msg.role === 'system');
+
+        if (systemMessage && this.hasInitializedSystem) {
+          // If system message exists and we've already initialized, remove it from subsequent calls
+          console.log('System message already initialized, skipping in this call');
+          optimizedMessages = messages.filter(msg => msg.role !== 'system');
+        } else if (systemMessage) {
+          // First time seeing system message, mark as initialized
+          console.log('Initializing system message for the first time');
+          this.hasInitializedSystem = true;
+        }
+
         // Log request data
         const requestData = {
           model: MODEL_VERSION,
-          messages,
+          messages: optimizedMessages,
           temperature,
           max_tokens: maxTokens,
           presence_penalty: presencePenalty,
           frequency_penalty: frequencyPenalty,
-          stop,
-          response_format: { type: "text" } // Explicitly set as text for chat interface
+          stop
         };
 
-        // Enhanced chat completion configuration - now with proper response_format
+        // Enhanced chat completion configuration with optimized messages
         const completion = await this.client.chat.completions.create(requestData);
 
         // Log successful response
