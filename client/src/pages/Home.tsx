@@ -39,17 +39,18 @@ export default function Home() {
         try {
           const jsonStr = metricsMatch[1].trim();
           const metricsData = JSON.parse(jsonStr);
+
           if (metricsData.type === 'meal_component') {
+            // Add the meal component bubble
             bubbles.push(metricsData as MealBubble);
           }
-          // Keep both parts of the text (before and after metrics)
+
+          // Extract text content before and after metrics JSON
           const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
           const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-          // Extract only the calories value
-          const calories = Math.round(metricsData.data.metrics.calories);
-
-          mainMessage = beforeMetrics + '\n\n' + calories + (afterMetrics ? '\n\n' + afterMetrics : '');
+          // Combine the text content without the raw JSON
+          mainMessage = beforeMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
         }
@@ -60,7 +61,7 @@ export default function Home() {
       if (optionsMatch) {
         const optionsText = optionsMatch[1];
         const optionLines = optionsText.split('\n');
-        optionLines.forEach(line => {
+        optionLines.forEach((line: string) => {
           const match = line.match(/^[-•]\s*(.+)/);
           if (match) {
             bubbles.push({
@@ -93,7 +94,6 @@ export default function Home() {
   };
 
   const handleStart = async () => {
-    // Pass false as the second argument to not show the initial "hi" message
     await handleSendMessage('hi', false);
   };
 
