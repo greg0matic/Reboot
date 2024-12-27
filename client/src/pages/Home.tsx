@@ -33,15 +33,26 @@ export default function Home() {
       const bubbles: Bubble[] = [];
       let mainMessage = data.response;
 
+      console.log('Full API Response:', data.response);
+
       // Check for metrics JSON (delimited by \n\n`)
       const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
       if (metricsMatch) {
+        console.log('Full metrics match:', metricsMatch);
+        console.log('Metrics match groups:', {
+          fullMatch: metricsMatch[0],
+          jsonContent: metricsMatch[1],
+          remainingText: metricsMatch[2]
+        });
+
         try {
           const jsonStr = metricsMatch[1].trim();
           console.log('Raw metrics JSON string:', jsonStr);
 
           // Attempt to clean the JSON string
-          const cleanJsonStr = jsonStr.replace(/[\u200B-\u200D\uFEFF]/g, '');
+          const cleanJsonStr = jsonStr.replace(/[\u200B-\u200D\uFEFF]/g, '')
+                                    .replace(/\n/g, ' ')
+                                    .trim();
           console.log('Cleaned metrics JSON string:', cleanJsonStr);
 
           let metricsData;
