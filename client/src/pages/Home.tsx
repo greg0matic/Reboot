@@ -93,25 +93,46 @@ export default function Home() {
     }
   };
 
-  const handleSettings = () => {
-    console.log('Opening settings...');
+  const handleImportInstructions = () => {
+    console.log('Importing instructions...');
     toast({
       title: 'Info',
-      description: 'Settings feature coming soon!',
+      description: 'Import feature coming soon!',
+    });
+  };
+
+  const handleResetApp = () => {
+    console.log('Resetting app...');
+    setMessages([]);
+    toast({
+      title: 'Success',
+      description: 'App has been reset',
+    });
+  };
+
+  const handleStart = () => {
+    console.log('Starting chat...');
+    toast({
+      title: 'Info',
+      description: 'Chat started!',
     });
   };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
       <div className="flex-1 flex items-center justify-center p-4">
-        <MobileFrame>
+        <MobileFrame
+          onStart={handleStart}
+          onImportInstructions={handleImportInstructions}
+          onResetApp={handleResetApp}
+          onResetChat={handleClearChat}
+        >
           <ChatInterface 
             messages={messages}
             onSendMessage={handleSendMessage}
           />
         </MobileFrame>
       </div>
-
       <div className="w-64 bg-white border-l border-gray-200 p-4 flex flex-col gap-4">
         <Button 
           variant="outline" 
@@ -132,7 +153,12 @@ export default function Home() {
         <Button 
           variant="outline" 
           className="w-full justify-start gap-2"
-          onClick={handleSettings}
+          onClick={() => {
+            toast({
+              title: 'Info',
+              description: 'Settings feature coming soon!',
+            });
+          }}
         >
           <Settings className="h-4 w-4" />
           Settings
