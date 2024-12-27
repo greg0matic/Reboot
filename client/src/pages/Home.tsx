@@ -193,12 +193,43 @@ export default function Home() {
     });
   };
 
-  const handleStart = () => {
+  const handleStart = async () => {
     console.log('Starting chat...');
-    toast({
-      title: 'Info',
-      description: 'Chat started!',
-    });
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: '' })  // Empty message to initialize chat context
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to initialize chat');
+      }
+
+      const data = await response.json();
+
+      if (data.message) {
+        setMessages([{
+          role: 'assistant',
+          content: data.message,
+          bubbles: data.bubbles || []
+        }]);
+      }
+
+      toast({
+        title: 'Success',
+        description: 'Chat initialized successfully',
+      });
+    } catch (error) {
+      console.error('Start error:', error);
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to initialize chat',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
