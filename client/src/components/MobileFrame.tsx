@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 
