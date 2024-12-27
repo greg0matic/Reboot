@@ -38,20 +38,39 @@ export default function Home() {
       if (metricsMatch) {
         try {
           const jsonStr = metricsMatch[1].trim();
+          console.log('Attempting to parse JSON metrics:', jsonStr);
+
           const metricsData = JSON.parse(jsonStr);
-          if (metricsData.type === 'meal_component') {
+          console.log('Parsed metrics data:', metricsData);
+
+          if (metricsData.type === 'meal_component' && metricsData.data?.metrics) {
             bubbles.push(metricsData as MealBubble);
+
+            // Keep both parts of the text (before and after metrics)
+            const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+            const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
+
+            // Extract calories with fallback
+            const calories = metricsData.data.metrics?.calories 
+              ? Math.round(metricsData.data.metrics.calories)
+              : 'N/A';
+
+            console.log('Extracted calories:', calories);
+
+            // Format the message with the calorie value
+            mainMessage = beforeMetrics;
+            if (calories !== 'N/A') {
+              mainMessage += '\n\nCalories: ' + calories;
+            }
+            if (afterMetrics) {
+              mainMessage += '\n\n' + afterMetrics;
+            }
+          } else {
+            console.warn('Invalid metrics format:', metricsData);
           }
-          // Keep both parts of the text (before and after metrics)
-          const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-          const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
-
-          // Extract only the calories value
-          const calories = Math.round(metricsData.data.metrics.calories);
-
-          mainMessage = beforeMetrics + '\n\n' + calories + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
+          console.error('Raw JSON string:', metricsMatch[1].trim());
         }
       }
 
