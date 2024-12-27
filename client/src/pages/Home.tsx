@@ -52,12 +52,23 @@ export default function Home() {
     }
   };
 
+  const handleClearChat = () => {
+    console.log('Clearing chat history...');
+    setMessages([]);
+    toast({
+      title: 'Success',
+      description: 'Chat history cleared',
+    });
+  };
+
   const handleExportLogs = async () => {
+    console.log('Exporting logs...');
     try {
       const response = await fetch('/api/logs/export');
       if (!response.ok) {
-        throw new Error('Failed to export logs');
+        throw new Error(`Failed to export logs: ${response.statusText}`);
       }
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -67,6 +78,7 @@ export default function Home() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
+
       toast({
         title: 'Success',
         description: 'Logs exported successfully',
@@ -75,10 +87,18 @@ export default function Home() {
       console.error('Export error:', error);
       toast({
         title: 'Error',
-        description: 'Failed to export logs',
+        description: error instanceof Error ? error.message : 'Failed to export logs',
         variant: 'destructive',
       });
     }
+  };
+
+  const handleSettings = () => {
+    console.log('Opening settings...');
+    toast({
+      title: 'Info',
+      description: 'Settings feature coming soon!',
+    });
   };
 
   return (
@@ -96,7 +116,7 @@ export default function Home() {
         <Button 
           variant="outline" 
           className="w-full justify-start gap-2" 
-          onClick={() => setMessages([])}
+          onClick={handleClearChat}
         >
           <RefreshCw className="h-4 w-4" />
           Clear Chat
@@ -112,6 +132,7 @@ export default function Home() {
         <Button 
           variant="outline" 
           className="w-full justify-start gap-2"
+          onClick={handleSettings}
         >
           <Settings className="h-4 w-4" />
           Settings
