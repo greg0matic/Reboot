@@ -32,7 +32,6 @@ export default function Home() {
       // Initialize bubbles array
       const bubbles: Bubble[] = [];
       let mainMessage = data.response;
-      let metrics = undefined;
 
       // Check for metrics JSON (delimited by \n\n`)
       const metricsMatch = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
@@ -40,24 +39,17 @@ export default function Home() {
         try {
           const jsonStr = metricsMatch[1].trim();
           const metricsData = JSON.parse(jsonStr);
-
-          // Extract metrics if available
-          if (metricsData.data?.metrics) {
-            metrics = {
-              calories: metricsData.data.metrics.calories,
-              fat_g: metricsData.data.metrics.fat_g,
-              protein_g: metricsData.data.metrics.protein_g,
-              carbs_g: metricsData.data.metrics.carbs_g
-            };
+          if (metricsData.type === 'meal_component') {
+            bubbles.push(metricsData as MealBubble);
           }
+          // Keep both parts of the text (before and after metrics)
+          const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+          const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-          // Remove the metrics JSON from the main message
-          mainMessage = data.response.slice(0, data.response.indexOf('\n\n`'));
+          // Extract only the calories value
+          const calories = Math.round(metricsData.data.metrics.calories);
 
-          // Add any text that comes after the JSON block
-          if (metricsMatch[2]) {
-            mainMessage += '\n\n' + metricsMatch[2].trim();
-          }
+          mainMessage = beforeMetrics + '\n\n' + calories + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
         }
@@ -68,7 +60,7 @@ export default function Home() {
       if (optionsMatch) {
         const optionsText = optionsMatch[1];
         const optionLines = optionsText.split('\n');
-        optionLines.forEach((line: string) => {
+        optionLines.forEach(line => {
           const match = line.match(/^[-•]\s*(.+)/);
           if (match) {
             bubbles.push({
@@ -78,7 +70,7 @@ export default function Home() {
             });
           }
         });
-        // Remove the options part from the main message
+        // Update mainMessage to exclude the options part
         mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
       }
 
@@ -87,8 +79,7 @@ export default function Home() {
         {
           role: 'assistant',
           content: mainMessage.trim(),
-          bubbles: bubbles.length > 0 ? bubbles : undefined,
-          metrics: metrics
+          bubbles: bubbles.length > 0 ? bubbles : undefined
         },
       ]);
     } catch (error) {
@@ -102,6 +93,7 @@ export default function Home() {
   };
 
   const handleStart = async () => {
+    // Pass false as the second argument to not show the initial "hi" message
     await handleSendMessage('hi', false);
   };
 
