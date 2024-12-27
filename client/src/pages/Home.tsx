@@ -180,7 +180,7 @@ export default function Home() {
           type="file"
           ref={fileInputRef}
           className="hidden"
-          accept=".txt,.md"
+          accept="*"
           onChange={handleFileSelect}
         />
         <MobileFrame
