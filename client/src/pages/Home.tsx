@@ -46,9 +46,9 @@ export default function Home() {
           const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
           const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
 
-          // Format only the metrics portion
+          // Extract only the metrics portion
           const metrics = metricsData.data.metrics;
-          const formattedMetrics = JSON.stringify(metrics, null, 6);
+          const formattedMetrics = JSON.stringify(metrics, null, 4);
 
           mainMessage = beforeMetrics + '\n\n' + formattedMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
