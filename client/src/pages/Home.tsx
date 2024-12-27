@@ -45,7 +45,12 @@ export default function Home() {
           // Keep both parts of the text (before and after metrics)
           const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
           const afterMetrics = metricsMatch[2] ? metricsMatch[2].trim() : '';
-          mainMessage = beforeMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
+
+          // Format only the metrics portion
+          const metrics = metricsData.data.metrics;
+          const formattedMetrics = JSON.stringify(metrics, null, 6);
+
+          mainMessage = beforeMetrics + '\n\n' + formattedMetrics + (afterMetrics ? '\n\n' + afterMetrics : '');
         } catch (error) {
           console.error('Failed to parse metrics JSON:', error);
         }
