@@ -67,78 +67,24 @@ For each meal discussion:
 - Provide estimated nutritional breakdown
 - Suggest healthy modifications when appropriate
 - Consider sustainability and environmental impact
-- Offer practical preparation tips
-
-CONVERSATION START:
-Always begin conversations by:
-1. Introducing yourself as AL
-2. Offering to help with meal planning
-3. Suggesting specific meal-related topics
-4. Providing 2-4 clickable conversation starters`
+- Offer practical preparation tips`
     };
   }
 
   const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
 
+  // Optimize system message format for better context retention
   return {
     role: 'system' as const,
-    content: `Follow these instructions:
+    content: `${formattedInstructions}
 
-${formattedInstructions}
+${startPoint ? `Initial Conversation Start Point:\n${startPoint}` : ''}
 
 Response Rules:
 1. Use only the content from instructions above
 2. Keep responses clear and direct
 3. No default greetings or generic phrases
-4. Maintain natural conversation flow
-${startPoint ? `\nInitial Conversation Start Point:\n${startPoint}` : ''}`
-  };
-}
-
-function getInitialAssistantMessage(instructions?: string): { role: 'assistant'; content: string } {
-  // Default message if no instructions provided
-  if (!instructions?.trim()) {
-    return {
-      role: 'assistant' as const,
-      content: `Hi there! I'm AL, your meal planning assistant. I'm here to help you make delicious and nutritious food choices! 
-
-I can help you with:
-- Planning your daily meals
-- Calculating nutritional information
-- Suggesting healthy alternatives
-- Creating shopping lists
-
----OPTIONS START---
-{
-  "bubbles": [
-    {
-      "text": "Help me plan today's meals",
-      "value": "plan meals",
-      "style": "highlight"
-    },
-    {
-      "text": "Calculate nutrition for a meal",
-      "value": "calculate nutrition"
-    },
-    {
-      "text": "Get healthy meal ideas",
-      "value": "meal ideas"
-    },
-    {
-      "text": "Create a shopping list",
-      "value": "shopping list"
-    }
-  ]
-}
----OPTIONS END---`
-    };
-  }
-
-  // For custom instructions, let OpenAI generate the initial message
-  // The actual content will be filled by the chat API call
-  return {
-    role: 'assistant',
-    content: ''
+4. Maintain natural conversation flow`
   };
 }
 
@@ -150,20 +96,17 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     currentPrompts: context.prompts.length
   });
 
-  // Always treat imported instructions as new custom instructions
-  // Clear existing prompts and messages to ensure fresh start
+  // Reset context for new instructions
   context.prompts = [prompt];
   context.messages = [];
   context.hasInitialPrompt = true;
 
-  // Create new system message with the custom instructions
+  // Create optimized system message
   const systemMessage = createSystemMessage(prompt);
   context.messages = [systemMessage];
 
-  // Add an empty assistant message that will be filled by the chat API
-  context.messages.push(getInitialAssistantMessage(prompt));
-
-  console.log('Updated context with custom instructions:', {
+  // Log context update
+  console.log('Updated context with optimized system message:', {
     promptCount: context.prompts.length,
     messageCount: context.messages.length,
     systemMessage: systemMessage.content.substring(0, 100) + '...'
@@ -172,42 +115,37 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
-    // Enhanced session validation
     if (!req.session) {
       console.error('Session middleware error - no session object');
       return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize or validate context
+    // Initialize or validate context with optimized system message handling
     if (!req.session.chatContext || 
         !Array.isArray(req.session.chatContext.messages) || 
         !Array.isArray(req.session.chatContext.prompts)) {
-      console.log('Initializing chat context', { 
+
+      console.log('Initializing chat context with optimized system message', { 
         sessionID: req.sessionID,
         existingContext: !!req.session.chatContext
       });
 
+      // Create fresh context with system message
+      const systemMessage = createSystemMessage();
       req.session.chatContext = {
-        messages: [],
+        messages: [systemMessage],
         prompts: [],
         hasInitialPrompt: false
       };
 
-      // Ensure system message exists
-      const systemMessage = createSystemMessage();
-      req.session.chatContext.messages = [systemMessage];
-
-      // Add initial assistant message
-      req.session.chatContext.messages.push(getInitialAssistantMessage());
-
-      // Save the validated context
+      // Save the optimized context
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Context validated and saved', { 
+            console.log('Optimized context saved', { 
               sessionID: req.sessionID,
               messageCount: req.session.chatContext?.messages.length,
               promptCount: req.session.chatContext?.prompts.length
@@ -218,7 +156,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       });
     }
 
-    // Log context state before processing
+    // Log context state for debugging
     console.log('Context state (pre-process):', {
       sessionID: req.sessionID,
       messageCount: req.session.chatContext.messages.length,
