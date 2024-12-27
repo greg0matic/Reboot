@@ -40,11 +40,6 @@ export default function Home() {
           const jsonStr = metricsMatch[1].trim();
           const metricsData = JSON.parse(jsonStr);
 
-          // Add metrics data as a bubble if it's a meal component
-          if (metricsData.type === 'meal_component') {
-            bubbles.push(metricsData as MealBubble);
-          }
-
           // Remove the metrics JSON from the main message
           mainMessage = data.response.slice(0, data.response.indexOf('\n\n`'));
 
