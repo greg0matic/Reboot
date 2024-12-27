@@ -27,7 +27,11 @@ export default function Home() {
     if (!message.trim()) return;
 
     if (showUserMessage) {
-      setMessages((prev) => [...prev, { role: 'user', content: message }]);
+      setMessages((prev) => {
+        const newMessages = [...prev, { role: 'user', content: message }];
+        localStorage.setItem('messages', JSON.stringify(newMessages));
+        return newMessages;
+      });
     }
 
     try {
@@ -98,14 +102,18 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: mainMessage.trim(),
-          bubbles: bubbles.length > 0 ? bubbles : undefined
-        },
-      ]);
+      setMessages((prev) => {
+        const newMessages = [
+          ...prev,
+          {
+            role: 'assistant',
+            content: mainMessage.trim(),
+            bubbles: bubbles.length > 0 ? bubbles : undefined
+          },
+        ];
+        localStorage.setItem('messages', JSON.stringify(newMessages));
+        return newMessages;
+      });
     } catch (error) {
       console.error('Chat error:', error);
       toast({
