@@ -9,10 +9,12 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const handleSendMessage = async (message: string) => {
+  const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
     if (!message.trim()) return;
 
-    setMessages((prev) => [...prev, { role: 'user', content: message }]);
+    if (showUserMessage) {
+      setMessages((prev) => [...prev, { role: 'user', content: message }]);
+    }
 
     try {
       const response = await fetch('/api/chat', {
@@ -67,7 +69,8 @@ export default function Home() {
   };
 
   const handleStart = async () => {
-    await handleSendMessage('hi');
+    // Pass false as the second argument to not show the initial "hi" message
+    await handleSendMessage('hi', false);
   };
 
   const handleImportInstructions = () => {
