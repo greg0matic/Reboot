@@ -24,38 +24,13 @@ export function registerRoutes(app: Express): Server {
   app.post('/api/chat', contextMiddleware, async (req, res) => {
     try {
       const { message } = req.body;
-      // Allow empty message for initialization
-      if (message === undefined) {
-        return res.status(400).send('Message field is required');
+      if (!message?.trim()) {
+        return res.status(400).send('Message is required');
       }
 
       // Ensure chat context exists
       if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
-      }
-
-      // For initialization case (empty message), just return a greeting
-      if (message.trim() === '') {
-        const response = {
-          message: "Hi! I'm your AI meal planning assistant. I can help you track your meals and provide nutritional insights. What would you like to know?",
-          bubbles: [
-            {
-              type: 'option',
-              text: 'Track a meal',
-              value: 'I want to track a meal'
-            },
-            {
-              type: 'option',
-              text: 'Get nutritional advice',
-              value: 'Can you give me some nutritional advice?'
-            }
-          ]
-        };
-        return res.json(response);
+        throw new Error('Chat context not initialized');
       }
 
       // Add user message to context
@@ -67,7 +42,7 @@ export function registerRoutes(app: Express): Server {
       // Get OpenAI wrapper
       const openai = await getOpenAIWrapper();
 
-      // Get chat completion with existing context
+      // Get chat completion with existing context (including system message)
       const result = await openai.chat({
         messages: req.session.chatContext.messages,
         sessionId: req.sessionID,
@@ -91,7 +66,7 @@ export function registerRoutes(app: Express): Server {
         });
       });
 
-      return res.json({ message: result.response });
+      return res.json({ response: result.response });
     } catch (error: any) {
       console.error('Chat error:', error);
       res.status(500).json({ 
@@ -102,19 +77,11 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Update instructions endpoint
-  app.post('/api/instructions', contextMiddleware, async (req, res) => {
+  app.post('/api/chat/instructions', contextMiddleware, async (req, res) => {
     try {
       const { instructions } = req.body;
       if (!instructions?.trim()) {
         return res.status(400).send('Instructions are required');
-      }
-
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
       }
 
       updatePrompt(req.session.chatContext, instructions);

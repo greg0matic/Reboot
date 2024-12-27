@@ -52,18 +52,12 @@ function addApiLog(log: APILog) {
 
 // Function to export logs as text
 export function exportLogsAsText(): string {
-  if (apiLogs.length === 0) {
-    return "No logs available. Start a conversation to generate logs.";
-  }
-
   return apiLogs.map(log => {
-    const basicInfo = `[${log.timestamp}] Model: ${log.model}\n`;
-    const requestInfo = `Request:\n${JSON.stringify(log.requestData.messages, null, 2)}\n`;
-    const responseInfo = log.error 
-      ? `Error: ${log.error}\n`
-      : `Response:\n${JSON.stringify(log.responseData.choices?.[0]?.message, null, 2)}\n`;
-
-    return `${basicInfo}${requestInfo}${responseInfo}----------------------------------------\n`;
+    return `[${log.timestamp}] ${log.model}\n` +
+           `Request: ${JSON.stringify(log.requestData, null, 2)}\n` +
+           `Response: ${JSON.stringify(log.responseData, null, 2)}\n` +
+           (log.error ? `Error: ${log.error}\n` : '') +
+           '----------------------------------------\n\n\n';
   }).join('\n');
 }
 
