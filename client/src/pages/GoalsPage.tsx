@@ -53,7 +53,7 @@ export default function GoalsPage() {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="flex-none p-2">
-        <Card className="p-2 bg-white border-0 relative h-24">
+        <Card className="p-2 pt-8 bg-white border-0 relative h-24">
           <img 
             src={defaultAvatar}
             alt="Profile"
