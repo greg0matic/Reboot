@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 interface MealComponent {
   name: string;
+  description: string;
   metrics: {
     calories: number;
     fat_g: number;
@@ -40,6 +41,7 @@ export default function NutritionPage() {
           .forEach((bubble: MealBubble) => {
             const component = {
               name: bubble.data.name,
+              description: bubble.data.description,
               metrics: bubble.data.metrics,
               context: bubble.data.context
             };
@@ -90,9 +92,12 @@ export default function NutritionPage() {
       <div className="space-y-4">
         {mealComponents.map((component, index) => (
           <Card key={index} className="p-4 bg-blue-50">
-            <div className="flex justify-between items-center mb-2">
-              <h3 className="font-semibold text-gray-900">{component.name}</h3>
-              <span className="text-xs text-gray-500">{component.context.meal_type}</span>
+            <div className="mb-4">
+              <div className="flex justify-between items-center mb-2">
+                <h3 className="font-semibold text-gray-900">{component.name}</h3>
+                <span className="text-xs text-gray-500">{component.context.meal_type}</span>
+              </div>
+              <p className="text-sm text-gray-600">{component.description}</p>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="bg-white/80 rounded-lg p-2">
