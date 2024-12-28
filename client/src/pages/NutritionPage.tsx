@@ -97,8 +97,8 @@ export default function NutritionPage() {
             <div className="mb-4">
               <div className="flex justify-between items-center mb-2">
                 <h3 className="font-semibold text-gray-900">{component.name}</h3>
+                <p className="text-sm text-gray-600">{component.description}</p>
               </div>
-              <p className="text-sm text-gray-600">{component.description}</p>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="bg-white/80 rounded-lg p-2">
