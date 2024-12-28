@@ -42,6 +42,9 @@ export default function NutritionPage() {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
+      <Card className="p-4 mb-4">
+        {/* Blank section for future content */}
+      </Card>
       <div className="space-y-4">
         {mealComponents.map((component, index) => (
           <Card key={index} className="p-4 bg-blue-50">
