@@ -65,7 +65,7 @@ export default function GoalsPage() {
               onChange={(e) => setName(e.target.value)}
               onBlur={handleNameBlur}
               autoFocus
-              className="font-semibold text-gray-900 mb-1 text-xl h-8 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
+              className="font-semibold text-gray-900 mb-1 text-2xl h-10 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
             />
           ) : (
             <div 
@@ -112,7 +112,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-left text-2xl font-bold text-black bg-gray-100"
+                      className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
                     />
                   ) : (
                     <span className="text-black">{metrics.weight}</span>
@@ -128,7 +128,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-left text-2xl font-bold text-black bg-gray-100"
+                      className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
                     />
                   ) : (
                     <span className="text-black">{metrics.bodyFat}</span>
@@ -144,7 +144,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-left text-2xl font-bold text-black bg-gray-100"
+                      className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
                     />
                   ) : (
                     <span className="text-black">{metrics.waist}</span>
