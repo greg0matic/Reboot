@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
@@ -9,20 +9,8 @@ import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/Cha
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentPage, setCurrentPage] = useState<'meal' | 'nutrition' | 'exercise'>('meal');
-  const [mealType, setMealType] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-
-  useEffect(() => {
-    const storedMessages = JSON.parse(localStorage.getItem('messages') || '[]');
-    const lastMealComponent = storedMessages
-      .flatMap((msg: any) => msg.bubbles || [])
-      .filter((bubble: any) => bubble.type === 'meal_component')
-      .pop();
-    if (lastMealComponent?.data?.context?.meal_type) {
-      setMealType(lastMealComponent.data.context.meal_type);
-    }
-  }, [messages]);
 
   const handlePageChange = (direction: 'prev' | 'next') => {
     const pages: ('meal' | 'nutrition' | 'exercise')[] = ['nutrition', 'meal', 'exercise'];
@@ -229,10 +217,9 @@ export default function Home() {
             <ChatInterface
               messages={messages}
               onSendMessage={handleSendMessage}
-              mealType={mealType}
             />
           )}
-          {currentPage === 'nutrition' && <NutritionPage mealType={mealType} />}
+          {currentPage === 'nutrition' && <NutritionPage />}
           {currentPage === 'exercise' && <ExercisePage />}
         </MobileFrame>
       </div>

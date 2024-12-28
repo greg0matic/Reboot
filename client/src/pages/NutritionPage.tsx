@@ -44,21 +44,15 @@ export default function NutritionPage() {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
-      {mealComponents.length > 0 && (
-        <div className="mb-4">
-          <Card className="p-4 bg-white">
-            <span className="text-sm text-gray-500">
-              {mealComponents[0].context.meal_type}
-            </span>
-          </Card>
-        </div>
-      )}
       <div className="space-y-4">
         {mealComponents.map((component, index) => (
           <Card key={index} className="p-4 bg-blue-50">
-            <div className="mb-2">
-              <h3 className="font-semibold text-gray-900">{component.name}</h3>
-              <p className="text-sm text-gray-600 mt-1">{component.description}</p>
+            <div className="flex justify-between items-start mb-2">
+              <div>
+                <h3 className="font-semibold text-gray-900">{component.name}</h3>
+                <p className="text-sm text-gray-600 mt-1">{component.description}</p>
+              </div>
+              <span className="text-xs text-gray-500">{component.context.meal_type}</span>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="bg-white/80 rounded-lg p-2">
