@@ -70,7 +70,15 @@ export default function GoalsPage() {
       </div>
       <div className="flex-1 grid grid-rows-2 gap-4 p-2">
         <Card className="bg-white p-4 border-0">
-          <h2 className="font-semibold text-gray-900">You Now</h2>
+          <h2 className="font-semibold text-gray-900 mb-2">You Now</h2>
+          <div className="flex justify-center h-[calc(100%-2rem)]">
+            <img 
+              src={bodyNow} 
+              alt="Current body shape" 
+              style={{ height: '200px', width: 'auto' }}
+              className="object-contain" 
+            />
+          </div>
         </Card>
         <Card className="bg-white p-4 border-0">
           <h2 className="font-semibold text-gray-900">New You</h2>
