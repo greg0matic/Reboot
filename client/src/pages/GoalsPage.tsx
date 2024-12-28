@@ -10,7 +10,7 @@ import bodyImage4 from '../assets/man 4.jpg';
 import bodyImage5 from '../assets/man 5.jpg';
 import bodyImage6 from '../assets/man 6.jpg';
 import bodyImage7 from '../assets/man 7.jpg';
-import { Send, Save } from 'lucide-react';
+import { MessageCircle, Save } from 'lucide-react';
 
 export default function GoalsPage() {
   const [messages, setMessages] = useState([]);
@@ -243,7 +243,7 @@ export default function GoalsPage() {
               type="submit"
               className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
             >
-              <Send className="h-5 w-5" />
+              <MessageCircle className="h-5 w-5" />
             </button>
           </div>
         </form>
