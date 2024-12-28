@@ -1,8 +1,6 @@
 import { Card } from '@/components/ui/card';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
-import mealIcon from '@/assets/meal_icon.png';
-import mealPlaceholder from '@/assets/meal-placeholder.jpg';
 
 interface NutritionPageProps {
   mealName: string;
@@ -85,7 +83,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
             </div>
           </div>
           <img 
-            src={mealPlaceholder}
+            src="/meal-placeholder.jpg" 
             alt="Meal"
             className="w-24 h-24 object-cover rounded-lg"
           />
