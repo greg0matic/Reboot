@@ -10,7 +10,7 @@ import bodyImage4 from '../assets/man 4.jpg';
 import bodyImage5 from '../assets/man 5.jpg';
 import bodyImage6 from '../assets/man 6.jpg';
 import bodyImage7 from '../assets/man 7.jpg';
-import { Send } from 'lucide-react';
+import { Send, Save } from 'lucide-react';
 
 export default function GoalsPage() {
   const [messages, setMessages] = useState([]);
@@ -222,6 +222,12 @@ export default function GoalsPage() {
             </div>
           </div>
         </Card>
+      </div>
+      <div className="flex justify-end px-4 py-2">
+        <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+          <Save className="h-5 w-5" />
+          Save Goal
+        </button>
       </div>
       <div className="flex-none p-4">
         <form onSubmit={(e) => {
