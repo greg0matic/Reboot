@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import defaultAvatar from '../assets/default_avatar.svg';
-import bodyNow from '../assets/body_now.svg';
+import bodyNow from '@/assets/body_now.svg';
 import { Send } from 'lucide-react';
 
 export default function GoalsPage() {
