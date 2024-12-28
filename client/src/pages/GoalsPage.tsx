@@ -178,24 +178,46 @@ export default function GoalsPage() {
               style={{ height: '200px', width: 'auto' }}
               className="object-contain"
             />
-            <div className="flex flex-col justify-center gap-4 pr-8">
-              <div className="text-left">
-                <div className="text-2xl font-bold text-black text-3xl">
-                  {parseInt(metrics.weight) - ((7 - sliderValue) * 7.5)}
+            <div className="flex gap-8">
+              <div className="flex flex-col justify-center gap-4">
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl">
+                    {parseInt(metrics.weight) - ((7 - sliderValue) * 7.5)}
+                  </div>
+                  <div className="text-gray-500">weight (lbs)</div>
                 </div>
-                <div className="text-gray-500">weight (lbs)</div>
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl">
+                    {parseInt(metrics.bodyFat) - ((7 - sliderValue) * 3)}
+                  </div>
+                  <div className="text-gray-500">body fat (%)</div>
+                </div>
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl">
+                    {parseInt(metrics.waist) - ((7 - sliderValue) * 2)}
+                  </div>
+                  <div className="text-gray-500">waist (inches)</div>
+                </div>
               </div>
-              <div className="text-left">
-                <div className="text-2xl font-bold text-black text-3xl">
-                  {parseInt(metrics.bodyFat) - ((7 - sliderValue) * 3)}
+              <div className="flex flex-col justify-center gap-4 text-green-600">
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-3xl">
+                    {((7 - sliderValue) * 7.5).toFixed(1)}
+                  </div>
+                  <div className="text-gray-500">difference</div>
                 </div>
-                <div className="text-gray-500">body fat (%)</div>
-              </div>
-              <div className="text-left">
-                <div className="text-2xl font-bold text-black text-3xl">
-                  {parseInt(metrics.waist) - ((7 - sliderValue) * 2)}
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-3xl">
+                    {((7 - sliderValue) * 3).toFixed(1)}
+                  </div>
+                  <div className="text-gray-500">difference</div>
                 </div>
-                <div className="text-gray-500">waist (inches)</div>
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-3xl">
+                    {((7 - sliderValue) * 2).toFixed(1)}
+                  </div>
+                  <div className="text-gray-500">difference</div>
+                </div>
               </div>
             </div>
           </div>
