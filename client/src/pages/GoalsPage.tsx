@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import defaultAvatar from '../assets/default_avatar.svg';
+import bodyNow from '../assets/man 1.jpg';
 import { Send } from 'lucide-react';
 
 export default function GoalsPage() {
@@ -32,7 +34,7 @@ export default function GoalsPage() {
           <img 
             src={defaultAvatar}
             alt="Profile"
-            className="absolute top-2 right-2 w-24 h-200 object-cover rounded-lg" {/* Changed height to 200px */}
+            className="absolute top-2 right-2 w-24 h-24 object-cover rounded-lg"
           />
           {isEditingName ? (
             <Input
@@ -87,7 +89,6 @@ export default function GoalsPage() {
       <div className="flex-none p-4">
         <form onSubmit={(e) => {
           e.preventDefault();
-          // Add message handling logic here when needed
         }}>
           <div className="relative">
             <textarea
