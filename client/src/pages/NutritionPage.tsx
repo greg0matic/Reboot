@@ -18,32 +18,74 @@ interface MealComponent {
 
 export default function NutritionPage() {
   const [mealComponents, setMealComponents] = useState<MealComponent[]>([]);
+  const [totals, setTotals] = useState({
+    calories: 0,
+    fat: 0,
+    protein: 0,
+    carbs: 0
+  });
 
   useEffect(() => {
     const messages = JSON.parse(localStorage.getItem('messages') || '[]');
     const components: MealComponent[] = [];
+    let totalCalories = 0;
+    let totalFat = 0;
+    let totalProtein = 0;
+    let totalCarbs = 0;
     
     messages.forEach((message: any) => {
       if (message.bubbles) {
         message.bubbles
           .filter((bubble: any) => bubble.type === 'meal_component')
           .forEach((bubble: MealBubble) => {
-            components.push({
+            const component = {
               name: bubble.data.name,
               metrics: bubble.data.metrics,
               context: bubble.data.context
-            });
+            };
+            components.push(component);
+            totalCalories += Math.round(component.metrics.calories);
+            totalFat += Math.round(component.metrics.fat_g);
+            totalProtein += Math.round(component.metrics.protein_g);
+            totalCarbs += Math.round(component.metrics.carbs_g);
           });
       }
     });
 
     setMealComponents(components);
+    setTotals({
+      calories: totalCalories,
+      fat: totalFat,
+      protein: totalProtein,
+      carbs: totalCarbs
+    });
   }, []);
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
       <Card className="p-4 mb-4">
         {/* Blank section for future content */}
+      </Card>
+      <Card className="p-4 mb-4 bg-white">
+        <h3 className="font-semibold text-gray-900 mb-3">Total Nutrition</h3>
+        <div className="grid grid-cols-4 gap-2 text-center">
+          <div className="bg-blue-50 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{totals.calories}</div>
+            <div className="text-xs text-gray-500">calories</div>
+          </div>
+          <div className="bg-blue-50 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{totals.fat}g</div>
+            <div className="text-xs text-gray-500">fat</div>
+          </div>
+          <div className="bg-blue-50 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{totals.protein}g</div>
+            <div className="text-xs text-gray-500">protein</div>
+          </div>
+          <div className="bg-blue-50 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{totals.carbs}g</div>
+            <div className="text-xs text-gray-500">carbs</div>
+          </div>
+        </div>
       </Card>
       <div className="space-y-4">
         {mealComponents.map((component, index) => (
