@@ -68,13 +68,13 @@ export default function GoalsPage() {
           </div>
         )}
       </Card>
-      </div>
-      <Card className="bg-white p-4 border-0">
-        <h2 className="font-semibold text-gray-900 mb-2">You Now</h2>
-        <div className="flex justify-center h-[calc(100%-2rem)]">
-          <img src={bodyNow} alt="Current body shape" className="h-[50%] w-auto object-contain" />
-        </div>
-      </Card>
+      <div className="flex-1 flex flex-col">
+        <Card className="bg-white p-4 border-0">
+          <h2 className="font-semibold text-gray-900 mb-2">You Now</h2>
+          <div className="flex justify-center h-[calc(100%-2rem)]">
+            <img src={bodyNow} alt="Current body shape" className="h-[50%] w-auto object-contain" />
+          </div>
+        </Card>
       <Card className="bg-white p-4 border-0">
         <h2 className="font-semibold text-gray-900">New You</h2>
       </Card>
