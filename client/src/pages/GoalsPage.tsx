@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import hamburger from '../assets/hamburger.png';
+import defaultAvatar from '../assets/default_avatar.svg';
 
 export default function GoalsPage() {
   const [isEditingName, setIsEditingName] = useState(false);
@@ -24,8 +24,8 @@ export default function GoalsPage() {
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-4">
       <Card className="p-2 mb-1 bg-white border-0 relative">
         <img 
-          src={hamburger}
-          alt="Hamburger"
+          src={defaultAvatar}
+          alt="Profile"
           className="absolute top-2 right-2 w-24 h-24 object-cover rounded-lg"
         />
         {isEditingName ? (
