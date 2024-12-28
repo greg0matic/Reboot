@@ -201,19 +201,19 @@ export default function GoalsPage() {
               </div>
               <div className="flex flex-col justify-center gap-4 text-blue-600">
                 <div className="text-left">
-                  <div className="text-2xl font-bold text-3xl">
+                  <div className={`text-2xl font-bold text-3xl ${sliderValue === 7 ? 'text-gray-400' : 'text-blue-600'}`}>
                     {((7 - sliderValue) * 7.5).toFixed(1)}
                   </div>
                   <div className="text-gray-500">difference</div>
                 </div>
                 <div className="text-left">
-                  <div className="text-2xl font-bold text-3xl">
+                  <div className={`text-2xl font-bold text-3xl ${sliderValue === 7 ? 'text-gray-400' : 'text-blue-600'}`}>
                     {((7 - sliderValue) * 3).toFixed(1)}
                   </div>
                   <div className="text-gray-500">difference</div>
                 </div>
                 <div className="text-left">
-                  <div className="text-2xl font-bold text-3xl">
+                  <div className={`text-2xl font-bold text-3xl ${sliderValue === 7 ? 'text-gray-400' : 'text-blue-600'}`}>
                     {((7 - sliderValue) * 2).toFixed(1)}
                   </div>
                   <div className="text-gray-500">difference</div>
