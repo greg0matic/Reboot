@@ -33,7 +33,7 @@ export default function Home() {
         // Set meal name from the second user message
         if (newMessages.length === 2 && newMessages[1].role === 'user') {
           console.log('Setting meal name:', newMessages[1].content);
-          setMealName(newMessages[1].content);
+          setMealName(newMessages[1].content.charAt(0).toUpperCase() + newMessages[1].content.slice(1));
         }
         console.log('Current messages:', newMessages);
         localStorage.setItem('messages', JSON.stringify(newMessages));
