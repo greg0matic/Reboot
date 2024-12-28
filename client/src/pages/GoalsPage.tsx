@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import defaultAvatar from '../assets/default_avatar.svg';
+import { ChatInterface } from '@/components/ChatInterface';
 
 export default function GoalsPage() {
+  const [messages, setMessages] = useState([]);
   const [isEditingName, setIsEditingName] = useState(false);
   const [isEditingAge, setIsEditingAge] = useState(false);
   const [name, setName] = useState('Name');
@@ -20,9 +22,14 @@ export default function GoalsPage() {
     if (!age.trim()) setAge('Age');
   };
 
+  const mockSendMessage = async (message: string) => {
+    // Mock implementation - doesn't need to do anything
+  };
+
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-4">
-      <Card className="p-2 mb-1 bg-white border-0 relative">
+    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <div className="flex-none p-4">
+        <Card className="p-2 bg-white border-0 relative">
         <img 
           src={defaultAvatar}
           alt="Profile"
@@ -61,6 +68,13 @@ export default function GoalsPage() {
           </div>
         )}
       </Card>
+      </div>
+      <div className="flex-1">
+        <ChatInterface
+          messages={messages}
+          onSendMessage={mockSendMessage}
+        />
+      </div>
     </div>
   );
 }
