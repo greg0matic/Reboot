@@ -45,11 +45,39 @@ export default function NutritionPage() {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
       {mealComponents.length > 0 && (
-        <div className="mb-4">
+        <div className="space-y-4 mb-4">
           <Card className="p-4 bg-white">
             <span className="text-sm text-gray-500">
               {mealComponents[0].context.meal_type}
             </span>
+          </Card>
+          <Card className="p-4 bg-white">
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-gray-900">
+                  {Math.round(mealComponents.reduce((sum, comp) => sum + comp.metrics.calories, 0))}
+                </span>
+                <span className="text-xs text-gray-600">calories</span>
+              </div>
+              <div className="flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-gray-900">
+                  {Math.round(mealComponents.reduce((sum, comp) => sum + comp.metrics.fat_g, 0))}g
+                </span>
+                <span className="text-xs text-gray-600">fat</span>
+              </div>
+              <div className="flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-gray-900">
+                  {Math.round(mealComponents.reduce((sum, comp) => sum + comp.metrics.protein_g, 0))}g
+                </span>
+                <span className="text-xs text-gray-600">protein</span>
+              </div>
+              <div className="flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-gray-900">
+                  {Math.round(mealComponents.reduce((sum, comp) => sum + comp.metrics.carbs_g, 0))}g
+                </span>
+                <span className="text-xs text-gray-600">carbs</span>
+              </div>
+            </div>
           </Card>
         </div>
       )}
