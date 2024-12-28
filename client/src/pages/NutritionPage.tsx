@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
-import hamburger from '@/assets/hamburger.png'; // Assuming hamburger image is in assets folder
+import hamburger from '@/assets/hamburger.png'; // Using PNG format
 
 interface NutritionPageProps {
   mealName: string;
