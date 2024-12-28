@@ -224,7 +224,7 @@ export default function GoalsPage() {
         </Card>
       </div>
       <div className="px-4 py-2">
-        <button className={`flex items-center justify-center gap-3 w-full ${sliderValue === 7 ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'} text-white px-6 py-6 rounded-lg text-lg`}>
+        <button className={`flex items-center justify-center gap-3 w-full ${sliderValue === 7 ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'} text-white px-6 py-3 rounded-lg text-lg`}>
           <Save className="h-6 w-6" />
           Save Goal
         </button>
