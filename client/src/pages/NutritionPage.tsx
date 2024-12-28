@@ -70,7 +70,7 @@ export default function NutritionPage() {
         </div>
       </Card>
       <Card className="p-2 mb-1 bg-white border-0">
-        <h3 className="font-semibold text-gray-900 mb-2">Total Nutrition</h3>
+        <h3 className="font-semibold text-gray-900 mb-2">Total</h3>
         <div className="grid grid-cols-4 gap-1 text-center">
           <div className="bg-blue-50 rounded-lg p-1">
             <div className="font-semibold text-gray-900">{totals.calories}</div>
