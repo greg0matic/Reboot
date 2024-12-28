@@ -73,11 +73,20 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-4">
       <Card className="p-2 mb-1 bg-white border-0">
-        <div className="font-semibold text-gray-900 mb-1 text-xl">
-          {displayMealName || 'No meal name'}
-        </div>
-        <div className="text-base text-gray-600">
-          {mealComponents[0]?.context.meal_type || 'No meal type'}
+        <div className="flex justify-between items-start gap-4">
+          <div>
+            <div className="font-semibold text-gray-900 mb-1 text-xl">
+              {displayMealName || 'No meal name'}
+            </div>
+            <div className="text-base text-gray-600">
+              {mealComponents[0]?.context.meal_type || 'No meal type'}
+            </div>
+          </div>
+          <img 
+            src="/meal-placeholder.jpg" 
+            alt="Meal"
+            className="w-24 h-24 object-cover rounded-lg"
+          />
         </div>
       </Card>
       <Card className="p-2 mb-1 bg-white border-0">
