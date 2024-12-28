@@ -158,12 +158,34 @@ export default function GoalsPage() {
         <Card className="bg-white p-4 border-0">
           <h2 className="font-semibold text-gray-900 mb-4">New You</h2>
           <div className="flex justify-between items-center h-[200px]">
-            <img 
-              src={bodyImages[sliderValue as keyof typeof bodyImages]} 
-              alt="Target body shape"
-              style={{ height: '200px', width: 'auto' }}
-              className="object-contain"
-            />
+            <div className="flex flex-col">
+              <img 
+                src={bodyImages[sliderValue as keyof typeof bodyImages]} 
+                alt="Target body shape"
+                style={{ height: '200px', width: 'auto' }}
+                className="object-contain mb-4"
+              />
+              <div className="flex flex-col gap-4">
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl">
+                    {parseInt(metrics.weight) - ((sliderValue - 1) * 5)} lbs
+                  </div>
+                  <div className="text-gray-500">weight (lbs)</div>
+                </div>
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl">
+                    {parseInt(metrics.bodyFat) - ((sliderValue - 1) * 3)}%
+                  </div>
+                  <div className="text-gray-500">body fat (%)</div>
+                </div>
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl">
+                    {parseInt(metrics.waist) - ((sliderValue - 1) * 1.5)} inches
+                  </div>
+                  <div className="text-gray-500">waist (inches)</div>
+                </div>
+              </div>
+            </div>
             <div className="pr-4">
               <Slider
                 defaultValue={[7]}
