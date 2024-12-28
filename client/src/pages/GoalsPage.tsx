@@ -32,7 +32,7 @@ export default function GoalsPage() {
           <img 
             src={defaultAvatar}
             alt="Profile"
-            className="absolute top-2 right-2 w-24 h-24 object-cover rounded-lg"
+            className="absolute top-2 right-2 w-24 h-200 object-cover rounded-lg" {/* Changed height to 200px */}
           />
           {isEditingName ? (
             <Input
