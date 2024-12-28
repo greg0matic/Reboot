@@ -116,7 +116,7 @@ export default function GoalsPage() {
                         className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
                       />
                     ) : (
-                      `${metrics.weight} lbs`
+                      metrics.weight
                     )}
                   </div>
                   <div className="text-gray-500">weight (lbs)</div>
@@ -132,7 +132,7 @@ export default function GoalsPage() {
                         className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
                       />
                     ) : (
-                      `${metrics.bodyFat}%`
+                      metrics.bodyFat
                     )}
                   </div>
                   <div className="text-gray-500">body fat (%)</div>
@@ -148,7 +148,7 @@ export default function GoalsPage() {
                         className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
                       />
                     ) : (
-                      `${metrics.waist} inches`
+                      metrics.waist
                     )}
                   </div>
                   <div className="text-gray-500">waist (inches)</div>
