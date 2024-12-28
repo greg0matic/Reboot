@@ -1,4 +1,3 @@
-
 import { Card } from '@/components/ui/card';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
@@ -65,55 +64,55 @@ export default function NutritionPage() {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
-      <Card className="p-4 mb-4 bg-white border-0">
+      <Card className="p-2 mb-1 bg-white border-0">
         <div className="text-sm text-gray-600">
           {mealComponents[0]?.context.meal_type || 'No meal type'}
         </div>
       </Card>
-      <Card className="p-4 mb-4 bg-white border-0">
-        <h3 className="font-semibold text-gray-900 mb-3">Total Nutrition</h3>
-        <div className="grid grid-cols-4 gap-2 text-center">
-          <div className="bg-blue-50 rounded-lg p-2">
+      <Card className="p-2 mb-1 bg-white border-0">
+        <h3 className="font-semibold text-gray-900 mb-2">Total Nutrition</h3>
+        <div className="grid grid-cols-4 gap-1 text-center">
+          <div className="bg-blue-50 rounded-lg p-1">
             <div className="font-semibold text-gray-900">{totals.calories}</div>
             <div className="text-xs text-gray-500">calories</div>
           </div>
-          <div className="bg-blue-50 rounded-lg p-2">
+          <div className="bg-blue-50 rounded-lg p-1">
             <div className="font-semibold text-gray-900">{totals.fat}g</div>
             <div className="text-xs text-gray-500">fat</div>
           </div>
-          <div className="bg-blue-50 rounded-lg p-2">
+          <div className="bg-blue-50 rounded-lg p-1">
             <div className="font-semibold text-gray-900">{totals.protein}g</div>
             <div className="text-xs text-gray-500">protein</div>
           </div>
-          <div className="bg-blue-50 rounded-lg p-2">
+          <div className="bg-blue-50 rounded-lg p-1">
             <div className="font-semibold text-gray-900">{totals.carbs}g</div>
             <div className="text-xs text-gray-500">carbs</div>
           </div>
         </div>
       </Card>
-      <div className="space-y-4">
+      <div className="space-y-1">
         {mealComponents.map((component, index) => (
-          <Card key={index} className="p-4 bg-blue-50 border-0">
-            <div className="mb-4">
-              <div className="flex justify-between items-center mb-2">
+          <Card key={index} className="p-1.5 bg-blue-50 border-0">
+            <div className="mb-1">
+              <div className="flex justify-between items-center mb-0.5">
                 <h3 className="font-semibold text-gray-900">{component.name}</h3>
                 <p className="text-sm text-gray-600">{component.description}</p>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              <div className="bg-white/80 rounded-lg p-2">
+            <div className="grid grid-cols-4 gap-1 text-center">
+              <div className="bg-white/80 rounded-lg p-1">
                 <div className="font-semibold text-gray-900">{Math.round(component.metrics.calories)}</div>
                 <div className="text-xs text-gray-500">cal</div>
               </div>
-              <div className="bg-white/80 rounded-lg p-2">
+              <div className="bg-white/80 rounded-lg p-1">
                 <div className="font-semibold text-gray-900">{Math.round(component.metrics.fat_g)}g</div>
                 <div className="text-xs text-gray-500">fat</div>
               </div>
-              <div className="bg-white/80 rounded-lg p-2">
+              <div className="bg-white/80 rounded-lg p-1">
                 <div className="font-semibold text-gray-900">{Math.round(component.metrics.protein_g)}g</div>
                 <div className="text-xs text-gray-500">protein</div>
               </div>
-              <div className="bg-white/80 rounded-lg p-2">
+              <div className="bg-white/80 rounded-lg p-1">
                 <div className="font-semibold text-gray-900">{Math.round(component.metrics.carbs_g)}g</div>
                 <div className="text-xs text-gray-500">carbs</div>
               </div>
