@@ -28,8 +28,8 @@ export default function GoalsPage() {
   };
 
   return (
-    <div className="grid grid-rows-[auto_1fr_1fr_auto] h-full gap-4 p-4 bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <Card className="p-2 bg-white border-0 relative">
+    <div className="grid grid-rows-[auto_1fr_1fr_auto] h-full max-h-full gap-2 p-2 bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <Card className="p-2 bg-white border-0 relative h-24">
         <img 
           src={defaultAvatar}
           alt="Profile"
