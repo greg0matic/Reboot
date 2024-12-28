@@ -2,6 +2,10 @@ import { Card } from '@/components/ui/card';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
 
+interface NutritionPageProps {
+  mealName: string;
+}
+
 interface MealComponent {
   name: string;
   description: string;
@@ -16,7 +20,7 @@ interface MealComponent {
   };
 }
 
-export default function NutritionPage() {
+export default function NutritionPage({ mealName }: NutritionPageProps) {
   const [mealComponents, setMealComponents] = useState<MealComponent[]>([]);
   const [totals, setTotals] = useState({
     calories: 0,
@@ -65,6 +69,9 @@ export default function NutritionPage() {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
       <Card className="p-2 mb-1 bg-white border-0">
+        <div className="font-semibold text-gray-900 mb-1">
+          {mealName}
+        </div>
         <div className="text-sm text-gray-600">
           {mealComponents[0]?.context.meal_type || 'No meal type'}
         </div>

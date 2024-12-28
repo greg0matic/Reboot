@@ -9,6 +9,7 @@ import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/Cha
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentPage, setCurrentPage] = useState<'meal' | 'nutrition' | 'exercise'>('meal');
+  const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -29,6 +30,9 @@ export default function Home() {
     if (showUserMessage) {
       setMessages((prev) => {
         const newMessages = [...prev, { role: 'user', content: message }];
+        if (prev.length === 2) {
+          setMealName(message);
+        }
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });
@@ -223,7 +227,7 @@ export default function Home() {
               onSendMessage={handleSendMessage}
             />
           )}
-          {currentPage === 'nutrition' && <NutritionPage />}
+          {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
         </MobileFrame>
       </div>
