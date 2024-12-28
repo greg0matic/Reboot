@@ -84,7 +84,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
             </div>
           </div>
           <img 
-            src={mealIcon}
+            src="/meal-placeholder.jpg"
             alt="Meal"
             className="w-24 h-24 object-cover rounded-lg"
           />
