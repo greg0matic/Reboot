@@ -78,9 +78,7 @@ export default function GoalsPage() {
             <h2 className="font-semibold text-gray-900">New You</h2>
           </Card>
         </div>
-        <div className="flex-1 overflow-y-auto mobile-frame-content">
-          <div className="min-h-full p-4 space-y-4">
-            {messages.map((message, i) => (
+        <div className="p-4 border-t border-gray-200/10">
               <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
                 <div className={`flex flex-col ${message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'}`}>
                   <div className={`rounded-2xl px-4 py-3 shadow-sm mt-2 ${
