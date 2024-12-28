@@ -14,14 +14,16 @@ export default function Home() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const storedMessages = JSON.parse(localStorage.getItem('messages') || '[]');
-    const lastMealComponent = storedMessages
-      .flatMap((msg: any) => msg.bubbles || [])
-      .filter((bubble: any) => bubble.type === 'meal_component')
-      .pop();
-    if (lastMealComponent?.data?.context?.meal_type) {
-      setMealType(lastMealComponent.data.context.meal_type);
-    }
+    setTimeout(() => {
+      const storedMessages = JSON.parse(localStorage.getItem('messages') || '[]');
+      const lastMealComponent = storedMessages
+        .flatMap((msg: any) => msg.bubbles || [])
+        .filter((bubble: any) => bubble.type === 'meal_component')
+        .pop();
+      if (lastMealComponent?.data?.context?.meal_type) {
+        setMealType(lastMealComponent.data.context.meal_type);
+      }
+    }, 0);
   }, [messages]);
 
   const handlePageChange = (direction: 'prev' | 'next') => {
