@@ -65,12 +65,12 @@ export default function NutritionPage() {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
-      <Card className="p-4 mb-4 bg-white border-0">
+      <Card className="p-3 mb-2 bg-white border-0">
         <div className="text-sm text-gray-600">
           {mealComponents[0]?.context.meal_type || 'No meal type'}
         </div>
       </Card>
-      <Card className="p-4 mb-4 bg-white border-0">
+      <Card className="p-3 mb-2 bg-white border-0">
         <h3 className="font-semibold text-gray-900 mb-3">Total Nutrition</h3>
         <div className="grid grid-cols-4 gap-2 text-center">
           <div className="bg-blue-50 rounded-lg p-2">
@@ -91,11 +91,11 @@ export default function NutritionPage() {
           </div>
         </div>
       </Card>
-      <div className="space-y-4">
+      <div className="space-y-2">
         {mealComponents.map((component, index) => (
-          <Card key={index} className="p-4 bg-blue-50 border-0">
-            <div className="mb-4">
-              <div className="flex justify-between items-center mb-2">
+          <Card key={index} className="p-2 bg-blue-50 border-0">
+            <div className="mb-2">
+              <div className="flex justify-between items-center mb-1">
                 <h3 className="font-semibold text-gray-900">{component.name}</h3>
               </div>
               <p className="text-sm text-gray-600">{component.description}</p>
