@@ -12,7 +12,9 @@ const Slider = React.forwardRef<
     ref={ref}
     className={cn(
       "relative flex touch-none select-none",
-      orientation === "vertical" ? "h-full flex-col" : "w-full",
+      orientation === "vertical" 
+        ? "h-full flex-col w-2" 
+        : "w-full flex-row h-2",
       className
     )}
     {...props}
@@ -20,15 +22,23 @@ const Slider = React.forwardRef<
     <SliderPrimitive.Track 
       className={cn(
         "relative grow overflow-hidden rounded-full bg-secondary",
-        orientation === "vertical" ? "h-full w-2" : "h-2 w-full"
+        orientation === "vertical" ? "w-full" : "h-full"
       )}
     >
-      <SliderPrimitive.Range className={cn(
-        "absolute bg-primary",
-        orientation === "vertical" ? "w-full bottom-0" : "h-full left-0"
-      )} />
+      <SliderPrimitive.Range 
+        className={cn(
+          "absolute bg-primary",
+          orientation === "vertical" 
+            ? "w-full left-0 bottom-0" 
+            : "h-full left-0"
+        )} 
+      />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
+    <SliderPrimitive.Thumb 
+      className={cn(
+        "block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      )}
+    />
   </SliderPrimitive.Root>
 ))
 Slider.displayName = SliderPrimitive.Root.displayName
