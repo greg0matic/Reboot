@@ -18,7 +18,7 @@ const Slider = React.forwardRef<
   >
     <SliderPrimitive.Track 
       className={cn(
-        "relative grow overflow-hidden rounded-full bg-gray-200",
+        "relative grow overflow-hidden rounded-full bg-blue-600",
         orientation === "vertical" ? "w-2" : "h-2"
       )}
     >
