@@ -86,16 +86,14 @@ export default function GoalsPage() {
         <Card className="bg-white p-4 border-0">
           <h2 className="font-semibold text-gray-900 mb-4">New You</h2>
           <div className="flex justify-center items-center h-[200px]">
-            <div className="transform rotate-180">
-              <Slider
-                defaultValue={[1]}
-                max={7}
-                min={1}
-                step={1}
-                orientation="vertical"
-                className="h-[200px]"
-              />
-            </div>
+            <Slider
+              defaultValue={[1]}
+              max={7}
+              min={1}
+              step={1}
+              orientation="vertical"
+              className="h-[200px] flex flex-col justify-center"
+            />
           </div>
         </Card>
       </div>
