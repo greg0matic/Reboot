@@ -10,7 +10,7 @@ const Slider = React.forwardRef<
     ref={ref}
     orientation={orientation}
     className={cn(
-      "relative flex touch-none select-none",
+      "relative flex touch-none select-none ml-auto",
       orientation === "vertical" ? "h-full flex-col" : "w-full flex-row",
       className
     )}
