@@ -65,8 +65,10 @@ export default function NutritionPage() {
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4">
-      <Card className="p-4 mb-4">
-        {/* Blank section for future content */}
+      <Card className="p-4 mb-4 bg-white">
+        <div className="text-sm text-gray-600">
+          {mealComponents[0]?.context.meal_type || 'No meal type'}
+        </div>
       </Card>
       <Card className="p-4 mb-4 bg-white">
         <h3 className="font-semibold text-gray-900 mb-3">Total Nutrition</h3>
@@ -95,7 +97,6 @@ export default function NutritionPage() {
             <div className="mb-4">
               <div className="flex justify-between items-center mb-2">
                 <h3 className="font-semibold text-gray-900">{component.name}</h3>
-                <span className="text-xs text-gray-500">{component.context.meal_type}</span>
               </div>
               <p className="text-sm text-gray-600">{component.description}</p>
             </div>
