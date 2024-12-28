@@ -32,8 +32,10 @@ export default function Home() {
         const newMessages = [...prev, { role: 'user', content: message }];
         // Set meal name if this is the third message (user's meal choice)
         if (newMessages.length === 3 && newMessages[2].role === 'user') {
+          console.log('Setting meal name:', newMessages[2].content);
           setMealName(newMessages[2].content);
         }
+        console.log('Current messages:', newMessages);
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });

@@ -32,6 +32,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
 
   useEffect(() => {
     // Set meal name from props
+    console.log('NutritionPage received mealName:', mealName);
     setDisplayMealName(mealName);
     const messages = JSON.parse(localStorage.getItem('messages') || '[]');
     const components: MealComponent[] = [];
