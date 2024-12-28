@@ -104,7 +104,7 @@ export default function GoalsPage() {
               className="object-contain" 
             />
             <div className="flex flex-col justify-center gap-4 pr-8">
-              <div className="text-center">
+              <div className="text-left">
                 <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('weight')}>
                   {editingMetric === 'weight' ? (
                     <Input
@@ -112,7 +112,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black bg-gray-100"
+                      className="w-20 h-8 p-0 text-left text-2xl font-bold text-black bg-gray-100"
                     />
                   ) : (
                     <span className="text-black">{metrics.weight}</span>
@@ -120,7 +120,7 @@ export default function GoalsPage() {
                 </div>
                 <div className="text-gray-500">weight</div>
               </div>
-              <div className="text-center">
+              <div className="text-left">
                 <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('bodyFat')}>
                   {editingMetric === 'bodyFat' ? (
                     <Input
@@ -128,7 +128,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black bg-gray-100"
+                      className="w-20 h-8 p-0 text-left text-2xl font-bold text-black bg-gray-100"
                     />
                   ) : (
                     <span className="text-black">{metrics.bodyFat}</span>
@@ -136,7 +136,7 @@ export default function GoalsPage() {
                 </div>
                 <div className="text-gray-500">body fat</div>
               </div>
-              <div className="text-center">
+              <div className="text-left">
                 <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('waist')}>
                   {editingMetric === 'waist' ? (
                     <Input
@@ -144,7 +144,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black bg-gray-100"
+                      className="w-20 h-8 p-0 text-left text-2xl font-bold text-black bg-gray-100"
                     />
                   ) : (
                     <span className="text-black">{metrics.waist}</span>
