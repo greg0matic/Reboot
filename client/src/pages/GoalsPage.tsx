@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import defaultAvatar from '../assets/default_avatar.svg';
-import { ChatInterface } from '@/components/ChatInterface';
+import { Send } from 'lucide-react';
 
 export default function GoalsPage() {
   const [messages, setMessages] = useState([]);
@@ -69,11 +69,44 @@ export default function GoalsPage() {
         )}
       </Card>
       </div>
-      <div className="flex-1">
-        <ChatInterface
-          messages={messages}
-          onSendMessage={mockSendMessage}
-        />
+      <div className="flex-1 flex flex-col">
+        <div className="flex-1 overflow-y-auto mobile-frame-content">
+          <div className="min-h-full p-4 space-y-4">
+            {messages.map((message, i) => (
+              <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
+                <div className={`flex flex-col ${message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'}`}>
+                  <div className={`rounded-2xl px-4 py-3 shadow-sm mt-2 ${
+                    message.role === 'user' ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white' : 'bg-white'
+                  }`}>
+                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                      {message.content}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="p-4 border-t border-gray-200/10">
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            // Add message handling logic here when needed
+          }}>
+            <div className="relative">
+              <textarea
+                placeholder="Send a message..."
+                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+                rows={1}
+              />
+              <button
+                type="submit"
+                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
+              >
+                <Send className="h-5 w-5" />
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
