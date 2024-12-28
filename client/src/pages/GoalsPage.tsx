@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
 import defaultAvatar from '../assets/default_avatar.svg';
 import bodyNow from '../assets/man 1.jpg';
 import { Send } from 'lucide-react';
@@ -83,7 +84,19 @@ export default function GoalsPage() {
           </div>
         </Card>
         <Card className="bg-white p-4 border-0">
-          <h2 className="font-semibold text-gray-900">New You</h2>
+          <h2 className="font-semibold text-gray-900 mb-4">New You</h2>
+          <div className="flex justify-center items-center h-[200px]">
+            <div className="transform rotate-180">
+              <Slider
+                defaultValue={[1]}
+                max={7}
+                min={1}
+                step={1}
+                orientation="vertical"
+                className="h-[200px]"
+              />
+            </div>
+          </div>
         </Card>
       </div>
       <div className="flex-none p-4">
