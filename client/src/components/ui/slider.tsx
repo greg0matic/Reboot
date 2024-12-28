@@ -24,8 +24,9 @@ const Slider = React.forwardRef<
     >
       <SliderPrimitive.Range 
         className={cn(
-          "absolute bg-blue-600",
-          orientation === "vertical" ? "w-full" : "h-full"
+          "absolute transition-colors",
+          orientation === "vertical" ? "w-full" : "h-full",
+          props.value?.[0] === 7 ? "bg-blue-600" : "bg-gray-400"
         )} 
       />
     </SliderPrimitive.Track>
