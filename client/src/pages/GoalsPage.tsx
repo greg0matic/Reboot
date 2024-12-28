@@ -21,13 +21,13 @@ export default function GoalsPage() {
   const [sliderValue, setSliderValue] = useState(7);
 
   const bodyImages = {
-    1: bodyNow,
-    2: bodyImage2,
-    3: bodyImage3,
+    1: bodyImage7,
+    2: bodyImage6,
+    3: bodyImage5,
     4: bodyImage4,
-    5: bodyImage5,
-    6: bodyImage6,
-    7: bodyImage7
+    5: bodyImage3,
+    6: bodyImage2,
+    7: bodyNow
   };
 
   const handleNameBlur = () => {
