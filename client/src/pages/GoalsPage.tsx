@@ -112,10 +112,10 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black"
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black bg-gray-100"
                     />
                   ) : (
-                    <span>{metrics.weight}</span>
+                    <span className="text-black">{metrics.weight}</span>
                   )} lbs
                 </div>
                 <div className="text-gray-500">weight</div>
@@ -128,10 +128,10 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black"
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black bg-gray-100"
                     />
                   ) : (
-                    <span>{metrics.bodyFat}</span>
+                    <span className="text-black">{metrics.bodyFat}</span>
                   )}%
                 </div>
                 <div className="text-gray-500">body fat</div>
@@ -144,10 +144,10 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black"
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black bg-gray-100"
                     />
                   ) : (
-                    <span>{metrics.waist}</span>
+                    <span className="text-black">{metrics.waist}</span>
                   )} inches
                 </div>
                 <div className="text-gray-500">waist</div>
