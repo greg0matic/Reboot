@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
+import hamburger from '@/assets/hamburger.png'; // Assuming hamburger image is in assets folder
 
 interface NutritionPageProps {
   mealName: string;
@@ -79,6 +80,11 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         <div className="text-base text-gray-600">
           {mealComponents[0]?.context.meal_type || 'No meal type'}
         </div>
+        <img 
+            src={hamburger}
+            alt="Hamburger"
+            className="w-24 h-24 object-cover rounded-lg"
+          />
       </Card>
       <Card className="p-2 mb-1 bg-white border-0">
         <h3 className="font-semibold text-gray-900 mb-2">Total</h3>
