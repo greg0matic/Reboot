@@ -118,7 +118,7 @@ export default function GoalsPage() {
                     <span className="text-black text-3xl">{metrics.weight}</span>
                   )} lbs
                 </div>
-                <div className="text-gray-500">weight</div>
+                <div className="text-gray-500">weight (lbs)</div>
               </div>
               <div className="text-left">
                 <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('bodyFat')}>
@@ -134,7 +134,7 @@ export default function GoalsPage() {
                     <span className="text-black text-3xl">{metrics.bodyFat}</span>
                   )}%
                 </div>
-                <div className="text-gray-500">body fat</div>
+                <div className="text-gray-500">body fat (%)</div>
               </div>
               <div className="text-left">
                 <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('waist')}>
@@ -150,7 +150,7 @@ export default function GoalsPage() {
                     <span className="text-black text-3xl">{metrics.waist}</span>
                   )} inches
                 </div>
-                <div className="text-gray-500">waist</div>
+                <div className="text-gray-500">waist (inches)</div>
               </div>
             </div>
           </div>
