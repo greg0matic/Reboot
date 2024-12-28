@@ -199,7 +199,7 @@ export default function GoalsPage() {
                   <div className="text-gray-500">waist (inches)</div>
                 </div>
               </div>
-              <div className="flex flex-col justify-center gap-4 text-green-600">
+              <div className="flex flex-col justify-center gap-4 text-blue-600">
                 <div className="text-left">
                   <div className="text-2xl font-bold text-3xl">
                     {((7 - sliderValue) * 7.5).toFixed(1)}
