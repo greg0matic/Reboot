@@ -267,7 +267,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       : 'bg-white'
                   }`}>
                     <span className={`text-xs font-medium block mb-1 ${
-                      message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
+                      message.role === 'assistant' ? 'text-blue-600' : 'text-white/90'
                     }`}>
                       {message.role === 'assistant' ? 'AL' : 'You'}
                     </span>
