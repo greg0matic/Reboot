@@ -103,56 +103,56 @@ export default function GoalsPage() {
               style={{ height: '200px', width: 'auto' }}
               className="object-contain" 
             />
-            <div className="flex gap-4 pr-8">
-              <div className="flex flex-col justify-center">
+            <div className="flex gap-8">
+              <div className="flex flex-col justify-center gap-4">
                 <div className="text-left">
-                <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('weight')}>
-                  {editingMetric === 'weight' ? (
-                    <Input
-                      value={metrics.weight}
-                      onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
-                      onBlur={() => setEditingMetric(null)}
-                      autoFocus
-                      className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
-                    />
-                  ) : (
-                    <span className="text-black text-3xl">{metrics.weight}</span>
-                  )} lbs
+                  <div className="text-2xl font-bold text-black text-3xl cursor-pointer" onClick={() => setEditingMetric('weight')}>
+                    {editingMetric === 'weight' ? (
+                      <Input
+                        value={metrics.weight}
+                        onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
+                        onBlur={() => setEditingMetric(null)}
+                        autoFocus
+                        className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
+                      />
+                    ) : (
+                      `${metrics.weight} lbs`
+                    )}
+                  </div>
+                  <div className="text-gray-500">weight (lbs)</div>
                 </div>
-                <div className="text-gray-500">weight (lbs)</div>
-              </div>
-              <div className="text-left">
-                <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('bodyFat')}>
-                  {editingMetric === 'bodyFat' ? (
-                    <Input
-                      value={metrics.bodyFat}
-                      onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
-                      onBlur={() => setEditingMetric(null)}
-                      autoFocus
-                      className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
-                    />
-                  ) : (
-                    <span className="text-black text-3xl">{metrics.bodyFat}</span>
-                  )}%
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl cursor-pointer" onClick={() => setEditingMetric('bodyFat')}>
+                    {editingMetric === 'bodyFat' ? (
+                      <Input
+                        value={metrics.bodyFat}
+                        onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
+                        onBlur={() => setEditingMetric(null)}
+                        autoFocus
+                        className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
+                      />
+                    ) : (
+                      `${metrics.bodyFat}%`
+                    )}
+                  </div>
+                  <div className="text-gray-500">body fat (%)</div>
                 </div>
-                <div className="text-gray-500">body fat (%)</div>
-              </div>
-              <div className="text-left">
-                <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('waist')}>
-                  {editingMetric === 'waist' ? (
-                    <Input
-                      value={metrics.waist}
-                      onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
-                      onBlur={() => setEditingMetric(null)}
-                      autoFocus
-                      className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
-                    />
-                  ) : (
-                    <span className="text-black text-3xl">{metrics.waist}</span>
-                  )} inches
+                <div className="text-left">
+                  <div className="text-2xl font-bold text-black text-3xl cursor-pointer" onClick={() => setEditingMetric('waist')}>
+                    {editingMetric === 'waist' ? (
+                      <Input
+                        value={metrics.waist}
+                        onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
+                        onBlur={() => setEditingMetric(null)}
+                        autoFocus
+                        className="w-20 h-10 p-0 text-left text-3xl font-bold text-black bg-gray-100"
+                      />
+                    ) : (
+                      `${metrics.waist} inches`
+                    )}
+                  </div>
+                  <div className="text-gray-500">waist (inches)</div>
                 </div>
-                <div className="text-gray-500">waist (inches)</div>
-              </div>
               </div>
               <div className="pl-4">
                 <Slider
