@@ -70,11 +70,11 @@ export default function GoalsPage() {
       </Card>
       </div>
       <div className="flex-1 flex flex-col">
-        <div className="flex-1 p-4 pt-6 space-y-4 min-h-0">
-          <Card className="flex-1 bg-white p-4 h-[calc(50%-2rem)] border-0">
+        <div className="flex flex-col flex-1 p-4 pt-6 space-y-4">
+          <Card className="flex-1 bg-white p-4 border-0">
             <h2 className="font-semibold text-gray-900">You Now</h2>
           </Card>
-          <Card className="flex-1 bg-white p-4 h-[calc(50%-2rem)] border-0">
+          <Card className="flex-1 bg-white p-4 border-0">
             <h2 className="font-semibold text-gray-900">New You</h2>
           </Card>
         </div>
