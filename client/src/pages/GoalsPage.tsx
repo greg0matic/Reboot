@@ -19,6 +19,12 @@ export default function GoalsPage() {
   const [name, setName] = useState('Name');
   const [age, setAge] = useState('Age');
   const [sliderValue, setSliderValue] = useState(7);
+  const [editingMetric, setEditingMetric] = useState<string | null>(null);
+  const [metrics, setMetrics] = useState({
+    weight: '220',
+    bodyFat: '35',
+    waist: '46'
+  });
 
   const bodyImages = {
     1: bodyImage7,
@@ -90,13 +96,63 @@ export default function GoalsPage() {
       <div className="flex-1 grid grid-rows-2 gap-4 p-2">
         <Card className="bg-white p-4 border-0">
           <h2 className="font-semibold text-gray-900 mb-2">You Now</h2>
-          <div className="flex justify-start h-[calc(100%-2rem)]">
+          <div className="flex justify-between h-[calc(100%-2rem)]">
             <img 
               src={bodyNow} 
               alt="Current body shape" 
               style={{ height: '200px', width: 'auto' }}
               className="object-contain" 
             />
+            <div className="flex flex-col justify-center gap-4 pr-8">
+              <div className="text-center">
+                <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('weight')}>
+                  {editingMetric === 'weight' ? (
+                    <Input
+                      value={metrics.weight}
+                      onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
+                      onBlur={() => setEditingMetric(null)}
+                      autoFocus
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold"
+                    />
+                  ) : (
+                    <span>{metrics.weight}</span>
+                  )} lbs
+                </div>
+                <div className="text-gray-500">weight</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('bodyFat')}>
+                  {editingMetric === 'bodyFat' ? (
+                    <Input
+                      value={metrics.bodyFat}
+                      onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
+                      onBlur={() => setEditingMetric(null)}
+                      autoFocus
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold"
+                    />
+                  ) : (
+                    <span>{metrics.bodyFat}</span>
+                  )}%
+                </div>
+                <div className="text-gray-500">body fat</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('waist')}>
+                  {editingMetric === 'waist' ? (
+                    <Input
+                      value={metrics.waist}
+                      onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
+                      onBlur={() => setEditingMetric(null)}
+                      autoFocus
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold"
+                    />
+                  ) : (
+                    <span>{metrics.waist}</span>
+                  )} inches
+                </div>
+                <div className="text-gray-500">waist</div>
+              </div>
+            </div>
           </div>
         </Card>
         <Card className="bg-white p-4 border-0">
