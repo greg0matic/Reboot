@@ -62,6 +62,10 @@ export default function Home() {
             const metricsData = JSON.parse(jsonPart.trim());
 
             if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
+              // Remove markdown formatting from meal name
+              if (metricsData.data.name) {
+                metricsData.data.name = metricsData.data.name.replace(/\*\*/g, '');
+              }
               bubbles.push(metricsData as MealBubble);
 
               // Extract text before the JSON
