@@ -96,7 +96,7 @@ export default function GoalsPage() {
       <div className="flex-1 grid grid-rows-2 gap-4 p-2">
         <Card className="bg-white px-4 py-2 border-0">
           <h2 className="font-semibold text-gray-900 mb-2">Now</h2>
-          <div className="flex justify-between h-[calc(100%-2rem)]">
+          <div className="flex justify-between h-[200px]">
             <img 
               src={bodyNow} 
               alt="Current body shape" 
