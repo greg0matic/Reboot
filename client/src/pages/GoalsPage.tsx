@@ -167,19 +167,19 @@ export default function GoalsPage() {
             <div className="flex flex-col justify-center gap-4 pr-8">
               <div className="text-left">
                 <div className="text-2xl font-bold text-black text-3xl">
-                  {parseInt(metrics.weight) - ((sliderValue - 1) * 5)}
+                  {parseInt(metrics.weight) - ((7 - sliderValue) * 5)}
                 </div>
                 <div className="text-gray-500">weight (lbs)</div>
               </div>
               <div className="text-left">
                 <div className="text-2xl font-bold text-black text-3xl">
-                  {parseInt(metrics.bodyFat) - ((sliderValue - 1) * 3)}
+                  {parseInt(metrics.bodyFat) - ((7 - sliderValue) * 3)}
                 </div>
                 <div className="text-gray-500">body fat (%)</div>
               </div>
               <div className="text-left">
                 <div className="text-2xl font-bold text-black text-3xl">
-                  {parseInt(metrics.waist) - ((sliderValue - 1) * 1.5)}
+                  {parseInt(metrics.waist) - ((7 - sliderValue) * 1.5)}
                 </div>
                 <div className="text-gray-500">waist (inches)</div>
               </div>
