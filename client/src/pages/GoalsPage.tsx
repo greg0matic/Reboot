@@ -34,7 +34,7 @@ export default function GoalsPage() {
             onChange={(e) => setName(e.target.value)}
             onBlur={handleNameBlur}
             autoFocus
-            className="font-semibold text-gray-900 mb-1 text-xl h-8 p-0 border-0 focus-visible:ring-0"
+            className="font-semibold text-gray-900 mb-1 text-xl h-8 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
           />
         ) : (
           <div 
@@ -50,7 +50,7 @@ export default function GoalsPage() {
             onChange={(e) => setAge(e.target.value)}
             onBlur={handleAgeBlur}
             autoFocus
-            className="text-base text-gray-600 h-6 p-0 border-0 focus-visible:ring-0"
+            className="text-base text-gray-600 h-6 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
           />
         ) : (
           <div 
