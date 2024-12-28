@@ -86,11 +86,12 @@ export default function GoalsPage() {
           <h2 className="font-semibold text-gray-900 mb-4">New You</h2>
           <div className="flex justify-end items-center h-[200px] pr-4">
             <Slider
-              defaultValue={[1]}
+              defaultValue={[7]}
               max={7}
               min={1}
               step={1}
               orientation="vertical"
+              dir="rtl"
               className="h-[200px] flex flex-col justify-center"
             />
           </div>
