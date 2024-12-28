@@ -104,6 +104,18 @@ export default function GoalsPage() {
               className="object-contain" 
             />
             <div className="flex flex-col justify-center gap-4 pr-8">
+              <div className="pr-4">
+                <Slider
+                  defaultValue={[7]}
+                  max={7}
+                  min={1}
+                  step={1}
+                  orientation="vertical"
+                  dir="rtl"
+                  className="h-[200px] flex flex-col justify-center"
+                  onValueChange={(value) => setSliderValue(value[0])}
+                />
+              </div>
               <div className="text-left">
                 <div className="text-2xl font-bold cursor-pointer" onClick={() => setEditingMetric('weight')}>
                   {editingMetric === 'weight' ? (
@@ -184,18 +196,6 @@ export default function GoalsPage() {
                 </div>
                 <div className="text-gray-500">waist (inches)</div>
               </div>
-            </div>
-            <div className="pr-4">
-              <Slider
-                defaultValue={[7]}
-                max={7}
-                min={1}
-                step={1}
-                orientation="vertical"
-                dir="rtl"
-                className="h-[200px] flex flex-col justify-center"
-                onValueChange={(value) => setSliderValue(value[0])}
-              />
             </div>
           </div>
         </Card>
