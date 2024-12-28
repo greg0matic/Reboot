@@ -112,7 +112,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, weight: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold"
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black"
                     />
                   ) : (
                     <span>{metrics.weight}</span>
@@ -128,7 +128,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, bodyFat: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold"
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black"
                     />
                   ) : (
                     <span>{metrics.bodyFat}</span>
@@ -144,7 +144,7 @@ export default function GoalsPage() {
                       onChange={(e) => setMetrics(prev => ({...prev, waist: e.target.value}))}
                       onBlur={() => setEditingMetric(null)}
                       autoFocus
-                      className="w-20 h-8 p-0 text-center text-2xl font-bold"
+                      className="w-20 h-8 p-0 text-center text-2xl font-bold text-black"
                     />
                   ) : (
                     <span>{metrics.waist}</span>
