@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
+import mealIcon from '@/assets/meal_icon.png';
 
 interface NutritionPageProps {
   mealName: string;
