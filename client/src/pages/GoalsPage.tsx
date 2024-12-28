@@ -28,9 +28,8 @@ export default function GoalsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="flex-none p-4">
-        <Card className="p-2 bg-white border-0 relative">
+    <div className="grid grid-rows-[auto_1fr_1fr_auto] h-full gap-4 p-4 bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <Card className="p-2 bg-white border-0 relative">
         <img 
           src={defaultAvatar}
           alt="Profile"
@@ -70,19 +69,16 @@ export default function GoalsPage() {
         )}
       </Card>
       </div>
-      <div className="flex-1 flex flex-col">
-        <div className="grid grid-rows-2 flex-1 p-4 pt-6 gap-4">
-          <Card className="bg-white p-4 border-0">
-            <h2 className="font-semibold text-gray-900 mb-2">You Now</h2>
-            <div className="flex justify-center h-[calc(100%-2rem)]">
-              <img src={bodyNow} alt="Current body shape" className="h-[50%] w-auto object-contain" />
-            </div>
-          </Card>
-          <Card className="bg-white p-4 border-0">
-            <h2 className="font-semibold text-gray-900">New You</h2>
-          </Card>
+      <Card className="bg-white p-4 border-0">
+        <h2 className="font-semibold text-gray-900 mb-2">You Now</h2>
+        <div className="flex justify-center h-[calc(100%-2rem)]">
+          <img src={bodyNow} alt="Current body shape" className="h-[50%] w-auto object-contain" />
         </div>
-        <div className="p-4 border-t border-gray-200/10">
+      </Card>
+      <Card className="bg-white p-4 border-0">
+        <h2 className="font-semibold text-gray-900">New You</h2>
+      </Card>
+      <div className="border-t border-gray-200/10">
           <form onSubmit={(e) => {
             e.preventDefault();
             // Add message handling logic here when needed
