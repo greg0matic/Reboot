@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import defaultAvatar from '../assets/default_avatar.svg';
-import bodyNow from '../assets/man 1.jpg';
 import { Send } from 'lucide-react';
 
 export default function GoalsPage() {
@@ -28,73 +27,75 @@ export default function GoalsPage() {
   };
 
   return (
-    <div className="grid grid-rows-[auto_1fr_1fr_auto] h-full max-h-full gap-2 p-2 bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <Card className="p-2 bg-white border-0 relative h-24">
-        <img 
-          src={defaultAvatar}
-          alt="Profile"
-          className="absolute top-2 right-2 w-24 h-24 object-cover rounded-lg"
-        />
-        {isEditingName ? (
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={handleNameBlur}
-            autoFocus
-            className="font-semibold text-gray-900 mb-1 text-xl h-8 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
+    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <div className="flex-none p-2">
+        <Card className="p-2 bg-white border-0 relative h-24">
+          <img 
+            src={defaultAvatar}
+            alt="Profile"
+            className="absolute top-2 right-2 w-24 h-24 object-cover rounded-lg"
           />
-        ) : (
-          <div 
-            onClick={() => setIsEditingName(true)}
-            className="font-semibold text-gray-900 mb-1 text-xl cursor-pointer"
-          >
-            {name}
-          </div>
-        )}
-        {isEditingAge ? (
-          <Input
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
-            onBlur={handleAgeBlur}
-            autoFocus
-            className="text-base text-gray-600 h-6 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
-          />
-        ) : (
-          <div 
-            onClick={() => setIsEditingAge(true)}
-            className="text-base text-gray-600 cursor-pointer"
-          >
-            {age}
-          </div>
-        )}
-      </Card>
-      <div className="grid grid-rows-2 gap-4 flex-1">
+          {isEditingName ? (
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={handleNameBlur}
+              autoFocus
+              className="font-semibold text-gray-900 mb-1 text-xl h-8 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
+            />
+          ) : (
+            <div 
+              onClick={() => setIsEditingName(true)}
+              className="font-semibold text-gray-900 mb-1 text-xl cursor-pointer"
+            >
+              {name}
+            </div>
+          )}
+          {isEditingAge ? (
+            <Input
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              onBlur={handleAgeBlur}
+              autoFocus
+              className="text-base text-gray-600 h-6 p-0 border-0 focus-visible:ring-0 w-48 bg-gray-100"
+            />
+          ) : (
+            <div 
+              onClick={() => setIsEditingAge(true)}
+              className="text-base text-gray-600 cursor-pointer"
+            >
+              {age}
+            </div>
+          )}
+        </Card>
+      </div>
+      <div className="flex-1 grid grid-rows-2 gap-4 p-2">
         <Card className="bg-white p-4 border-0">
           <h2 className="font-semibold text-gray-900">You Now</h2>
         </Card>
         <Card className="bg-white p-4 border-0">
           <h2 className="font-semibold text-gray-900">New You</h2>
         </Card>
-      <div className="border-t border-gray-200/10">
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            // Add message handling logic here when needed
-          }}>
-            <div className="relative">
-              <textarea
-                placeholder="Send a message..."
-                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
-                rows={1}
-              />
-              <button
-                type="submit"
-                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
-              >
-                <Send className="h-5 w-5" />
-              </button>
-            </div>
-          </form>
-        </div>
+      </div>
+      <div className="flex-none p-4">
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          // Add message handling logic here when needed
+        }}>
+          <div className="relative">
+            <textarea
+              placeholder="Send a message..."
+              className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              rows={1}
+            />
+            <button
+              type="submit"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
+            >
+              <Send className="h-5 w-5" />
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
