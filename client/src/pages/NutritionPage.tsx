@@ -72,7 +72,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   }, [mealName]);
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-4">
+    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-20">
       <Card className="p-2 mb-1 bg-white border-0 relative">
         <img 
           src={hamburger}
@@ -137,8 +137,8 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           </Card>
         ))}
       </div>
-      <div className="px-4 py-4 mt-auto">
-        <div className="flex gap-2">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#F2F6FC] px-4 py-3">
+        <div className="flex justify-center gap-2 max-w-md mx-auto">
           <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
             Eaten
           </button>
