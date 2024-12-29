@@ -237,7 +237,16 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
             Save
           </button>
 
-          <Dialog open={showDatePicker} onOpenChange={setShowDatePicker}>
+          <Dialog 
+            open={showDatePicker} 
+            onOpenChange={(open) => {
+              if (!open) {
+                setShowDatePicker(false);
+                setSelectedDate(undefined);
+                setSavingType(undefined);
+              }
+            }}
+          >
             <DialogContent className="fixed top-1/2 left-1/2 transform -translate-x-[calc(50%+95px)] -translate-y-[calc(50%+150px)] w-[328px] max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-lg">
               <DialogHeader>
                 <DialogTitle className="text-lg">Select Date for {savingType === 'eaten' ? 'Eaten' : 'Planned'} Meal</DialogTitle>
