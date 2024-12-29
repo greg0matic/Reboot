@@ -20,10 +20,9 @@ const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READWRITE | sqlite3.OPEN_C
 // Initialize database synchronously
 db.serialize(() => {
   try {
-    // Create the meals table
-    db.run(`DROP TABLE IF EXISTS meals`);
+    // Create the meals table if it doesn't exist
     db.run(`
-      CREATE TABLE meals (
+      CREATE TABLE IF NOT EXISTS meals (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         meal_type TEXT NOT NULL,
@@ -36,7 +35,7 @@ db.serialize(() => {
       if (err) {
         console.error('Error creating table:', err);
       } else {
-        console.log('Table created successfully');
+        console.log('Table ready');
       }
     });
   } catch (err) {
