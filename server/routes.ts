@@ -204,6 +204,18 @@ For each meal discussion:
     next(err);
   });
 
+  app.get('/api/meal-image/:query', async (req, res) => {
+    try {
+      const result = await unsplash.search.getPhotos({
+        query: req.params.query + ' food meal',
+        perPage: 1,
+      });
+      res.json({ url: result.response?.results[0]?.urls.regular || '' });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch image' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -1,8 +1,9 @@
+
 import { useState, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import mealIcon from '@/assets/meal_icon.png';
 
@@ -158,40 +159,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     );
   };
 
-  const handleExportLogs = async () => {
-    try {
-      const response = await fetch('/api/logs/export');
-      if (!response.ok) {
-        throw new Error('Failed to export logs');
-      }
-
-      const contentDisposition = response.headers.get('content-disposition');
-      const filename = contentDisposition?.split('filename=')[1] || 'openai-logs.txt';
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      toast({
-        title: 'Success',
-        description: 'Logs exported successfully',
-      });
-    } catch (error) {
-      console.error('Export logs error:', error);
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to export logs',
-        variant: 'destructive',
-      });
-    }
-  };
-
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
@@ -230,25 +197,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               <div className={`flex flex-col ${
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
-                {message.content && (
-                  <div className={`rounded-2xl px-4 py-3 shadow-sm ${
-                    message.role === 'user'
-                      ? 'bg-gradient-to-r from-blue-400 to-blue-500 text-white'
-                      : 'bg-white'
-                  }`}>
-                    <span className={`text-xs font-medium block mb-1 ${
-                      message.role === 'assistant' ? 'text-teal-600' : 'text-white/90'
-                    }`}>
-                      {message.role === 'assistant' ? 'AL' : 'You'}
-                    </span>
-                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                      {message.content}
-                    </div>
-                  </div>
-                )}
-
-                {message.role === 'assistant' && renderOptionBubbles(message)}
-
                 {message.role === 'assistant' && message.bubbles && message.bubbles
                   .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
                   .map((bubble, index) => (
@@ -278,6 +226,20 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       </div>
                     </div>
                   ))}
+
+                {message.content && (
+                  <div className={`rounded-2xl px-4 py-3 shadow-sm mt-2 ${
+                    message.role === 'user'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white'
+                  }`}>
+                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                      {message.content}
+                    </div>
+                  </div>
+                )}
+
+                {message.role === 'assistant' && renderOptionBubbles(message)}
               </div>
             </div>
           ))}
@@ -291,7 +253,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Send a message..."
+              placeholder="Chat with your coach..."
               className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
               rows={1}
               onKeyDown={(e) => {
@@ -309,7 +271,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               {isLoading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
               ) : (
-                <Send className="h-5 w-5" />
+                <MessageCircle className="h-5 w-5" />
               )}
             </button>
           </div>

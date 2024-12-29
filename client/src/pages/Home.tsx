@@ -2,18 +2,45 @@ import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
+import NutritionPage from './NutritionPage';
+import ExercisePage from './ExercisePage';
+import GoalsPage from './GoalsPage';
+import PlanPage from './PlanPage';
 import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'nutrition' | 'exercise'>('meal');
+  const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  const handlePageChange = (direction: 'prev' | 'next') => {
+    const pages: ('plan' | 'goals' | 'meal' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'nutrition', 'meal', 'exercise'];
+    const currentIndex = pages.indexOf(currentPage);
+    
+    if (direction === 'prev' && currentIndex > 0) {
+      setCurrentPage(pages[currentIndex - 1]);
+    } else if (direction === 'next' && currentIndex < pages.length - 1) {
+      setCurrentPage(pages[currentIndex + 1]);
+    }
+  };
 
   const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
     if (!message.trim()) return;
 
     if (showUserMessage) {
-      setMessages((prev) => [...prev, { role: 'user', content: message }]);
+      setMessages((prev) => {
+        const newMessages = [...prev, { role: 'user', content: message }];
+        // Set meal name from the second user message
+        if (newMessages.length === 2 && newMessages[1].role === 'user') {
+          console.log('Setting meal name:', newMessages[1].content);
+          setMealName(newMessages[1].content.charAt(0).toUpperCase() + newMessages[1].content.slice(1));
+        }
+        console.log('Current messages:', newMessages);
+        localStorage.setItem('messages', JSON.stringify(newMessages));
+        return newMessages;
+      });
     }
 
     try {
@@ -35,7 +62,7 @@ export default function Home() {
 
       try {
         // Look for JSON payload between backticks after double newlines
-        const matches = data.response.match(/\n\n`([\s\S]*?)`([\s\S]*)?$/);
+        const matches = data.response.match(/\n\n```(?:json)?\n([\s\S]*?)\n```([\s\S]*)?$/);
 
         if (matches) {
           const [fullMatch, jsonPart, remainingText = ''] = matches;
@@ -44,24 +71,17 @@ export default function Home() {
             const metricsData = JSON.parse(jsonPart.trim());
 
             if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
+              // Remove markdown formatting from meal name
+              if (metricsData.data.name) {
+                metricsData.data.name = metricsData.data.name.replace(/\*\*/g, '');
+              }
               bubbles.push(metricsData as MealBubble);
 
               // Extract text before the JSON
               const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
 
-              // Format the message
-              mainMessage = beforeMetrics;
-
-              // Add calorie information if available
-              const calories = metricsData.data.metrics?.calories;
-              if (typeof calories === 'number') {
-                mainMessage += `\n\nCalories: ${Math.round(calories)}`;
-              }
-
-              // Add any remaining text
-              if (remainingText.trim()) {
-                mainMessage += '\n\n' + remainingText.trim();
-              }
+              // Only show the text after metrics
+              mainMessage = remainingText ? remainingText.trim() : '';
             }
           } catch (jsonError) {
             console.warn('Failed to parse metrics JSON:', jsonError);
@@ -95,14 +115,18 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: mainMessage.trim(),
-          bubbles: bubbles.length > 0 ? bubbles : undefined
-        },
-      ]);
+      setMessages((prev) => {
+        const newMessages = [
+          ...prev,
+          {
+            role: 'assistant',
+            content: mainMessage.trim(),
+            bubbles: bubbles.length > 0 ? bubbles : undefined
+          },
+        ];
+        localStorage.setItem('messages', JSON.stringify(newMessages));
+        return newMessages;
+      });
     } catch (error) {
       console.error('Chat error:', error);
       toast({
@@ -191,7 +215,7 @@ export default function Home() {
           type="file"
           ref={fileInputRef}
           className="hidden"
-          accept=".txt,.md"
+          accept="*"
           onChange={handleFileSelect}
         />
         <MobileFrame
@@ -200,11 +224,18 @@ export default function Home() {
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
           onStart={handleStart}
+          onPageChange={handlePageChange}
         >
-          <ChatInterface
-            messages={messages}
-            onSendMessage={handleSendMessage}
-          />
+          {currentPage === 'plan' && <PlanPage />}
+          {currentPage === 'goals' && <GoalsPage />}
+          {currentPage === 'meal' && (
+            <ChatInterface
+              messages={messages}
+              onSendMessage={handleSendMessage}
+            />
+          )}
+          {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
+          {currentPage === 'exercise' && <ExercisePage />}
         </MobileFrame>
       </div>
     </div>

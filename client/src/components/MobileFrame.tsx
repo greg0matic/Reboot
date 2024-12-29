@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import { ChevronUp, ChevronDown, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 
@@ -57,6 +57,7 @@ interface MobileFrameProps {
   onResetApp?: () => void;
   onResetChat?: () => void;
   onStart?: () => void;
+  onPageChange?: (direction: 'prev' | 'next') => void;
 }
 
 export function MobileFrame({ 
@@ -66,7 +67,8 @@ export function MobileFrame({
   onImportInstructions,
   onResetApp,
   onResetChat,
-  onStart
+  onStart,
+  onPageChange
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
   const { toast } = useToast();
@@ -182,6 +184,25 @@ export function MobileFrame({
               }}
             >
               <ChevronDown className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Horizontal Swipe Controls */}
+          <div className="flex items-center gap-4 bg-white p-4 rounded-lg shadow-md w-40 mt-4">
+            <button 
+              className="w-10 h-10 bg-white hover:bg-gray-50 flex items-center justify-center rounded-lg shadow-sm border border-gray-200 cursor-pointer text-gray-700 hover:text-gray-900 transition-colors"
+              onClick={() => onPageChange?.('prev')}
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+
+            <div className="w-32 h-2 bg-gray-200 rounded-full"/>
+
+            <button 
+              className="w-10 h-10 bg-white hover:bg-gray-50 flex items-center justify-center rounded-lg shadow-sm border border-gray-200 cursor-pointer text-gray-700 hover:text-gray-900 transition-colors"
+              onClick={() => onPageChange?.('next')}
+            >
+              <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
