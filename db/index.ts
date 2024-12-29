@@ -14,14 +14,24 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
     process.exit(1);
   }
   console.log('Connected to SQLite database');
-  db.serialize(() => {
-    db.run(SCHEMA, (err) => {
-      if (err) {
-        console.error('Error creating schema:', err);
-      } else {
-        console.log('Database schema created successfully');
-      }
-    });
+  
+  // Execute schema directly
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS meals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      meal_type TEXT NOT NULL,
+      date DATETIME NOT NULL,
+      type TEXT NOT NULL,
+      components TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `, (err) => {
+    if (err) {
+      console.error('Error creating schema:', err);
+    } else {
+      console.log('Database schema created successfully');
+    }
   });
 });
 
