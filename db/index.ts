@@ -1,7 +1,16 @@
 
-import { drizzle } from 'drizzle-orm/better-sqlite3';
-import Database from 'better-sqlite3';
-import * as schema from './schema';
+import sqlite3 from 'sqlite3';
+import { join } from 'path';
 
-const sqlite = new Database('sqlite.db');
-export const db = drizzle(sqlite, { schema });
+const db = new sqlite3.Database(join(process.cwd(), 'app.db'));
+
+// Create tables
+db.serialize(() => {
+  db.run(`CREATE TABLE IF NOT EXISTS meals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    meal_type TEXT NOT NULL CHECK(meal_type IN ('breakfast', 'lunch', 'dinner', 'dessert', 'snack', 'pre_workout', 'post_workout'))
+  )`);
+});
+
+export { db };
