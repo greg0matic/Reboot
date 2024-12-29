@@ -38,15 +38,6 @@ db.serialize(() => {
           process.exit(1);
         }
         console.log('Table structure:', rows);
-          [testData.name, testData.meal_type, testData.date, testData.type, testData.components],
-          function(err) {
-            if (err) {
-              console.error('Test insert failed:', err);
-            } else {
-              console.log('Test insert successful, id:', this.lastID);
-            }
-          }
-        );
       });
     }
   });
