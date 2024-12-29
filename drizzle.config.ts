@@ -6,6 +6,6 @@ export default {
   out: "./drizzle",
   driver: "better-sqlite3",
   dbCredentials: {
-    url: "sqlite.db"
+    url: "./sqlite.db"
   }
 } satisfies Config;
