@@ -29,7 +29,10 @@ export default function PlanPage() {
                 <h2 className="text-xl font-bold text-gray-900">Gradual Plan</h2>
                 <p className="text-gray-600">Perfect for building long-term habits.</p>
               </div>
-              <div className="text-3xl font-bold">12<div className="text-sm text-gray-600">months</div></div>
+              <div className="flex flex-col items-center">
+                <div className="text-3xl font-bold">12</div>
+                <div className="text-sm text-gray-600">months</div>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
