@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
-import type { Message, Bubble } from '@/types';
 import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
 import NutritionPage from './NutritionPage';
