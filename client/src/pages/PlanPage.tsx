@@ -28,7 +28,7 @@ export default function PlanPage() {
           onClick={() => setSelectedPlan(0)}
         >
           <div className="space-y-2">
-            <div className="flex justify-between items-start bg-white px-3 rounded-lg">
+            <div className="flex justify-between items-start bg-white rounded-lg px-1">
               <div>
                 <h2 className="text-xl font-bold text-gray-900">Gradual Plan</h2>
                 <p className="text-xs text-gray-600">Perfect for building long-term habits.</p>
@@ -60,7 +60,7 @@ export default function PlanPage() {
           onClick={() => setSelectedPlan(1)}
         >
           <div className="space-y-2">
-            <div className="flex justify-between items-start bg-white px-3 rounded-lg">
+            <div className="flex justify-between items-start bg-white rounded-lg px-1">
               <div>
                 <h2 className="text-xl font-bold text-gray-900">Steady Plan</h2>
                 <p className="text-xs text-gray-600">Balanced approach for steady progress.</p>
@@ -92,7 +92,7 @@ export default function PlanPage() {
           onClick={() => setSelectedPlan(2)}
         >
           <div className="space-y-2">
-            <div className="flex justify-between items-start bg-white px-3 rounded-lg">
+            <div className="flex justify-between items-start bg-white rounded-lg px-1">
               <div>
                 <h2 className="text-xl font-bold text-gray-900">Focused Plan</h2>
                 <p className="text-xs text-gray-600">Accelerated results with dedication.</p>
