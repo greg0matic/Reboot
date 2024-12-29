@@ -61,6 +61,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
       setShowDatePicker(false);
       setSelectedDate(undefined);
       setSavingType(undefined);
+      setMealComponents([]); // Reset meal components after save
       // Could add a success toast here
     } catch (error) {
       console.error('Error saving meal:', error);
