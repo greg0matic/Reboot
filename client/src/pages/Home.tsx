@@ -115,8 +115,6 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-      import { Message, Bubble } from "../types";
-
 setMessages((prev: Message[]) => {
         const newMessages = [
           ...prev,
