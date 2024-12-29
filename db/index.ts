@@ -15,24 +15,30 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
   }
   console.log('Connected to SQLite database');
   
-  // Execute schema directly
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS meals (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      meal_type TEXT NOT NULL,
-      date DATETIME NOT NULL,
-      type TEXT NOT NULL,
-      components TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-  `, (err) => {
-    if (err) {
-      console.error('Error creating schema:', err);
-    } else {
-      console.log('Database schema created successfully');
-    }
-  });
+  try {
+    db.serialize(() => {
+      db.run(`CREATE TABLE IF NOT EXISTS meals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        meal_type TEXT NOT NULL,
+        date DATETIME NOT NULL,
+        type TEXT NOT NULL,
+        components TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`);
+      
+      // Verify table creation
+      db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='meals'", (err, row) => {
+        if (err) {
+          console.error('Error verifying table:', err);
+        } else {
+          console.log('Table verification result:', row);
+        }
+      });
+    });
+  } catch (err) {
+    console.error('Error in schema creation:', err);
+  }
 });
 
 // Basic CRUD operations
