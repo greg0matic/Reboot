@@ -38,30 +38,6 @@ db.serialize(() => {
           process.exit(1);
         }
         console.log('Table structure:', rows);
-        
-        // Test insert
-        const testData = {
-          name: 'Healthy Lunch',
-          meal_type: 'lunch',
-          date: new Date().toISOString(),
-          type: 'saved',
-          components: JSON.stringify([{
-            name: 'Grilled Chicken Breast',
-            description: '6 oz portion',
-            metrics: {
-              calories: 180,
-              fat_g: 4,
-              protein_g: 36,
-              carbs_g: 0
-            },
-            context: {
-              meal_type: 'lunch'
-            }
-          }])
-        };
-        
-        db.run(
-          'INSERT INTO meals (name, meal_type, date, type, components) VALUES (?, ?, ?, ?, ?)',
           [testData.name, testData.meal_type, testData.date, testData.type, testData.components],
           function(err) {
             if (err) {
