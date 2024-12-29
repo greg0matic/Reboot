@@ -63,6 +63,13 @@ app.use((req, res, next) => {
     const PORT = process.env.PORT || 5000;
     server.listen(PORT, "0.0.0.0", () => {
       log(`serving on port ${PORT}`);
+    }).on('error', (err: any) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is already in use. Trying port ${PORT + 1}`);
+        server.listen(PORT + 1, "0.0.0.0");
+      } else {
+        console.error('Server error:', err);
+      }
     });
   } catch (error: any) {
     console.error('Failed to start server:', error);
