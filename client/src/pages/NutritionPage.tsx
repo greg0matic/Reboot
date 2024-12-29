@@ -194,6 +194,16 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                   components: mealComponents
                 };
                 
+                const mealData = {
+                  name: displayMealName,
+                  meal_type: mealType,
+                  type: 'saved',
+                  date: new Date().toISOString(), // Adding current date since it's required by schema
+                  components: mealComponents
+                };
+                
+                console.log('Saving meal data:', mealData);
+                
                 const response = await fetch('/api/meals', {
                   method: 'POST',
                   headers: {
@@ -204,11 +214,13 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
 
                 if (!response.ok) {
                   const errorData = await response.json();
+                  console.error('Server response:', errorData);
                   throw new Error(errorData.message || 'Failed to save meal');
                 }
 
                 const result = await response.json();
                 console.log('Meal saved successfully:', result);
+                alert('Meal saved successfully!');
               } catch (error: any) {
                 console.error('Error saving meal:', error);
                 alert(error.message || 'Failed to save meal');
