@@ -3,7 +3,7 @@ import { db } from '../../db';
 
 export const mealsService = {
   async createMeal(name: string, mealType: string, date: Date, type: string, components: any) {
-    const componentsJson = components;
+    const componentsJson = Array.isArray(components) ? JSON.stringify(components) : components;
     console.log('Creating meal:', { name, mealType, date, type, componentsJson });
     
     return new Promise((resolve, reject) => {
