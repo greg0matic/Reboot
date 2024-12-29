@@ -33,17 +33,33 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   const handleSaveMeal = async () => {
     if (!selectedDate) return;
     
-    // TODO: Implement API call to save meal
-    const mealData = {
-      name: displayMealName,
-      type: savingType,
-      date: selectedDate,
-      components: mealComponents
-    };
-    
-    console.log('Saving meal:', mealData);
-    setShowDatePicker(false);
-    setSelectedDate(undefined);
+    try {
+      const mealData = {
+        name: displayMealName,
+        type: savingType,
+        date: selectedDate,
+        components: mealComponents
+      };
+      
+      const response = await fetch('/api/meals', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(mealData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save meal');
+      }
+
+      setShowDatePicker(false);
+      setSelectedDate(undefined);
+      // Could add a success toast here
+    } catch (error) {
+      console.error('Error saving meal:', error);
+      // Could add an error toast here
+    }
   };
   const [totals, setTotals] = useState({
     calories: 0,
