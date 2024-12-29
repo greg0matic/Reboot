@@ -27,21 +27,21 @@ export default function PlanPage() {
             <div className="flex justify-between items-start bg-white px-3 rounded-lg">
               <div>
                 <h2 className="text-xl font-bold text-gray-900">Gradual Plan</h2>
-                <p className="text-gray-600">Perfect for building long-term habits.</p>
+                <p className="text-xs text-gray-600">Perfect for building long-term habits.</p>
               </div>
               <div className="flex flex-col items-center">
                 <div className="text-4xl font-bold text-black">12</div>
-                <div className="text-sm text-gray-600">months</div>
+                <div className="text-xs text-gray-600">months</div>
               </div>
             </div>
             <div className="flex gap-2">
               <div className="bg-transparent rounded-lg px-3 flex-none">
                 <div className="text-4xl font-bold text-black">400</div>
-                <div className="text-sm text-gray-600">calorie/day</div>
-                <div className="text-sm text-gray-600">reduction</div>
+                <div className="text-xs text-gray-600">calorie/day</div>
+                <div className="text-xs text-gray-600">reduction</div>
               </div>
               <div className="bg-transparent rounded-lg px-3 flex-1">
-                <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
+                <ul className="text-xs text-gray-600 list-disc ml-4 space-y-1">
                   <li>less snacking and limited deserts</li>
                   <li>meal tweaking</li>
                   <li>occasional meal substitution</li>
