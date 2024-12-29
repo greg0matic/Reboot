@@ -178,7 +178,7 @@ export default function GoalsPage() {
               style={{ height: '200px', width: 'auto' }}
               className="object-contain"
             />
-            <div className="flex gap-10 pl-0">
+            <div className="flex gap-8 pl-0">
               <div className="flex flex-col justify-center gap-4">
                 <div className="text-left">
                   <div className="text-2xl font-bold text-black text-3xl">
