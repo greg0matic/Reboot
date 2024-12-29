@@ -30,13 +30,13 @@ export default function PlanPage() {
                 <p className="text-gray-600">Perfect for building long-term habits.</p>
               </div>
               <div className="flex flex-col items-center">
-                <div className="text-3xl font-bold text-black">12</div>
+                <div className="text-4xl font-bold text-black">12</div>
                 <div className="text-sm text-gray-600">months</div>
               </div>
             </div>
             <div className="flex gap-2">
               <div className="bg-transparent rounded-lg px-3 flex-none">
-                <div className="text-4xl font-bold text-blue-600">400</div>
+                <div className="text-4xl font-bold text-black">400</div>
                 <div className="text-sm text-gray-600">calorie/day</div>
                 <div className="text-sm text-gray-600">reduction</div>
               </div>
