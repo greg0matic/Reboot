@@ -56,22 +56,27 @@ export default function MyMealsPage() {
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold mb-2">No Date</h2>
-          <div className="space-y-2">
-            {filteredMeals.map((meal) => (
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-3">
+          {filteredMeals.map((meal) => {
+            const components = JSON.parse(meal.components || '[]');
+            const totalCalories = components.reduce((sum: number, comp: any) => 
+              sum + (comp.metrics?.calories || 0), 0);
+            
+            return (
               <Card key={meal.id} className="p-4 bg-white">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <div className="font-medium capitalize">{meal.meal_type}</div>
-                    <div className="text-sm text-gray-600">{meal.name}</div>
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <div className="font-medium text-lg text-gray-900">{meal.name}</div>
+                    <div className="text-sm text-gray-500 capitalize mt-0.5">{meal.meal_type}</div>
                   </div>
-                  <div className="text-sm text-gray-500">900 calories</div>
+                  <div className="text-sm font-medium text-gray-900">
+                    {Math.round(totalCalories)} cal
+                  </div>
                 </div>
               </Card>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
