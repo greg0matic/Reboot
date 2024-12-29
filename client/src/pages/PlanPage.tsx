@@ -51,23 +51,61 @@ export default function PlanPage() {
           </div>
         </Card>
         
-        <Card className="px-4 pt-2 pb-4 bg-white border-0">
-          <div className="flex justify-between items-start">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">Steady Plan</h2>
-              <p className="text-gray-600">Perfect for building long-term habits.</p>
+        <Card className="px-2 pt-2 pb-4 bg-white border-0">
+          <div className="space-y-2">
+            <div className="flex justify-between items-start bg-white px-3 rounded-lg">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Steady Plan</h2>
+                <p className="text-xs text-gray-600">Balanced approach for steady progress.</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <div className="text-4xl font-bold text-black">8</div>
+                <div className="text-xs text-gray-600">months</div>
+              </div>
             </div>
-            <div className="text-3xl font-bold">8</div>
+            <div className="flex gap-2">
+              <div className="bg-transparent rounded-lg px-3 flex-none">
+                <div className="text-4xl font-bold text-black">600</div>
+                <div className="text-xs text-gray-600">calorie/day</div>
+                <div className="text-xs text-gray-600">reduction</div>
+              </div>
+              <div className="bg-transparent rounded-lg px-3 flex-1">
+                <ul className="text-xs text-gray-600 list-disc ml-4 space-y-1">
+                  <li>structured meal planning</li>
+                  <li>regular meal substitution</li>
+                  <li>portion control focus</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </Card>
         
-        <Card className="px-4 pt-2 pb-4 bg-white border-0">
-          <div className="flex justify-between items-start">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">Focused Plan</h2>
-              <p className="text-gray-600">Perfect for building long-term habits.</p>
+        <Card className="px-2 pt-2 pb-4 bg-white border-0">
+          <div className="space-y-2">
+            <div className="flex justify-between items-start bg-white px-3 rounded-lg">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Focused Plan</h2>
+                <p className="text-xs text-gray-600">Accelerated results with dedication.</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <div className="text-4xl font-bold text-black">4</div>
+                <div className="text-xs text-gray-600">months</div>
+              </div>
             </div>
-            <div className="text-3xl font-bold">4</div>
+            <div className="flex gap-2">
+              <div className="bg-transparent rounded-lg px-3 flex-none">
+                <div className="text-4xl font-bold text-black">800</div>
+                <div className="text-xs text-gray-600">calorie/day</div>
+                <div className="text-xs text-gray-600">reduction</div>
+              </div>
+              <div className="bg-transparent rounded-lg px-3 flex-1">
+                <ul className="text-xs text-gray-600 list-disc ml-4 space-y-1">
+                  <li>meal replacement focus</li>
+                  <li>strict portion control</li>
+                  <li>structured eating schedule</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </Card>
       </div>
