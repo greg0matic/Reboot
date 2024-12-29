@@ -78,9 +78,9 @@ export default function PlanPage() {
               </div>
               <div className="bg-transparent rounded-lg px-1 flex-1">
                 <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
-                  <li>structured meal planning</li>
-                  <li>regular meal substitution</li>
-                  <li>portion control focus</li>
+                  <li>no snacking or deserts</li>
+                  <li>limited carbs</li>
+                  <li>smaller portions</li>
                 </ul>
               </div>
             </div>
@@ -110,9 +110,9 @@ export default function PlanPage() {
               </div>
               <div className="bg-transparent rounded-lg px-1 flex-1">
                 <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
-                  <li>meal replacement focus</li>
-                  <li>strict portion control</li>
-                  <li>structured eating schedule</li>
+                  <li>no snacking</li>
+                  <li>limited carbs</li>
+                  <li>only 1 or two meals/day</li>
                 </ul>
               </div>
             </div>
