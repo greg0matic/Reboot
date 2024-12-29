@@ -1,20 +1,26 @@
+
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 
-const Message = ({ role, content }: { role: string; content: string }) => (
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+const Message = ({ role, content }: Message) => (
   <div className={`p-2 my-2 rounded-lg ${role === 'user' ? 'bg-blue-100' : 'bg-gray-200'}`}>
     {content}
   </div>
 );
 
-
 export default function MyMealsPage() {
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
 
   const handleSendMessage = async (message: string) => {
-    // Mock implementation - replace with actual API call if needed
-    setMessages([...messages, { role: 'user', content: message }, { role: 'assistant', content: 'This is a mock response.' }]);
+    const newMessage: Message = { role: 'user', content: message };
+    const botResponse: Message = { role: 'assistant', content: 'This is a mock response.' };
+    setMessages(prev => [...prev, newMessage, botResponse]);
     setInput('');
   };
 
@@ -30,7 +36,7 @@ export default function MyMealsPage() {
       <div className="p-4 border-t border-gray-200/10">
         <div className="max-h-[200px] overflow-y-auto mb-4">
           {messages.map((msg, index) => (
-            <Message key={index} role={msg.role} content={msg.content} />
+            <Message key={index} {...msg} />
           ))}
         </div>
         <form onSubmit={handleSubmit}>
