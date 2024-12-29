@@ -187,16 +187,16 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           </button>
 
           <Dialog open={showDatePicker} onOpenChange={setShowDatePicker}>
-            <DialogContent>
+            <DialogContent className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-w-[90%] max-h-[80vh] overflow-y-auto bg-white rounded-lg shadow-lg">
               <DialogHeader>
-                <DialogTitle>Select Date for {savingType === 'eaten' ? 'Eaten' : 'Planned'} Meal</DialogTitle>
+                <DialogTitle className="text-lg">Select Date for {savingType === 'eaten' ? 'Eaten' : 'Planned'} Meal</DialogTitle>
               </DialogHeader>
               <div className="py-4">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
                   onSelect={setSelectedDate}
-                  className="rounded-md border"
+                  className="rounded-md border mx-auto"
                 />
               </div>
             </DialogContent>
