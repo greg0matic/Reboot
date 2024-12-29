@@ -14,7 +14,13 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
     process.exit(1);
   }
   console.log('Connected to SQLite database');
-  db.exec(SCHEMA); // Execute schema after connection
+  db.exec(SCHEMA, (err) => {
+    if (err) {
+      console.error('Error creating schema:', err);
+    } else {
+      console.log('Database schema created successfully');
+    }
+  });
 });
 
 // Basic CRUD operations
