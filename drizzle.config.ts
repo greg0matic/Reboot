@@ -2,11 +2,15 @@
 import type { Config } from "drizzle-kit";
 import * as path from "path";
 
-export default {
+const config: Config = {
   schema: "./db/schema.ts",
   out: "./drizzle",
   driver: "better-sqlite3",
   dbCredentials: {
-    url: path.join(process.cwd(), "sqlite.db")
-  }
-} as Config;
+    url: "sqlite.db"
+  },
+  strict: true,
+  verbose: true
+};
+
+export default config;
