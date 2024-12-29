@@ -13,4 +13,14 @@ db.serialize(() => {
   )`);
 });
 
-export { db };
+// Export functions
+const database = {
+  db,
+  createMeal,
+  getMeal,
+  getAllMeals,
+  updateMeal,
+  deleteMeal
+};
+
+export default database;
