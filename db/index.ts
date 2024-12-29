@@ -15,7 +15,7 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
   }
   console.log('Connected to SQLite database');
   db.serialize(() => {
-    db.exec(SCHEMA, (err) => {
+    db.run(SCHEMA, (err) => {
       if (err) {
         console.error('Error creating schema:', err);
       } else {
