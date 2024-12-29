@@ -59,9 +59,16 @@ export default function MyMealsPage() {
       <div className="flex-1 overflow-y-auto p-4">
         <div className="space-y-3">
           {filteredMeals.map((meal) => {
-            const components = JSON.parse(meal.components || '[]');
-            const totalCalories = components.reduce((sum: number, comp: any) => 
-              sum + (comp.metrics?.calories || 0), 0);
+            let totalCalories = 0;
+            try {
+              const components = JSON.parse(meal.components);
+              if (Array.isArray(components)) {
+                totalCalories = components.reduce((sum, comp: any) => 
+                  sum + (comp.metrics?.calories || 0), 0);
+              }
+            } catch (e) {
+              console.error('Error parsing meal components:', e);
+            }
             
             return (
               <Card key={meal.id} className="p-4 bg-white">
