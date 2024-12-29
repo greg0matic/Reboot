@@ -42,6 +42,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         date: selectedDate.toISOString(),
         components: mealComponents
       };
+      console.log('Saving meal:', mealData);
       
       const response = await fetch('/api/meals', {
         method: 'POST',
@@ -55,13 +56,11 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         throw new Error('Failed to save meal');
       }
 
-      console.log('Meal saved successfully:', await response.json());
+      const result = await response.json();
+      console.log('Meal saved successfully:', result);
       setShowDatePicker(false);
       setSelectedDate(undefined);
       setSavingType(undefined);
-
-      setShowDatePicker(false);
-      setSelectedDate(undefined);
       // Could add a success toast here
     } catch (error) {
       console.error('Error saving meal:', error);
