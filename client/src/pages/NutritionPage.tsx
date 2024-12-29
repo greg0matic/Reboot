@@ -196,7 +196,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                   mode="single"
                   selected={selectedDate}
                   onSelect={setSelectedDate}
-                  className="rounded-md border mx-auto"
+                  className="rounded-md border mx-auto text-black [&_.day-selected]:text-white [&_.day-today]:text-black"
                 />
               </div>
             </DialogContent>
