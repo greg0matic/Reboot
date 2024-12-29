@@ -137,6 +137,19 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           </Card>
         ))}
       </div>
+      <div className="px-4 py-4 mt-auto">
+        <div className="flex gap-2">
+          <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+            Eaten
+          </button>
+          <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+            Planned
+          </button>
+          <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+            Save
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
