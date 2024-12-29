@@ -1,4 +1,6 @@
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Calendar } from '@/components/ui/calendar';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
 import hamburger from '../assets/hamburger.png'; // Using PNG format
@@ -24,6 +26,25 @@ interface MealComponent {
 export default function NutritionPage({ mealName }: NutritionPageProps) {
   const [mealComponents, setMealComponents] = useState<MealComponent[]>([]);
   const [displayMealName, setDisplayMealName] = useState(mealName);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date>();
+  const [savingType, setSavingType] = useState<'eaten' | 'planned'>();
+
+  const handleSaveMeal = async () => {
+    if (!selectedDate) return;
+    
+    // TODO: Implement API call to save meal
+    const mealData = {
+      name: displayMealName,
+      type: savingType,
+      date: selectedDate,
+      components: mealComponents
+    };
+    
+    console.log('Saving meal:', mealData);
+    setShowDatePicker(false);
+    setSelectedDate(undefined);
+  };
   const [totals, setTotals] = useState({
     calories: 0,
     fat: 0,
@@ -139,15 +160,47 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
       </div>
       <div className="sticky bottom-0 bg-[#F2F6FC] px-4 py-3 mt-auto">
         <div className="flex justify-center gap-2">
-          <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+          <button 
+            onClick={() => {
+              setSavingType('eaten');
+              setShowDatePicker(true);
+            }}
+            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
+          >
             Eaten
           </button>
-          <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+          <button 
+            onClick={() => {
+              setSavingType('planned');
+              setShowDatePicker(true);
+            }}
+            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
+          >
             Planned
           </button>
-          <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+          <button 
+            onClick={handleSaveMeal} 
+            disabled={!selectedDate}
+            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg disabled:opacity-50"
+          >
             Save
           </button>
+
+          <Dialog open={showDatePicker} onOpenChange={setShowDatePicker}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Select Date for {savingType === 'eaten' ? 'Eaten' : 'Planned'} Meal</DialogTitle>
+              </DialogHeader>
+              <div className="py-4">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  className="rounded-md border"
+                />
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>
