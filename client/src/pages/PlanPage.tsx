@@ -39,12 +39,12 @@ export default function PlanPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <div className="bg-transparent rounded-lg px-3 flex-none">
+              <div className="bg-transparent rounded-lg px-1 flex-none">
                 <div className="text-4xl font-bold text-black">400</div>
                 <div className="text-xs text-gray-600">calorie/day</div>
                 <div className="text-xs text-gray-600">reduction</div>
               </div>
-              <div className="bg-transparent rounded-lg px-3 flex-1">
+              <div className="bg-transparent rounded-lg px-1 flex-1">
                 <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
                   <li>less snacking and limited deserts</li>
                   <li>meal tweaking</li>
@@ -71,12 +71,12 @@ export default function PlanPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <div className="bg-transparent rounded-lg px-3 flex-none">
+              <div className="bg-transparent rounded-lg px-1 flex-none">
                 <div className="text-4xl font-bold text-black">750</div>
                 <div className="text-xs text-gray-600">calorie/day</div>
                 <div className="text-xs text-gray-600">reduction</div>
               </div>
-              <div className="bg-transparent rounded-lg px-3 flex-1">
+              <div className="bg-transparent rounded-lg px-1 flex-1">
                 <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
                   <li>structured meal planning</li>
                   <li>regular meal substitution</li>
@@ -103,12 +103,12 @@ export default function PlanPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <div className="bg-transparent rounded-lg px-3 flex-none">
+              <div className="bg-transparent rounded-lg px-1 flex-none">
                 <div className="text-4xl font-bold text-black">1,000</div>
                 <div className="text-xs text-gray-600">calorie/day</div>
                 <div className="text-xs text-gray-600">reduction</div>
               </div>
-              <div className="bg-transparent rounded-lg px-3 flex-1">
+              <div className="bg-transparent rounded-lg px-1 flex-1">
                 <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
                   <li>meal replacement focus</li>
                   <li>strict portion control</li>
