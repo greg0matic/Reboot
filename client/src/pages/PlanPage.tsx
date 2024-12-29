@@ -1,6 +1,13 @@
+import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
+import { MessageCircle } from 'lucide-react';
 
 export default function PlanPage() {
+  const [messages, setMessages] = useState<any[]>([]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+  };
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="grid grid-cols-2 gap-4 p-4">
@@ -46,6 +53,23 @@ export default function PlanPage() {
         </Card>
       </div>
       <div className="flex-grow"></div>
+      <div className="flex-none p-4">
+        <form onSubmit={handleSubmit}>
+          <div className="relative">
+            <textarea
+              placeholder="Chat with your coach..."
+              className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              rows={1}
+            />
+            <button
+              type="submit"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
+            >
+              <MessageCircle className="h-5 w-5" />
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
