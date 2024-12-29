@@ -13,11 +13,11 @@ export default function PlanPage() {
       <div className="grid grid-cols-2 gap-4 px-4 pt-4">
         <Card className="p-4 bg-transparent border-0 shadow-none">
           <div className="text-4xl font-bold text-black">40</div>
-          <div className="text-sm text-gray-500">lb weight reduction goal</div>
+          <div className="text-xs text-gray-500">lb weight reduction goal</div>
         </Card>
         <Card className="p-4 bg-transparent border-0 shadow-none">
           <div className="text-4xl font-bold text-black">2,500</div>
-          <div className="text-sm text-gray-500">current calories/day</div>
+          <div className="text-xs text-gray-500">current calories/day</div>
         </Card>
       </div>
       
