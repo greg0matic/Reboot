@@ -31,7 +31,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   const [savingType, setSavingType] = useState<'eaten' | 'planned'>();
 
   const handleSaveMeal = async () => {
-    if (!selectedDate) return;
+    if (!selectedDate || !savingType) return;
     
     try {
       const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
@@ -55,11 +55,10 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         throw new Error('Failed to save meal');
       }
 
-      console.log('Meal saved successfully');
-
-      if (!response.ok) {
-        throw new Error('Failed to save meal');
-      }
+      console.log('Meal saved successfully:', await response.json());
+      setShowDatePicker(false);
+      setSelectedDate(undefined);
+      setSavingType(undefined);
 
       setShowDatePicker(false);
       setSelectedDate(undefined);

@@ -3,7 +3,7 @@ import { db } from '../../db';
 
 export const mealsService = {
   async createMeal(name: string, mealType: string, date: Date, type: string, components: any) {
-    const componentsJson = JSON.stringify(components);
+    const componentsJson = typeof components === 'string' ? components : JSON.stringify(components);
     return new Promise((resolve, reject) => {
       db.run(
         'INSERT INTO meals (name, meal_type, date, type, components) VALUES (?, ?, ?, ?, ?)',
