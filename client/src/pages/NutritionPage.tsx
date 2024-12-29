@@ -218,7 +218,12 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                 <Calendar
                   mode="single"
                   selected={selectedDate}
-                  onSelect={setSelectedDate}
+                  onSelect={(date) => {
+                    setSelectedDate(date);
+                    if (date) {
+                      handleSaveMeal();
+                    }
+                  }}
                   className="rounded-md border mx-auto text-black [&_.day-selected]:text-white [&_.day-today]:text-black"
                 />
               </div>
