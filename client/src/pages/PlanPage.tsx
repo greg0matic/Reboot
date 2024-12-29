@@ -4,6 +4,7 @@ import { MessageCircle, Save } from 'lucide-react';
 
 export default function PlanPage() {
   const [messages, setMessages] = useState<any[]>([]);
+  const [selectedPlan, setSelectedPlan] = useState(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +23,7 @@ export default function PlanPage() {
       </div>
       
       <div className="flex-grow space-y-2 px-4">
-        <Card className="px-2 pt-2 pb-4 bg-white border-0">
+        <Card className="px-2 pt-2 pb-4 bg-white cursor-pointer transition-all border-0" onClick={() => setSelectedPlan(0)}>
           <div className="space-y-2">
             <div className="flex justify-between items-start bg-white px-3 rounded-lg">
               <div>
@@ -51,7 +52,10 @@ export default function PlanPage() {
           </div>
         </Card>
         
-        <Card className="px-2 pt-2 pb-4 bg-white border-0">
+        <Card 
+          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 1 ? 'border-2 border-blue-500' : 'border-0'}`}
+          onClick={() => setSelectedPlan(1)}
+        >
           <div className="space-y-2">
             <div className="flex justify-between items-start bg-white px-3 rounded-lg">
               <div>
@@ -80,7 +84,10 @@ export default function PlanPage() {
           </div>
         </Card>
         
-        <Card className="px-2 pt-2 pb-4 bg-white border-0">
+        <Card 
+          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 2 ? 'border-2 border-blue-500' : 'border-0'}`}
+          onClick={() => setSelectedPlan(2)}
+        >
           <div className="space-y-2">
             <div className="flex justify-between items-start bg-white px-3 rounded-lg">
               <div>
