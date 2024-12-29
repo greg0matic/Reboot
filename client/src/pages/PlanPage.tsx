@@ -121,7 +121,9 @@ export default function PlanPage() {
       </div>
       <div className="flex-grow"></div>
       <div className="px-4 py-0">
-        <button className="flex items-center justify-center gap-3 w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+        <button 
+          className={`flex items-center justify-center gap-3 w-full ${selectedPlan !== null ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-400 hover:bg-gray-500'} text-white px-6 py-3 rounded-lg text-lg`}
+        >
           <Save className="h-6 w-6" />
           Select Plan
         </button>
