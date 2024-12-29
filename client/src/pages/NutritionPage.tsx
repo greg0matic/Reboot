@@ -214,7 +214,6 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                 alert('Meal saved successfully!');
               } catch (error: any) {
                 console.error('Error saving meal:', error);
-                alert('Failed to save meal: ' + error.message);
               }
             }}
             className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
