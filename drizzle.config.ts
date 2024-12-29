@@ -6,11 +6,10 @@ export default {
   out: "./drizzle",
   driver: 'pg',
   dbCredentials: {
-    host: process.env.DB_HOST || "0.0.0.0",
-    user: process.env.DB_USER || "postgres",
-    password: process.env.DB_PASSWORD || "postgres",
-    database: process.env.DB_NAME || "mobilechatcraft",
-    connectionString: process.env.DATABASE_URL
+    host: process.env.REPLIT_DB_HOST || "",
+    user: process.env.REPLIT_DB_USER || "",
+    password: process.env.REPLIT_DB_PASS || "",
+    database: process.env.REPLIT_DB_NAME || "",
   },
   dialect: 'postgresql'
 } satisfies Config;
