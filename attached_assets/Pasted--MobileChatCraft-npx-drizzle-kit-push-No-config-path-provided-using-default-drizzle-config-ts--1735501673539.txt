@@ -1,0 +1,166 @@
+~/MobileChatCraft$ npx drizzle-kit push
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/runner/MobileChatCraft/drizzle.config.ts'
+_ZodError: [
+  {
+    "received": "pg",
+    "code": "invalid_enum_value",
+    "options": [
+      "postgresql",
+      "mysql",
+      "sqlite",
+      "turso",
+      "singlestore"
+    ],
+    "path": [
+      "dialect"
+    ],
+    "message": "Invalid enum value. Expected 'postgresql' | 'mysql' | 'sqlite' | 'turso' | 'singlestore', received 'pg'"
+  },
+  {
+    "code": "invalid_union",
+    "unionErrors": [
+      {
+        "issues": [
+          {
+            "code": "invalid_union",
+            "unionErrors": [
+              {
+                "issues": [
+                  {
+                    "received": "pg",
+                    "code": "invalid_literal",
+                    "expected": "d1-http",
+                    "path": [
+                      "driver"
+                    ],
+                    "message": "Invalid literal value, expected \"d1-http\""
+                  }
+                ],
+                "name": "ZodError"
+              },
+              {
+                "issues": [
+                  {
+                    "received": "pg",
+                    "code": "invalid_literal",
+                    "expected": "expo",
+                    "path": [
+                      "driver"
+                    ],
+                    "message": "Invalid literal value, expected \"expo\""
+                  }
+                ],
+                "name": "ZodError"
+              },
+              {
+                "issues": [
+                  {
+                    "received": "pg",
+                    "code": "invalid_literal",
+                    "expected": "durable-sqlite",
+                    "path": [
+                      "driver"
+                    ],
+                    "message": "Invalid literal value, expected \"durable-sqlite\""
+                  }
+                ],
+                "name": "ZodError"
+              }
+            ],
+            "path": [
+              "driver"
+            ],
+            "message": "Invalid input"
+          }
+        ],
+        "name": "ZodError"
+      },
+      {
+        "issues": [
+          {
+            "code": "invalid_union",
+            "unionErrors": [
+              {
+                "issues": [
+                  {
+                    "received": "pg",
+                    "code": "invalid_literal",
+                    "expected": "aws-data-api",
+                    "path": [
+                      "driver"
+                    ],
+                    "message": "Invalid literal value, expected \"aws-data-api\""
+                  }
+                ],
+                "name": "ZodError"
+              },
+              {
+                "issues": [
+                  {
+                    "received": "pg",
+                    "code": "invalid_literal",
+                    "expected": "pglite",
+                    "path": [
+                      "driver"
+                    ],
+                    "message": "Invalid literal value, expected \"pglite\""
+                  }
+                ],
+                "name": "ZodError"
+              }
+            ],
+            "path": [
+              "driver"
+            ],
+            "message": "Invalid input"
+          }
+        ],
+        "name": "ZodError"
+      }
+    ],
+    "path": [
+      "driver"
+    ],
+    "message": "Invalid input"
+  }
+]
+    at get error [as error] (/home/runner/MobileChatCraft/node_modules/drizzle-kit/bin.cjs:2109:28)
+    at drizzleConfigFromFile (/home/runner/MobileChatCraft/node_modules/drizzle-kit/bin.cjs:35596:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async preparePushConfig (/home/runner/MobileChatCraft/node_modules/drizzle-kit/bin.cjs:35151:29)
+    at async run (/home/runner/MobileChatCraft/node_modules/drizzle-kit/bin.cjs:90501:51) {
+  issues: [
+    {
+      received: 'pg',
+      code: 'invalid_enum_value',
+      options: [Array],
+      path: [Array],
+      message: "Invalid enum value. Expected 'postgresql' | 'mysql' | 'sqlite' | 'turso' | 'singlestore', received 'pg'"
+    },
+    {
+      code: 'invalid_union',
+      unionErrors: [Array],
+      path: [Array],
+      message: 'Invalid input'
+    }
+  ],
+  addIssue: [Function (anonymous)],
+  addIssues: [Function (anonymous)],
+  errors: [
+    {
+      received: 'pg',
+      code: 'invalid_enum_value',
+      options: [Array],
+      path: [Array],
+      message: "Invalid enum value. Expected 'postgresql' | 'mysql' | 'sqlite' | 'turso' | 'singlestore', received 'pg'"
+    },
+    {
+      code: 'invalid_union',
+      unionErrors: [Array],
+      path: [Array],
+      message: 'Invalid input'
+    }
+  ]
+}
+~/MobileChatCraft$ 
