@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
 import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
 
@@ -115,6 +116,13 @@ updatePrompt(req.session.chatContext, instructions);
   app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
     try {
       // Reset context to initial state
+      if (!req.session.chatContext) {
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
+      }
       req.session.chatContext.messages = [];
       req.session.chatContext.prompts = [];
       req.session.chatContext.hasInitialPrompt = false;
@@ -213,9 +221,7 @@ For each meal discussion:
 
   app.get('/api/meal-image/:query', async (req, res) => {
     try {
-      import { unsplash } from './lib/unsplash';
-
-const result = await unsplash.search.getPhotos({
+      const result = await unsplash.search.getPhotos({
         query: req.params.query + ' food meal',
         perPage: 1,
       });
