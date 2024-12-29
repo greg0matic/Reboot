@@ -27,6 +27,14 @@ export default function PlanPage() {
             <div>
               <h2 className="text-xl font-bold text-gray-900">Gradual Plan</h2>
               <p className="text-gray-600">Perfect for building long-term habits.</p>
+              <div className="mt-3">
+                <div className="text-blue-600 font-semibold mb-1">400 calorie/day reduction</div>
+                <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
+                  <li>less snacking and limited deserts</li>
+                  <li>meal tweaking</li>
+                  <li>occasional meal substitution</li>
+                </ul>
+              </div>
             </div>
             <div className="text-3xl font-bold">12</div>
           </div>
