@@ -56,7 +56,7 @@ export default function MyMealsPage() {
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <div className="space-y-3">
           {filteredMeals.map((meal) => {
             let totalCalories = 0;
