@@ -1,6 +1,7 @@
+
 import sqlite3 from 'sqlite3';
 import { join } from 'path';
-import { SCHEMA } from './schema'; // Assuming schema.ts exists and exports SCHEMA
+import { SCHEMA } from './schema';
 
 const DB_PATH = join(process.cwd(), 'app.db');
 
@@ -8,16 +9,21 @@ const DB_PATH = join(process.cwd(), 'app.db');
 sqlite3.verbose();
 
 // Create database connection
-const db = new sqlite3.Database(DB_PATH, (err) => {
+const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, (err) => {
   if (err) {
     console.error('Database connection error:', err);
     process.exit(1);
   }
   console.log('Connected to SQLite database');
-  
+});
+
+// Initialize database synchronously
+db.serialize(() => {
   try {
-    db.serialize(() => {
-      db.run(`CREATE TABLE IF NOT EXISTS meals (
+    // Create the meals table
+    db.run(`DROP TABLE IF EXISTS meals`);
+    db.run(`
+      CREATE TABLE meals (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         meal_type TEXT NOT NULL,
@@ -25,16 +31,13 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
         type TEXT NOT NULL,
         components TEXT NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )`);
-      
-      // Verify table creation
-      db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='meals'", (err, row) => {
-        if (err) {
-          console.error('Error verifying table:', err);
-        } else {
-          console.log('Table verification result:', row);
-        }
-      });
+      )
+    `, (err) => {
+      if (err) {
+        console.error('Error creating table:', err);
+      } else {
+        console.log('Table created successfully');
+      }
     });
   } catch (err) {
     console.error('Error in schema creation:', err);
