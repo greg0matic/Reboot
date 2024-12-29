@@ -35,12 +35,12 @@ export default function PlanPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <div className="bg-blue-50 rounded-lg p-3 flex-none">
+              <div className="bg-transparent rounded-lg p-3 flex-none">
                 <div className="text-4xl font-bold text-blue-600">400</div>
                 <div className="text-sm text-gray-600">calorie/day</div>
                 <div className="text-sm text-gray-600">reduction</div>
               </div>
-              <div className="bg-blue-50 rounded-lg p-3 flex-1">
+              <div className="bg-transparent rounded-lg p-3 flex-1">
                 <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
                   <li>less snacking and limited deserts</li>
                   <li>meal tweaking</li>
