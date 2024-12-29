@@ -34,10 +34,12 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
     if (!selectedDate) return;
     
     try {
+      const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
       const mealData = {
         name: displayMealName,
+        meal_type: mealType,
         type: savingType,
-        date: selectedDate,
+        date: selectedDate.toISOString(),
         components: mealComponents
       };
       
@@ -48,6 +50,12 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         },
         body: JSON.stringify(mealData)
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to save meal');
+      }
+
+      console.log('Meal saved successfully');
 
       if (!response.ok) {
         throw new Error('Failed to save meal');

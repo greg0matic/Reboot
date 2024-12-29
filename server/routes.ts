@@ -222,9 +222,9 @@ For each meal discussion:
   // Meals endpoints
   app.post('/api/meals', async (req, res) => {
     try {
-      const { name, mealType } = req.body;
-      const id = await mealsService.createMeal(name, mealType);
-      res.json({ id, name, mealType });
+      const { name, meal_type, date, type, components } = req.body;
+      const id = await mealsService.createMeal(name, meal_type, new Date(date), type, components);
+      res.json({ id, name, meal_type, date, type });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
