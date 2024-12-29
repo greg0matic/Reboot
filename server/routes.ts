@@ -219,6 +219,26 @@ For each meal discussion:
     next(err);
   });
 
+  // Meals endpoints
+  app.post('/api/meals', async (req, res) => {
+    try {
+      const { name, mealType } = req.body;
+      const id = await mealsService.createMeal(name, mealType);
+      res.json({ id, name, mealType });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get('/api/meals', async (req, res) => {
+    try {
+      const meals = await mealsService.getMeals();
+      res.json(meals);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get('/api/meal-image/:query', async (req, res) => {
     try {
       const result = await unsplash.search.getPhotos({
