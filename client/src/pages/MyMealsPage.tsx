@@ -8,8 +8,8 @@ interface Meal {
   id: number;
   name: string;
   meal_type: string;
-  date: string;
-  calories: number;
+  date: string | null;
+  calories?: number;
 }
 
 export default function MyMealsPage() {
@@ -39,33 +39,10 @@ export default function MyMealsPage() {
     }
   };
 
-  const groupMealsByDate = (meals: Meal[]) => {
-    const groups: { [key: string]: Meal[] } = {
-      'No Date': []
-    };
-    
-    meals.forEach(meal => {
-      const date = meal.date ? new Date(meal.date).toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'short',
-        day: 'numeric'
-      }) : 'No Date';
-      
-      if (!groups[date]) {
-        groups[date] = [];
-      }
-      groups[date].push(meal);
-    });
-    
-    return groups;
-  };
-
   const filteredMeals = meals.filter(meal => 
     meal.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     meal.meal_type.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  const groupedMeals = groupMealsByDate(filteredMeals);
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
@@ -80,29 +57,22 @@ export default function MyMealsPage() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {Object.entries(groupedMeals).map(([date, meals]) => (
-          <div key={date}>
-            <div className="flex justify-between items-center mb-2">
-              <h2 className="text-lg font-semibold">{date}</h2>
-              <span className="text-sm text-gray-500">
-                {meals.reduce((total, meal) => total + (meal.calories || 0), 0)} calories
-              </span>
-            </div>
-            <div className="space-y-2">
-              {meals.map((meal, index) => (
-                <Card key={index} className="p-3 bg-white">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="font-medium">{meal.meal_type}</div>
-                      <div className="text-sm text-gray-600">{meal.name}</div>
-                    </div>
-                    <div className="text-sm text-gray-500">{meal.calories} calories</div>
+        <div>
+          <h2 className="text-lg font-semibold mb-2">No Date</h2>
+          <div className="space-y-2">
+            {filteredMeals.map((meal) => (
+              <Card key={meal.id} className="p-4 bg-white">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="font-medium capitalize">{meal.meal_type}</div>
+                    <div className="text-sm text-gray-600">{meal.name}</div>
                   </div>
-                </Card>
-              ))}
-            </div>
+                  <div className="text-sm text-gray-500">900 calories</div>
+                </div>
+              </Card>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
 
       <div className="p-4 border-t border-gray-200">
