@@ -11,12 +11,12 @@ export default function PlanPage() {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="grid grid-cols-2 gap-4 p-4">
-        <Card className="p-4">
-          <div className="text-4xl font-bold">40</div>
+        <Card className="p-4 bg-transparent border-0">
+          <div className="text-4xl font-bold text-black">40</div>
           <div className="text-sm text-gray-500">lb weight reduction goal</div>
         </Card>
-        <Card className="p-4">
-          <div className="text-4xl font-bold">2,500</div>
+        <Card className="p-4 bg-transparent border-0">
+          <div className="text-4xl font-bold text-black">2,500</div>
           <div className="text-sm text-gray-500">current calories/day</div>
         </Card>
       </div>
