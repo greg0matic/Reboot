@@ -1,5 +1,5 @@
 
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, sqliteTable, text, datetime } from 'drizzle-orm/sqlite-core';
 
 export const meals = sqliteTable('meals', {
   id: integer('id').primaryKey(),
@@ -7,4 +7,5 @@ export const meals = sqliteTable('meals', {
   mealType: text('meal_type', {
     enum: ['breakfast', 'lunch', 'dinner', 'dessert', 'snack', 'pre_workout', 'post_workout']
   }).notNull(),
+  createdAt: datetime('created_at').defaultNow(),
 });
