@@ -205,18 +205,16 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                   body: JSON.stringify(mealData)
                 });
 
+                const result = await response.json();
                 if (!response.ok) {
-                  const errorData = await response.json();
-                  console.error('Server response:', errorData);
-                  throw new Error(errorData.message || 'Failed to save meal');
+                  throw new Error(result.error || 'Failed to save meal');
                 }
 
-                const result = await response.json();
                 console.log('Meal saved successfully:', result);
                 alert('Meal saved successfully!');
               } catch (error: any) {
                 console.error('Error saving meal:', error);
-                alert(error.message || 'Failed to save meal');
+                alert('Failed to save meal: ' + error.message);
               }
             }}
             className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
