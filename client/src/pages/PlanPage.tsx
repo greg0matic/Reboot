@@ -21,7 +21,7 @@ export default function PlanPage() {
         </Card>
       </div>
       
-      <div className="flex-grow space-y-4 px-4">
+      <div className="flex-grow space-y-2 px-4">
         <Card className="px-2 pt-2 pb-4 bg-white border-0">
           <div className="space-y-2">
             <div className="flex justify-between items-start bg-white px-3 rounded-lg">
