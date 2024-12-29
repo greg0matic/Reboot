@@ -84,7 +84,14 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).send('Instructions are required');
       }
 
-      updatePrompt(req.session.chatContext, instructions);
+      if (!req.session.chatContext) {
+  req.session.chatContext = {
+    messages: [],
+    prompts: [],
+    hasInitialPrompt: false
+  };
+}
+updatePrompt(req.session.chatContext, instructions);
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -206,7 +213,9 @@ For each meal discussion:
 
   app.get('/api/meal-image/:query', async (req, res) => {
     try {
-      const result = await unsplash.search.getPhotos({
+      import { unsplash } from './lib/unsplash';
+
+const result = await unsplash.search.getPhotos({
         query: req.params.query + ' food meal',
         perPage: 1,
       });

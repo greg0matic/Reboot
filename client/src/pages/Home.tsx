@@ -30,7 +30,9 @@ export default function Home() {
     if (!message.trim()) return;
 
     if (showUserMessage) {
-      setMessages((prev) => {
+      import { Message, Bubble } from "../types";
+
+setMessages((prev: Message[]) => {
         const newMessages = [...prev, { role: 'user', content: message }];
         // Set meal name from the second user message
         if (newMessages.length === 2 && newMessages[1].role === 'user') {
@@ -115,7 +117,9 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-      setMessages((prev) => {
+      import { Message, Bubble } from "../types";
+
+setMessages((prev: Message[]) => {
         const newMessages = [
           ...prev,
           {
