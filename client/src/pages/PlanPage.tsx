@@ -35,7 +35,7 @@ export default function PlanPage() {
                   <div className="text-sm text-gray-600">calorie/day</div>
                   <div className="text-sm text-gray-600">reduction</div>
                 </div>
-                <div className="bg-blue-50 rounded-lg p-3">
+                <div className="bg-blue-50 rounded-lg p-3 w-full">
                   <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
                     <li>less snacking and limited deserts</li>
                     <li>meal tweaking</li>
