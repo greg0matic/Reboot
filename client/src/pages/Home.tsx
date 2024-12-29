@@ -17,7 +17,7 @@ export default function Home() {
   const { toast } = useToast();
 
   const handlePageChange = (direction: 'prev' | 'next') => {
-    const pages: ('plan' | 'goals' | 'my_meals' | 'meal' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'my_meals', 'meal', 'nutrition', 'exercise'];
+    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'meal', 'my_meals', 'nutrition', 'exercise'];
     const currentIndex = pages.indexOf(currentPage);
     
     if (direction === 'prev' && currentIndex > 0) {
