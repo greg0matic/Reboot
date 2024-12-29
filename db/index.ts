@@ -41,11 +41,23 @@ db.serialize(() => {
         
         // Test insert
         const testData = {
-          name: 'Test Meal',
-          meal_type: 'test',
+          name: 'Healthy Lunch',
+          meal_type: 'lunch',
           date: new Date().toISOString(),
-          type: 'test',
-          components: '[]'
+          type: 'saved',
+          components: JSON.stringify([{
+            name: 'Grilled Chicken Breast',
+            description: '6 oz portion',
+            metrics: {
+              calories: 180,
+              fat_g: 4,
+              protein_g: 36,
+              carbs_g: 0
+            },
+            context: {
+              meal_type: 'lunch'
+            }
+          }])
         };
         
         db.run(
