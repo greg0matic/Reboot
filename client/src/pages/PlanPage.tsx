@@ -32,7 +32,8 @@ export default function PlanPage() {
               <div className="grid grid-cols-[auto,1fr] gap-2">
                 <div className="bg-blue-50 rounded-lg p-3 whitespace-nowrap">
                   <div className="text-2xl font-bold text-blue-600">400</div>
-                  <div className="text-sm text-gray-600">calorie/day reduction</div>
+                  <div className="text-sm text-gray-600">calorie/day</div>
+                  <div className="text-sm text-gray-600">reduction</div>
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3">
                   <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
