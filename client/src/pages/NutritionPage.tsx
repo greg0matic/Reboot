@@ -182,25 +182,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         ))}
       </div>
       <div className="sticky bottom-0 bg-[#F2F6FC] px-4 py-3 mt-auto">
-        <div className="flex justify-center gap-2">
-          <button 
-            onClick={() => {
-              setSavingType('eaten');
-              setShowDatePicker(true);
-            }}
-            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
-          >
-            Eaten
-          </button>
-          <button 
-            onClick={() => {
-              setSavingType('planned');
-              setShowDatePicker(true);
-            }}
-            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
-          >
-            Planned
-          </button>
+        <div className="flex justify-center">
           <button 
             onClick={async () => {
               try {
