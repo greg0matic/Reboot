@@ -22,7 +22,7 @@ export default function PlanPage() {
       </div>
       
       <div className="flex-grow space-y-4 px-4">
-        <Card className="p-4 bg-white border-0">
+        <Card className="px-4 pt-2 pb-4 bg-white border-0">
           <div className="flex justify-between items-start">
             <div>
               <h2 className="text-xl font-bold text-gray-900">Gradual Plan</h2>
