@@ -7,6 +7,6 @@ export default {
   out: "./drizzle",
   driver: "better-sqlite3",
   dbCredentials: {
-    url: path.resolve(process.cwd(), "sqlite.db")
+    url: path.join(process.cwd(), "sqlite.db")
   }
-} satisfies Config;
+} as Config;
