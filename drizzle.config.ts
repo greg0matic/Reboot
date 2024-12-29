@@ -9,7 +9,8 @@ export default {
     host: process.env.DB_HOST || "0.0.0.0",
     user: process.env.DB_USER || "postgres",
     password: process.env.DB_PASSWORD || "postgres",
-    database: process.env.DB_NAME || "mobilechatcraft"
+    database: process.env.DB_NAME || "mobilechatcraft",
+    connectionString: process.env.DATABASE_URL
   },
   dialect: 'postgresql'
 } satisfies Config;
