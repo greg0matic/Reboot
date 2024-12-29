@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Save } from 'lucide-react';
 
 export default function PlanPage() {
   const [messages, setMessages] = useState<any[]>([]);
@@ -53,6 +53,12 @@ export default function PlanPage() {
         </Card>
       </div>
       <div className="flex-grow"></div>
+      <div className="px-4 py-0">
+        <button className="flex items-center justify-center gap-3 w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
+          <Save className="h-6 w-6" />
+          Select Plan
+        </button>
+      </div>
       <div className="flex-none p-4">
         <form onSubmit={handleSubmit}>
           <div className="relative">
