@@ -4,7 +4,7 @@ import { MessageCircle, Save } from 'lucide-react';
 
 export default function PlanPage() {
   const [messages, setMessages] = useState<any[]>([]);
-  const [selectedPlan, setSelectedPlan] = useState(null);
+  const [selectedPlan, setSelectedPlan] = useState<number | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
