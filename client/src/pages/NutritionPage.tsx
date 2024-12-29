@@ -192,7 +192,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                   meal_type: mealType,
                   type: 'saved',
                   date: new Date().toISOString(),
-                  components: mealComponents
+                  components: JSON.stringify(mealComponents)
                 };
                 
                 console.log('Saving meal data:', mealData);
