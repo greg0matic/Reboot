@@ -24,7 +24,7 @@ export default function PlanPage() {
       
       <div className="flex-grow space-y-2 px-4">
         <Card 
-          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 0 ? 'border-3 border-blue-500' : 'border-0'}`}
+          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 0 ? 'border-[3px] border-blue-500' : 'border-0'}`}
           onClick={() => setSelectedPlan(0)}
         >
           <div className="space-y-2">
@@ -56,7 +56,7 @@ export default function PlanPage() {
         </Card>
         
         <Card 
-          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 1 ? 'border-3 border-blue-500' : 'border-0'}`}
+          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 1 ? 'border-[3px] border-blue-500' : 'border-0'}`}
           onClick={() => setSelectedPlan(1)}
         >
           <div className="space-y-2">
@@ -88,7 +88,7 @@ export default function PlanPage() {
         </Card>
         
         <Card 
-          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 2 ? 'border-3 border-blue-500' : 'border-0'}`}
+          className={`px-2 pt-2 pb-4 bg-white cursor-pointer transition-all ${selectedPlan === 2 ? 'border-[3px] border-blue-500' : 'border-0'}`}
           onClick={() => setSelectedPlan(2)}
         >
           <div className="space-y-2">
