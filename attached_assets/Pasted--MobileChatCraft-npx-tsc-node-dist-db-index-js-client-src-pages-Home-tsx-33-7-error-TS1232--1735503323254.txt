@@ -1,0 +1,78 @@
+~/MobileChatCraft$ npx tsc && node dist/db/index.js
+client/src/pages/Home.tsx:33:7 - error TS1232: An import declaration can only be used at the top level of a namespace or module.
+
+33       import { Message, Bubble } from "../types";
+         ~~~~~~
+
+client/src/pages/Home.tsx:33:16 - error TS2300: Duplicate identifier 'Message'.
+
+33       import { Message, Bubble } from "../types";
+                  ~~~~~~~
+
+client/src/pages/Home.tsx:33:25 - error TS2300: Duplicate identifier 'Bubble'.
+
+33       import { Message, Bubble } from "../types";
+                           ~~~~~~
+
+client/src/pages/Home.tsx:33:39 - error TS2307: Cannot find module '../types' or its corresponding type declarations.
+
+33       import { Message, Bubble } from "../types";
+                                         ~~~~~~~~~~
+
+client/src/pages/Home.tsx:100:31 - error TS7006: Parameter 'line' implicitly has an 'any' type.
+
+100           optionLines.forEach(line => {
+                                  ~~~~
+
+client/src/pages/Home.tsx:120:7 - error TS1232: An import declaration can only be used at the top level of a namespace or module.
+
+120       import { Message, Bubble } from "../types";
+          ~~~~~~
+
+client/src/pages/Home.tsx:120:16 - error TS2300: Duplicate identifier 'Message'.
+
+120       import { Message, Bubble } from "../types";
+                   ~~~~~~~
+
+client/src/pages/Home.tsx:120:25 - error TS2300: Duplicate identifier 'Bubble'.
+
+120       import { Message, Bubble } from "../types";
+                            ~~~~~~
+
+server/routes.ts:118:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+118       req.session.chatContext.messages = [];
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:119:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+119       req.session.chatContext.prompts = [];
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:120:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+120       req.session.chatContext.hasInitialPrompt = false;
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:144:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+144       req.session.chatContext.messages = [systemMessage];
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:216:7 - error TS1232: An import declaration can only be used at the top level of a namespace or module.
+
+216       import { unsplash } from './lib/unsplash';
+          ~~~~~~
+
+server/routes.ts:216:32 - error TS2307: Cannot find module './lib/unsplash' or its corresponding type declarations.
+
+216       import { unsplash } from './lib/unsplash';
+                                   ~~~~~~~~~~~~~~~~
+
+
+Found 14 errors in 2 files.
+
+Errors  Files
+     8  client/src/pages/Home.tsx:33
+     6  server/routes.ts:118
+~/MobileChatCraft$ 
