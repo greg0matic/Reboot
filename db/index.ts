@@ -30,13 +30,35 @@ db.serialize(() => {
       console.error('Error creating meals table:', err);
       process.exit(1);
     } else {
-      console.log('Meals table ready');
-      // Verify table exists
-      db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='meals'", (err, row) => {
-        if (err || !row) {
-          console.error('Meals table not created properly');
+      console.log('Meals table creation successful');
+      // Verify table exists and structure
+      db.all("SELECT sql FROM sqlite_master WHERE type='table' AND name='meals'", (err, rows) => {
+        if (err) {
+          console.error('Error verifying table:', err);
           process.exit(1);
         }
+        console.log('Table structure:', rows);
+        
+        // Test insert
+        const testData = {
+          name: 'Test Meal',
+          meal_type: 'test',
+          date: new Date().toISOString(),
+          type: 'test',
+          components: '[]'
+        };
+        
+        db.run(
+          'INSERT INTO meals (name, meal_type, date, type, components) VALUES (?, ?, ?, ?, ?)',
+          [testData.name, testData.meal_type, testData.date, testData.type, testData.components],
+          function(err) {
+            if (err) {
+              console.error('Test insert failed:', err);
+            } else {
+              console.log('Test insert successful, id:', this.lastID);
+            }
+          }
+        );
       });
     }
   });
