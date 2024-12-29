@@ -191,14 +191,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                   name: displayMealName,
                   meal_type: mealType,
                   type: 'saved',
-                  components: mealComponents
-                };
-                
-                const mealData = {
-                  name: displayMealName,
-                  meal_type: mealType,
-                  type: 'saved',
-                  date: new Date().toISOString(), // Adding current date since it's required by schema
+                  date: new Date().toISOString(),
                   components: mealComponents
                 };
                 
