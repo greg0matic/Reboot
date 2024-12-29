@@ -137,8 +137,8 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           </Card>
         ))}
       </div>
-      <div className="fixed bottom-0 left-0 right-0 bg-[#F2F6FC] px-4 py-3">
-        <div className="flex justify-center gap-2 max-w-md mx-auto">
+      <div className="sticky bottom-0 bg-[#F2F6FC] px-4 py-3 mt-auto">
+        <div className="flex justify-center gap-2">
           <button className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg">
             Eaten
           </button>
