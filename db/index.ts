@@ -28,8 +28,16 @@ db.serialize(() => {
   `, (err) => {
     if (err) {
       console.error('Error creating meals table:', err);
+      process.exit(1);
     } else {
       console.log('Meals table ready');
+      // Verify table exists
+      db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='meals'", (err, row) => {
+        if (err || !row) {
+          console.error('Meals table not created properly');
+          process.exit(1);
+        }
+      });
     }
   });
 });
