@@ -26,13 +26,14 @@ export default function MyMealsPage() {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="flex-1 p-4">
-        <div className="max-h-[200px] overflow-y-auto"> {/* Added scrollable message area */}
+      <div className="flex-1"></div>
+      <div className="p-4 border-t border-gray-200/10">
+        <div className="max-h-[200px] overflow-y-auto mb-4">
           {messages.map((msg, index) => (
             <Message key={index} role={msg.role} content={msg.content} />
           ))}
         </div>
-        <form onSubmit={handleSubmit} className="mt-4">
+        <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
               value={input}
