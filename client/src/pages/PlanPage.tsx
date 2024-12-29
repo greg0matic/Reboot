@@ -23,28 +23,28 @@ export default function PlanPage() {
       
       <div className="flex-grow space-y-4 px-4">
         <Card className="px-4 pt-2 pb-4 bg-white border-0">
-          <div className="flex justify-between items-start">
-            <div className="w-full">
-              <div className="mb-3">
+          <div className="space-y-2">
+            <div className="flex justify-between items-start bg-white p-3 rounded-lg">
+              <div>
                 <h2 className="text-xl font-bold text-gray-900">Gradual Plan</h2>
                 <p className="text-gray-600">Perfect for building long-term habits.</p>
               </div>
-              <div className="grid grid-cols-[auto,1fr] gap-2">
-                <div className="bg-blue-50 rounded-lg p-3 whitespace-nowrap">
-                  <div className="text-4xl font-bold text-blue-600">400</div>
-                  <div className="text-sm text-gray-600">calorie/day</div>
-                  <div className="text-sm text-gray-600">reduction</div>
-                </div>
-                <div className="bg-blue-50 rounded-lg p-3 w-full">
-                  <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
-                    <li>less snacking and limited deserts</li>
-                    <li>meal tweaking</li>
-                    <li>occasional meal substitution</li>
-                  </ul>
-                </div>
+              <div className="text-3xl font-bold">12<div className="text-sm text-gray-600">months</div></div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-blue-50 rounded-lg p-3">
+                <div className="text-4xl font-bold text-blue-600">400</div>
+                <div className="text-sm text-gray-600">calorie/day</div>
+                <div className="text-sm text-gray-600">reduction</div>
+              </div>
+              <div className="bg-blue-50 rounded-lg p-3">
+                <ul className="text-sm text-gray-600 list-disc ml-4 space-y-1">
+                  <li>less snacking and limited deserts</li>
+                  <li>meal tweaking</li>
+                  <li>occasional meal substitution</li>
+                </ul>
               </div>
             </div>
-            <div className="text-3xl font-bold">12</div>
           </div>
         </Card>
         
