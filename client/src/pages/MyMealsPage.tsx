@@ -4,11 +4,21 @@ import { MessageCircle } from 'lucide-react';
 
 export default function MyMealsPage() {
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
-    setInput('');
+    if (!input.trim() || isLoading) return;
+    
+    setIsLoading(true);
+    try {
+      // Handle message sending logic here
+      setInput('');
+    } catch (error) {
+      console.error('Error sending message:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -32,9 +42,14 @@ export default function MyMealsPage() {
             />
             <button
               type="submit"
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
+              disabled={isLoading}
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
             >
-              <MessageCircle className="h-5 w-5" />
+              {isLoading ? (
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
+              ) : (
+                <MessageCircle className="h-5 w-5" />
+              )}
             </button>
           </div>
         </form>
