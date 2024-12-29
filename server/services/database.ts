@@ -4,13 +4,20 @@ import { db } from '../../db';
 export const mealsService = {
   async createMeal(name: string, mealType: string, date: Date, type: string, components: any) {
     const componentsJson = typeof components === 'string' ? components : JSON.stringify(components);
+    console.log('Creating meal:', { name, mealType, date, type, componentsJson });
+    
     return new Promise((resolve, reject) => {
       db.run(
         'INSERT INTO meals (name, meal_type, date, type, components) VALUES (?, ?, ?, ?, ?)',
-        [name, mealType, date.toISOString(), type, components],
+        [name, mealType, date.toISOString(), type, componentsJson],
         function(err) {
-          if (err) reject(err);
-          else resolve(this.lastID);
+          if (err) {
+            console.error('Database error:', err);
+            reject(err);
+          } else {
+            console.log('Meal created with ID:', this.lastID);
+            resolve(this.lastID);
+          }
         }
       );
     });
