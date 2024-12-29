@@ -1,0 +1,66 @@
+~/MobileChatCraft$ npx tsc && node dist/db/index.js
+client/src/pages/Home.tsx:33:19 - error TS2345: Argument of type '(prev: Message[]) => (Message | { role: string; content: string; })[]' is not assignable to parameter of type 'SetStateAction<Message[]>'.
+  Type '(prev: Message[]) => (Message | { role: string; content: string; })[]' is not assignable to type '(prevState: Message[]) => Message[]'.
+    Type '(Message | { role: string; content: string; })[]' is not assignable to type 'Message[]'.
+      Type 'Message | { role: string; content: string; }' is not assignable to type 'Message'.
+        Type '{ role: string; content: string; }' is not assignable to type 'Message'.
+          Types of property 'role' are incompatible.
+            Type 'string' is not assignable to type '"user" | "assistant"'.
+
+33       setMessages((prev) => {
+                     ~~~~~~~~~~~
+
+client/src/pages/Home.tsx:98:31 - error TS7006: Parameter 'line' implicitly has an 'any' type.
+
+98           optionLines.forEach(line => {
+                                 ~~~~
+
+client/src/pages/Home.tsx:118:19 - error TS2345: Argument of type '(prev: Message[]) => (Message | { role: string; content: any; bubbles: Bubble[] | undefined; })[]' is not assignable to parameter of type 'SetStateAction<Message[]>'.
+  Type '(prev: Message[]) => (Message | { role: string; content: any; bubbles: Bubble[] | undefined; })[]' is not assignable to type '(prevState: Message[]) => Message[]'.
+    Type '(Message | { role: string; content: any; bubbles: Bubble[] | undefined; })[]' is not assignable to type 'Message[]'.
+      Type 'Message | { role: string; content: any; bubbles: Bubble[] | undefined; }' is not assignable to type 'Message'.
+        Type '{ role: string; content: any; bubbles: Bubble[] | undefined; }' is not assignable to type 'Message'.
+          Types of property 'role' are incompatible.
+            Type 'string' is not assignable to type '"user" | "assistant"'.
+
+118       setMessages((prev) => {
+                      ~~~~~~~~~~~
+
+server/routes.ts:87:20 - error TS2345: Argument of type '{ messages: { role: "user" | "assistant" | "system"; content: string; }[]; prompts: string[]; hasInitialPrompt: boolean; } | undefined' is not assignable to parameter of type '{ messages: { role: "user" | "assistant" | "system"; content: string; }[]; prompts: string[]; hasInitialPrompt: boolean; }'.
+  Type 'undefined' is not assignable to type '{ messages: { role: "user" | "assistant" | "system"; content: string; }[]; prompts: string[]; hasInitialPrompt: boolean; }'.
+
+87       updatePrompt(req.session.chatContext, instructions);
+                      ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:111:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+111       req.session.chatContext.messages = [];
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:112:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+112       req.session.chatContext.prompts = [];
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:113:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+113       req.session.chatContext.hasInitialPrompt = false;
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:137:7 - error TS18048: 'req.session.chatContext' is possibly 'undefined'.
+
+137       req.session.chatContext.messages = [systemMessage];
+          ~~~~~~~~~~~~~~~~~~~~~~~
+
+server/routes.ts:209:28 - error TS2304: Cannot find name 'unsplash'.
+
+209       const result = await unsplash.search.getPhotos({
+                               ~~~~~~~~
+
+
+Found 9 errors in 2 files.
+
+Errors  Files
+     3  client/src/pages/Home.tsx:33
+     6  server/routes.ts:87
+~/MobileChatCraft$ 
