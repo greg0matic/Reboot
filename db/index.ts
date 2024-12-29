@@ -1,6 +1,6 @@
-
 import sqlite3 from 'sqlite3';
 import { join } from 'path';
+import { SCHEMA } from './schema'; // Assuming schema.ts exists and exports SCHEMA
 
 const DB_PATH = join(process.cwd(), 'app.db');
 
@@ -14,24 +14,7 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
     process.exit(1);
   }
   console.log('Connected to SQLite database');
-});
-
-// Initialize database schema
-db.serialize(() => {
-  db.run(`
-    CREATE TABLE IF NOT EXISTS meals (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      meal_type TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `, (err) => {
-    if (err) {
-      console.error('Error creating meals table:', err);
-    } else {
-      console.log('Meals table ready');
-    }
-  });
+  db.exec(SCHEMA); // Execute schema after connection
 });
 
 // Basic CRUD operations
