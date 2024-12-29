@@ -103,7 +103,7 @@ export default function GoalsPage() {
               style={{ height: '200px', width: 'auto' }}
               className="object-contain" 
             />
-            <div className="flex gap-8">
+            <div className="flex gap-2">
               <div className="flex flex-col justify-center gap-4">
                 <div className="text-left">
                   <div className="text-2xl font-bold text-black text-3xl cursor-pointer" onClick={() => setEditingMetric('weight')}>
