@@ -14,7 +14,7 @@ const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READWRITE | sqlite3.OPEN_C
     console.error('Database connection error:', err);
     process.exit(1);
   }
-  console.log('Connected to SQLite database');
+  console.log('Connected to SQLite database at:', DB_PATH);
 });
 
 // Initialize database synchronously
@@ -41,6 +41,27 @@ db.serialize(() => {
   } catch (err) {
     console.error('Error in schema creation:', err);
   }
+
+  // Add a test record
+  db.run(`INSERT INTO meals (name, meal_type, date, type, components) 
+          VALUES (?, ?, ?, ?, ?)`,
+    ['Test Meal', 'lunch', new Date().toISOString(), 'regular', 'test components'],
+    function(err) {
+      if (err) {
+        console.error('Error inserting test meal:', err);
+      } else {
+        console.log('Test meal inserted successfully');
+        // Verify the table has records
+        db.all('SELECT * FROM meals', [], (err, rows) => {
+          if (err) {
+            console.error('Error querying meals:', err);
+          } else {
+            console.log('Current meals in database:', rows);
+          }
+        });
+      }
+    }
+  );
 });
 
 // Basic CRUD operations
