@@ -1,21 +1,38 @@
-
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 
+const Message = ({ role, content }: { role: string; content: string }) => (
+  <div className={`p-2 my-2 rounded-lg ${role === 'user' ? 'bg-blue-100' : 'bg-gray-200'}`}>
+    {content}
+  </div>
+);
+
+
 export default function MyMealsPage() {
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
+
+  const handleSendMessage = async (message: string) => {
+    // Mock implementation - replace with actual API call if needed
+    setMessages([...messages, { role: 'user', content: message }, { role: 'assistant', content: 'This is a mock response.' }]);
+    setInput('');
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
-    setInput('');
+    handleSendMessage(input);
   };
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="flex-1"></div>
-      <div className="p-4 border-t border-gray-200/10">
-        <form onSubmit={handleSubmit}>
+      <div className="flex-1 p-4">
+        <div className="max-h-[200px] overflow-y-auto"> {/* Added scrollable message area */}
+          {messages.map((msg, index) => (
+            <Message key={index} role={msg.role} content={msg.content} />
+          ))}
+        </div>
+        <form onSubmit={handleSubmit} className="mt-4">
           <div className="relative">
             <textarea
               value={input}
