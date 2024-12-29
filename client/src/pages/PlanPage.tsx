@@ -72,7 +72,7 @@ export default function PlanPage() {
             </div>
             <div className="flex gap-2">
               <div className="bg-transparent rounded-lg px-3 flex-none">
-                <div className="text-4xl font-bold text-black">600</div>
+                <div className="text-4xl font-bold text-black">750</div>
                 <div className="text-xs text-gray-600">calorie/day</div>
                 <div className="text-xs text-gray-600">reduction</div>
               </div>
@@ -104,7 +104,7 @@ export default function PlanPage() {
             </div>
             <div className="flex gap-2">
               <div className="bg-transparent rounded-lg px-3 flex-none">
-                <div className="text-4xl font-bold text-black">800</div>
+                <div className="text-4xl font-bold text-black">1,000</div>
                 <div className="text-xs text-gray-600">calorie/day</div>
                 <div className="text-xs text-gray-600">reduction</div>
               </div>
