@@ -4,8 +4,8 @@ import type { Config } from "drizzle-kit";
 export default {
   schema: "./db/schema.ts",
   out: "./drizzle",
-  driver: "pg",
+  driver: "better-sqlite3",
   dbCredentials: {
-    connectionString: process.env.REPLIT_DB_URL
+    url: "sqlite.db"
   }
 } satisfies Config;
