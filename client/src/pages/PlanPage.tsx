@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 
 import { ChatInterface } from '@/components/ChatInterface';
