@@ -202,9 +202,37 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
             Planned
           </button>
           <button 
-            onClick={handleSaveMeal} 
-            disabled={!selectedDate}
-            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg disabled:opacity-50"
+            onClick={async () => {
+              try {
+                const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
+                const mealData = {
+                  name: displayMealName,
+                  meal_type: mealType,
+                  type: 'saved',
+                  components: mealComponents
+                };
+                
+                const response = await fetch('/api/meals', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(mealData)
+                });
+
+                if (!response.ok) {
+                  const errorData = await response.json();
+                  throw new Error(errorData.message || 'Failed to save meal');
+                }
+
+                const result = await response.json();
+                console.log('Meal saved successfully:', result);
+              } catch (error: any) {
+                console.error('Error saving meal:', error);
+                alert(error.message || 'Failed to save meal');
+              }
+            }}
+            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
           >
             Save
           </button>
