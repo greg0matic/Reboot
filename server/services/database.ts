@@ -2,11 +2,11 @@
 import { db } from '../../db';
 
 export const mealsService = {
-  async createMeal(name: string, mealType: string) {
+  async createMeal(name: string, mealType: string, date: Date, type: string, components: string) {
     return new Promise((resolve, reject) => {
       db.run(
-        'INSERT INTO meals (name, meal_type) VALUES (?, ?)',
-        [name, mealType],
+        'INSERT INTO meals (name, meal_type, date, type, components) VALUES (?, ?, ?, ?, ?)',
+        [name, mealType, date.toISOString(), type, components],
         function(err) {
           if (err) reject(err);
           else resolve(this.lastID);
