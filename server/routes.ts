@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
 import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
+import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
   // Health check endpoint with detailed status
