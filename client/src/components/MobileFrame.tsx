@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link'; // Added import for Link component
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -204,6 +205,11 @@ export function MobileFrame({
             >
               <ChevronRight className="w-6 h-6" />
             </button>
+            <Link href="/tracking"> {/* Added Link component here */}
+              <button className="px-4 py-2 text-sm">
+                Tracking
+              </button>
+            </Link>
           </div>
 
           {/* Action Buttons */}
