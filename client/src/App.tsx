@@ -7,6 +7,10 @@ import GoalsPage from "@/pages/GoalsPage";
 import MyMealsPage from "@/pages/MyMealsPage";
 import NutritionPage from "@/pages/NutritionPage";
 import ExercisePage from "@/pages/ExercisePage";
+import GoalsPage from "@/pages/GoalsPage";
+import MyMealsPage from "@/pages/MyMealsPage";
+import NutritionPage from "@/pages/NutritionPage";
+import ExercisePage from "@/pages/ExercisePage";
 
 // fallback 404 not found page
 function NotFound() {
