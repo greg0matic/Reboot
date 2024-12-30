@@ -58,7 +58,6 @@ export function CalorieHistory() {
         <BarChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="day" />
-          <YAxis domain={[0, 'dataMax + 500']} />
           <Tooltip />
           <Bar dataKey="calories" fill="#8884d8" />
           <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" />
