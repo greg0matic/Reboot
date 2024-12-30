@@ -1,12 +1,9 @@
+
 import { Switch, Route } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import Home from "@/pages/Home";
 import TrackingPage from "@/pages/TrackingPage";
-import GoalsPage from "@/pages/GoalsPage";
-import MyMealsPage from "@/pages/MyMealsPage";
-import NutritionPage from "@/pages/NutritionPage";
-import ExercisePage from "@/pages/ExercisePage";
 import GoalsPage from "@/pages/GoalsPage";
 import MyMealsPage from "@/pages/MyMealsPage";
 import NutritionPage from "@/pages/NutritionPage";
