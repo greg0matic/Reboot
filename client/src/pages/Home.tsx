@@ -11,13 +11,13 @@ import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/Cha
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'nutrition' | 'exercise' | 'my_meals'>('meal');
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise'>('meal');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handlePageChange = (direction: 'prev' | 'next') => {
-    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'meal', 'my_meals', 'nutrition', 'exercise'];
+    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
     const currentIndex = pages.indexOf(currentPage);
     
     if (direction === 'prev' && currentIndex > 0) {
