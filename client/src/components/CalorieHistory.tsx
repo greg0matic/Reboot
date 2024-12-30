@@ -61,7 +61,7 @@ export function CalorieHistory() {
           <YAxis domain={[0, 'dataMax + 500']} />
           <Tooltip />
           <Bar dataKey="calories" fill="#8884d8" />
-          <ReferenceLine y={2000} stroke="#ff0000" strokeDasharray="3 3" />
+          <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" />
         </BarChart>
       </ResponsiveContainer>
     </div>
