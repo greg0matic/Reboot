@@ -7,6 +7,7 @@ import ExercisePage from './ExercisePage';
 import GoalsPage from './GoalsPage';
 import PlanPage from './PlanPage';
 import MyMealsPage from './MyMealsPage';
+import TrackingPage from './TrackingPage';
 import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
