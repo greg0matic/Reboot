@@ -238,6 +238,7 @@ setMessages((prev: Message[]) => {
           )}
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
+          {currentPage === 'tracking' && <TrackingPage />}
         </MobileFrame>
       </div>
     </div>
