@@ -2,6 +2,7 @@ import { Switch, Route } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import Home from "@/pages/Home";
+import TrackingPage from "@/pages/TrackingPage";
 
 // fallback 404 not found page
 function NotFound() {
@@ -26,6 +27,7 @@ function App() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/tracking" component={TrackingPage} />
       <Route component={NotFound} />
     </Switch>
   );
