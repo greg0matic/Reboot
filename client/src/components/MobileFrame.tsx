@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import Link from 'next/link'; // Added import for Link component
+import { Link } from 'wouter';
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
