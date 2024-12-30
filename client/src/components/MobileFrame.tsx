@@ -206,31 +206,21 @@ export function MobileFrame({
               <ChevronRight className="w-6 h-6" />
             </button>
             <div className="flex space-x-2">
-              <Link href="/tracking">
-                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
-                  Tracking
-                </a>
-              </Link>
-              <Link href="/goals">
-                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
-                  Goals
-                </a>
-              </Link>
-              <Link href="/my-meals">
-                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
-                  My Meals
-                </a>
-              </Link>
-              <Link href="/nutrition">
-                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
-                  Nutrition
-                </a>
-              </Link>
-              <Link href="/exercise">
-                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
-                  Exercise
-                </a>
-              </Link>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/tracking`}>
+                Tracking
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/goals`}>
+                Goals
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/my-meals`}>
+                My Meals
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/nutrition`}>
+                Nutrition
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/exercise`}>
+                Exercise
+              </div>
             </div>
           </div>
 
