@@ -205,11 +205,33 @@ export function MobileFrame({
             >
               <ChevronRight className="w-6 h-6" />
             </button>
-            <Link href="/tracking"> {/* Added Link component here */}
-              <button className="px-4 py-2 text-sm">
-                Tracking
-              </button>
-            </Link>
+            <div className="flex space-x-2">
+              <Link href="/tracking">
+                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
+                  Tracking
+                </a>
+              </Link>
+              <Link href="/goals">
+                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
+                  Goals
+                </a>
+              </Link>
+              <Link href="/my-meals">
+                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
+                  My Meals
+                </a>
+              </Link>
+              <Link href="/nutrition">
+                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
+                  Nutrition
+                </a>
+              </Link>
+              <Link href="/exercise">
+                <a className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900">
+                  Exercise
+                </a>
+              </Link>
+            </div>
           </div>
 
           {/* Action Buttons */}

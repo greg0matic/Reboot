@@ -28,6 +28,10 @@ function App() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/tracking" component={TrackingPage} />
+      <Route path="/goals" component={GoalsPage} />
+      <Route path="/my-meals" component={MyMealsPage} />
+      <Route path="/nutrition" component={NutritionPage} />
+      <Route path="/exercise" component={ExercisePage} />
       <Route component={NotFound} />
     </Switch>
   );
