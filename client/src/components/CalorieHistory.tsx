@@ -83,7 +83,8 @@ export function CalorieHistory() {
           <XAxis dataKey="day" />
           <Tooltip />
           <Bar dataKey="calories" fill="#8884d8" />
-          <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" />
+          <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" label="Target" />
+          <YAxis domain={[0, 2000]} hide />
         </BarChart>
       </ResponsiveContainer>
     </div>
