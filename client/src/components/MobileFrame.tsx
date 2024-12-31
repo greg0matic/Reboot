@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { Link } from 'wouter';
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -204,6 +205,23 @@ export function MobileFrame({
             >
               <ChevronRight className="w-6 h-6" />
             </button>
+            <div className="flex space-x-2">
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/tracking`}>
+                Tracking
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/goals`}>
+                Goals
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/my-meals`}>
+                My Meals
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/nutrition`}>
+                Nutrition
+              </div>
+              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/exercise`}>
+                Exercise
+              </div>
+            </div>
           </div>
 
           {/* Action Buttons */}

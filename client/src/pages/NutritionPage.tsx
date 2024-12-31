@@ -1,4 +1,6 @@
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Calendar } from '@/components/ui/calendar';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
 import hamburger from '../assets/hamburger.png'; // Using PNG format
@@ -24,6 +26,48 @@ interface MealComponent {
 export default function NutritionPage({ mealName }: NutritionPageProps) {
   const [mealComponents, setMealComponents] = useState<MealComponent[]>([]);
   const [displayMealName, setDisplayMealName] = useState(mealName);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date>();
+  const [savingType, setSavingType] = useState<'eaten' | 'planned'>();
+
+  const handleSaveMeal = async () => {
+    if (!selectedDate || !savingType) return;
+    
+    try {
+      const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
+      const mealData = {
+        name: displayMealName,
+        meal_type: mealType,
+        type: savingType,
+        date: selectedDate.toISOString(),
+        components: mealComponents
+      };
+      
+      const response = await fetch('/api/meals', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(mealData)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to save meal');
+      }
+
+      const result = await response.json();
+      console.log('Meal saved successfully:', result);
+      setShowDatePicker(false);
+      setSelectedDate(undefined);
+      setSavingType(undefined);
+    } catch (error: any) {
+      console.error('Error saving meal:', error);
+      alert(error.message || 'Failed to save meal');
+    } finally {
+      setShowDatePicker(false);
+    }
+  };
   const [totals, setTotals] = useState({
     calories: 0,
     fat: 0,
@@ -72,7 +116,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   }, [mealName]);
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-20">
       <Card className="p-2 mb-1 bg-white border-0 relative">
         <img 
           src={hamburger}
@@ -136,6 +180,77 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
             </div>
           </Card>
         ))}
+      </div>
+      <div className="sticky bottom-0 bg-[#F2F6FC] px-4 py-3 mt-auto">
+        <div className="flex justify-center">
+          <button 
+            onClick={async () => {
+              try {
+                const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
+                const mealData = {
+                  name: displayMealName,
+                  meal_type: mealType,
+                  type: 'saved',
+                  date: new Date().toISOString(),
+                  components: JSON.stringify(mealComponents)
+                };
+                
+                console.log('Saving meal data:', mealData);
+                
+                const response = await fetch('/api/meals', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(mealData)
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                  throw new Error(result.error || 'Failed to save meal');
+                }
+
+                console.log('Meal saved successfully:', result);
+                alert('Meal saved successfully!');
+              } catch (error: any) {
+                console.error('Error saving meal:', error);
+              }
+            }}
+            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
+          >
+            Save
+          </button>
+
+          <Dialog 
+            open={showDatePicker} 
+            onOpenChange={(open) => {
+              if (!open) {
+                setShowDatePicker(false);
+                setSelectedDate(undefined);
+                setSavingType(undefined);
+              }
+            }}
+          >
+            <DialogContent className="fixed top-1/2 left-1/2 transform -translate-x-[calc(50%+95px)] -translate-y-[calc(50%+150px)] w-[328px] max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-lg">
+              <DialogHeader>
+                <DialogTitle className="text-lg">Select Date for {savingType === 'eaten' ? 'Eaten' : 'Planned'} Meal</DialogTitle>
+              </DialogHeader>
+              <div className="py-4">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => {
+                    setSelectedDate(date);
+                    if (date) {
+                      handleSaveMeal();
+                    }
+                  }}
+                  className="rounded-md border mx-auto text-black [&_.day-selected]:text-white [&_.day-today]:text-black"
+                />
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
     </div>
   );

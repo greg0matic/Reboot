@@ -6,17 +6,19 @@ import NutritionPage from './NutritionPage';
 import ExercisePage from './ExercisePage';
 import GoalsPage from './GoalsPage';
 import PlanPage from './PlanPage';
+import MyMealsPage from './MyMealsPage';
+import TrackingPage from './TrackingPage';
 import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'nutrition' | 'exercise'>('meal');
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise'>('meal');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handlePageChange = (direction: 'prev' | 'next') => {
-    const pages: ('plan' | 'goals' | 'meal' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'nutrition', 'meal', 'exercise'];
+    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
     const currentIndex = pages.indexOf(currentPage);
     
     if (direction === 'prev' && currentIndex > 0) {
@@ -30,7 +32,7 @@ export default function Home() {
     if (!message.trim()) return;
 
     if (showUserMessage) {
-      setMessages((prev) => {
+      setMessages((prev: Message[]) => {
         const newMessages = [...prev, { role: 'user', content: message }];
         // Set meal name from the second user message
         if (newMessages.length === 2 && newMessages[1].role === 'user') {
@@ -115,7 +117,7 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-      setMessages((prev) => {
+setMessages((prev: Message[]) => {
         const newMessages = [
           ...prev,
           {
@@ -228,6 +230,7 @@ export default function Home() {
         >
           {currentPage === 'plan' && <PlanPage />}
           {currentPage === 'goals' && <GoalsPage />}
+          {currentPage === 'my_meals' && <MyMealsPage />}
           {currentPage === 'meal' && (
             <ChatInterface
               messages={messages}
@@ -236,6 +239,7 @@ export default function Home() {
           )}
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
+          {currentPage === 'tracking' && <TrackingPage />}
         </MobileFrame>
       </div>
     </div>

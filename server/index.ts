@@ -60,10 +60,21 @@ app.use((req, res, next) => {
 
     // ALWAYS serve the app on port 5000
     // this serves both the API and the client
-    const PORT = 5000;
-    server.listen(PORT, "0.0.0.0", () => {
-      log(`serving on port ${PORT}`);
-    });
+    const PORT = process.env.PORT || 5000;
+    const startServer = (port: number) => {
+      server.listen(port, "0.0.0.0", () => {
+        log(`serving on port ${port}`);
+      }).on('error', (err: any) => {
+        if (err.code === 'EADDRINUSE') {
+          console.error(`Port ${port} is already in use. Trying port ${port + 1}`);
+          startServer(port + 1);
+        } else {
+          console.error('Server error:', err);
+        }
+      });
+    };
+    
+    startServer(PORT);
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);

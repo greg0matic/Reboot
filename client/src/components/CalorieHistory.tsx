@@ -1,0 +1,92 @@
+
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
+import { Button } from './ui/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+interface CalorieData {
+  day: string;
+  date: string;
+  calories: number;
+  target: number;
+}
+
+const getStartOfWeek = (date: Date): Date => {
+  const day = date.getDay();
+  const diff = (day + 1) % 7; // Make Saturday the first day
+  return new Date(date.setDate(date.getDate() - diff));
+};
+
+const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + 6);
+  
+  const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
+  const meals = await response.json();
+  
+  const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  return days.map((day, index) => {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + index);
+    const dateStr = date.toISOString().split('T')[0];
+    
+    const dayMeals = meals.filter((meal: any) => 
+      meal.date.startsWith(dateStr)
+    );
+    
+    const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
+      const components = JSON.parse(meal.components);
+      return sum + components.reduce((mealSum: number, comp: any) => 
+        mealSum + (comp.metrics?.calories || 0), 0);
+    }, 0);
+
+    return {
+      day,
+      date: dateStr,
+      calories: totalCalories || 0,
+      target: 1000
+    };
+  });
+};
+
+export function CalorieHistory() {
+  const [currentWeekStart, setCurrentWeekStart] = useState(getStartOfWeek(new Date()));
+  
+  const { data = [], isLoading } = useQuery({
+    queryKey: ['calories', currentWeekStart.toISOString()],
+    queryFn: () => fetchWeekData(currentWeekStart)
+  });
+
+  const navigateWeek = (direction: 'prev' | 'next') => {
+    const newDate = new Date(currentWeekStart);
+    newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
+    setCurrentWeekStart(newDate);
+  };
+
+  return (
+    <div className="w-full h-[400px] bg-white rounded-lg p-4">
+      <div className="flex justify-between items-center mb-4">
+        <Button variant="outline" size="icon" onClick={() => navigateWeek('prev')}>
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+        <h2 className="text-lg font-semibold">
+          Week of {currentWeekStart.toLocaleDateString()}
+        </h2>
+        <Button variant="outline" size="icon" onClick={() => navigateWeek('next')}>
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+      </div>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="day" />
+          <Tooltip />
+          <Bar dataKey="calories" fill="#8884d8" />
+          <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" label="Target" />
+          <YAxis domain={[0, 2000]} hide />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

@@ -1,7 +1,9 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
 import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
+import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
   // Health check endpoint with detailed status
@@ -84,7 +86,14 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).send('Instructions are required');
       }
 
-      updatePrompt(req.session.chatContext, instructions);
+      if (!req.session.chatContext) {
+  req.session.chatContext = {
+    messages: [],
+    prompts: [],
+    hasInitialPrompt: false
+  };
+}
+updatePrompt(req.session.chatContext, instructions);
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -108,6 +117,13 @@ export function registerRoutes(app: Express): Server {
   app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
     try {
       // Reset context to initial state
+      if (!req.session.chatContext) {
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
+      }
       req.session.chatContext.messages = [];
       req.session.chatContext.prompts = [];
       req.session.chatContext.hasInitialPrompt = false;
@@ -202,6 +218,26 @@ For each meal discussion:
     });
 
     next(err);
+  });
+
+  // Meals endpoints
+  app.post('/api/meals', async (req, res) => {
+    try {
+      const { name, meal_type, date, type, components } = req.body;
+      const id = await mealsService.createMeal(name, meal_type, new Date(date), type, components);
+      res.json({ id, name, meal_type, date, type });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get('/api/meals', async (req, res) => {
+    try {
+      const meals = await mealsService.getMeals();
+      res.json(meals);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
   });
 
   app.get('/api/meal-image/:query', async (req, res) => {
