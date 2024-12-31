@@ -235,6 +235,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     {message.role === 'assistant' && (
                       <div className="text-sm font-bold text-blue-600 -mt-1">Coach</div>
                     )}
+                    {message.role === 'user' && (
+                      <div className="text-sm font-bold text-white -mt-1">You</div>
+                    )}
                     <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                       {message.content}
                     </div>
