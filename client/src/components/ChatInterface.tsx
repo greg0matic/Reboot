@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -233,6 +232,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       ? 'bg-blue-600 text-white'
                       : 'bg-white'
                   }`}>
+                    {message.role === 'assistant' && (
+                      <div className="text-sm text-gray-500 mb-1">AL</div>
+                    )}
                     <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                       {message.content}
                     </div>
