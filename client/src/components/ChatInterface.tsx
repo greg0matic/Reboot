@@ -191,7 +191,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       </div>
 
       <div className="flex-1 overflow-y-auto mobile-frame-content">
-        <div className="min-h-full p-4 space-y-4">
+        <div className="min-h-full p-4 space-y-2">
           {messages.map((message, i) => (
             <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
               <div className={`flex flex-col ${
