@@ -227,13 +227,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   ))}
 
                 {message.content && (
-                  <div className={`rounded-2xl px-4 py-3 shadow-sm mt-2 ${
+                  <div className={`rounded-2xl px-4 py-2 shadow-sm mt-2 ${
                     message.role === 'user'
                       ? 'bg-blue-600 text-white'
                       : 'bg-white'
                   }`}>
                     {message.role === 'assistant' && (
-                      <div className="text-sm font-bold text-blue-600 mb-0.25">Coach</div>
+                      <div className="text-sm font-bold text-blue-600 -mt-1">Coach</div>
                     )}
                     <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                       {message.content}
