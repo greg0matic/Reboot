@@ -107,7 +107,7 @@ export function CalorieHistory() {
             barSize={8}
             radius={[4, 4, 0, 0]}
           />
-          <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" label="Target" />
+          <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} />
           <YAxis domain={[0, 2000]} hide />
         </BarChart>
       </ResponsiveContainer>
