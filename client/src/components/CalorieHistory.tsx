@@ -77,7 +77,7 @@ export function CalorieHistory() {
         </Button>
       </div>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }} barGap={0}>
+        <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }} barGap={0} barCategoryGap={0}>
           <XAxis 
             dataKey="day" 
             axisLine={false}
@@ -108,7 +108,6 @@ export function CalorieHistory() {
             barSize={8}
             radius={[4, 4, 0, 0]}
             yAxisId="calories"
-            offset={-4}
           />
           <Bar
             dataKey={(data) => data.calories - 1000}
@@ -116,7 +115,6 @@ export function CalorieHistory() {
             barSize={8}
             radius={[4, 4, 4, 4]}
             yAxisId="difference"
-            offset={4}
           />
           <YAxis yAxisId="calories" domain={[0, 2000]} hide />
           <YAxis yAxisId="difference" domain={[-1000, 1000]} hide orientation="right" />
