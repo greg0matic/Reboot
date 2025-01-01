@@ -82,7 +82,6 @@ export function CalorieHistory() {
             dataKey="day" 
             axisLine={false}
             tickLine={false}
-            xAxisId="main"
             tick={(props) => {
               const { x, y, payload } = props;
               return (
@@ -100,7 +99,6 @@ export function CalorieHistory() {
                 </g>
               );
             }}
-            yAxisId="calories"
           />
           <Tooltip />
           <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
