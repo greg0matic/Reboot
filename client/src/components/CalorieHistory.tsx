@@ -40,10 +40,12 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
         mealSum + (comp.metrics?.calories || 0), 0);
     }, 0);
 
+    const calories = totalCalories || 0;
     return {
       day,
       date: dateStr,
-      calories: totalCalories || 0,
+      calories: calories > 1000 ? 1000 : calories,
+      difference: calories > 1000 ? calories - 1000 : 0,
       target: 1000
     };
   });
@@ -108,13 +110,15 @@ export function CalorieHistory() {
             barSize={8}
             radius={[4, 4, 0, 0]}
             yAxisId="calories"
+            stackId="stack"
           />
           <Bar
-            dataKey={(data) => data.calories - 1000}
+            dataKey="difference"
             fill="#9CA3AF"
             barSize={8}
             radius={[4, 4, 4, 4]}
             yAxisId="difference"
+            stackId="stack"
           />
           <YAxis yAxisId="calories" domain={[0, 2000]} hide />
           <YAxis yAxisId="difference" domain={[-1000, 1000]} hide orientation="right" />
