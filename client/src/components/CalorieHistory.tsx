@@ -64,7 +64,7 @@ export function CalorieHistory() {
   };
 
   return (
-    <div className="w-full h-[460px] bg-white rounded-lg p-4">
+    <div className="w-full h-[450px] bg-white rounded-lg p-4">
       <div className="flex justify-between items-center mb-4">
         <Button variant="outline" size="icon" onClick={() => navigateWeek('prev')}>
           <ChevronLeft className="h-4 w-4" />
