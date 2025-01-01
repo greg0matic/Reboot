@@ -1,5 +1,6 @@
 
-import { Switch, Route, useHashLocation } from "wouter";
+import { Switch, Route } from "wouter";
+import { useHashLocation } from "./hooks/use-hash-location";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import Home from "@/pages/Home";
