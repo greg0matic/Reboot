@@ -9,6 +9,7 @@ interface CalorieData {
   date: string;
   calories: number;
   target: number;
+  calorieBalance: number;
 }
 
 const getStartOfWeek = (date: Date): Date => {
@@ -41,13 +42,15 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
     }, 0);
 
     const calories = totalCalories || 0;
+    const target = 1000; // Assuming a fixed target for now
+    const calorieBalance = calories - target;
+
     return {
       day,
       date: dateStr,
       calories: calories,
-      baseCalories: Math.min(calories, 1000),
-      excessCalories: calories > 1000 ? calories - 1000 : 0,
-      target: 1000
+      target: target,
+      calorieBalance: calorieBalance,
     };
   });
 };
@@ -106,20 +109,11 @@ export function CalorieHistory() {
           <Tooltip />
           <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
           <Bar 
-            dataKey="baseCalories" 
+            dataKey="calories" 
             fill="#3B82F6" 
             barSize={8}
             radius={[4, 4, 0, 0]}
             yAxisId="calories"
-            stackId="a"
-          />
-          <Bar
-            dataKey="excessCalories"
-            fill="#9CA3AF"
-            barSize={8}
-            radius={[4, 4, 4, 4]}
-            yAxisId="calories"
-            stackId="a"
           />
           <YAxis yAxisId="calories" domain={[0, 2000]} hide />
           <YAxis yAxisId="difference" domain={[-1000, 1000]} hide orientation="right" />
