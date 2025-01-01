@@ -1,5 +1,5 @@
 
-import { Switch, Route } from "wouter";
+import { Switch, Route, useHashLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import Home from "@/pages/Home";
@@ -30,7 +30,7 @@ function NotFound() {
 
 function App() {
   return (
-    <Switch>
+    <Switch hook={useHashLocation}>
       <Route path="/" component={Home} />
       <Route path="/tracking" component={TrackingPage} />
       <Route path="/goals" component={GoalsPage} />
