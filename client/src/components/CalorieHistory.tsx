@@ -64,7 +64,7 @@ export function CalorieHistory() {
   };
 
   return (
-    <div className="w-full h-[400px] bg-white rounded-lg p-4">
+    <div className="w-full h-[450px] bg-white rounded-lg p-4">
       <div className="flex justify-between items-center mb-4">
         <Button variant="outline" size="icon" onClick={() => navigateWeek('prev')}>
           <ChevronLeft className="h-4 w-4" />
@@ -77,7 +77,7 @@ export function CalorieHistory() {
         </Button>
       </div>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
+        <BarChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 50 }}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis 
             dataKey="day" 
