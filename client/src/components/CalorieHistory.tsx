@@ -99,6 +99,7 @@ export function CalorieHistory() {
                 </g>
               );
             }}
+            yAxisId="calories"
           />
           <Tooltip />
           <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} />
