@@ -108,6 +108,7 @@ export function CalorieHistory() {
             barSize={8}
             radius={[4, 4, 0, 0]}
             yAxisId="calories"
+            offset={-4}
           />
           <Bar
             dataKey={(data) => data.calories - 1000}
@@ -115,6 +116,7 @@ export function CalorieHistory() {
             barSize={8}
             radius={[4, 4, 4, 4]}
             yAxisId="difference"
+            offset={4}
           />
           <YAxis yAxisId="calories" domain={[0, 2000]} hide />
           <YAxis yAxisId="difference" domain={[-1000, 1000]} hide orientation="right" />
