@@ -33,6 +33,7 @@ function App() {
   return (
     <Switch hook={useHashLocation}>
       <Route path="/" component={Home} />
+      <Route path="/index.html" component={Home} />
       <Route path="/tracking" component={TrackingPage} />
       <Route path="/goals" component={GoalsPage} />
       <Route path="/my-meals" component={MyMealsPage} />
