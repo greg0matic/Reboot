@@ -1,4 +1,3 @@
-
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -80,7 +79,28 @@ export function CalorieHistory() {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="day" />
+          <XAxis 
+            dataKey="day" 
+            axisLine={false}
+            tickLine={false}
+            tick={(props) => {
+              const { x, y, payload } = props;
+              return (
+                <g transform={`translate(${x},${y})`}>
+                  <circle cx="0" cy="-10" r="12" fill="#f3f4f6" />
+                  <text
+                    x="0"
+                    y="-6"
+                    textAnchor="middle"
+                    fill="#666"
+                    fontSize="12"
+                  >
+                    {payload.value[0]}
+                  </text>
+                </g>
+              );
+            }}
+          />
           <Tooltip />
           <Bar dataKey="calories" fill="#8884d8" />
           <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" label="Target" />
