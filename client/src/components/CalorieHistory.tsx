@@ -102,7 +102,7 @@ export function CalorieHistory() {
             yAxisId="calories"
           />
           <Tooltip />
-          <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} />
+          <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
           <Bar 
             dataKey="calories" 
             fill="#3B82F6" 
