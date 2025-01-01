@@ -102,7 +102,12 @@ export function CalorieHistory() {
             }}
           />
           <Tooltip />
-          <Bar dataKey="calories" fill="#8884d8" />
+          <Bar 
+            dataKey="calories" 
+            fill="#3B82F6" 
+            barSize={8}
+            radius={[4, 4, 0, 0]}
+          />
           <ReferenceLine y={1000} stroke="#ff0000" strokeDasharray="3 3" label="Target" />
           <YAxis domain={[0, 2000]} hide />
         </BarChart>
