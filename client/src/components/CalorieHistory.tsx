@@ -44,6 +44,7 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
     return {
       day,
       date: dateStr,
+      calories: calories,
       baseCalories: Math.min(calories, 1000),
       excessCalories: calories > 1000 ? calories - 1000 : 0,
       target: 1000
