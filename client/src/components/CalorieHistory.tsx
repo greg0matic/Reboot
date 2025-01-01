@@ -86,7 +86,7 @@ export function CalorieHistory() {
               const { x, y, payload } = props;
               return (
                 <g transform={`translate(${x},${y})`}>
-                  <circle cx="0" cy="20" r="12" fill="#f3f4f6" />
+                  <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
                   <text
                     x="0"
                     y="24"
