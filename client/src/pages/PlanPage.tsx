@@ -1,9 +1,8 @@
-
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { MessageCircle, Save } from 'lucide-react';
 import { Plan, PlanMetrics } from '@/types';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter'; // Updated import
 
 const PLANS: Plan[] = [
   {
@@ -29,7 +28,7 @@ const PLANS: Plan[] = [
 export default function PlanPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<number | null>(null);
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation(); // Updated hook
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +39,7 @@ export default function PlanPage() {
     
     const plan = PLANS[selectedPlan];
     localStorage.setItem('selectedPlan', JSON.stringify(plan));
-    navigate('/tracking');
+    setLocation('/tracking'); // Updated navigation
   };
 
   return (
