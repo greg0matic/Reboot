@@ -118,7 +118,7 @@ export function CalorieHistory() {
                 radius={[4, 4, 0, 0]}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[0, 2000]} hide />
+              <YAxis yAxisId="calories" domain={[0, 2000]} hide orientation="right" />
               <Tooltip />
             </BarChart>
           </ResponsiveContainer>
