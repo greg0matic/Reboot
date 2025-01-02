@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -107,7 +106,7 @@ export function CalorieHistory() {
                 }}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
+              <YAxis yAxisId="calories" domain={[-1500, 500]} hide />
               <ReferenceLine y={0} stroke="#000000" strokeWidth={8} yAxisId="calories" />
             </BarChart>
           </ResponsiveContainer>
@@ -126,7 +125,7 @@ export function CalorieHistory() {
                 }}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
+              <YAxis yAxisId="calories" domain={[-1500, 500]} hide />
             </BarChart>
           </ResponsiveContainer>
         </div>
