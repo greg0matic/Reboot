@@ -134,8 +134,8 @@ export function CalorieHistory() {
               <Bar 
                 dataKey="calories"
                 fill="#3B82F6"
-                barSize={8}
-                radius={[4, 4, 0, 0]}
+                barSize={16}
+                radius={[8, 8, 0, 0]}
                 yAxisId="calories"
               />
               <YAxis yAxisId="calories" domain={[0, 2000]} hide orientation="right" />
