@@ -39,7 +39,7 @@ export default function PlanPage() {
     
     const plan = PLANS[selectedPlan];
     localStorage.setItem('selectedPlan', JSON.stringify(plan));
-    setLocation('/tracking'); // Updated navigation
+    // Navigation removed to keep user on plan page
   };
 
   return (
