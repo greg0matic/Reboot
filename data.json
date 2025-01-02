@@ -1,0 +1,24 @@
+
+[
+  {
+    "name": "Breakfast Bowl",
+    "meal_type": "breakfast",
+    "date": "2024-02-01T08:00:00.000Z",
+    "type": "eaten",
+    "components": [
+      {
+        "name": "Oatmeal",
+        "description": "1 cup cooked",
+        "metrics": {
+          "calories": 150,
+          "fat_g": 3,
+          "protein_g": 5,
+          "carbs_g": 27
+        },
+        "context": {
+          "meal_type": "breakfast"
+        }
+      }
+    ]
+  }
+]
