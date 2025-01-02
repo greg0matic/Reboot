@@ -98,7 +98,7 @@ export function CalorieHistory() {
               />
               <Bar
                 dataKey={(data) => data.calories - 1000}
-                fill={(props) => (props.payload.calories > 1000 ? "#9CA3AF" : "#E5E7EB")}
+                fill="#E5E7EB"
                 barSize={30}
                 radius={(props) => {
                   const diff = props.payload.calories - 1000;
