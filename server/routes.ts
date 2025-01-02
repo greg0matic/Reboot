@@ -6,7 +6,9 @@ import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
 import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
-  app.post('/api/import', express.json(), async (req, res) => {
+  app.use(express.json());
+  
+  app.post('/api/import', async (req, res) => {
     try {
       const meals = Array.isArray(req.body) ? req.body : [req.body];
       for (const meal of meals) {
