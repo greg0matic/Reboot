@@ -1,7 +1,7 @@
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
-import { Button } from './ui/button';
+
+import { useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 interface CalorieData {
@@ -13,7 +13,7 @@ interface CalorieData {
 
 const getStartOfWeek = (date: Date): Date => {
   const day = date.getDay();
-  const diff = (day + 1) % 7; // Make Saturday the first day
+  const diff = (day + 1) % 7;
   return new Date(date.setDate(date.getDate() - diff));
 };
 
@@ -115,22 +115,6 @@ export function CalorieHistory() {
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
-              <XAxis 
-                dataKey="day" 
-                axisLine={false}
-                tickLine={false}
-                tick={(props) => {
-                  const { x, y, payload } = props;
-                  return (
-                    <g transform={`translate(${x},${y})`}>
-                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
-                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
-                        {payload.value[0]}
-                      </text>
-                    </g>
-                  );
-                }}
-              />
               <Bar
                 dataKey={(data) => (data.calories > 1000 ? data.calories-1000 : 0)}
                 fill="#9CA3AF"
@@ -143,37 +127,6 @@ export function CalorieHistory() {
                 yAxisId="calories"
               />
               <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="absolute inset-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
-              <XAxis 
-                dataKey="day" 
-                axisLine={false}
-                tickLine={false}
-                tick={(props) => {
-                  const { x, y, payload } = props;
-                  return (
-                    <g transform={`translate(${x},${y})`}>
-                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
-                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
-                        {payload.value[0]}
-                      </text>
-                    </g>
-                  );
-                }}
-              />
-              <Bar 
-                dataKey="calories"
-                fill="#3B82F6"
-                barSize={16}
-                radius={[8, 8, 0, 0]}
-                yAxisId="calories"
-              />
-              <YAxis yAxisId="calories" domain={[0, 2000]} hide orientation="right" />
-              <Tooltip />
             </BarChart>
           </ResponsiveContainer>
         </div>
