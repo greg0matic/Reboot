@@ -1,6 +1,7 @@
-
-import { useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
+import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 interface CalorieData {
@@ -75,6 +76,108 @@ export function CalorieHistory() {
 
   return (
     <div className="w-full h-[450px] bg-white rounded-lg p-4">
+      <div className="relative w-full h-[calc(100%-80px)]">
+        <div className="absolute inset-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
+              <XAxis 
+                dataKey="day" 
+                axisLine={false}
+                tickLine={false}
+                tick={(props) => {
+                  const { x, y, payload } = props;
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
+                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
+                        {payload.value[0]}
+                      </text>
+                    </g>
+                  );
+                }}
+              />
+              <Bar
+                dataKey={(data) => (data.calories > 1000 ? 0 : data.calories-1000)}
+                fill="#E5E7EB"
+                barSize={30}
+                radius={(props) => {
+                  const diff = props.payload.calories - 1000;
+                  if (diff === 0) return [0, 0, 0, 0];
+                  return diff > 0 ? [15, 15, 0, 0] : [0, 0, 15, 15];
+                }}
+                yAxisId="calories"
+              />
+              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
+              <ReferenceLine y={0} stroke="#000000" strokeWidth={8} yAxisId="calories" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="absolute inset-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
+              <XAxis 
+                dataKey="day" 
+                axisLine={false}
+                tickLine={false}
+                tick={(props) => {
+                  const { x, y, payload } = props;
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
+                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
+                        {payload.value[0]}
+                      </text>
+                    </g>
+                  );
+                }}
+              />
+              <Bar
+                dataKey={(data) => (data.calories > 1000 ? data.calories-1000 : 0)}
+                fill="#9CA3AF"
+                barSize={30}
+                radius={(props) => {
+                  const diff = props.payload.calories - 1000;
+                  if (diff === 0) return [0, 0, 0, 0];
+                  return diff > 0 ? [15, 15, 0, 0] : [0, 0, 15, 15];
+                }}
+                yAxisId="calories"
+              />
+              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="absolute inset-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
+              <XAxis 
+                dataKey="day" 
+                axisLine={false}
+                tickLine={false}
+                tick={(props) => {
+                  const { x, y, payload } = props;
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
+                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
+                        {payload.value[0]}
+                      </text>
+                    </g>
+                  );
+                }}
+              />
+              <Bar 
+                dataKey="calories"
+                fill="#3B82F6"
+                barSize={16}
+                radius={[8, 8, 0, 0]}
+                yAxisId="calories"
+              />
+              <YAxis yAxisId="calories" domain={[0, 2000]} hide orientation="right" />
+              <Tooltip />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
       <div className="flex justify-between items-center mt-6">
         <button 
           onClick={() => navigateWeek('prev')}
