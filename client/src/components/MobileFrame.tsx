@@ -224,7 +224,7 @@ export function MobileFrame({
               onClick={onImportInstructions}
             >
               <Upload className="w-4 h-4 mr-2" />
-              Import
+              Import Instructions
             </Button>
 
             <Button
@@ -252,6 +252,40 @@ export function MobileFrame({
             >
               <Download className="w-4 h-4 mr-2" />
               Export Logs
+            </Button>
+            <Button
+              onClick={() => {
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.json';
+                fileInput.onchange = async (e) => {
+                  const file = (e.target as HTMLInputElement).files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                      const text = e.target?.result as string;
+                      try {
+                        const response = await fetch('/api/import', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: text
+                        });
+                        if (!response.ok) throw new Error('Import failed');
+                        alert('Import successful');
+                      } catch (err) {
+                        alert('Import failed: ' + err);
+                      }
+                    };
+                    reader.readAsText(file);
+                  }
+                };
+                fileInput.click();
+              }}
+              className="w-full justify-start"
+              variant="outline"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Import Data
             </Button>
           </div>
         </div>

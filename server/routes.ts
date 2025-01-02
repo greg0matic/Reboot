@@ -6,6 +6,23 @@ import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
 import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
+  app.post('/api/import', express.json(), async (req, res) => {
+    try {
+      const meals = Array.isArray(req.body) ? req.body : [req.body];
+      for (const meal of meals) {
+        await mealsService.createMeal(
+          meal.name,
+          meal.meal_type,
+          new Date(meal.date),
+          meal.type,
+          JSON.stringify(meal.components)
+        );
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
   // Health check endpoint with detailed status
   app.get('/api/health', (_req, res) => {
     try {
