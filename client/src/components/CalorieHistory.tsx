@@ -115,11 +115,10 @@ export function CalorieHistory() {
             fill="#9CA3AF"
             barSize={8}
             radius={[4, 4, 4, 4]}
-            yAxisId="difference"
+            yAxisId="calories"
             stackId="a"
           />
           <YAxis yAxisId="calories" domain={[0, 2000]} hide />
-          <YAxis yAxisId="difference" domain={[-1000, 1000]} hide orientation="right" />
         </BarChart>
       </ResponsiveContainer>
     </div>
