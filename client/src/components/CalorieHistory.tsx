@@ -96,11 +96,11 @@ export function CalorieHistory() {
                 }}
               />
               <Bar
-                dataKey={(data) => (data.calories > 1000 ? 0 : data.calories-1000)}
+                dataKey={(data) => (data.calories > 2000 ? data.calories-2000 : 0)}
                 fill="#E5E7EB"
                 barSize={30}
                 radius={(props) => {
-                  const diff = props.payload.calories - 1000;
+                  const diff = props.payload.calories - 2000;
                   if (diff === 0) return [0, 0, 0, 0];
                   return diff > 0 ? [15, 15, 0, 0] : [0, 0, 15, 15];
                 }}
@@ -115,11 +115,11 @@ export function CalorieHistory() {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
               <Bar
-                dataKey={(data) => (data.calories > 1000 ? data.calories-1000 : 0)}
+                dataKey={(data) => (data.calories < 2000 ? data.calories-2000 : 0)}
                 fill="#9CA3AF"
                 barSize={30}
                 radius={(props) => {
-                  const diff = props.payload.calories - 1000;
+                  const diff = props.payload.calories - 2000;
                   if (diff === 0) return [0, 0, 0, 0];
                   return diff > 0 ? [15, 15, 0, 0] : [0, 0, 15, 15];
                 }}
