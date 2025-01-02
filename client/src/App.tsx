@@ -1,4 +1,3 @@
-
 import { Switch, Route } from "wouter";
 import { useHashLocation } from "./hooks/use-hash-location";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,6 +8,7 @@ import GoalsPage from "@/pages/GoalsPage";
 import MyMealsPage from "@/pages/MyMealsPage";
 import NutritionPage from "@/pages/NutritionPage";
 import ExercisePage from "@/pages/ExercisePage";
+import { Toaster } from './components/ui/toaster'; // Added import for Toaster
 
 // fallback 404 not found page
 function NotFound() {
@@ -31,16 +31,19 @@ function NotFound() {
 
 function App() {
   return (
-    <Switch hook={useHashLocation}>
-      <Route path="/" component={Home} />
-      <Route path="/index.html" component={Home} />
-      <Route path="/tracking" component={TrackingPage} />
-      <Route path="/goals" component={GoalsPage} />
-      <Route path="/my-meals" component={MyMealsPage} />
-      <Route path="/nutrition" component={NutritionPage} />
-      <Route path="/exercise" component={ExercisePage} />
-      <Route component={NotFound} />
-    </Switch>
+    <div className="app"> {/* Assuming this div was already present */}
+      <Switch hook={useHashLocation}>
+        <Route path="/" component={Home} />
+        <Route path="/index.html" component={Home} />
+        <Route path="/tracking" component={TrackingPage} />
+        <Route path="/goals" component={GoalsPage} />
+        <Route path="/my-meals" component={MyMealsPage} />
+        <Route path="/nutrition" component={NutritionPage} />
+        <Route path="/exercise" component={ExercisePage} />
+        <Route component={NotFound} />
+      </Switch>
+      <Toaster /> {/* Added Toaster component */}
+    </div>
   );
 }
 
