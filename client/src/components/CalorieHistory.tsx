@@ -66,15 +66,23 @@ export function CalorieHistory() {
   return (
     <div className="w-full h-[450px] bg-white rounded-lg p-4">
       <div className="flex justify-between items-center mb-4">
-        <Button variant="outline" size="icon" onClick={() => navigateWeek('prev')}>
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
+        <button 
+          onClick={() => navigateWeek('prev')}
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-gray-50 transition-colors"
+          aria-label="Previous week"
+        >
+          <ChevronLeft className="h-4 w-4 text-gray-600" />
+        </button>
         <h2 className="text-lg font-semibold">
           Week of {currentWeekStart.toLocaleDateString()}
         </h2>
-        <Button variant="outline" size="icon" onClick={() => navigateWeek('next')}>
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+        <button 
+          onClick={() => navigateWeek('next')}
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-gray-50 transition-colors"
+          aria-label="Next week"
+        >
+          <ChevronRight className="h-4 w-4 text-gray-600" />
+        </button>
       </div>
       <div className="relative w-full h-[calc(100%-48px)]">
         <div className="absolute inset-0">
