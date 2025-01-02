@@ -111,6 +111,22 @@ export function CalorieHistory() {
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
+              <XAxis 
+                dataKey="day" 
+                axisLine={false}
+                tickLine={false}
+                tick={(props) => {
+                  const { x, y, payload } = props;
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
+                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
+                        {payload.value[0]}
+                      </text>
+                    </g>
+                  );
+                }}
+              />
               <Bar 
                 dataKey="calories"
                 fill="#3B82F6"
