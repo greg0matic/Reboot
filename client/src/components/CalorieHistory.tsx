@@ -98,12 +98,12 @@ export function CalorieHistory() {
               />
               <Bar
                 dataKey={(data) => data.calories - 1000}
-                fill={(props) => (props.payload.calories > 1000 ? "#9CA3AF" : "#E5E7EB")}
+                fill="#E5E7EB"
                 barSize={30}
                 radius={(props) => {
                   const diff = props.payload.calories - 1000;
                   if (diff === 0) return [0, 0, 0, 0];
-                  return diff > 0 ? [0, 0, 15, 15] : [15, 15, 0, 0];
+                  return diff > 0 ? [15, 15, 0, 0] : [0, 0, 15, 15];
                 }}
                 yAxisId="calories"
               />
