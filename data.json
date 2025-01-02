@@ -1,22 +1,22 @@
 
 [
   {
-    "name": "Breakfast Bowl",
-    "meal_type": "breakfast",
-    "date": "2024-02-01T08:00:00.000Z",
+    "name": "Sample Meal",
+    "meal_type": "lunch",
+    "date": "2024-02-14T12:00:00.000Z",
     "type": "eaten",
     "components": [
       {
-        "name": "Oatmeal",
-        "description": "1 cup cooked",
+        "name": "Chicken Breast",
+        "description": "6 oz grilled",
         "metrics": {
-          "calories": 150,
-          "fat_g": 3,
-          "protein_g": 5,
-          "carbs_g": 27
+          "calories": 185,
+          "fat_g": 4,
+          "protein_g": 35,
+          "carbs_g": 0
         },
         "context": {
-          "meal_type": "breakfast"
+          "meal_type": "lunch"
         }
       }
     ]
