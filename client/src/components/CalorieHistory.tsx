@@ -103,20 +103,18 @@ export function CalorieHistory() {
           <Tooltip />
           <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
           <Bar 
-            dataKey={(data) => (data.calories > 1000 ? 1000 : data.calories)}
+            dataKey="calories"
             fill="#3B82F6" 
             barSize={8}
             radius={[4, 4, 0, 0]}
             yAxisId="calories"
-            stackId="a"
           />
           <Bar
-            dataKey={(data) => (data.calories < 1000 ? 1000-data.calories : data.calories-1000)}
+            dataKey="calories"
             fill="#9CA3AF"
             barSize={40}
             radius={[4, 4, 4, 4]}
             yAxisId="calories"
-            stackId="a"
           />
           <YAxis yAxisId="calories" domain={[0, 2000]} hide />
         </BarChart>
