@@ -97,28 +97,28 @@ export function CalorieHistory() {
                 }}
               />
               <Bar
-                dataKey={(data) => Math.abs(data.calories - 1000)}
+                dataKey={(data) => (data.calories < 1000 ? 1000-data.calories : data.calories-1000)}
                 fill="#E5E7EB"
                 barSize={40}
                 radius={[4, 4, 4, 4]}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[0, 1000]} hide />
+              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
             </BarChart>
           </ResponsiveContainer>
         </div>
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
-              <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
+              <ReferenceLine y={0} stroke="#000000" strokeWidth={8} yAxisId="calories" />
               <Bar 
-                dataKey="calories"
+                dataKey={(data) => data.calories - 1000}
                 fill="#3B82F6"
                 barSize={8}
                 radius={[4, 4, 0, 0]}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[0, 2000]} hide />
+              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
               <Tooltip />
             </BarChart>
           </ResponsiveContainer>
