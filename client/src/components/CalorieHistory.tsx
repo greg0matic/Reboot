@@ -76,53 +76,37 @@ export function CalorieHistory() {
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
-      <div className="relative w-full h-[calc(100%-48px)]">
-        <div className="absolute inset-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
-              <XAxis 
-                dataKey="day" 
-                axisLine={false}
-                tickLine={false}
-                tick={(props) => {
-                  const { x, y, payload } = props;
-                  return (
-                    <g transform={`translate(${x},${y})`}>
-                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
-                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
-                        {payload.value[0]}
-                      </text>
-                    </g>
-                  );
-                }}
-              />
-              <Bar
-                dataKey={(data) => (data.calories < 1000 ? 1000-data.calories : data.calories-1000)}
-                fill="#E5E7EB"
-                barSize={40}
-                radius={[4, 4, 4, 4]}
-                yAxisId="calories"
-              />
-              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="absolute inset-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
-              <ReferenceLine y={0} stroke="#000000" strokeWidth={8} yAxisId="calories" />
-              <Bar 
-                dataKey={(data) => data.calories - 1000}
-                fill="#3B82F6"
-                barSize={8}
-                radius={[4, 4, 0, 0]}
-                yAxisId="calories"
-              />
-              <YAxis yAxisId="calories" domain={[-1000, 1000]} hide />
-              <Tooltip />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      <div className="w-full h-[calc(100%-48px)]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
+            <XAxis 
+              dataKey="day" 
+              axisLine={false}
+              tickLine={false}
+              tick={(props) => {
+                const { x, y, payload } = props;
+                return (
+                  <g transform={`translate(${x},${y})`}>
+                    <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
+                    <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
+                      {payload.value[0]}
+                    </text>
+                  </g>
+                );
+              }}
+            />
+            <ReferenceLine y={1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
+            <Bar 
+              dataKey="calories"
+              fill="#3B82F6"
+              barSize={8}
+              radius={[4, 4, 0, 0]}
+              yAxisId="calories"
+            />
+            <YAxis yAxisId="calories" domain={[0, 2000]} hide />
+            <Tooltip />
+          </BarChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );
