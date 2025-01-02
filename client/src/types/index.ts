@@ -11,3 +11,18 @@ export interface Message {
   content: string;
   bubbles?: Bubble[];
 }
+
+export interface PlanMetrics {
+  calories: number;
+  fat: number;
+  protein: number;
+  carbs: number;
+}
+
+export interface Plan {
+  id: number;
+  name: string;
+  metrics: PlanMetrics;
+  duration: number;
+}
+
