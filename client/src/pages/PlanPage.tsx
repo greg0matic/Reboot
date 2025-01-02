@@ -98,6 +98,11 @@ export default function PlanPage() {
       </div>
       <div className="flex-grow"></div>
       <div className="px-4 py-0">
+        {selectedPlan !== null && (
+          <div className="mb-3 text-center text-sm text-green-600 font-medium bg-green-50 py-2 rounded-lg">
+            Plan saved successfully!
+          </div>
+        )}
         <button 
           onClick={handleSavePlan}
           className={`flex items-center justify-center gap-3 w-full ${selectedPlan !== null ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-400 hover:bg-gray-500'} text-white px-6 py-3 rounded-lg text-lg`}
