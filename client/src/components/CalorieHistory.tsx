@@ -1,3 +1,4 @@
+
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -63,28 +64,20 @@ export function CalorieHistory() {
     setCurrentWeekStart(newDate);
   };
 
+  const getEndOfWeek = (date: Date): Date => {
+    const endDate = new Date(date);
+    endDate.setDate(endDate.getDate() + 6);
+    return endDate;
+  };
+
+  const formatDateRange = () => {
+    const endDate = getEndOfWeek(currentWeekStart);
+    return `${currentWeekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  };
+
   return (
     <div className="w-full h-[450px] bg-white rounded-lg p-4">
-      <div className="flex justify-between items-center mb-4">
-        <button 
-          onClick={() => navigateWeek('prev')}
-          className="w-10 h-12 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
-          aria-label="Previous week"
-        >
-          <ChevronLeft className="h-4 w-4 text-gray-600" />
-        </button>
-        <h2 className="text-lg font-semibold">
-          Week of {currentWeekStart.toLocaleDateString()}
-        </h2>
-        <button 
-          onClick={() => navigateWeek('next')}
-          className="w-10 h-12 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
-          aria-label="Next week"
-        >
-          <ChevronRight className="h-4 w-4 text-gray-600" />
-        </button>
-      </div>
-      <div className="relative w-full h-[calc(100%-48px)]">
+      <div className="relative w-full h-[calc(100%-80px)]">
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 0, left: 0, bottom: 50 }}>
@@ -151,6 +144,25 @@ export function CalorieHistory() {
             </BarChart>
           </ResponsiveContainer>
         </div>
+      </div>
+      <div className="flex justify-between items-center mt-6">
+        <button 
+          onClick={() => navigateWeek('prev')}
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
+          aria-label="Previous week"
+        >
+          <ChevronLeft className="h-4 w-4 text-gray-600" />
+        </button>
+        <div className="text-base font-medium text-gray-900">
+          {formatDateRange()}
+        </div>
+        <button 
+          onClick={() => navigateWeek('next')}
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
+          aria-label="Next week"
+        >
+          <ChevronRight className="h-4 w-4 text-gray-600" />
+        </button>
       </div>
     </div>
   );
