@@ -103,7 +103,7 @@ export function CalorieHistory() {
                 radius={(props) => {
                   const diff = props.payload.calories - 1000;
                   if (diff === 0) return [0, 0, 0, 0];
-                  return diff > 0 ? [15, 15, 0, 0] : [0, 0, 15, 15];
+                  return diff > 0 ? [0, 0, 15, 15] : [15, 15, 0, 0];
                 }}
                 yAxisId="calories"
               />
