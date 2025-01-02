@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { MessageCircle, Save } from 'lucide-react';
 import { Plan, PlanMetrics } from '@/types';
-import { useLocation } from 'wouter'; // Updated import
+import { useLocation } from 'wouter';
+import { useToast } from '@/hooks/use-toast'; // Updated import
 
 const PLANS: Plan[] = [
   {
@@ -34,12 +35,16 @@ export default function PlanPage() {
     e.preventDefault();
   };
 
+  const { toast } = useToast();
   const handleSavePlan = async () => {
     if (selectedPlan === null) return;
     
     const plan = PLANS[selectedPlan];
     localStorage.setItem('selectedPlan', JSON.stringify(plan));
-    // Navigation removed to keep user on plan page
+    toast({
+      title: "Plan Saved",
+      description: `${plan.name} has been selected as your plan.`
+    });
   };
 
   return (
