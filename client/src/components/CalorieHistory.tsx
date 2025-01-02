@@ -68,7 +68,7 @@ export function CalorieHistory() {
       <div className="flex justify-between items-center mb-4">
         <button 
           onClick={() => navigateWeek('prev')}
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-gray-50 transition-colors"
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
           aria-label="Previous week"
         >
           <ChevronLeft className="h-4 w-4 text-gray-600" />
@@ -78,7 +78,7 @@ export function CalorieHistory() {
         </h2>
         <button 
           onClick={() => navigateWeek('next')}
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-gray-50 transition-colors"
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
           aria-label="Next week"
         >
           <ChevronRight className="h-4 w-4 text-gray-600" />
