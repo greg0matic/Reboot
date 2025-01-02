@@ -108,6 +108,7 @@ export function CalorieHistory() {
               />
               <YAxis yAxisId="calories" domain={[-1500, 500]} hide />
               <ReferenceLine y={0} stroke="#000000" strokeWidth={8} yAxisId="calories" />
+              <ReferenceLine y={-1000} stroke="#000000" strokeWidth={8} yAxisId="calories" />
             </BarChart>
           </ResponsiveContainer>
         </div>
