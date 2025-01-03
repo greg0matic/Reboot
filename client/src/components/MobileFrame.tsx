@@ -205,23 +205,6 @@ export function MobileFrame({
             >
               <ChevronRight className="w-6 h-6" />
             </button>
-            <div className="flex space-x-2">
-              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/tracking`}>
-                Tracking
-              </div>
-              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/goals`}>
-                Goals
-              </div>
-              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/my-meals`}>
-                My Meals
-              </div>
-              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/nutrition`}>
-                Nutrition
-              </div>
-              <div className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer" onClick={() => window.location.href = `/exercise`}>
-                Exercise
-              </div>
-            </div>
           </div>
 
           {/* Action Buttons */}
@@ -241,7 +224,7 @@ export function MobileFrame({
               onClick={onImportInstructions}
             >
               <Upload className="w-4 h-4 mr-2" />
-              Import
+              Import Instructions
             </Button>
 
             <Button
@@ -269,6 +252,40 @@ export function MobileFrame({
             >
               <Download className="w-4 h-4 mr-2" />
               Export Logs
+            </Button>
+            <Button
+              onClick={() => {
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.json';
+                fileInput.onchange = async (e) => {
+                  const file = (e.target as HTMLInputElement).files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                      const text = e.target?.result as string;
+                      try {
+                        const response = await fetch('/api/import', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: text
+                        });
+                        if (!response.ok) throw new Error('Import failed');
+                        alert('Import successful');
+                      } catch (err) {
+                        alert('Import failed: ' + err);
+                      }
+                    };
+                    reader.readAsText(file);
+                  }
+                };
+                fileInput.click();
+              }}
+              className="w-full justify-start"
+              variant="outline"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Import Data
             </Button>
           </div>
         </div>
