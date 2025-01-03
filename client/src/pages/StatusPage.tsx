@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import type { Message } from '@/components/ChatInterface';
+import { MessageCircle } from 'lucide-react';
 
 export default function StatusPage() {
   const [messages, setMessages] = useState<Message[]>([]);
