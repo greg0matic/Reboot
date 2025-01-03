@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import type { Message } from '@/components/ChatInterface';
@@ -102,6 +101,9 @@ export default function StatusPage() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="flex-none p-4"> {/* Added chat interface container */}
+        <ChatInterface messages={messages} onSendMessage={handleSendMessage} />
       </div>
     </div>
   );
