@@ -114,7 +114,7 @@ export function CalorieHistory() {
       <div className="h-[320px]">
       <div className="relative w-full h-[calc(100%-40px)]">
         <div className="absolute inset-0 z-10">
-          <div className="absolute top-[12%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black text-white px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
+          <div className="absolute top-[15%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black text-white px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
             Maintenance{'\n'}Calories (2000)
           </div>
           <ResponsiveContainer width="100%" height="100%">
