@@ -1,15 +1,7 @@
 
 import React, { useState } from 'react';
-import { ChatInterface } from '@/components/ChatInterface';
-import type { Message } from '@/components/ChatInterface';
 
 export default function StatusPage() {
-  const [messages, setMessages] = useState<Message[]>([]);
-
-  const handleSendMessage = async (message: string) => {
-    // Message handling logic here
-  };
-
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="flex-1 overflow-y-auto">
@@ -58,9 +50,6 @@ export default function StatusPage() {
             <h1 className="text-4xl font-bold mb-8 text-gray-900">Right on track!</h1>
           </div>
         </div>
-      </div>
-      <div className="flex-none p-4">
-        <ChatInterface messages={messages} onSendMessage={handleSendMessage} />
       </div>
     </div>
   );
