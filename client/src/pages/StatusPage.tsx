@@ -36,7 +36,7 @@ export default function StatusPage() {
             </div>
             <div className="bg-blue-100 p-4 rounded-xl w-[125px]">
               <div className="text-sm mb-1 text-black">Today</div>
-              <div className="text-4xl font-bold text-black">350 <span className="text-lg text-black">cal</span></div>
+              <div className="text-4xl font-bold text-black">350 <span className="text-lg font-normal text-black">cal</span></div>
               <div className="text-sm text-black">available today</div>
             </div>
             <div className="bg-black text-white p-3 rounded-lg w-[125px]">
