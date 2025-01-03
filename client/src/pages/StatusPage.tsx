@@ -104,32 +104,21 @@ export default function StatusPage() {
         </div>
       </div>
 
-      <div className="p-4">
-        <form onSubmit={handleSubmit}>
+      <div className="flex-none p-4">
+        <form onSubmit={(e) => {
+          e.preventDefault();
+        }}>
           <div className="relative">
             <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
               placeholder="Chat with your coach..."
-              className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              className="w-full resize-none bg-white/80 backdrop-blur-sm rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
               rows={1}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSubmit(e);
-                }
-              }}
             />
             <button
               type="submit"
-              disabled={isLoading}
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
             >
-              {isLoading ? (
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
-              ) : (
-                <MessageCircle className="h-5 w-5" />
-              )}
+              <MessageCircle className="h-5 w-5" />
             </button>
           </div>
         </form>
