@@ -10,7 +10,7 @@ export default function StatusPage() {
           <div className="bg-black text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
             Y
           </div>
-          <h1 className="text-[40px] text-black">On a roll!</h1>
+          <h2 className="text-[40px] text-black text-center">On a roll!</h2>
         </div>
 
         {/* Stats Grid */}
