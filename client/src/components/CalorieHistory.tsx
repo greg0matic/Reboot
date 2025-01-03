@@ -82,8 +82,40 @@ export function CalorieHistory() {
     return `${currentWeekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
   };
 
+  // Calculate weekly statistics
+  const calculateWeeklyStats = () => {
+    const targetDeficit = 3500; // Weekly calorie deficit target (example: 500cal/day)
+    const actualDeficit = data.reduce((sum, day) => sum + (2000 - day.calories), 0);
+    const deficitPercentage = Math.round((actualDeficit / targetDeficit) * 100);
+    const deficitDays = data.filter(day => day.calories < 2000).length;
+    const fatLossEquivalent = (actualDeficit / 3500).toFixed(1); // 3500 calories = 1 lb of fat
+
+    return {
+      deficitPercentage: Math.max(0, Math.min(100, deficitPercentage)),
+      deficitDays,
+      fatLossEquivalent
+    };
+  };
+
+  const weeklyStats = calculateWeeklyStats();
+
   return (
-    <div className="w-full h-[450px] bg-white rounded-lg p-4">
+    <div className="w-full bg-white rounded-lg p-4">
+      <div className="flex justify-between mb-6 gap-4">
+        <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
+          <div className="text-2xl font-bold">{weeklyStats.deficitPercentage}%</div>
+          <div className="text-sm text-gray-600">of weekly<br/>deficit target</div>
+        </div>
+        <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
+          <div className="text-2xl font-bold">{weeklyStats.deficitDays}</div>
+          <div className="text-sm text-gray-600">calorie deficit<br/>days this week</div>
+        </div>
+        <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
+          <div className="text-2xl font-bold">{weeklyStats.fatLossEquivalent}</div>
+          <div className="text-sm text-gray-600">lbs of fat<br/>equivalent</div>
+        </div>
+      </div>
+      <div className="h-[380px]">
       <div className="relative w-full h-[calc(100%-80px)]">
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -167,6 +199,7 @@ export function CalorieHistory() {
           <ChevronRight className="h-4 w-4 text-gray-600" />
         </button>
       </div>
+    </div>
     </div>
   );
 }
