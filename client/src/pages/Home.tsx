@@ -1,4 +1,3 @@
-
 import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { MobileFrame } from '@/components/MobileFrame';
@@ -10,11 +9,11 @@ import PlanPage from './PlanPage';
 import MyMealsPage from './MyMealsPage';
 import TrackingPage from './TrackingPage';
 import StatusPage from './StatusPage';
-import type { Message } from '@/components/ChatInterface';
+import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('meal');
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('status');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -36,9 +35,12 @@ export default function Home() {
     if (showUserMessage) {
       setMessages((prev: Message[]) => {
         const newMessages = [...prev, { role: 'user', content: message }];
+        // Set meal name from the second user message
         if (newMessages.length === 2 && newMessages[1].role === 'user') {
+          console.log('Setting meal name:', newMessages[1].content);
           setMealName(newMessages[1].content.charAt(0).toUpperCase() + newMessages[1].content.slice(1));
         }
+        console.log('Current messages:', newMessages);
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });
@@ -56,8 +58,75 @@ export default function Home() {
       }
 
       const data = await response.json();
-      setMessages((prev: Message[]) => {
-        const newMessages = [...prev, { role: 'assistant', content: data.response }];
+
+      // Initialize bubbles array and set default message
+      const bubbles: Bubble[] = [];
+      let mainMessage = data.response;
+
+      try {
+        // Look for JSON payload between backticks after double newlines
+        const matches = data.response.match(/\n\n```(?:json)?\n([\s\S]*?)\n```([\s\S]*)?$/);
+
+        if (matches) {
+          const [fullMatch, jsonPart, remainingText = ''] = matches;
+
+          try {
+            const metricsData = JSON.parse(jsonPart.trim());
+
+            if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
+              // Remove markdown formatting from meal name
+              if (metricsData.data.name) {
+                metricsData.data.name = metricsData.data.name.replace(/\*\*/g, '');
+              }
+              bubbles.push(metricsData as MealBubble);
+
+              // Extract text before the JSON
+              const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
+
+              // Only show the text after metrics
+              mainMessage = remainingText ? remainingText.trim() : '';
+            }
+          } catch (jsonError) {
+            console.warn('Failed to parse metrics JSON:', jsonError);
+            // Keep the original message intact if JSON parsing fails
+          }
+        }
+
+        // Process option bubbles (if any) after handling metrics
+        const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
+        if (optionsMatch) {
+          const optionsText = optionsMatch[1];
+          const optionLines = optionsText.split('\n');
+
+          optionLines.forEach(line => {
+            const match = line.match(/^[-•]\s*(.+)/);
+            if (match) {
+              bubbles.push({
+                type: 'option',
+                text: match[1].trim(),
+                value: match[1].trim()
+              });
+            }
+          });
+
+          // Remove options from main message
+          mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
+        }
+      } catch (parseError) {
+        console.warn('Error processing response format:', parseError);
+        // Keep original message if any parsing fails
+      }
+
+      // Add the processed message to the chat
+setMessages((prev: Message[]) => {
+        const newMessages = [
+          ...prev,
+          {
+            role: 'assistant',
+            content: mainMessage.trim(),
+            bubbles: bubbles.length > 0 ? bubbles : undefined
+          },
+        ];
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });
@@ -72,7 +141,66 @@ export default function Home() {
   };
 
   const handleStart = async () => {
+    // Pass false as the second argument to not show the initial "hi" message
     await handleSendMessage('hi', false);
+  };
+
+  const handleImportInstructions = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const instructions = text.trim();
+
+      const response = await fetch('/api/chat/instructions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instructions }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to import instructions');
+      }
+
+      toast({
+        title: 'Success',
+        description: 'Instructions imported successfully.',
+      });
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (error) {
+      console.error('Failed to import instructions:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to import instructions. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleResetApp = async () => {
+    try {
+      await fetch('/api/chat/reset', { method: 'POST' });
+      setMessages([]);
+      toast({
+        title: 'Success',
+        description: 'Application has been reset successfully.',
+      });
+    } catch (error) {
+      console.error('Failed to reset app:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reset the application.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleResetChat = () => {
@@ -91,10 +219,12 @@ export default function Home() {
           ref={fileInputRef}
           className="hidden"
           accept="*"
-          onChange={() => {}}
+          onChange={handleFileSelect}
         />
         <MobileFrame
           deviceType="iphone-14"
+          onImportInstructions={handleImportInstructions}
+          onResetApp={handleResetApp}
           onResetChat={handleResetChat}
           onStart={handleStart}
           onPageChange={handlePageChange}
