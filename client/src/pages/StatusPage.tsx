@@ -35,8 +35,6 @@ export default function StatusPage() {
               </ul>
             </div>
 
-            <div className="text-3xl font-bold mb-4 mt-6">Right on track!</div>
-
             <div className="space-y-4">
               <div>
                 <h3 className="text-gray-600 mb-1">Meals</h3>
