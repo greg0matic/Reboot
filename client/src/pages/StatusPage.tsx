@@ -17,10 +17,10 @@ export default function StatusPage() {
         <div className="flex gap-2">
           {/* This Week Card */}
           <div className="flex-1 bg-blue-500 text-white p-4 rounded-xl">
-            <div className="text-xs font-semibold mb-2">This Week</div>
+            <div className="text-[12pt] font-semibold mb-2">This Week</div>
             <div className="text-4xl font-bold mb-3">75%</div>
-            <div className="text-xs mb-1">deficit tracking</div>
-            <ul className="text-xs space-y-1">
+            <div className="text-[12pt] mb-1">deficit tracking</div>
+            <ul className="text-[12pt] space-y-1">
               <li>• 1 day over target</li>
               <li>• No surplus days</li>
               <li>• 50% fewer snacks</li>
