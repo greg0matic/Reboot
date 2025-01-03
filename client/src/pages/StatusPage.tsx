@@ -30,7 +30,7 @@ export default function StatusPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-auto bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <div className="flex-1 overflow-auto bg-transparent">
         <div className="p-4 space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
