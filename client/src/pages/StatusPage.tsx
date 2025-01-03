@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import type { Message } from '@/components/ChatInterface';
 import { MessageCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function StatusPage() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -87,7 +88,7 @@ export default function StatusPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 bg-transparent">
+      <div className="fixed inset-x-0 bottom-0 p-4 bg-transparent">
         <form onSubmit={(e) => {
           e.preventDefault();
           const textarea = e.currentTarget.querySelector('textarea');
@@ -96,7 +97,7 @@ export default function StatusPage() {
             textarea.value = '';
           }
         }}>
-          <div className="relative">
+          <div className="relative flex items-center">
             <textarea
               placeholder="Chat with your coach..."
               className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
@@ -109,12 +110,14 @@ export default function StatusPage() {
                 }
               }}
             />
-            <button
+            <Button
               type="submit"
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
+              size="icon"
+              variant="ghost"
+              className="absolute right-2"
             >
               <MessageCircle className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </form>
       </div>
