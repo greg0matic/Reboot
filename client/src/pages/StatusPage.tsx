@@ -16,7 +16,9 @@ export default function StatusPage() {
         <div className="p-4 space-y-4">
           <div className="text-center">
             <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-black text-white text-4xl font-bold mt-8 mb-4">Y</div>
-            <h1 className="text-4xl font-bold mb-2">On a roll!</h1>
+            <div>
+              <h1 className="text-4xl font-bold mb-8 text-gray-900">On a roll!</h1>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
