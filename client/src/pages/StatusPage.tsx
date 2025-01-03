@@ -11,7 +11,7 @@ export default function StatusPage() {
           <div className="bg-black text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
             Y
           </div>
-          <h1 className="text-3xl font-bold text-black">On a roll!</h1>
+          <h1 className="text-4xl font-bold text-black">On a roll!</h1>
         </div>
 
         {/* Stats Grid */}
@@ -49,7 +49,7 @@ export default function StatusPage() {
 
         {/* Progress Section */}
         <div>
-          <h2 className="text-3xl font-bold mb-4 text-black">Right on track!</h2>
+          <h2 className="text-4xl font-bold mb-4 text-black text-center">Right on track!</h2>
           <div className="mb-2">Weeks 1 - 10</div>
           <div className="flex justify-between items-baseline mb-2">
             <div>
