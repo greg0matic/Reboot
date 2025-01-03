@@ -113,7 +113,10 @@ export function CalorieHistory() {
       </div>
       <div className="h-[320px]">
       <div className="relative w-full h-[calc(100%-40px)]">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 z-10">
+          <div className="absolute top-[50%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black text-white px-4 py-1 rounded-full text-sm font-medium">
+            Maintenance Calories (2000)
+          </div>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 30 }} barGap={0} barCategoryGap={0}>
               <XAxis 
@@ -169,7 +172,7 @@ export function CalorieHistory() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 z-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 30 }} barGap={0} barCategoryGap={0}>
               <XAxis 
