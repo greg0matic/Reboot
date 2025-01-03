@@ -35,9 +35,9 @@ export default function StatusPage() {
               Meals
             </div>
             <div className="bg-blue-100 p-4 rounded-xl">
-              <div className="text-sm mb-1">Today</div>
-              <div className="text-4xl font-bold">350 <span className="text-lg">cal</span></div>
-              <div className="text-sm">available today</div>
+              <div className="text-sm mb-1 text-black">Today</div>
+              <div className="text-4xl font-bold text-black">350 <span className="text-lg text-black">cal</span></div>
+              <div className="text-sm text-black">available today</div>
             </div>
             <div className="bg-black text-white p-3 rounded-lg">
               <div>Inspiration</div>
