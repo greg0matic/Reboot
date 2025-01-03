@@ -84,7 +84,7 @@ export function CalorieHistory() {
 
   // Calculate weekly statistics
   const calculateWeeklyStats = () => {
-    const targetDeficit = 3500; // Weekly calorie deficit target (example: 500cal/day)
+    const targetDeficit = 7000; // Weekly target (7 days * 1000 calories)
     const actualDeficit = data.reduce((sum, day) => sum + (2000 - day.calories), 0);
     const deficitPercentage = Math.round((actualDeficit / targetDeficit) * 100);
     const deficitDays = data.filter(day => day.calories < 2000).length;
