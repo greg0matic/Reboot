@@ -172,7 +172,9 @@ export function CalorieHistory() {
               />
               <Bar
                 dataKey={(data) => (data.calories > 2000 ? data.calories-2000 : 0)}
-                fill="#FFA500"
+                fill="none"
+                stroke="#FFA500"
+                strokeWidth={1}
                 barSize={30}
                 radius={[0, 0, 0, 0]}
                 yAxisId="calories"
@@ -228,7 +230,9 @@ export function CalorieHistory() {
               />
               <Bar
                 dataKey={(data) => (data.calories < 2000 ? data.calories-2000 : 0)}
-                fill="#2563EB"
+                fill="none"
+                stroke="#2563EB"
+                strokeWidth={1}
                 barSize={30}
                 radius={[0, 0, 0, 0]}
                 yAxisId="calories"
