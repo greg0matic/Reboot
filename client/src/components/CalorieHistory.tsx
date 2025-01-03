@@ -107,10 +107,6 @@ export function CalorieHistory() {
           <div className="text-sm text-gray-600">of weekly<br/>deficit target</div>
         </div>
         <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold">{weeklyStats.deficitDays}</div>
-          <div className="text-sm text-gray-600">calorie deficit<br/>days this week</div>
-        </div>
-        <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
           <div className="text-2xl font-bold">{weeklyStats.fatLossEquivalent}</div>
           <div className="text-sm text-gray-600">lbs of fat<br/>equivalent</div>
         </div>
@@ -179,6 +175,10 @@ export function CalorieHistory() {
             </BarChart>
           </ResponsiveContainer>
         </div>
+      </div>
+      <div className="max-w-[200px] mx-auto bg-blue-100 rounded-lg p-3 text-center mt-6">
+        <div className="text-2xl font-bold">{weeklyStats.deficitDays}</div>
+        <div className="text-sm text-gray-600">calorie deficit days this week</div>
       </div>
       <div className="flex justify-between items-center mt-6">
         <button 
