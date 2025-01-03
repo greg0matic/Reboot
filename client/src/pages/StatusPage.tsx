@@ -15,6 +15,7 @@ export default function StatusPage() {
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-4">
           <div className="text-center">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-black text-white text-2xl font-bold mb-4">Y</div>
             <h1 className="text-4xl font-bold mb-2">On a roll!</h1>
           </div>
 
