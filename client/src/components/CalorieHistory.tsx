@@ -114,7 +114,7 @@ export function CalorieHistory() {
       <div className="h-[320px]">
       <div className="relative w-full h-[calc(100%-40px)]">
         <div className="absolute inset-0 z-10">
-          <div className="absolute top-[15%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-500 text-black px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
+          <div className="absolute top-[15%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-300 text-black px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
             Maintenance{'\n'}Calories (2000)
           </div>
           <div className="absolute top-[47.5%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black text-white px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
@@ -148,13 +148,13 @@ export function CalorieHistory() {
               <YAxis yAxisId="calories" domain={[-2000, 500]} scale="linear" orientation="left" hide />
               <ReferenceLine 
                 y={-8} 
-                stroke="#6B7280" 
+                stroke="#D1D5DB" 
                 strokeWidth={8} 
                 yAxisId="calories"
                 label={{
                   value: "Maintenance Calories",
                   position: "right",
-                  fill: "#6B7280",
+                  fill: "#D1D5DB",
                   fontSize: 12,
                   fontWeight: "bold"
                 }}
