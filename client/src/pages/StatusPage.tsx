@@ -7,60 +7,33 @@ export default function StatusPage() {
   const [messages, setMessages] = useState<Message[]>([]);
 
   const handleSendMessage = async (message: string) => {
-    // Message handling logic here
+    if (!message.trim()) return;
+
+    setMessages(prev => [...prev, { role: 'user', content: message }]);
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+
+      if (!response.ok) throw new Error('Failed to get response');
+
+      const data = await response.json();
+      setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+    } catch (error) {
+      console.error('Chat error:', error);
+    }
   };
 
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-4">
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-black text-white text-4xl font-bold mt-8 mb-4">Y</div>
-            <div>
-              <h1 className="text-4xl font-bold mb-8 text-gray-900">On a roll!</h1>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-[#AECEEC] text-white p-4 rounded-xl">
-              <h2 className="text-xl mb-2">This Week</h2>
-              <div className="text-5xl font-bold mb-2">75%</div>
-              <div className="mb-1">deficit tracking</div>
-              <ul className="text-sm space-y-1">
-                <li>• 1 day over target</li>
-                <li>• No surplus days</li>
-                <li>• 50% fewer snacks</li>
-                <li>• No deserts</li>
-                <li>• 50% less carbs</li>
-              </ul>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-gray-600 mb-1">Meals</h3>
-                <div className="bg-[#AECEEC] text-black rounded-xl p-4 shadow">
-                  <div className="text-sm">Today</div>
-                  <div className="text-4xl font-bold">350</div>
-                  <div className="text-sm">cal available today</div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-gray-600 mb-1">Inspiration</h3>
-                <div className="bg-white rounded-xl p-4 shadow">
-                  <div className="text-sm text-gray-600">1 new, 2 unread</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 text-center">
-            <h1 className="text-4xl font-bold mb-8 text-gray-900">Right on track!</h1>
-          </div>
-        </div>
-      </div>
-      <div className="flex-none p-4">
-        <ChatInterface messages={messages} onSendMessage={handleSendMessage} />
+        <ChatInterface 
+          messages={messages} 
+          onSendMessage={handleSendMessage}
+        />
       </div>
     </div>
   );
