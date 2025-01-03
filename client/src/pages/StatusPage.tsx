@@ -53,11 +53,9 @@ export default function StatusPage() {
           <div className="flex justify-between items-baseline mb-2">
             <div>
               <div className="text-4xl font-bold">1.6 <span className="text-xl">lbs</span></div>
-              <div className="text-sm text-gray-600">lost last week</div>
             </div>
             <div className="text-right">
               <div className="text-4xl font-bold">9.4 <span className="text-xl">lbs</span></div>
-              <div className="text-sm text-gray-600">lost in total</div>
             </div>
           </div>
         </div>
