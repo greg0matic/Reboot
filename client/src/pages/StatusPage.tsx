@@ -56,22 +56,8 @@ export default function StatusPage() {
 
           <div className="mt-8 text-center">
             <h1 className="text-4xl font-bold mb-8 text-gray-900">Right on track!</h1>
-            <div className="text-gray-600 mb-4">Weeks 1 - 10</div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <div className="text-4xl font-bold">1.6</div>
-                <div className="text-sm text-gray-600">lbs lost last week</div>
-              </div>
-              <div>
-                <div className="text-4xl font-bold">9.4</div>
-                <div className="text-sm text-gray-600">lbs lost in total</div>
-              </div>
-            </div>
           </div>
         </div>
-      </div>
-      <div className="flex-none p-4">
-        <ChatInterface messages={messages} onSendMessage={handleSendMessage} />
       </div>
     </div>
   );
