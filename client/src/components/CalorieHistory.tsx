@@ -102,9 +102,9 @@ export function CalorieHistory() {
   return (
     <div className="w-full bg-white rounded-lg p-4">
       <div className="flex justify-between mb-6 gap-4">
-        <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
+        <div className="flex-1 bg-blue-600 rounded-lg p-3 text-center text-white">
           <div className="text-2xl font-bold">{weeklyStats.deficitPercentage}%</div>
-          <div className="text-sm text-gray-600">of weekly<br/>deficit target</div>
+          <div className="text-sm">of weekly<br/>deficit target</div>
         </div>
         <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
           <div className="text-2xl font-bold">{weeklyStats.fatLossEquivalent}</div>
