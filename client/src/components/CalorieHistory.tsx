@@ -51,10 +51,19 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
 export function CalorieHistory() {
   const [currentWeekStart, setCurrentWeekStart] = useState(getStartOfWeek(new Date()));
   
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading, error } = useQuery({
     queryKey: ['calories', currentWeekStart.toISOString()],
-    queryFn: () => fetchWeekData(currentWeekStart)
+    queryFn: () => fetchWeekData(currentWeekStart),
+    retry: 1
   });
+
+  if (error) {
+    return (
+      <div className="w-full h-[450px] bg-white rounded-lg p-4 flex items-center justify-center">
+        <p className="text-gray-600">Unable to load calorie data. Please try again.</p>
+      </div>
+    );
+  }
 
   const navigateWeek = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentWeekStart);
