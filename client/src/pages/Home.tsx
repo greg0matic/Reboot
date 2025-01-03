@@ -8,17 +8,18 @@ import GoalsPage from './GoalsPage';
 import PlanPage from './PlanPage';
 import MyMealsPage from './MyMealsPage';
 import TrackingPage from './TrackingPage';
+import StatusPage from './StatusPage';
 import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise'>('meal');
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('status');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handlePageChange = (direction: 'prev' | 'next') => {
-    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
+    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status')[] = ['status', 'plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
     const currentIndex = pages.indexOf(currentPage);
     
     if (direction === 'prev' && currentIndex > 0) {
@@ -240,6 +241,7 @@ setMessages((prev: Message[]) => {
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
           {currentPage === 'tracking' && <TrackingPage />}
+          {currentPage === 'status' && <StatusPage />}
         </MobileFrame>
       </div>
     </div>
