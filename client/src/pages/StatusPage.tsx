@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import type { Message } from '@/components/ChatInterface';
@@ -34,7 +35,7 @@ export default function StatusPage() {
             <div className="space-y-4">
               <div>
                 <h3 className="text-gray-600 mb-1">Meals</h3>
-                <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="bg-white rounded-xl p-4 shadow">
                   <div className="text-sm text-gray-600">Today</div>
                   <div className="text-4xl font-bold">350</div>
                   <div className="text-sm text-gray-600">cal available today</div>
@@ -43,7 +44,7 @@ export default function StatusPage() {
 
               <div>
                 <h3 className="text-gray-600 mb-1">Inspiration</h3>
-                <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="bg-white rounded-xl p-4 shadow">
                   <div className="text-sm text-gray-600">1 new, 2 unread</div>
                 </div>
               </div>
