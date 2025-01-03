@@ -176,12 +176,7 @@ export function CalorieHistory() {
           </ResponsiveContainer>
         </div>
       </div>
-      <div className="space-y-4 mt-6">
-        <div className="max-w-[200px] mx-auto bg-blue-100 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold">{weeklyStats.deficitDays}</div>
-          <div className="text-sm text-gray-600">calorie deficit days this week</div>
-        </div>
-        <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mt-4 mb-6">
         <button 
           onClick={() => navigateWeek('prev')}
           className="w-10 h-10 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
@@ -200,6 +195,9 @@ export function CalorieHistory() {
           <ChevronRight className="h-4 w-4 text-gray-600" />
         </button>
       </div>
+      <div className="max-w-[200px] mx-auto bg-blue-100 rounded-lg p-3 text-center">
+        <div className="text-2xl font-bold">{weeklyStats.deficitDays}</div>
+        <div className="text-sm text-gray-600">calorie deficit days this week</div>
       </div>
     </div>
     </div>
