@@ -7,7 +7,7 @@ export default function StatusPage() {
       <div className="p-4 space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="bg-black text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+          <div className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px]">
             Y
           </div>
           <h2 className="text-[40px] text-black text-center">On a roll!</h2>
