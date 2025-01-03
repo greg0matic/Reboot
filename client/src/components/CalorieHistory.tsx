@@ -106,9 +106,9 @@ export function CalorieHistory() {
           <div className="text-[40px] leading-tight font-bold">{weeklyStats.deficitPercentage}<span className="text-2xl">%</span></div>
           <div className="text-sm">of weekly<br/>deficit target</div>
         </div>
-        <div className="flex-1 bg-blue-100 rounded-lg p-3 text-center">
+        <div className="flex-1 bg-black rounded-lg p-3 text-center text-white">
           <div className="text-2xl font-bold">{weeklyStats.fatLossEquivalent}</div>
-          <div className="text-sm text-gray-600">lbs of fat<br/>equivalent</div>
+          <div className="text-sm">lbs of fat<br/>equivalent</div>
         </div>
       </div>
       <div className="h-[320px]">
