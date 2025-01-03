@@ -87,7 +87,7 @@ export default function StatusPage() {
         </div>
       </div>
 
-      <div className="p-4 border-t border-gray-200">
+      <div className="p-4">
         <form onSubmit={(e) => {
           e.preventDefault();
           const textarea = e.currentTarget.querySelector('textarea');
