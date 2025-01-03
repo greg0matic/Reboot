@@ -26,6 +26,7 @@ export default function StatusPage() {
               <h2 className="text-xl mb-2">This Week</h2>
               <div className="text-5xl font-bold mb-2">75%</div>
               <div className="mb-1">deficit tracking</div>
+              <div className="text-xl mt-4">Right on track!</div>
               <ul className="text-sm space-y-1">
                 <li>• 1 day over target</li>
                 <li>• No surplus days</li>
