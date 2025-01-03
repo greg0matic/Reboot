@@ -60,18 +60,6 @@ export default function StatusPage() {
               <div className="text-sm text-gray-600">lost in total</div>
             </div>
           </div>
-          {/* Simple line chart representation */}
-          <div className="h-20 w-full flex items-center">
-            <svg className="w-full" viewBox="0 0 100 40">
-              <path
-                d="M10,30 L20,28 L30,25 L40,22 L50,18 L60,15 L70,12 L80,8 L90,5"
-                fill="none"
-                stroke="#0EA5E9"
-                strokeWidth="2"
-              />
-              <circle cx="90" cy="5" r="3" fill="#0EA5E9" />
-            </svg>
-          </div>
         </div>
 
         {/* Chat Button */}
