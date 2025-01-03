@@ -104,14 +104,14 @@ export default function StatusPage() {
         </div>
       </div>
 
-      <div className="p-4 border-t border-gray-200">
+      <div className="p-4">
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Chat with your coach..."
-              className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+              className="w-full resize-none bg-white/80 backdrop-blur-sm rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
