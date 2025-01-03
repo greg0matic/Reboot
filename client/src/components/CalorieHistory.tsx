@@ -176,7 +176,7 @@ export function CalorieHistory() {
           </ResponsiveContainer>
         </div>
       </div>
-      <div className="flex justify-between items-center mt-4 mb-6">
+      <div className="flex justify-between items-center mt-2 mb-4">
         <button 
           onClick={() => navigateWeek('prev')}
           className="w-10 h-10 flex items-center justify-center rounded-lg bg-white hover:bg-gray-50 border border-gray-200 shadow-sm transition-colors text-gray-700 hover:text-gray-900"
