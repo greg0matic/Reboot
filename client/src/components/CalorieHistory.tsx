@@ -111,11 +111,11 @@ export function CalorieHistory() {
           <div className="text-sm text-gray-600">lbs of fat<br/>equivalent</div>
         </div>
       </div>
-      <div className="h-[380px]">
-      <div className="relative w-full h-[calc(100%-80px)]">
+      <div className="h-[320px]">
+      <div className="relative w-full h-[calc(100%-40px)]">
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 50 }} barGap={0} barCategoryGap={0}>
+            <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 30 }} barGap={0} barCategoryGap={0}>
               <XAxis 
                 dataKey="day" 
                 axisLine={false}
@@ -147,7 +147,7 @@ export function CalorieHistory() {
         </div>
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 50 }} barGap={0} barCategoryGap={0}>
+            <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 30 }} barGap={0} barCategoryGap={0}>
               <XAxis 
                 dataKey="day" 
                 axisLine={false}
