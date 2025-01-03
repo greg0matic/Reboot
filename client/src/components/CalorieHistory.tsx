@@ -117,6 +117,9 @@ export function CalorieHistory() {
           <div className="absolute top-[15%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black text-white px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
             Maintenance{'\n'}Calories (2000)
           </div>
+          <div className="absolute top-[75%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black text-white px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
+            Target{'\n'}Calories (1000)
+          </div>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 30 }} barGap={0} barCategoryGap={0}>
               <XAxis 
