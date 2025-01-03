@@ -22,7 +22,7 @@ export default function StatusPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-blue-500 text-white p-4 rounded-xl">
+            <div className="bg-[#AECEEC] text-white p-4 rounded-xl">
               <h2 className="text-xl mb-2">This Week</h2>
               <div className="text-5xl font-bold mb-2">75%</div>
               <div className="mb-1">deficit tracking</div>
