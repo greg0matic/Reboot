@@ -133,17 +133,17 @@ export function CalorieHistory() {
                 }}
               />
               <Bar
-                dataKey="calories"
+                dataKey={(data) => (data.calories > 2000 ? data.calories-2000 : 0)}
                 fill="#2563EB"
                 barSize={30}
-                radius={[4, 4, 0, 0]}
+                radius={[0, 0, 0, 0]}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[0, 2500]} scale="linear" orientation="left" />
+              <YAxis yAxisId="calories" domain={[-2000, 500]} scale="linear" orientation="left" hide />
               <ReferenceLine 
-                y={2000} 
+                y={-8} 
                 stroke="#000000" 
-                strokeWidth={2} 
+                strokeWidth={8} 
                 yAxisId="calories"
                 label={{
                   value: "Maintenance Calories",
@@ -154,9 +154,9 @@ export function CalorieHistory() {
                 }}
               />
               <ReferenceLine 
-                y={1000} 
+                y={-1008} 
                 stroke="#000000" 
-                strokeWidth={2} 
+                strokeWidth={8} 
                 yAxisId="calories"
                 label={{
                   value: "Target Calories",
