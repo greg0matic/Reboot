@@ -76,23 +76,26 @@ export default function StatusPage() {
         </div>
 
         </div>
-      <div className="fixed bottom-0 left-0 right-0">
-        <div className="p-4 border-t border-gray-200 bg-white">
-          <form>
-            <div className="relative">
-              <textarea
-                placeholder="Chat with your coach..."
-                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
-                rows={1}
-              />
-              <button
-                type="submit"
-                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
-              >
-                <MessageCircle className="h-5 w-5" />
-              </button>
-            </div>
-          </form>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-50">
+        <div className="mx-auto max-w-md">
+          <div className="p-4 border-t border-gray-200 bg-white">
+            <form>
+              <div className="relative">
+                <textarea
+                  placeholder="Chat with your coach..."
+                  className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+                  rows={1}
+                />
+                <button
+                  type="submit"
+                  className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </div>
