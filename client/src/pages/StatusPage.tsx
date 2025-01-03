@@ -55,7 +55,7 @@ export default function StatusPage() {
           </div>
 
           <div className="mt-8">
-            <h2 className="text-3xl font-bold mb-2">Right on track!</h2>
+            <h1 className="text-4xl font-bold mb-8 text-gray-900">Right on track!</h1>
             <div className="text-gray-600 mb-4">Weeks 1 - 10</div>
             <div className="grid grid-cols-2 gap-4">
               <div>
