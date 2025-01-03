@@ -22,7 +22,7 @@ export default function StatusPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-primary/10 text-gray-900 p-4 rounded-xl">
+            <div className="bg-[#AECEEC] text-white p-4 rounded-xl">
               <h2 className="text-xl mb-2">This Week</h2>
               <div className="text-5xl font-bold mb-2">75%</div>
               <div className="mb-1">deficit tracking</div>
@@ -38,7 +38,7 @@ export default function StatusPage() {
             <div className="space-y-4">
               <div>
                 <h3 className="text-gray-600 mb-1">Meals</h3>
-                <div className="bg-primary/10 text-gray-900 rounded-xl p-4 shadow">
+                <div className="bg-[#AECEEC] text-black rounded-xl p-4 shadow">
                   <div className="text-sm">Today</div>
                   <div className="text-4xl font-bold">350</div>
                   <div className="text-sm">cal available today</div>
