@@ -14,7 +14,7 @@ export default function StatusPage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2">
           {/* This Week Card */}
           <div className="bg-blue-500 text-white p-4 rounded-xl">
             <div className="text-xs font-semibold mb-2">This Week</div>
