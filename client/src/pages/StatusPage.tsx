@@ -77,7 +77,7 @@ export default function StatusPage() {
 
         </div>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-50">
+        <div className="fixed inset-x-0 bottom-0 z-50">
         <div className="mx-auto max-w-md">
           <div className="p-4 border-t border-gray-200 bg-white">
             <form>
