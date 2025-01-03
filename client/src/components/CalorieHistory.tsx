@@ -113,6 +113,38 @@ export function CalorieHistory() {
       </div>
       <div className="h-[320px]">
       <div className="relative w-full h-[calc(100%-40px)]">
+        <div className="absolute inset-0 z-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 30 }} barGap={0} barCategoryGap={0}>
+              <XAxis 
+                dataKey="day" 
+                axisLine={false}
+                tickLine={false}
+                tick={(props) => {
+                  const { x, y, payload } = props;
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <circle cx="0" cy="20" r="12" fill="#e5e7eb" />
+                      <text x="0" y="24" textAnchor="middle" fill="#666" fontSize="12">
+                        {payload.value[0]}
+                      </text>
+                    </g>
+                  );
+                }}
+              />
+              <Bar
+                dataKey={(data) => data.calories - 2000}
+                fill="none"
+                stroke="#e5e7eb"
+                strokeWidth={1}
+                barSize={30}
+                radius={[0, 0, 0, 0]}
+                yAxisId="calories"
+              />
+              <YAxis yAxisId="calories" domain={[-2000, 500]} scale="linear" orientation="left" hide />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
         <div className="absolute inset-0 z-10">
           <div className="absolute top-[15%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-300 text-black px-2 leading-[0.7rem] rounded-full text-[8px] font-medium z-20 whitespace-pre-line">
             Maintenance{'\n'}Calories (2000)
