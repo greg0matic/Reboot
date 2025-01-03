@@ -133,7 +133,7 @@ export function CalorieHistory() {
                 }}
               />
               <Bar
-                dataKey={(data) => data.calories - 2000}
+                dataKey="calories"
                 fill="none"
                 stroke="#e5e7eb"
                 strokeWidth={1}
@@ -141,7 +141,7 @@ export function CalorieHistory() {
                 radius={[0, 0, 0, 0]}
                 yAxisId="calories"
               />
-              <YAxis yAxisId="calories" domain={[-2000, 500]} scale="linear" orientation="left" hide />
+              <YAxis yAxisId="calories" domain={[0, 2500]} scale="linear" orientation="left" hide />
             </BarChart>
           </ResponsiveContainer>
         </div>
