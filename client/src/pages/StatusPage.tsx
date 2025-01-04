@@ -48,16 +48,24 @@ export default function StatusPage() {
         </div>
 
         {/* Progress Section */}
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col flex-1">
           <h2 className="text-[40px] mb-4 text-black text-center">Right on track!</h2>
-          <div className="mb-2">Weeks 1 - 10</div>
-          <div className="flex justify-between items-baseline mb-2">
-            <div>
-              <div className="text-4xl font-bold">1.6 <span className="text-xl">lbs</span></div>
+          <div className="flex-1 bg-white rounded-xl p-4 flex flex-col">
+            <div className="flex justify-between items-baseline mb-4">
+              <div>
+                <div className="text-4xl font-bold">1.6 <span className="text-xl">lbs</span></div>
+                <div className="text-sm text-gray-500">lost last week</div>
+              </div>
+              <div className="text-right">
+                <div className="text-4xl font-bold">9.4 <span className="text-xl">lbs</span></div>
+                <div className="text-sm text-gray-500">lost in total</div>
+              </div>
             </div>
-            <div className="text-right">
-              <div className="text-4xl font-bold">9.4 <span className="text-xl">lbs</span></div>
-            </div>
+            <img 
+              src="src/assets/10 week graph mockup.png"
+              alt="10 week progress graph"
+              className="flex-1 w-full h-full object-contain"
+            />
           </div>
         </div>
 
