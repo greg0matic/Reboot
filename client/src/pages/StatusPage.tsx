@@ -59,14 +59,7 @@ export default function StatusPage() {
           </div>
         </div>
 
-        {/* Chat Button */}
-        <div className="fixed bottom-6 right-6">
-          <button className="bg-black text-white px-4 py-2 rounded-full flex items-center gap-2">
-            <span>Chat with your coach...</span>
-            <MessageCircle className="w-5 h-5" />
-          </button>
         </div>
-      </div>
     </div>
   );
 }
