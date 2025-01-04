@@ -18,7 +18,7 @@ export default function StatusPage() {
           {/* This Week Card */}
           <div className="flex-1 bg-blue-500 text-white px-4 pb-4 pt-2 rounded-xl">
             <div className="text-[12pt] font-semibold mb-4">This Week</div>
-            <div className="text-[44pt] font-bold mb-3 text-center">75<span className="text-[28pt] font-normal">%</span></div>
+            <div className="text-[48pt] font-bold mb-3 text-center">75<span className="text-[30pt] font-normal">%</span></div>
             <div className="text-[12pt] mb-2 text-center">deficit tracking</div>
             <ul className="text-[12pt] flex flex-col gap-1">
               <li>• 1 day over target</li>
