@@ -4,7 +4,7 @@ import { MessageCircle } from 'lucide-react';
 export default function StatusPage() {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="px-4 pt-4 pb-2">
+      <div className="px-4 pt-4">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px]">
