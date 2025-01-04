@@ -49,7 +49,7 @@ export default function StatusPage() {
 
         {/* Progress Section */}
         <div className="mt-8 flex flex-col flex-1">
-          <h2 className="text-[40px] mb-4 text-black text-center">Right on track!</h2>
+          <h2 className="text-[40px] my-8 text-black text-center">Right on track!</h2>
           <div className="flex-1 bg-white rounded-xl flex flex-col">
             <img 
               src="src/assets/10 week graph mockup.png"
