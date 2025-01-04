@@ -16,7 +16,7 @@ export default function StatusPage() {
         {/* Stats Grid */}
         <div className="flex gap-2 items-start">
           {/* This Week Card */}
-          <div className="flex-1 bg-blue-500 text-white p-4 rounded-xl">
+          <div className="flex-1 bg-blue-500 text-white px-4 pb-4 pt-2 rounded-xl">
             <div className="text-[12pt] font-semibold mb-4">This Week</div>
             <div className="text-[44pt] font-bold mb-3 text-center">75<span className="text-[28pt] font-normal">%</span></div>
             <div className="text-[12pt] mb-2 text-center">deficit tracking</div>
@@ -34,7 +34,7 @@ export default function StatusPage() {
             <div className="bg-black text-white p-2 rounded-lg text-center w-[130px]">
               Meals
             </div>
-            <div className="bg-blue-100 p-4 rounded-xl w-[130px]">
+            <div className="bg-blue-100 px-4 pb-4 pt-2 rounded-xl w-[130px]">
               <div className="text-sm text-black">Today</div>
               <div className="text-[40pt] font-bold text-black text-center leading-none">350</div>
               <div className="text-sm text-black text-center">calories</div>
