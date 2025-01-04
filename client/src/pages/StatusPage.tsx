@@ -30,7 +30,7 @@ export default function StatusPage() {
           </div>
 
           {/* Right Column Stats */}
-          <div className="space-y-4 w-[130px]">
+          <div className="space-y-2 w-[130px]">
             <div className="bg-black text-white p-2 rounded-lg text-center w-[130px]">
               Meals
             </div>
