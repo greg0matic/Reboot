@@ -48,7 +48,7 @@ export default function StatusPage() {
         </div>
 
         {/* Progress Section */}
-        <div>
+        <div className="mt-8">
           <h2 className="text-[40px] mb-4 text-black text-center">Right on track!</h2>
           <div className="mb-2">Weeks 1 - 10</div>
           <div className="flex justify-between items-baseline mb-2">
