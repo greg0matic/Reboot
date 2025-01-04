@@ -50,13 +50,21 @@ export default function StatusPage() {
         {/* Progress Section */}
         <div className="mt-8">
           <h2 className="text-[40px] mb-4 text-black text-center">Right on track!</h2>
-          <div className="mb-2">Weeks 1 - 10</div>
-          <div className="flex justify-between items-baseline mb-2">
-            <div>
-              <div className="text-4xl font-bold">1.6 <span className="text-xl">lbs</span></div>
-            </div>
-            <div className="text-right">
-              <div className="text-4xl font-bold">9.4 <span className="text-xl">lbs</span></div>
+          <div className="bg-white rounded-xl p-4">
+            <img 
+              src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAB4CAMAAABsIG7NAAAA/1BMVEVHcEz///////////////////8AAAD///////////8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8xCJz8AAAAVHRSTlMAHZ4Z5BuFGg8CKQlCZkZfBQ0WBEgbOEgJLDc7JyEmNk8VHl9oPlIWVTYsVB5gRiwdK1QlZDFUYU8LXUE7QhViQiA5TlRALRZKaGJWY0xJYGQvGRvPNXO8AAAA0klEQVR4Ae3QB3YCMQxF0W94xvQOJL333nvvff87imWHZf4+yA7eeXABAAAAAAAAAAAAAAAAAAAAAPBPqFQplWpVSrVypUapVq9RqtWqlGq1GpVa7QaTWq1JrVapUqs2KFUrdWrVKqVqtVa1WqVUrdarVavUKtUa1WoNSpVqrWq1RrVSrVmt1qpWq1Uq1Vr1aq1KpVqjXq1RrVSrVa/WqFaq1apXa1UrVWvUqzWrlaq16tUa1UrVWvVqzWqlaq16tWa1UrVWvVqzWqlaq16tWa1UrVWv1qwGAAAAAAAAuG8f7xZM8b2RnQEAAAAASUVORK5CYII=" 
+              alt="Progress graph"
+              className="w-full h-auto mb-4"
+            />
+            <div className="flex justify-between">
+              <div>
+                <div className="text-4xl font-bold">1.6 <span className="text-base">lbs</span></div>
+                <div className="text-sm text-gray-500">lost last week</div>
+              </div>
+              <div className="text-right">
+                <div className="text-4xl font-bold">9.4 <span className="text-base">lbs</span></div>
+                <div className="text-sm text-gray-500">lost in total</div>
+              </div>
             </div>
           </div>
         </div>
