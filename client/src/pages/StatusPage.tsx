@@ -20,7 +20,7 @@ export default function StatusPage() {
             <div className="text-[12pt] font-semibold mb-4">This Week</div>
             <div className="text-[44pt] font-bold mb-3 text-center">75<span className="text-[28pt] font-normal">%</span></div>
             <div className="text-[12pt] mb-2 text-center">deficit tracking</div>
-            <ul className="text-[12pt] space-y-1">
+            <ul className="text-[12pt] flex flex-col gap-1">
               <li>• 1 day over target</li>
               <li>• No surplus days</li>
               <li>• 50% fewer snacks</li>
