@@ -204,11 +204,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between items-start">
                             <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
-                            <span className="text-xs text-gray-500">{bubble.data.context.meal_type}</span>
+                            <span className="text-xs text-gray-500">{bubble.data.description}</span>
                           </div>
                         </div>
                       </div>
-                      <p className="text-sm text-gray-600 mb-3">{bubble.data.description}</p>
                       <div className="grid grid-cols-4 gap-2 text-center">
                         <div className="bg-white/80 rounded-lg p-2">
                           <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
