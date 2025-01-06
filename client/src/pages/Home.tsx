@@ -195,7 +195,7 @@ setMessages((prev: Message[]) => {
             }
           }
         }
-      })
+      }
     };
     await handleSendMessage(JSON.stringify(systemMessage.content), false);
   };
