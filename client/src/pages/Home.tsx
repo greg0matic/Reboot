@@ -64,8 +64,8 @@ export default function Home() {
       let mainMessage = data.response;
 
       try {
-        // Look for JSON payload at the start of response
-        const matches = data.response.match(/^```json\n([\s\S]*?)\n```([\s\S]*)?$/);
+        // Look for JSON payload with or without preceding line breaks
+        const matches = data.response.match(/(?:^|\n\n)```json\n([\s\S]*?)\n```([\s\S]*)?$/);
 
         if (matches) {
           const [fullMatch, jsonPart, remainingText = ''] = matches;
