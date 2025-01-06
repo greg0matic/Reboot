@@ -52,7 +52,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.messages = [];
   context.hasInitialPrompt = false;
 
-  // Add new instruction and system message
+  // Add new instruction
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
@@ -62,6 +62,10 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
   context.messages = [
     systemMessage,
+    {
+      role: 'assistant',
+      content: instructions
+    },
     {
       role: 'assistant',
       content: 'What do you plan to eat?'
