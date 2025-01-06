@@ -21,62 +21,7 @@ function formatInstructions(rawPrompt: string | object): string {
 
     if (typeof parsed === 'object' && parsed !== null) {
       if (parsed.instructions) {
-        const instructionsObj = parsed.instructions;
-
-        // Preserve key principles as a bulleted list
-        const principles = Array.isArray(instructionsObj.key_principles) 
-          ? '• ' + instructionsObj.key_principles.join('\n• ')
-          : '';
-
-        // Format the meal taxonomy if present
-        const mealTaxonomy = instructionsObj.meal_taxonomy 
-          ? Object.entries(instructionsObj.meal_taxonomy)
-              .map(([key, value]) => `${key}: ${value}`)
-              .join('\n')
-          : '';
-
-        // Format the general flow steps
-        const generalFlow = instructionsObj.general_flow 
-          ? Object.entries(instructionsObj.general_flow)
-              .map(([step, details]: [string, any]) => {
-                if (typeof details === 'object' && details !== null) {
-                  return `${step}:\n${details.prompt || ''}\n${details.details || ''}`;
-                }
-                return `${step}: ${details}`;
-              })
-              .join('\n\n')
-          : '';
-
-        // Format special cases if present
-        const specialCases = instructionsObj.special_cases 
-          ? Object.entries(instructionsObj.special_cases)
-              .map(([case_type, details]: [string, any]) => {
-                const handling = details.handling || '';
-                const example = details.example 
-                  ? `\nExample:\nUser: ${details.example.user_input}\nResponse: ${details.example.assistant_response}`
-                  : '';
-                return `${case_type}:\n${handling}${example}`;
-              })
-              .join('\n\n')
-          : '';
-
-        return `
-Title: ${instructionsObj.title || ''}
-
-Description: ${instructionsObj.description || ''}
-
-Key Principles:
-${principles}
-
-Meal Taxonomy:
-${mealTaxonomy}
-
-General Flow:
-${generalFlow}
-
-Special Cases:
-${specialCases}
-`.trim();
+        return JSON.stringify(parsed.instructions, null, 2);
       }
       return JSON.stringify(parsed, null, 2);
     }
@@ -87,26 +32,10 @@ ${specialCases}
   }
 }
 
-function createSystemMessage(instructions?: string): { role: 'system', content: string } {
-  if (!instructions?.trim()) {
-    return {
-      role: 'system',
-      content: `You are a meal-tracking assistant. Begin all conversations with step_1 from the 'general_flow' instructions: 'What do you plan to eat?'. Follow the structured steps in the flow unless redirected by the user.`
-    };
-  }
-
-  const formattedInstructions = formatInstructions(instructions);
-
+function createSystemMessage(): { role: 'system', content: string } {
   return {
     role: 'system',
-    content: formattedInstructions + `
-
-Response Rules:
-1. Always begin with step_1: Ask "What do you plan to eat?"
-2. Follow the conversation flow steps in order
-3. Keep responses clear and direct
-4. Focus on gathering meal information systematically
-5. Maintain natural conversation flow while following instructions`
+    content: `You are a meal-tracking assistant. Begin all conversations with step_1 from the 'general_flow' instructions: 'What do you plan to eat?'. Follow the structured steps in the flow unless redirected by the user.`
   };
 }
 
@@ -123,19 +52,27 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.messages = [];
   context.hasInitialPrompt = false;
 
-  // Add new instruction
+  // Add new instruction and system message
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
-  // Create optimized system message
-  const systemMessage = createSystemMessage(prompt);
-  context.messages = [systemMessage];
+  // Set initial messages with system message first, then instruction as assistant message
+  const systemMessage = createSystemMessage();
+  const instructions = formatInstructions(prompt);
 
-  // Log context update
+  context.messages = [
+    systemMessage,
+    {
+      role: 'assistant',
+      content: 'What do you plan to eat?'
+    }
+  ];
+
   console.log('Updated context with new instructions:', {
     promptCount: context.prompts.length,
     messageCount: context.messages.length,
-    systemMessage: systemMessage.content.substring(0, 100) + '...'
+    systemMessage: systemMessage.content,
+    instructions: instructions
   });
 }
 
@@ -146,7 +83,13 @@ export function clearContext(context: NonNullable<SessionData['chatContext']>) {
 
   // Reinitialize with default system message
   const systemMessage = createSystemMessage();
-  context.messages = [systemMessage];
+  context.messages = [
+    systemMessage,
+    {
+      role: 'assistant',
+      content: 'What do you plan to eat?'
+    }
+  ];
 
   console.log('Context cleared and reinitialized with default system message');
 }
@@ -163,7 +106,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         !Array.isArray(req.session.chatContext.messages) ||
         !Array.isArray(req.session.chatContext.prompts)) {
 
-      console.log('Initializing chat context with optimized system message', {
+      console.log('Initializing chat context with system message', {
         sessionID: req.sessionID,
         existingContext: !!req.session.chatContext
       });
@@ -171,7 +114,13 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       // Create fresh context with system message
       const systemMessage = createSystemMessage();
       req.session.chatContext = {
-        messages: [systemMessage],
+        messages: [
+          systemMessage,
+          {
+            role: 'assistant',
+            content: 'What do you plan to eat?'
+          }
+        ],
         prompts: [],
         hasInitialPrompt: false
       };
@@ -183,7 +132,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Optimized context saved', {
+            console.log('Context saved', {
               sessionID: req.sessionID,
               messageCount: req.session.chatContext?.messages.length,
               promptCount: req.session.chatContext?.prompts.length
