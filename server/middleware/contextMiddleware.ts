@@ -15,30 +15,47 @@ declare module 'express-session' {
   }
 }
 
-function formatInstructions(rawPrompt: string): { instructions: string; startPoint?: string } {
-  let instructions = rawPrompt;
+function formatInstructions(rawPrompt: string | object): { instructions: string; startPoint?: string } {
+  let instructions: string;
   let startPoint: string | undefined;
 
   try {
-    const parsed = JSON.parse(rawPrompt);
-    if (typeof parsed === 'object') {
-      // Check for start property first
-      if (parsed.start && typeof parsed.start === 'string') {
-        console.log('Found start point in instructions:', parsed.start);
-        startPoint = parsed.start;
-      }
+    const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
+    
+    if (typeof parsed === 'object' && parsed !== null) {
+      if (parsed.instructions) {
+        // Handle nested instructions object
+        const instructionsObj = typeof parsed.instructions === 'object' 
+          ? parsed.instructions 
+          : parsed;
+          
+        instructions = `Role: ${instructionsObj.tone || ''}
 
-      // Extract content
-      if (parsed.content) {
-        instructions = parsed.content;
-      } else if (parsed.instructions) {
-        instructions = parsed.instructions;
+Description: ${instructionsObj.description || ''}
+
+Metrics to Track: ${Array.isArray(instructionsObj.meal_metrics) ? instructionsObj.meal_metrics.join(', ') : ''}
+
+Interaction Rules:
+${instructionsObj.steps?.streamlined_interaction?.steps?.map((step: any) => 
+  `${step.step}. ${step.description}`
+).join('\n') || ''}
+
+Conversation Flow:
+${instructionsObj.steps?.conversation_flow?.steps?.map((step: any) => 
+  `${step.step}. ${step.description}`
+).join('\n') || ''}
+
+Special Cases:
+${instructionsObj.steps?.conversation_flow?.special_case?.description || ''}`;
       } else {
         instructions = JSON.stringify(parsed, null, 2);
       }
+    } else {
+      instructions = String(rawPrompt);
     }
-  } catch {
-    console.log('Using raw instructions format');
+  } catch (error) {
+    console.log('Using raw instructions format:', error);
+    instructions = String(rawPrompt);
   }
 
   return {
