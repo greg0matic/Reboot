@@ -106,17 +106,20 @@ ${currentInstructions}`,
     try {
       let content = '';
       if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
-        const arrayBuffer = await file.arrayBuffer();
         try {
-          const result = await mammoth.convertToHtml({ arrayBuffer });
-          // Convert HTML to plain text by removing HTML tags
-          content = result.value.replace(/<[^>]*>/g, '');
+          const buffer = await file.arrayBuffer();
+          const uint8Array = new Uint8Array(buffer);
+          const result = await mammoth.extractRawText({
+            arrayBuffer: uint8Array.buffer,
+          });
+          content = result.value;
           
           if (!content.trim()) {
-            throw new Error('Extracted content is empty');
+            throw new Error('No text content found in Word document');
           }
         } catch (error) {
-          throw new Error('Failed to extract text from Word document');
+          console.error('Word document processing error:', error);
+          throw new Error('Failed to read Word document. Please ensure it contains text content.');
         }
       } else {
         content = await new Promise<string>((resolve, reject) => {
