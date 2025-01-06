@@ -17,52 +17,26 @@ declare module 'express-session' {
 }
 
 function formatInstructions(rawPrompt: string | object): { instructions: string; startPoint?: string } {
-  let instructions: string;
-  let startPoint: string | undefined;
-
   try {
     const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
     
-    if (typeof parsed === 'object' && parsed !== null) {
-      if (parsed.instructions) {
-        // Handle nested instructions object
-        const instructionsObj = typeof parsed.instructions === 'object' 
-          ? parsed.instructions 
-          : parsed;
-          
-        instructions = `Role: ${instructionsObj.tone || ''}
+    // Simply stringify the entire instructions object to preserve all information
+    const instructions = JSON.stringify(parsed, null, 2);
+    
+    // Extract starting point if needed
+    const startPoint = parsed?.instructions?.general_flow?.step_1?.prompt;
 
-Description: ${instructionsObj.description || ''}
-
-Metrics to Track: ${Array.isArray(instructionsObj.meal_metrics) ? instructionsObj.meal_metrics.join(', ') : ''}
-
-Interaction Rules:
-${instructionsObj.steps?.streamlined_interaction?.steps?.map((step: any) => 
-  `${step.step}. ${step.description}`
-).join('\n') || ''}
-
-Conversation Flow:
-${instructionsObj.steps?.conversation_flow?.steps?.map((step: any) => 
-  `${step.step}. ${step.description}`
-).join('\n') || ''}
-
-Special Cases:
-${instructionsObj.steps?.conversation_flow?.special_case?.description || ''}`;
-      } else {
-        instructions = JSON.stringify(parsed, null, 2);
-      }
-    } else {
-      instructions = String(rawPrompt);
-    }
+    return {
+      instructions: instructions,
+      startPoint
+    };
   } catch (error) {
     console.log('Using raw instructions format:', error);
-    instructions = String(rawPrompt);
+    return {
+      instructions: String(rawPrompt),
+      startPoint: undefined
+    };
   }
-
-  return {
-    instructions: instructions.trim(),
-    startPoint
-  };
 }
 
 function createSystemMessage(instructions?: string) {
