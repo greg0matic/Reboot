@@ -1,3 +1,6 @@
+
+import mammoth from 'mammoth';
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -101,12 +104,19 @@ ${currentInstructions}`,
     }
 
     try {
-      const content = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target?.result as string);
-        reader.onerror = (e) => reject(e);
-        reader.readAsText(file);
-      });
+      let content = '';
+      if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        content = result.value;
+      } else {
+        content = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target?.result as string);
+          reader.onerror = (e) => reject(e);
+          reader.readAsText(file);
+        });
+      }
 
       let instructions = '';
 
@@ -259,7 +269,7 @@ ${currentInstructions}`,
         <div className="flex gap-2 mt-4">
           <input
             type="file"
-            accept=".txt,.json"
+            accept=".txt,.json,.doc,.docx"
             onChange={handleImportInstructions}
             className="hidden"
             id="instruction-file-input"
