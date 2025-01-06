@@ -89,9 +89,14 @@ export function registerRoutes(app: Express): Server {
 
       return res.json({ response: result.response });
     } catch (error: any) {
-      console.error('Chat error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+      console.error('Detailed chat error:', {
+        message: errorMessage,
+        stack: error instanceof Error ? error.stack : undefined,
+        timestamp: new Date().toISOString()
+      });
       res.status(500).json({ 
-        error: error.message || 'Internal server error',
+        error: errorMessage,
         timestamp: new Date().toISOString()
       });
     }
@@ -112,7 +117,7 @@ export function registerRoutes(app: Express): Server {
     hasInitialPrompt: false
   };
 }
-updatePrompt(req.session.chatContext, instructions);
+      updatePrompt(req.session.chatContext, instructions);
 
       // Save the session
       await new Promise<void>((resolve, reject) => {

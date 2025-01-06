@@ -130,13 +130,20 @@ setMessages((prev: Message[]) => {
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Chat error:', error);
+      const errorMessage = error.response?.data?.error || error.message || 'Failed to send message';
       toast({
         title: 'Error',
-        description: 'Failed to send message. Please try again.',
+        description: errorMessage,
         variant: 'destructive',
       });
+      
+      // Log detailed error information
+      if (error.response) {
+        console.error('Response data:', error.response.data);
+        console.error('Response status:', error.response.status);
+      }
     }
   };
 
