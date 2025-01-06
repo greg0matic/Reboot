@@ -187,11 +187,14 @@ setMessages((prev: Message[]) => {
 
   const handleResetApp = async () => {
     try {
-      await fetch('/api/chat/reset', { method: 'POST' });
+      await Promise.all([
+        fetch('/api/chat/reset', { method: 'POST' }),
+        fetch('/api/logs/clear', { method: 'POST' })
+      ]);
       setMessages([]);
       toast({
         title: 'Success',
-        description: 'Application has been reset successfully.',
+        description: 'Application and logs have been reset successfully.',
       });
     } catch (error) {
       console.error('Failed to reset app:', error);

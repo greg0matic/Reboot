@@ -221,6 +221,15 @@ For each meal discussion:
     }
   });
 
+  app.post('/api/logs/clear', (_req, res) => {
+    try {
+      clearLogs();
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Global error handler
   app.use((err: any, _req: any, res: any, next: any) => {
     console.error('API Error:', err);

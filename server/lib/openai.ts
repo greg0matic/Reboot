@@ -61,6 +61,10 @@ export function exportLogsAsText(): string {
   }).join('\n');
 }
 
+export function clearLogs() {
+  apiLogs.length = 0;
+}
+
 export class OpenAIWrapper {
   private client: OpenAI;
   private retryConfig: RetryConfig;
