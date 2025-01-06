@@ -1,7 +1,7 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import { unsplash } from './lib/unsplash';
-import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
+import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware"; // Added clearContext import
 import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
 import { mealsService } from './services/database';
 
@@ -111,12 +111,15 @@ export function registerRoutes(app: Express): Server {
       }
 
       if (!req.session.chatContext) {
-  req.session.chatContext = {
-    messages: [],
-    prompts: [],
-    hasInitialPrompt: false
-  };
-}
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
+      }
+
+      // This will now clear existing context before adding new instructions
+      clearContext(req.session.chatContext); // Updated to use clearContext
       updatePrompt(req.session.chatContext, instructions);
 
       // Save the session
@@ -137,10 +140,10 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Reset chat endpoint
+  // Update reset endpoint
   app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
     try {
-      // Reset context to initial state
+      // Initialize context if it doesn't exist
       if (!req.session.chatContext) {
         req.session.chatContext = {
           messages: [],
@@ -148,33 +151,9 @@ export function registerRoutes(app: Express): Server {
           hasInitialPrompt: false
         };
       }
-      req.session.chatContext.messages = [];
-      req.session.chatContext.prompts = [];
-      req.session.chatContext.hasInitialPrompt = false;
 
-      // Add system message
-      const systemMessage = {
-        role: 'system' as const,
-        content: `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
-
-BEHAVIOR RULES:
-1. Always start conversations with a warm greeting and helpful suggestions
-2. Be proactive in gathering meal information
-3. Always estimate nutritional values (calories, protein, carbs, fat)
-4. Consider user health goals and dietary restrictions
-5. Provide specific meal suggestions and alternatives
-6. Keep responses clear and direct
-7. Maintain a supportive and encouraging tone
-
-For each meal discussion:
-- Ask about portion sizes and ingredients
-- Provide estimated nutritional breakdown
-- Suggest healthy modifications when appropriate
-- Consider sustainability and environmental impact
-- Offer practical preparation tips`
-      };
-
-      req.session.chatContext.messages = [systemMessage];
+      // Clear context and reinitialize with default system message
+      clearContext(req.session.chatContext); // Updated to use clearContext
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -193,6 +172,7 @@ For each meal discussion:
       });
     }
   });
+
 
   // Initialize nutrition tracking endpoints
   app.get('/api/nutrition/status', (_req, res) => {
