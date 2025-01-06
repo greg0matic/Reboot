@@ -11,48 +11,57 @@ declare module 'express-session' {
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
-      customInstructions: string | null;
     };
   }
 }
 
 function formatInstructions(rawPrompt: string | object): { instructions: string; startPoint?: string } {
+  let instructions: string;
+  let startPoint: string | undefined;
+
   try {
-    // Parse or use raw object
     const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
     
-    // Deep clone the object to avoid reference issues
-    const fullInstructions = JSON.parse(JSON.stringify(parsed));
-    
-    // Ensure all nested objects are preserved
-    const instructions = JSON.stringify({
-      role: 'system',
-      content: {
-        instructions: fullInstructions.instructions,
-        general_flow: fullInstructions.general_flow,
-        meal_taxonomy: fullInstructions.meal_taxonomy,
-        special_cases: fullInstructions.special_cases
+    if (typeof parsed === 'object' && parsed !== null) {
+      if (parsed.instructions) {
+        // Handle nested instructions object
+        const instructionsObj = typeof parsed.instructions === 'object' 
+          ? parsed.instructions 
+          : parsed;
+          
+        instructions = `Role: ${instructionsObj.tone || ''}
+
+Description: ${instructionsObj.description || ''}
+
+Metrics to Track: ${Array.isArray(instructionsObj.meal_metrics) ? instructionsObj.meal_metrics.join(', ') : ''}
+
+Interaction Rules:
+${instructionsObj.steps?.streamlined_interaction?.steps?.map((step: any) => 
+  `${step.step}. ${step.description}`
+).join('\n') || ''}
+
+Conversation Flow:
+${instructionsObj.steps?.conversation_flow?.steps?.map((step: any) => 
+  `${step.step}. ${step.description}`
+).join('\n') || ''}
+
+Special Cases:
+${instructionsObj.steps?.conversation_flow?.special_case?.description || ''}`;
+      } else {
+        instructions = JSON.stringify(parsed, null, 2);
       }
-    });
-
-    console.log('Full instructions structure:', {
-      hasGeneralFlow: !!fullInstructions.general_flow,
-      hasTaxonomy: !!fullInstructions.meal_taxonomy,
-      hasSpecialCases: !!fullInstructions.special_cases,
-      length: instructions.length
-    });
-
-    return {
-      instructions,
-      startPoint: fullInstructions?.instructions?.general_flow?.step_1?.prompt
-    };
+    } else {
+      instructions = String(rawPrompt);
+    }
   } catch (error) {
-    console.error('Error formatting instructions:', error);
-    return {
-      instructions: String(rawPrompt),
-      startPoint: undefined
-    };
+    console.log('Using raw instructions format:', error);
+    instructions = String(rawPrompt);
   }
+
+  return {
+    instructions: instructions.trim(),
+    startPoint
+  };
 }
 
 function createSystemMessage(instructions?: string) {
@@ -108,7 +117,6 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.messages = [];
   context.hasInitialPrompt = true;
-  context.customInstructions = prompt; //Added to handle custom instructions
 
   // Create optimized system message
   const systemMessage = createSystemMessage(prompt);
@@ -139,17 +147,13 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
-      // Reset chat context completely
-      req.session.chatContext = {
-        messages: [],
-        prompts: [],
-        hasInitialPrompt: false,
-        customInstructions: null
-      };
-
       // Create fresh context with system message
       const systemMessage = createSystemMessage();
-      req.session.chatContext.messages = [systemMessage];
+      req.session.chatContext = {
+        messages: [systemMessage],
+        prompts: [],
+        hasInitialPrompt: false
+      };
 
       // Save the optimized context
       await new Promise<void>((resolve, reject) => {

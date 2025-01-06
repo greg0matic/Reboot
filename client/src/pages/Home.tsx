@@ -150,54 +150,9 @@ setMessages((prev: Message[]) => {
   const handleStart = async () => {
     const systemMessage = {
       role: 'system',
-      content: {
-        instructions: {
-          title: "Instructions for Reporting Calories and Other Healthy Eating Metrics",
-          description: "These instructions guide the conversational flow for discussing meals, emphasizing context-awareness, dynamic interactions, and ensuring that meal metrics (calories, fat, protein, and carbs) are consistently reported using JSON structures in the background.",
-          key_principles: [
-            "Clarity and Simplicity: Ensure responses are easy to understand and broken into manageable parts.",
-            "Focus on Significant Calorie Contributors First: Begin with the components that have the greatest calorie impact.",
-            "Comprehensive Reporting: Always include calories, fat, protein, and carbs in JSON structures for all components and summaries.",
-            "Step-by-Step Guidance: Direct the user through the meal description process incrementally"
-          ],
-          meal_taxonomy: {
-            primary_item: "The main component of the meal including base items",
-            toppings: "Enhancements directly associated with the primary item",
-            sides: "Accompanying items not part of the primary item",
-            drinks: "The beverage accompanying the meal",
-            extras: "Optional or additional components"
-          },
-          general_flow: {
-            step_1: {
-              prompt: "What do you plan to eat?",
-              details: "Use an open-ended question to initiate the discussion"
-            },
-            step_2: {
-              primary_item: "Highlight calorie significance and get details",
-              example: "The patty is usually the biggest calorie contributor to a burger. What type of patty is it?"
-            },
-            step_3: {
-              toppings: "Group toppings together and ask an open-ended question",
-              example: "What toppings would you like on your burger?"
-            },
-            step_4: {
-              sides: "Ask about common accompaniments",
-              example: "Any sides with your burger?"
-            },
-            step_5: {
-              drinks: "Ask about beverages",
-              example: "What are you drinking with your meal?"
-            }
-          },
-          special_cases: {
-            vague_input: {
-              handling: "Politely redirect to clarify while staying aligned with the structured flow"
-            }
-          }
-        }
-      }
+      content: 'You are a meal-tracking assistant. Begin all conversations with step_1 from the \'general_flow\' instructions: \'What do you plan to eat?\'. Follow the structured steps in the flow unless redirected by the user.'
     };
-    await handleSendMessage(JSON.stringify(systemMessage.content), false);
+    await handleSendMessage(JSON.stringify(systemMessage), false);
   };
 
   const handleImportInstructions = () => {
