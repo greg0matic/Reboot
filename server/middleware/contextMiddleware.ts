@@ -15,77 +15,98 @@ declare module 'express-session' {
   }
 }
 
-function formatInstructions(rawPrompt: string | object): { instructions: string; startPoint?: string } {
-  let instructions: string;
-  let startPoint: string | undefined;
-
+function formatInstructions(rawPrompt: string | object): string {
   try {
     const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
 
     if (typeof parsed === 'object' && parsed !== null) {
       if (parsed.instructions) {
-        // Handle nested instructions object
-        const instructionsObj = typeof parsed.instructions === 'object'
-          ? parsed.instructions
-          : parsed;
+        const instructionsObj = parsed.instructions;
 
-        instructions = `Role: ${instructionsObj.tone || ''}
+        // Preserve key principles as a bulleted list
+        const principles = Array.isArray(instructionsObj.key_principles) 
+          ? '• ' + instructionsObj.key_principles.join('\n• ')
+          : '';
+
+        // Format the meal taxonomy if present
+        const mealTaxonomy = instructionsObj.meal_taxonomy 
+          ? Object.entries(instructionsObj.meal_taxonomy)
+              .map(([key, value]) => `${key}: ${value}`)
+              .join('\n')
+          : '';
+
+        // Format the general flow steps
+        const generalFlow = instructionsObj.general_flow 
+          ? Object.entries(instructionsObj.general_flow)
+              .map(([step, details]: [string, any]) => {
+                if (typeof details === 'object' && details !== null) {
+                  return `${step}:\n${details.prompt || ''}\n${details.details || ''}`;
+                }
+                return `${step}: ${details}`;
+              })
+              .join('\n\n')
+          : '';
+
+        // Format special cases if present
+        const specialCases = instructionsObj.special_cases 
+          ? Object.entries(instructionsObj.special_cases)
+              .map(([case_type, details]: [string, any]) => {
+                const handling = details.handling || '';
+                const example = details.example 
+                  ? `\nExample:\nUser: ${details.example.user_input}\nResponse: ${details.example.assistant_response}`
+                  : '';
+                return `${case_type}:\n${handling}${example}`;
+              })
+              .join('\n\n')
+          : '';
+
+        return `
+Title: ${instructionsObj.title || ''}
 
 Description: ${instructionsObj.description || ''}
 
-Metrics to Track: ${Array.isArray(instructionsObj.meal_metrics) ? instructionsObj.meal_metrics.join(', ') : ''}
+Key Principles:
+${principles}
 
-Interaction Rules:
-${instructionsObj.steps?.streamlined_interaction?.steps?.map((step: any) =>
-  `${step.step}. ${step.description}`
-).join('\n') || ''}
+Meal Taxonomy:
+${mealTaxonomy}
 
-Conversation Flow:
-${instructionsObj.steps?.conversation_flow?.steps?.map((step: any) =>
-  `${step.step}. ${step.description}`
-).join('\n') || ''}
+General Flow:
+${generalFlow}
 
 Special Cases:
-${instructionsObj.steps?.conversation_flow?.special_case?.description || ''}`;
-      } else {
-        instructions = JSON.stringify(parsed, null, 2);
+${specialCases}
+`.trim();
       }
-    } else {
-      instructions = String(rawPrompt);
+      return JSON.stringify(parsed, null, 2);
     }
+    return String(rawPrompt);
   } catch (error) {
     console.log('Using raw instructions format:', error);
-    instructions = String(rawPrompt);
+    return String(rawPrompt);
   }
-
-  return {
-    instructions: instructions.trim(),
-    startPoint
-  };
 }
 
-function createSystemMessage(instructions?: string) {
+function createSystemMessage(instructions?: string): { role: 'system', content: string } {
   if (!instructions?.trim()) {
     return {
-      role: 'system' as const,
+      role: 'system',
       content: `You are a meal-tracking assistant. Begin all conversations with step_1 from the 'general_flow' instructions: 'What do you plan to eat?'. Follow the structured steps in the flow unless redirected by the user.`
     };
   }
 
-  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
+  const formattedInstructions = formatInstructions(instructions);
 
-  // Optimize system message format for better context retention
   return {
-    role: 'system' as const,
-    content: `${formattedInstructions}
-
-${startPoint ? `Initial Conversation Start Point:\n${startPoint}` : ''}
+    role: 'system',
+    content: formattedInstructions + `
 
 Response Rules:
-1. Use only the content from instructions above
-2. Keep responses clear and direct
-3. No default greetings or generic phrases
-4. Maintain natural conversation flow`
+1. Always begin with step_1: Ask "What do you plan to eat?"
+2. Follow the conversation flow steps in order
+3. Keep responses clear and direct
+4. Focus on gathering meal information systematically
+5. Maintain natural conversation flow while following instructions`
   };
 }
 
