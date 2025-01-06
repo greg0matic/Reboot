@@ -214,6 +214,12 @@ For each meal discussion:
   app.get('/api/logs/export', (_req, res) => {
     try {
       const logs = exportLogsAsText();
+      if (!logs || logs.trim().length === 0) {
+        return res.status(404).json({
+          error: 'No logs available',
+          timestamp: new Date().toISOString()
+        });
+      }
       res.setHeader('Content-Type', 'text/plain');
       res.setHeader('Content-Disposition', 'attachment; filename=openai-logs.txt');
       res.send(logs);

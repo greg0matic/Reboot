@@ -78,13 +78,17 @@ export function MobileFrame({
     try {
       const response = await fetch('/api/logs/export');
       if (!response.ok) {
-        throw new Error('Failed to export logs');
+        throw new Error(`Failed to export logs: ${response.statusText}`);
+      }
+
+      const blob = await response.blob();
+      if (blob.size === 0) {
+        throw new Error('No log data available');
       }
 
       const contentDisposition = response.headers.get('content-disposition');
       const filename = contentDisposition?.split('filename=')[1] || 'openai-logs.txt';
 
-      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
