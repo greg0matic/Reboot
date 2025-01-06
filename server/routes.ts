@@ -2,7 +2,7 @@ import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
-import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
+import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
 import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
