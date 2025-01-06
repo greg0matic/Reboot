@@ -110,14 +110,13 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).send('Instructions are required');
       }
 
-      if (!req.session.chatContext) {
-  req.session.chatContext = {
-    messages: [],
-    prompts: [],
-    hasInitialPrompt: false
-  };
-}
-      updatePrompt(req.session.chatContext, instructions);
+      // Replace existing context with new instructions
+      req.session.chatContext = {
+        messages: [],
+        prompts: [instructions],
+        hasInitialPrompt: true,
+        customInstructions: instructions
+      };
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -140,17 +139,13 @@ export function registerRoutes(app: Express): Server {
   // Reset chat endpoint
   app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
     try {
-      // Reset context to initial state
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
-      }
-      req.session.chatContext.messages = [];
-      req.session.chatContext.prompts = [];
-      req.session.chatContext.hasInitialPrompt = false;
+      // Reset context to initial state, clearing all custom instructions
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false,
+        customInstructions: null
+      };
 
       // Add system message
       const systemMessage = {

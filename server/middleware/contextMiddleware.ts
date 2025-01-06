@@ -11,6 +11,7 @@ declare module 'express-session' {
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
+      customInstructions: string | null;
     };
   }
 }
@@ -117,6 +118,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.messages = [];
   context.hasInitialPrompt = true;
+  context.customInstructions = prompt; //Added to handle custom instructions
 
   // Create optimized system message
   const systemMessage = createSystemMessage(prompt);
@@ -147,13 +149,17 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
+      // Reset chat context completely
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false,
+        customInstructions: null
+      };
+
       // Create fresh context with system message
       const systemMessage = createSystemMessage();
-      req.session.chatContext = {
-        messages: [systemMessage],
-        prompts: [],
-        hasInitialPrompt: false
-      };
+      req.session.chatContext.messages = [systemMessage];
 
       // Save the optimized context
       await new Promise<void>((resolve, reject) => {
