@@ -18,12 +18,34 @@ declare module 'express-session' {
 
 function formatInstructions(rawPrompt: string | object): { instructions: string; startPoint?: string } {
   try {
+    // Parse or use raw object
     const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
-    const instructions = JSON.stringify(parsed, null, 2);
-    const startPoint = parsed?.instructions?.general_flow?.step_1?.prompt;
+    
+    // Deep clone the object to avoid reference issues
+    const fullInstructions = JSON.parse(JSON.stringify(parsed));
+    
+    // Ensure all nested objects are preserved
+    const instructions = JSON.stringify({
+      role: 'system',
+      content: {
+        instructions: fullInstructions.instructions,
+        general_flow: fullInstructions.general_flow,
+        meal_taxonomy: fullInstructions.meal_taxonomy,
+        special_cases: fullInstructions.special_cases
+      }
+    });
 
-    console.log('Formatted instructions length:', instructions.length);
-    return { instructions, startPoint };
+    console.log('Full instructions structure:', {
+      hasGeneralFlow: !!fullInstructions.general_flow,
+      hasTaxonomy: !!fullInstructions.meal_taxonomy,
+      hasSpecialCases: !!fullInstructions.special_cases,
+      length: instructions.length
+    });
+
+    return {
+      instructions,
+      startPoint: fullInstructions?.instructions?.general_flow?.step_1?.prompt
+    };
   } catch (error) {
     console.error('Error formatting instructions:', error);
     return {
