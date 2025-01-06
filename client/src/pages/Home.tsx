@@ -93,10 +93,10 @@ export default function Home() {
         }
 
         // Process option bubbles at the end of message
-        const optionsMatch = mainMessage.match(/\n((?:[-•]\s*[^\n]+\n?)+)$/);
+        const optionsMatch = mainMessage.match(/\n\n((?:[-•]\s*[^\n]+\n?)+)/);
         if (optionsMatch) {
           const optionsText = optionsMatch[1];
-          const optionLines = optionsText.split('\n');
+          const optionLines = optionsText.split('\n').filter(line => line.trim());
           
           optionLines.forEach(line => {
             const match = line.match(/^[-•]\s*(.+)/);
