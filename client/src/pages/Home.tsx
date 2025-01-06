@@ -148,8 +148,11 @@ setMessages((prev: Message[]) => {
   };
 
   const handleStart = async () => {
-    // Pass false as the second argument to not show the initial "hi" message
-    await handleSendMessage('hi', false);
+    const systemMessage = {
+      role: 'system',
+      content: 'You are a meal-tracking assistant. Begin all conversations with step_1 from the \'general_flow\' instructions: \'What do you plan to eat?\'. Follow the structured steps in the flow unless redirected by the user.'
+    };
+    await handleSendMessage(JSON.stringify(systemMessage), false);
   };
 
   const handleImportInstructions = () => {
