@@ -71,8 +71,7 @@ export default function Home() {
           const [fullMatch, jsonPart, remainingText = ''] = matches;
 
           try {
-            const parsedJson = JSON.parse(jsonPart.trim());
-            const metricsData = parsedJson.json_payload;
+            const metricsData = JSON.parse(jsonPart.trim());
 
             if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
               if (metricsData.data.name) {
