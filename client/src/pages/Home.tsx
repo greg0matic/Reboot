@@ -150,7 +150,7 @@ setMessages((prev: Message[]) => {
   const handleStart = async () => {
     const systemMessage = {
       role: 'system',
-      content: JSON.stringify({
+      content: {
         instructions: {
           title: "Instructions for Reporting Calories and Other Healthy Eating Metrics",
           description: "These instructions guide the conversational flow for discussing meals, emphasizing context-awareness, dynamic interactions, and ensuring that meal metrics (calories, fat, protein, and carbs) are consistently reported using JSON structures in the background.",
@@ -197,7 +197,7 @@ setMessages((prev: Message[]) => {
         }
       })
     };
-    await handleSendMessage(JSON.stringify(systemMessage), false);
+    await handleSendMessage(JSON.stringify(systemMessage.content), false);
   };
 
   const handleImportInstructions = () => {
