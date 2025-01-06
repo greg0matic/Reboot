@@ -92,12 +92,12 @@ export default function Home() {
           }
         }
 
-        // Process option bubbles (if any) after handling metrics
-        const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
+        // Process option bubbles at the end of message
+        const optionsMatch = mainMessage.match(/\n((?:[-•]\s*[^\n]+\n?)+)$/);
         if (optionsMatch) {
           const optionsText = optionsMatch[1];
           const optionLines = optionsText.split('\n');
-
+          
           optionLines.forEach(line => {
             const match = line.match(/^[-•]\s*(.+)/);
             if (match) {
@@ -110,7 +110,7 @@ export default function Home() {
           });
 
           // Remove options from main message
-          mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
+          mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n' + optionsText));
         }
       } catch (parseError) {
         console.warn('Error processing response format:', parseError);
