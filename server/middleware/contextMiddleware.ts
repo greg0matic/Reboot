@@ -21,14 +21,14 @@ function formatInstructions(rawPrompt: string | object): { instructions: string;
 
   try {
     const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
-    
+
     if (typeof parsed === 'object' && parsed !== null) {
       if (parsed.instructions) {
         // Handle nested instructions object
-        const instructionsObj = typeof parsed.instructions === 'object' 
-          ? parsed.instructions 
+        const instructionsObj = typeof parsed.instructions === 'object'
+          ? parsed.instructions
           : parsed;
-          
+
         instructions = `Role: ${instructionsObj.tone || ''}
 
 Description: ${instructionsObj.description || ''}
@@ -36,12 +36,12 @@ Description: ${instructionsObj.description || ''}
 Metrics to Track: ${Array.isArray(instructionsObj.meal_metrics) ? instructionsObj.meal_metrics.join(', ') : ''}
 
 Interaction Rules:
-${instructionsObj.steps?.streamlined_interaction?.steps?.map((step: any) => 
+${instructionsObj.steps?.streamlined_interaction?.steps?.map((step: any) =>
   `${step.step}. ${step.description}`
 ).join('\n') || ''}
 
 Conversation Flow:
-${instructionsObj.steps?.conversation_flow?.steps?.map((step: any) => 
+${instructionsObj.steps?.conversation_flow?.steps?.map((step: any) =>
   `${step.step}. ${step.description}`
 ).join('\n') || ''}
 
@@ -97,9 +97,13 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     currentPrompts: context.prompts.length
   });
 
-  // Reset context for new instructions
-  context.prompts = [prompt];
+  // Clear existing context completely
+  context.prompts = [];
   context.messages = [];
+  context.hasInitialPrompt = false;
+
+  // Add new instruction
+  context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
   // Create optimized system message
@@ -107,11 +111,23 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.messages = [systemMessage];
 
   // Log context update
-  console.log('Updated context with optimized system message:', {
+  console.log('Updated context with new instructions:', {
     promptCount: context.prompts.length,
     messageCount: context.messages.length,
     systemMessage: systemMessage.content.substring(0, 100) + '...'
   });
+}
+
+export function clearContext(context: NonNullable<SessionData['chatContext']>) {
+  context.messages = [];
+  context.prompts = [];
+  context.hasInitialPrompt = false;
+
+  // Reinitialize with default system message
+  const systemMessage = createSystemMessage();
+  context.messages = [systemMessage];
+
+  console.log('Context cleared and reinitialized with default system message');
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -122,11 +138,11 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
     }
 
     // Initialize or validate context with optimized system message handling
-    if (!req.session.chatContext || 
-        !Array.isArray(req.session.chatContext.messages) || 
+    if (!req.session.chatContext ||
+        !Array.isArray(req.session.chatContext.messages) ||
         !Array.isArray(req.session.chatContext.prompts)) {
 
-      console.log('Initializing chat context with optimized system message', { 
+      console.log('Initializing chat context with optimized system message', {
         sessionID: req.sessionID,
         existingContext: !!req.session.chatContext
       });
@@ -146,7 +162,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Optimized context saved', { 
+            console.log('Optimized context saved', {
               sessionID: req.sessionID,
               messageCount: req.session.chatContext?.messages.length,
               promptCount: req.session.chatContext?.prompts.length
