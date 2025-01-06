@@ -64,25 +64,26 @@ export default function Home() {
       let mainMessage = data.response;
 
       try {
-        // Look for JSON payload between backticks after double newlines
-        const matches = data.response.match(/\n\n```(?:json)?\n([\s\S]*?)\n```([\s\S]*)?$/);
+        // Look for JSON payload at the start of response
+        const matches = data.response.match(/^```json\n([\s\S]*?)\n```([\s\S]*)?$/);
 
         if (matches) {
           const [fullMatch, jsonPart, remainingText = ''] = matches;
 
           try {
-            const metricsData = JSON.parse(jsonPart.trim());
+            const parsedJson = JSON.parse(jsonPart.trim());
+            const metricsData = parsedJson.json_payload;
 
             if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
-              // Remove markdown formatting from meal name
               if (metricsData.data.name) {
                 metricsData.data.name = metricsData.data.name.replace(/\*\*/g, '');
               }
+              // Add size to description if present
+              if (metricsData.data.size) {
+                metricsData.data.description = metricsData.data.size;
+              }
               bubbles.push(metricsData as MealBubble);
-
-              // Extract text before the JSON
-              const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-
+              
               // Only show the text after metrics
               mainMessage = remainingText ? remainingText.trim() : '';
             }
