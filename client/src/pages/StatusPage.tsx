@@ -1,56 +1,65 @@
-
-import React, { useState } from 'react';
+import React from 'react';
+import { MessageCircle } from 'lucide-react';
 
 export default function StatusPage() {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-4">
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-black text-white text-4xl font-bold mt-8 mb-4">Y</div>
-            <div>
-              <h1 className="text-4xl font-bold mb-8 text-gray-900">On a roll!</h1>
-            </div>
+      <div className="px-4 pt-4">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px]">
+            Y
+          </div>
+          <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="flex gap-2 items-start">
+          {/* This Week Card */}
+          <div className="flex-1 bg-blue-500 text-white px-4 pb-4 pt-2 rounded-xl">
+            <div className="text-[12pt] font-semibold">This Week</div>
+            <div className="text-[48pt] font-bold text-center leading-none">75<span className="text-[30pt] font-normal">%</span></div>
+            <div className="text-[12pt] mb-2 text-center">deficit tracking</div>
+            <ul className="text-[12pt] flex flex-col gap-1">
+              <li>• 1 day over target</li>
+              <li>• No surplus days</li>
+              <li>• 50% fewer snacks</li>
+              <li>• No deserts</li>
+              <li>• 50% less carbs</li>
+            </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-[#AECEEC] text-white p-4 rounded-xl">
-              <h2 className="text-xl mb-2">This Week</h2>
-              <div className="text-5xl font-bold mb-2">75%</div>
-              <div className="mb-1">deficit tracking</div>
-              <ul className="text-sm space-y-1">
-                <li>• 1 day over target</li>
-                <li>• No surplus days</li>
-                <li>• 50% fewer snacks</li>
-                <li>• No deserts</li>
-                <li>• 50% less carbs</li>
-              </ul>
+          {/* Right Column Stats */}
+          <div className="space-y-2 w-[130px]">
+            <div className="bg-black text-white p-2 rounded-lg text-center w-[130px]">
+              Meals
             </div>
-
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-gray-600 mb-1">Meals</h3>
-                <div className="bg-[#AECEEC] text-black rounded-xl p-4 shadow">
-                  <div className="text-sm">Today</div>
-                  <div className="text-4xl font-bold">350</div>
-                  <div className="text-sm">cal available today</div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-gray-600 mb-1">Inspiration</h3>
-                <div className="bg-white rounded-xl p-4 shadow">
-                  <div className="text-sm text-gray-600">1 new, 2 unread</div>
-                </div>
-              </div>
+            <div className="bg-blue-100 px-4 pb-4 pt-2 rounded-xl w-[130px]">
+              <div className="text-[12pt] font-semibold text-black">Today</div>
+              <div className="text-[40pt] font-bold text-black text-center leading-none">350</div>
+              <div className="text-sm text-black text-center">calories</div>
+              <div className="text-sm text-black text-center">available today</div>
             </div>
-          </div>
-
-          <div className="mt-8 text-center">
-            <h1 className="text-4xl font-bold mb-8 text-gray-900">Right on track!</h1>
+            <div className="bg-black text-white p-3 rounded-lg w-[130px]">
+              <div>Inspiration</div>
+              <div className="text-sm">1 new, 2 unread</div>
+            </div>
           </div>
         </div>
-      </div>
+
+        {/* Progress Section */}
+        <div className="flex flex-col flex-1">
+          <h2 className="text-[40px] my-8 text-black text-center">Right on track!</h2>
+          <div className="flex-1 bg-white rounded-xl flex flex-col">
+            <img 
+              src="src/assets/10 week graph mockup.png"
+              alt="10 week progress graph"
+              className="flex-1 w-full h-full object-contain"
+            />
+          </div>
+        </div>
+
+        </div>
     </div>
   );
 }

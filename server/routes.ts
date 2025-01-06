@@ -2,7 +2,7 @@ import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt } from "./middleware/contextMiddleware";
-import { getOpenAIWrapper, exportLogsAsText } from "./lib/openai";
+import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
 import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
@@ -89,9 +89,14 @@ export function registerRoutes(app: Express): Server {
 
       return res.json({ response: result.response });
     } catch (error: any) {
-      console.error('Chat error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+      console.error('Detailed chat error:', {
+        message: errorMessage,
+        stack: error instanceof Error ? error.stack : undefined,
+        timestamp: new Date().toISOString()
+      });
       res.status(500).json({ 
-        error: error.message || 'Internal server error',
+        error: errorMessage,
         timestamp: new Date().toISOString()
       });
     }
@@ -112,7 +117,7 @@ export function registerRoutes(app: Express): Server {
     hasInitialPrompt: false
   };
 }
-updatePrompt(req.session.chatContext, instructions);
+      updatePrompt(req.session.chatContext, instructions);
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -209,6 +214,12 @@ For each meal discussion:
   app.get('/api/logs/export', (_req, res) => {
     try {
       const logs = exportLogsAsText();
+      if (!logs || logs.trim().length === 0) {
+        return res.status(404).json({
+          error: 'No logs available',
+          timestamp: new Date().toISOString()
+        });
+      }
       res.setHeader('Content-Type', 'text/plain');
       res.setHeader('Content-Disposition', 'attachment; filename=openai-logs.txt');
       res.send(logs);
@@ -218,6 +229,15 @@ For each meal discussion:
         error: error.message || 'Failed to export logs',
         timestamp: new Date().toISOString()
       });
+    }
+  });
+
+  app.post('/api/logs/clear', (_req, res) => {
+    try {
+      clearLogs();
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   });
 
