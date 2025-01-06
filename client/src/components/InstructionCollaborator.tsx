@@ -107,8 +107,17 @@ ${currentInstructions}`,
       let content = '';
       if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
         const arrayBuffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        content = result.value;
+        try {
+          const result = await mammoth.convertToHtml({ arrayBuffer });
+          // Convert HTML to plain text by removing HTML tags
+          content = result.value.replace(/<[^>]*>/g, '');
+          
+          if (!content.trim()) {
+            throw new Error('Extracted content is empty');
+          }
+        } catch (error) {
+          throw new Error('Failed to extract text from Word document');
+        }
       } else {
         content = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
