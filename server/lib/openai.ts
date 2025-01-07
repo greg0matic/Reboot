@@ -260,6 +260,20 @@ export class OpenAIWrapper {
 
         try {
           const parsedResponse = JSON.parse(responseContent);
+          
+          addApiLog({
+            timestamp: new Date().toISOString(),
+            requestData,
+            responseData: completion,
+            model: MODEL_VERSION,
+            sessionId,
+            contextState: {
+              instructionVersion: '1',
+              messageCount: messages.length,
+              isSystemMessage: messages[0]?.role === 'system'
+            }
+          });
+
           return {
             success: true,
             response: parsedResponse,
@@ -269,19 +283,6 @@ export class OpenAIWrapper {
           console.error('JSON parsing error:', error);
           throw new Error('Invalid JSON response from OpenAI');
         }
-
-        addApiLog({
-          timestamp: new Date().toISOString(),
-          requestData,
-          responseData: completion,
-          model: MODEL_VERSION,
-          sessionId,
-          contextState: {
-            instructionVersion: '1',
-            messageCount: messages.length,
-            isSystemMessage: messages[0]?.role === 'system'
-          }
-        });
 
         return {
           success: true,
