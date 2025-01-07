@@ -134,12 +134,28 @@ ${currentInstructions}`,
 
       // Try parsing as JSON first
       try {
+        console.log("[Instructions] Attempting to parse JSON content");
         const jsonContent = JSON.parse(content);
-        // Handle unified instruction format
+        
         if (typeof jsonContent === 'object' && jsonContent.instructions) {
+          console.log("[Instructions] Found instructions object:", {
+            format: typeof jsonContent.instructions === 'object' ? 'unified' : 'simple',
+            hasDescription: !!jsonContent.instructions.description,
+            hasSteps: !!jsonContent.instructions.steps,
+            hasMealMetrics: !!jsonContent.instructions.meal_metrics,
+            hasConversationFlow: !!jsonContent.instructions.conversation_flow
+          });
+
           if (typeof jsonContent.instructions === 'object') {
-            // Extract specific fields from unified format
             const { description, steps, meal_metrics, conversation_flow } = jsonContent.instructions;
+            if (!description || !steps || !meal_metrics || !conversation_flow) {
+              console.warn("[Instructions] Missing required fields in unified format:", {
+                description: !!description,
+                steps: !!steps,
+                meal_metrics: !!meal_metrics,
+                conversation_flow: !!conversation_flow
+              });
+            }
             instructions = JSON.stringify({
               description,
               steps,
@@ -150,10 +166,11 @@ ${currentInstructions}`,
             instructions = jsonContent.instructions;
           }
         } else {
-          // Fallback to original content
+          console.warn("[Instructions] JSON parsed but no instructions field found");
           instructions = content;
         }
-      } catch {
+      } catch (error) {
+        console.error("[Instructions] JSON parsing failed:", error);
         // If not JSON, use as plain text if it's not empty
         if (content.trim()) {
           instructions = content.trim();
