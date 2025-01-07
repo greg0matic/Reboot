@@ -44,14 +44,14 @@ function formatInstructions(rawPrompt: string | object): string {
     return String(rawPrompt);
   } catch (error) {
     console.error('Instructions parsing error:', error);
-    throw new Error('Failed to parse instructions: ' + error.message);
+    throw new Error('Failed to parse instructions: ' + (error as Error).message);
   }
 }
 
 function createSystemMessage(): { role: 'system', content: string } {
   return {
     role: 'system',
-    content: `You are a meal-tracking assistant. Begin all conversations with step_1 from the 'general_flow' instructions: 'What do you plan to eat?'. Follow the structured steps in the flow unless redirected by the user.`
+    content: "You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?"
   };
 }
 
@@ -72,16 +72,11 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
-  // Set initial messages with system message first, then instruction as assistant message
+  // Set initial messages with system message first
   const systemMessage = createSystemMessage();
-  const instructions = formatInstructions(prompt);
 
   context.messages = [
     systemMessage,
-    {
-      role: 'assistant',
-      content: instructions
-    },
     {
       role: 'assistant',
       content: 'What do you plan to eat?'
@@ -91,8 +86,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   console.log('Updated context with new instructions:', {
     promptCount: context.prompts.length,
     messageCount: context.messages.length,
-    systemMessage: systemMessage.content,
-    instructions: instructions
+    systemMessage: systemMessage.content
   });
 }
 
@@ -169,8 +163,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       messageCount: req.session.chatContext.messages.length,
       promptCount: req.session.chatContext.prompts.length,
       hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
-      currentPrompt: req.session.chatContext.prompts[0]?.substring(0, 100),
-      instructionVersion: JSON.parse(req.session.chatContext.prompts[0] || '{}')?.version || 'none'
+      currentPrompt: req.session.chatContext.prompts[0]?.substring(0, 100)
     });
 
     next();
