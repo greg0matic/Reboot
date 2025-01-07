@@ -16,29 +16,7 @@ declare module 'express-session' {
 }
 
 function formatInstructions(rawPrompt: string | object): string {
-  try {
-    const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
-
-    if (typeof parsed === 'object' && parsed !== null) {
-      // Log the parsed structure for debugging
-      console.log('Parsed instruction structure:', {
-        hasInstructions: !!parsed.instructions,
-        type: typeof parsed.instructions,
-        keys: Object.keys(parsed)
-      });
-
-      if (parsed.instructions) {
-        return parsed.instructions;
-      }
-      return JSON.stringify(parsed, null, 2);
-    }
-
-    console.warn('Instructions not in expected format:', typeof parsed);
-    return String(rawPrompt);
-  } catch (error) {
-    console.error('Instructions parsing error:', error);
-    throw new Error('Failed to parse instructions: ' + (error as Error).message);
-  }
+  return typeof rawPrompt === 'string' ? rawPrompt : JSON.stringify(rawPrompt);
 }
 
 function createSystemMessage(): { role: 'system', content: string } {

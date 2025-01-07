@@ -76,7 +76,7 @@ export function registerRoutes(app: Express): Server {
       // Add assistant response to context
       req.session.chatContext.messages.push({
         role: 'assistant',
-        content: JSON.stringify(result.response)
+        content: result.response.conversation.text
       });
 
       // Save the session
