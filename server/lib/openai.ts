@@ -236,16 +236,28 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Prepare request with complete message history including system instructions
+        // Prepare request with complete message history
         const requestData = {
           model: MODEL_VERSION,
-          messages,
+          messages: [
+            {
+              role: "system",
+              content: "You are a health tracking assistant. Always respond in the following JSON format:\n" +
+                      "{\n" +
+                      '  "conversation": { "text": string, "tone": string },\n' +
+                      '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
+                      '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
+                      '  "bubble_answers": string[]\n' +
+                      "}"
+            },
+            ...messages
+          ],
           temperature,
           max_tokens: maxTokens,
           presence_penalty: presencePenalty,
           frequency_penalty: frequencyPenalty,
           stop,
-          response_format: { type: "json_object" }  // Force JSON response format
+          response_format: { type: "json_object" as const }
         };
 
         console.log('Sending messages to OpenAI:', {
@@ -358,7 +370,7 @@ export async function testConnection(): Promise<{
       ],
       temperature: 0,
       max_tokens: 10,
-      response_format: { type: "json_object" }
+      response_format: { type: "json_object" as const }
     });
 
     console.log('Received response:', {
