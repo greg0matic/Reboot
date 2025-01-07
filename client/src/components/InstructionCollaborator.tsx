@@ -135,18 +135,23 @@ ${currentInstructions}`,
       // Try parsing as JSON first
       try {
         const jsonContent = JSON.parse(content);
-        // Handle various JSON formats
-        if (typeof jsonContent === 'string') {
-          instructions = jsonContent;
-        } else if (typeof jsonContent === 'object') {
-          // Check common fields that might contain instructions
-          instructions =
-            jsonContent.instructions ||
-            jsonContent.prompt ||
-            jsonContent.content ||
-            jsonContent.text ||
-            jsonContent.message ||
-            JSON.stringify(jsonContent, null, 2); // Fallback to formatted JSON
+        // Handle unified instruction format
+        if (typeof jsonContent === 'object' && jsonContent.instructions) {
+          if (typeof jsonContent.instructions === 'object') {
+            // Extract specific fields from unified format
+            const { description, steps, meal_metrics, conversation_flow } = jsonContent.instructions;
+            instructions = JSON.stringify({
+              description,
+              steps,
+              meal_metrics,
+              conversation_flow
+            }, null, 2);
+          } else {
+            instructions = jsonContent.instructions;
+          }
+        } else {
+          // Fallback to original content
+          instructions = content;
         }
       } catch {
         // If not JSON, use as plain text if it's not empty
