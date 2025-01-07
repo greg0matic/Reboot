@@ -44,11 +44,7 @@ function formatInstructions(rawPrompt: string | object): string {
 function createSystemMessage(): { role: 'system', content: string } {
   return {
     role: 'system',
-    content: `You are a meal-tracking assistant. Follow these rules:
-1. Begin all conversations by asking "What do you plan to eat?"
-2. After user responds, ask follow-up questions about their meal
-3. Track nutritional information in the responses
-4. Provide suggestions and guidance for healthy eating`
+    content: "You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?"
   };
 }
 
