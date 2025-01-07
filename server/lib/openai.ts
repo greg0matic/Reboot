@@ -6,37 +6,6 @@ export const TIMEOUT = 30000; // 30 seconds
 export const MAX_RETRIES = 3;
 export const INITIAL_RETRY_DELAY = 1000; // 1 second
 
-// Add interface for structured response
-interface ConversationResponse {
-  conversation: {
-    text: string;
-    tone: string;
-  };
-  meal_metrics: {
-    type: string;
-    data: {
-      name: string;
-      description: string;
-      metrics: {
-        calories: number;
-        fat_g: number;
-        protein_g: number;
-        carbs_g: number;
-      };
-      category: string;
-    };
-  };
-  next_question: {
-    text: string;
-    tone: string;
-    taxonomy_context: {
-      category: string;
-      purpose: string;
-    };
-  };
-  bubble_answers: string[];
-}
-
 interface RetryConfig {
   maxRetries: number;
   initialDelay: number;
@@ -214,7 +183,7 @@ export class OpenAIWrapper {
     sessionId
   }: ChatOptions): Promise<{
     success: boolean;
-    response: ConversationResponse;
+    response: any;
     details?: any;
   }> {
     return this.withRetry(async () => {
