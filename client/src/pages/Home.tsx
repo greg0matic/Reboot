@@ -61,6 +61,14 @@ export default function Home() {
       const data = await response.json();
       console.log('Received response:', data);
 
+      // Check if the meal metrics are valid (not empty or all zeros)
+      const hasValidMetrics = data.meal_metrics?.data?.metrics && (
+        data.meal_metrics.data.metrics.calories > 0 ||
+        data.meal_metrics.data.metrics.fat_g > 0 ||
+        data.meal_metrics.data.metrics.protein_g > 0 ||
+        data.meal_metrics.data.metrics.carbs_g > 0
+      );
+
       // Add the structured response to messages
       setMessages(prev => {
         const newMessages = [
@@ -68,7 +76,19 @@ export default function Home() {
           {
             role: 'assistant',
             content: data.conversation.text,
-            bubbles: []
+            bubbles: hasValidMetrics ? [
+              {
+                type: 'meal_component',
+                data: {
+                  name: data.meal_metrics.data.name,
+                  description: data.meal_metrics.data.description,
+                  metrics: data.meal_metrics.data.metrics,
+                  context: {
+                    meal_type: data.meal_metrics.data.category
+                  }
+                }
+              }
+            ] : []
           }
         ];
         localStorage.setItem('messages', JSON.stringify(newMessages));
