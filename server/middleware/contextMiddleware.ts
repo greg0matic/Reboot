@@ -22,7 +22,7 @@ function formatInstructions(rawPrompt: string | object): string {
 function createSystemMessage(): { role: 'system', content: string } {
   return {
     role: 'system',
-    content: "You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?"
+    content: 'You are a meal-tracking assistant that MUST respond with valid JSON. All responses must be structured JSON that can be parsed. Format: {"conversation":{"text":"message"},"meal_metrics":{"type":"","data":{"metrics":{}}},"next_question":{},"bubble_answers":[]}. Begin all conversations with: What do you plan to eat?'
   };
 }
 
