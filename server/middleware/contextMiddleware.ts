@@ -54,7 +54,7 @@ function createSystemMessage(): { role: 'system', content: string } {
         },
         "rules": [
           "All responses must be valid JSON",
-          "Begin all conversations with: What do you plan to eat?",
+          "Begin all conversations with: hi",
           "Focus on significant calorie contributors first",
           "Use conversational, friendly tone",
           "Provide bubble answers for quick selection"
