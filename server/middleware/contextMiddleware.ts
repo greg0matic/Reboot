@@ -80,14 +80,11 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
-      // Initialize with system message
+      // Initialize with system message and instructions
       req.session.chatContext = {
         messages: [{
           role: 'system',
-          content: 'You are a meal-tracking assistant. All responses will be structured JSON output. Begin all conversations with: What do you plan to eat?'
-        }, {
-          role: 'assistant',
-          content: 'What do you plan to eat?'
+          content: 'You are a meal-tracking assistant that MUST respond with valid JSON. All responses must be structured JSON that can be parsed. Format: {"conversation":{"text":"message"},"meal_metrics":{"type":"","data":{"metrics":{}}},"next_question":{},"bubble_answers":[]}. Begin all conversations with: What do you plan to eat?'
         }],
         prompts: [],
         hasInitialPrompt: false
