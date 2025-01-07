@@ -253,20 +253,8 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Create a new array with the format system message followed by user messages
-        const formattedMessages = [
-          {
-            role: "system",
-            content: "Always respond in the following JSON format:\n" +
-                    "{\n" +
-                    '  "conversation": { "text": string, "tone": string },\n' +
-                    '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
-                    '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
-                    '  "bubble_answers": string[]\n' +
-                    "}"
-          },
-          ...messages
-        ];
+        // Use the messages array directly since system message is already included
+        const formattedMessages = messages;
 
         const requestData = {
           model: MODEL_VERSION,
