@@ -28,16 +28,9 @@ function formatInstructions(rawPrompt: string | object): string {
       });
 
       if (parsed.instructions) {
-        const formatted = JSON.stringify(parsed.instructions, null, 2);
-        // Validate the formatted JSON is parseable
-        JSON.parse(formatted);
-        return formatted;
+        return parsed.instructions;
       }
-
-      const formatted = JSON.stringify(parsed, null, 2);
-      // Validate the formatted JSON is parseable
-      JSON.parse(formatted);
-      return formatted;
+      return JSON.stringify(parsed, null, 2);
     }
 
     console.warn('Instructions not in expected format:', typeof parsed);
@@ -72,16 +65,9 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
-  // Set initial messages with system message first
+  // Set initial messages with system message only
   const systemMessage = createSystemMessage();
-
-  context.messages = [
-    systemMessage,
-    {
-      role: 'assistant',
-      content: 'What do you plan to eat?'
-    }
-  ];
+  context.messages = [systemMessage];
 
   console.log('Updated context with new instructions:', {
     promptCount: context.prompts.length,
@@ -97,13 +83,7 @@ export function clearContext(context: NonNullable<SessionData['chatContext']>) {
 
   // Reinitialize with default system message
   const systemMessage = createSystemMessage();
-  context.messages = [
-    systemMessage,
-    {
-      role: 'assistant',
-      content: 'What do you plan to eat?'
-    }
-  ];
+  context.messages = [systemMessage];
 
   console.log('Context cleared and reinitialized with default system message');
 }
@@ -128,13 +108,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       // Create fresh context with system message
       const systemMessage = createSystemMessage();
       req.session.chatContext = {
-        messages: [
-          systemMessage,
-          {
-            role: 'assistant',
-            content: 'What do you plan to eat?'
-          }
-        ],
+        messages: [systemMessage],
         prompts: [],
         hasInitialPrompt: false
       };
