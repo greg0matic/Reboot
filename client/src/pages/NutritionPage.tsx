@@ -85,11 +85,19 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
     let totalFat = 0;
     let totalProtein = 0;
     let totalCarbs = 0;
-    
+
     messages.forEach((message: any) => {
       if (message.bubbles) {
         message.bubbles
-          .filter((bubble: any) => bubble.type === 'meal_component')
+          .filter((bubble: any) => 
+            bubble.type === 'meal_component' && 
+            bubble.data.metrics && (
+              bubble.data.metrics.calories > 0 ||
+              bubble.data.metrics.fat_g > 0 ||
+              bubble.data.metrics.protein_g > 0 ||
+              bubble.data.metrics.carbs_g > 0
+            )
+          )
           .forEach((bubble: MealBubble) => {
             const component = {
               name: bubble.data.name,
@@ -220,7 +228,6 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           >
             Save
           </button>
-
           <Dialog 
             open={showDatePicker} 
             onOpenChange={(open) => {
