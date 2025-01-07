@@ -80,10 +80,15 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
-      // Create fresh context with system message
-      const systemMessage = createSystemMessage();
+      // Initialize with system message
       req.session.chatContext = {
-        messages: [systemMessage],
+        messages: [{
+          role: 'system',
+          content: 'You are a meal-tracking assistant. Respond with JSON. Begin all conversations with: What do you plan to eat?'
+        }, {
+          role: 'assistant',
+          content: 'What do you plan to eat?'
+        }],
         prompts: [],
         hasInitialPrompt: false
       };
