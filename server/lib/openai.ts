@@ -241,15 +241,27 @@ export class OpenAIWrapper {
           formatMessage: formattedMessages[0].content.substring(0, 50) + '...'
         });
 
-        const completion = await this.client.chat.completions.create(requestData);
+        const completion = await this.client.chat.completions.create({
+          ...requestData,
+          response_format: { type: "json_object" }
+        });
 
-        // Parse the response content as JSON
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent?.trim()) {
           throw new Error('Empty content in OpenAI response');
         }
 
-        const parsedResponse = JSON.parse(responseContent) as ConversationResponse;
+        try {
+          const parsedResponse = JSON.parse(responseContent);
+          return {
+            success: true,
+            response: parsedResponse,
+            details: completion
+          };
+        } catch (error) {
+          console.error('JSON parsing error:', error);
+          throw new Error('Invalid JSON response from OpenAI');
+        }
 
         addApiLog({
           timestamp: new Date().toISOString(),
