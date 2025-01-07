@@ -20,15 +20,31 @@ function formatInstructions(rawPrompt: string | object): string {
     const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
 
     if (typeof parsed === 'object' && parsed !== null) {
+      // Log the parsed structure for debugging
+      console.log('Parsed instruction structure:', {
+        hasInstructions: !!parsed.instructions,
+        type: typeof parsed.instructions,
+        keys: Object.keys(parsed)
+      });
+
       if (parsed.instructions) {
-        return JSON.stringify(parsed.instructions, null, 2);
+        const formatted = JSON.stringify(parsed.instructions, null, 2);
+        // Validate the formatted JSON is parseable
+        JSON.parse(formatted);
+        return formatted;
       }
-      return JSON.stringify(parsed, null, 2);
+
+      const formatted = JSON.stringify(parsed, null, 2);
+      // Validate the formatted JSON is parseable
+      JSON.parse(formatted);
+      return formatted;
     }
+    
+    console.warn('Instructions not in expected format:', typeof parsed);
     return String(rawPrompt);
   } catch (error) {
-    console.log('Using raw instructions format:', error);
-    return String(rawPrompt);
+    console.error('Instructions parsing error:', error);
+    throw new Error('Failed to parse instructions: ' + error.message);
   }
 }
 
