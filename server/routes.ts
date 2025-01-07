@@ -115,27 +115,25 @@ export function registerRoutes(app: Express): Server {
         throw new Error('Session not initialized');
       }
 
-      // Initialize chat context
-      req.session.chatContext = {
-        messages: [],
-        prompts: [],
-        hasInitialPrompt: false
-      };
+      // Initialize chat context if it doesn't exist
+      if (!req.session.chatContext) {
+        req.session.chatContext = {
+          messages: [],
+          prompts: [],
+          hasInitialPrompt: false
+        };
+      }
 
-      // This will now set up the context with system message
-      clearContext(req.session.chatContext);
-      
-      // Add the new instructions
+      // Update with new instructions
       updatePrompt(req.session.chatContext, instructions);
       
-      // Save session after updates
+      // Save session after update
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) reject(err);
           else resolve();
         });
-      }); 
-      updatePrompt(req.session.chatContext, instructions);
+      });
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
