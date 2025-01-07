@@ -126,20 +126,9 @@ export function InstructionCollaborator({
       console.log('File content length:', content.length);
       let instructions = content;
 
-      // Try parsing as JSON
-      try {
-        const jsonContent = JSON.parse(content);
-        if (jsonContent.instructions) {
-          instructions = typeof jsonContent.instructions === 'string' 
-            ? jsonContent.instructions 
-            : JSON.stringify(jsonContent.instructions, null, 2);
-        }
-      } catch (error) {
-        console.log('Not valid JSON, using as plain text');
-      }
-
+      instructions = content;
       if (!instructions.trim()) {
-        throw new Error('Could not extract valid instructions from file');
+        throw new Error('No content found in file');
       }
 
       console.log('Resetting chat context before applying new instructions');
