@@ -62,12 +62,19 @@ function addApiLog(log: APILog) {
 }
 
 export function exportLogsAsText(): string {
+  if (apiLogs.length === 0) {
+    return 'No logs available';
+  }
   return apiLogs.map(log => {
-    return `[${log.timestamp}] ${log.model}\n` +
-           `Request: ${JSON.stringify(log.requestData, null, 2)}\n` +
-           `Response: ${JSON.stringify(log.responseData, null, 2)}\n` +
-           (log.error ? `Error: ${log.error}\n` : '') +
-           '----------------------------------------\n\n\n';
+    const logEntry = {
+      timestamp: log.timestamp,
+      model: log.model,
+      request: log.requestData,
+      response: log.responseData,
+      error: log.error || null,
+      context: log.contextState
+    };
+    return JSON.stringify(logEntry, null, 2) + '\n----------------------------------------\n';
   }).join('\n');
 }
 
