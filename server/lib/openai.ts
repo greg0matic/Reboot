@@ -253,7 +253,18 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Use the messages as is without injecting additional system message
+        // Append format instructions to the existing system message
+        const systemMessage = messages[0];
+        if (systemMessage && systemMessage.role === 'system') {
+          systemMessage.content += "\n\nAlways respond in the following JSON format:\n" +
+            "{\n" +
+            '  "conversation": { "text": string, "tone": string },\n' +
+            '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
+            '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
+            '  "bubble_answers": string[]\n' +
+            "}";
+        }
+
         const requestData = {
           model: MODEL_VERSION,
           messages,
@@ -285,7 +296,12 @@ export class OpenAIWrapper {
           requestData,
           responseData: completion,
           model: MODEL_VERSION,
-          sessionId
+          sessionId,
+          contextState: {
+            instructionVersion: '1',
+            messageCount: messages.length,
+            isSystemMessage: messages[0]?.role === 'system'
+          }
         });
 
         return {
@@ -306,7 +322,12 @@ export class OpenAIWrapper {
           responseData: null,
           model: MODEL_VERSION,
           sessionId,
-          error: error.message
+          error: error.message,
+          contextState: {
+            instructionVersion: '1',
+            messageCount: messages.length,
+            isSystemMessage: messages[0]?.role === 'system'
+          }
         });
 
         throw error;
