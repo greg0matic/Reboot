@@ -50,6 +50,11 @@ interface APILog {
   model: string;
   sessionId?: string;
   error?: string;
+  contextState: {
+    instructionVersion: string;
+    messageCount: number;
+    isSystemMessage: boolean;
+  };
 }
 
 const DEFAULT_RETRY_CONFIG: RetryConfig = {
@@ -73,12 +78,12 @@ function addApiLog(log: APILog) {
       isSystemMessage: log.requestData?.messages?.[0]?.role === 'system'
     }
   };
-  
+
   apiLogs.push(enrichedLog);
   if (apiLogs.length > 1000) {
     apiLogs = apiLogs.slice(-1000);
   }
-  
+
   console.log('API Log added:', {
     timestamp: log.timestamp,
     model: log.model,
@@ -248,22 +253,10 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Prepare request with complete message history
+        // Use the messages as is without injecting additional system message
         const requestData = {
           model: MODEL_VERSION,
-          messages: [
-            {
-              role: "system",
-              content: "You are a health tracking assistant. Always respond in the following JSON format:\n" +
-                      "{\n" +
-                      '  "conversation": { "text": string, "tone": string },\n' +
-                      '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
-                      '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
-                      '  "bubble_answers": string[]\n' +
-                      "}"
-            },
-            ...messages
-          ],
+          messages,
           temperature,
           max_tokens: maxTokens,
           presence_penalty: presencePenalty,
@@ -274,7 +267,7 @@ export class OpenAIWrapper {
 
         console.log('Sending messages to OpenAI:', {
           totalMessages: messages.length,
-          hasSystemMessage: messages.some(m => m.role === 'system')
+          systemMessage: messages[0]?.content
         });
 
         const completion = await this.client.chat.completions.create(requestData);
