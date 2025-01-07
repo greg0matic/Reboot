@@ -64,13 +64,25 @@ let consecutiveFailures = 0;
 let apiLogs: APILog[] = [];
 
 function addApiLog(log: APILog) {
-  apiLogs.push(log);
+  // Add context tracking
+  const enrichedLog = {
+    ...log,
+    contextState: {
+      instructionVersion: log.requestData?.messages?.[0]?.content?.match(/version:\s*(\d+)/)?.[1] || 'unknown',
+      messageCount: log.requestData?.messages?.length || 0,
+      isSystemMessage: log.requestData?.messages?.[0]?.role === 'system'
+    }
+  };
+  
+  apiLogs.push(enrichedLog);
   if (apiLogs.length > 1000) {
     apiLogs = apiLogs.slice(-1000);
   }
+  
   console.log('API Log added:', {
     timestamp: log.timestamp,
     model: log.model,
+    instructionVersion: enrichedLog.contextState.instructionVersion,
     hasError: !!log.error
   });
 }

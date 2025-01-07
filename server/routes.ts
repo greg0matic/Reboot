@@ -111,6 +111,11 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).send('Instructions are required');
       }
 
+      if (!req.session) {
+        throw new Error('Session not initialized');
+      }
+
+      // Initialize chat context if it doesn't exist
       if (!req.session.chatContext) {
         req.session.chatContext = {
           messages: [],
@@ -119,9 +124,16 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
-      // This will now clear existing context before adding new instructions
-      clearContext(req.session.chatContext); 
+      // Update with new instructions
       updatePrompt(req.session.chatContext, instructions);
+      
+      // Save session after update
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
