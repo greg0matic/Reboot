@@ -110,22 +110,21 @@ export function registerRoutes(app: Express): Server {
       if (!instructions?.trim()) {
         return res.status(400).send('Instructions are required');
       }
+
+      // Initialize new session with empty context
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false
+      };
       
-      // Force destroy the session to ensure clean state
+      // Save session before proceeding
       await new Promise<void>((resolve, reject) => {
-        req.session.destroy((err) => {
+        req.session.save((err) => {
           if (err) reject(err);
           else resolve();
         });
       });
-
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
-      }
 
       // This will now clear existing context before adding new instructions
       clearContext(req.session.chatContext); 
