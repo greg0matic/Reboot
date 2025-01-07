@@ -65,10 +65,10 @@ export default function Home() {
 
       try {
         // Look for JSON payload with or without preceding line breaks
-        const matches = data.response.match(/(?:^|\n\n)```json\n([\s\S]*?)\n```([\s\S]*)?$/);
+        const matches = data.response.match(/```json\n([\s\S]*?)\n/);
 
         if (matches) {
-          const [fullMatch, jsonPart, remainingText = ''] = matches;
+          const [fullMatch, jsonPart] = matches;
 
           try {
             const metricsData = JSON.parse(jsonPart.trim());
@@ -84,7 +84,7 @@ export default function Home() {
               bubbles.push(metricsData as MealBubble);
               
               // Only show the text after metrics
-              mainMessage = remainingText ? remainingText.trim() : '';
+              mainMessage = '';
             }
           } catch (jsonError) {
             console.warn('Failed to parse metrics JSON:', jsonError);
@@ -118,7 +118,7 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-setMessages((prev: Message[]) => {
+      setMessages((prev: Message[]) => {
         const newMessages = [
           ...prev,
           {
