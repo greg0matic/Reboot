@@ -84,7 +84,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       req.session.chatContext = {
         messages: [{
           role: 'system',
-          content: 'You are a meal-tracking assistant. Respond with JSON. Begin all conversations with: What do you plan to eat?'
+          content: 'You are a meal-tracking assistant. All responses will be structured JSON output. Begin all conversations with: What do you plan to eat?'
         }, {
           role: 'assistant',
           content: 'What do you plan to eat?'
