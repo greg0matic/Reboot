@@ -74,6 +74,28 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     let totalCarbs = 0;
 
     messages.forEach(message => {
+      // First parse any JSON in message content
+      if (message.role === 'assistant' && message.content) {
+        const matches = message.content.match(/\n\n```json\n([\s\S]*?)\n```/g);
+        if (matches) {
+          matches.forEach(match => {
+            try {
+              const jsonContent = match.replace(/\n\n```json\n([\s\S]*?)\n```/, '$1');
+              const parsed = JSON.parse(jsonContent);
+              if (parsed.type === 'meal_component' && parsed.data?.metrics) {
+                totalCalories += Math.round(parsed.data.metrics.calories);
+                totalFat += Math.round(parsed.data.metrics.fat_g);
+                totalProtein += Math.round(parsed.data.metrics.protein_g);
+                totalCarbs += Math.round(parsed.data.metrics.carbs_g);
+              }
+            } catch (e) {
+              console.error('Failed to parse meal metrics JSON:', e);
+            }
+          });
+        }
+      }
+
+      // Then process any bubbles
       if (message.role === 'assistant' && message.bubbles) {
         message.bubbles
           .filter(bubble => bubble.type === 'meal_component')
