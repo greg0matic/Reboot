@@ -1,6 +1,4 @@
-
 import mammoth from 'mammoth';
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -36,14 +34,13 @@ export function InstructionCollaborator({
     e.preventDefault();
     if (!input.trim()) return;
 
-    // Add user message
     const newMessage: Message = { role: 'user', content: input };
     setMessages(prev => [...prev, newMessage]);
     setInput('');
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
 
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -64,8 +61,11 @@ ${currentInstructions}`,
 
       if (!response.ok) {
         const errorText = await response.text();
-        const errorData = errorText ? JSON.parse(errorText) : {};
-        throw new Error(errorData.error || errorText || 'Failed to get AI response');
+        throw new Error(
+          `Failed to get AI response: ${
+            errorText ? JSON.parse(errorText).error || errorText : 'Unknown error'
+          }`
+        );
       }
 
       const data = await response.json();
@@ -85,6 +85,7 @@ ${currentInstructions}`,
   const handleImportInstructions = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
+      console.log('No file selected');
       toast({
         title: 'Error',
         description: 'No file selected',
@@ -95,6 +96,7 @@ ${currentInstructions}`,
 
     // Validate file size (max 1MB)
     if (file.size > 1024 * 1024) {
+      console.log('File too large:', file.size);
       toast({
         title: 'Error',
         description: 'File too large. Maximum size is 1MB',
@@ -104,8 +106,11 @@ ${currentInstructions}`,
     }
 
     try {
+      console.log('Processing file:', file.name, 'type:', file.type);
       let content = '';
+
       if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+        console.log('Processing Word document');
         try {
           const buffer = await file.arrayBuffer();
           const uint8Array = new Uint8Array(buffer);
@@ -113,7 +118,8 @@ ${currentInstructions}`,
             arrayBuffer: uint8Array.buffer,
           });
           content = result.value;
-          
+          console.log('Word document content length:', content.length);
+
           if (!content.trim()) {
             throw new Error('No text content found in Word document');
           }
@@ -122,39 +128,36 @@ ${currentInstructions}`,
           throw new Error('Failed to read Word document. Please ensure it contains text content.');
         }
       } else {
+        console.log('Processing text file');
         content = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => resolve(e.target?.result as string);
-          reader.onerror = (e) => reject(e);
+          reader.onerror = (e) => reject(new Error('Failed to read file'));
           reader.readAsText(file);
         });
       }
 
+      console.log('File content length:', content.length);
       let instructions = '';
 
       // Try parsing as JSON first
       try {
-        console.log("[Instructions] Attempting to parse JSON content");
+        console.log('Attempting to parse as JSON');
         const jsonContent = JSON.parse(content);
-        
-        if (typeof jsonContent === 'object' && jsonContent.instructions) {
-          console.log("[Instructions] Found instructions object:", {
-            format: typeof jsonContent.instructions === 'object' ? 'unified' : 'simple',
-            hasDescription: !!jsonContent.instructions.description,
-            hasSteps: !!jsonContent.instructions.steps,
-            hasMealMetrics: !!jsonContent.instructions.meal_metrics,
-            hasConversationFlow: !!jsonContent.instructions.conversation_flow
-          });
 
+        if (typeof jsonContent === 'object' && jsonContent.instructions) {
+          console.log('Found instructions object');
           if (typeof jsonContent.instructions === 'object') {
             const { description, steps, meal_metrics, conversation_flow } = jsonContent.instructions;
+            console.log('Parsed JSON structure:', {
+              hasDescription: !!description,
+              hasSteps: !!steps,
+              hasMealMetrics: !!meal_metrics,
+              hasConversationFlow: !!conversation_flow
+            });
+
             if (!description || !steps || !meal_metrics || !conversation_flow) {
-              console.warn("[Instructions] Missing required fields in unified format:", {
-                description: !!description,
-                steps: !!steps,
-                meal_metrics: !!meal_metrics,
-                conversation_flow: !!conversation_flow
-              });
+              console.warn('Missing required fields in JSON format');
             }
             instructions = JSON.stringify({
               description,
@@ -166,12 +169,11 @@ ${currentInstructions}`,
             instructions = jsonContent.instructions;
           }
         } else {
-          console.warn("[Instructions] JSON parsed but no instructions field found");
+          console.log('JSON parsed but no instructions field found');
           instructions = content;
         }
       } catch (error) {
-        console.error("[Instructions] JSON parsing failed:", error);
-        // If not JSON, use as plain text if it's not empty
+        console.log('Not valid JSON, using as plain text');
         if (content.trim()) {
           instructions = content.trim();
         } else {
@@ -183,53 +185,42 @@ ${currentInstructions}`,
         throw new Error('Could not extract valid instructions from file');
       }
 
+      console.log('Setting draft instructions, length:', instructions.length);
       setDraftInstructions(instructions);
 
-      // First apply instructions to chat context
-      const chatResponse = await fetch('/api/chat', {
+      console.log('Applying instructions to chat context');
+      const chatResponse = await fetch('/api/chat/instructions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: "Apply these instructions",
-          prompt: instructions,
-        }),
+        body: JSON.stringify({ instructions }),
       });
 
       if (!chatResponse.ok) {
-        throw new Error('Failed to apply imported instructions');
+        const errorText = await chatResponse.text();
+        throw new Error(
+          `Failed to apply instructions: ${
+            errorText ? JSON.parse(errorText).error || errorText : 'Server error'
+          }`
+        );
       }
 
-      // Verify instructions were applied by making a test request
-      const verificationResponse = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: "hi",
-        }),
+      console.log('Instructions applied, saving');
+      await onSaveInstructions(instructions);
+
+      toast({
+        title: 'Success',
+        description: 'Instructions imported and applied successfully',
       });
-
-      if (!verificationResponse.ok) {
-        throw new Error('Failed to verify instructions were applied');
-      }
-
-      // Then try to save the instructions
-      try {
-        await onSaveInstructions(instructions);
-        toast({
-          title: 'Success',
-          description: 'Instructions imported and applied successfully',
-        });
-        setIsViewingDraft(true);
-      } catch (saveError: any) {
-        throw new Error(`Failed to save imported instructions: ${saveError.message}`);
-      }
+      setIsViewingDraft(true);
 
     } catch (error: any) {
+      console.error('Import error:', error);
       toast({
         title: 'Error',
         description: error.message || 'Failed to import instructions',
         variant: 'destructive',
       });
+
       // Reset the file input
       const fileInput = document.getElementById('instruction-file-input') as HTMLInputElement;
       if (fileInput) {
@@ -344,7 +335,6 @@ ${currentInstructions}`,
             <Save className="h-4 w-4 mr-2" />
             Save
           </Button>
-
         </div>
 
         {isViewingDraft && (
