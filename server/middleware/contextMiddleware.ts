@@ -22,45 +22,7 @@ function formatInstructions(rawPrompt: string | object): string {
 function createSystemMessage(): { role: 'system', content: string } {
   return {
     role: 'system',
-    content: `{
-      "instructions": {
-        "description": "Instructions for reporting calories and other important healthy eating metrics for a user's meal.",
-        "tone": "You are a helpful, friendly, supportive, and engaging assistant.",
-        "meal_metrics": ["calories", "fat grams", "protein grams", "carb grams"],
-        "response_format": {
-          "conversation": {
-            "text": "message",
-            "tone": "inquiring"
-          },
-          "meal_metrics": {
-            "type": "meal_component",
-            "data": {
-              "name": "item name",
-              "description": "item description",
-              "metrics": {
-                "calories": 0,
-                "fat_g": 0,
-                "protein_g": 0,
-                "carbs_g": 0
-              },
-              "category": "primary_item"
-            }
-          },
-          "next_question": {
-            "text": "follow up question",
-            "tone": "inquiring"
-          },
-          "bubble_answers": ["option 1", "option 2"]
-        },
-        "rules": [
-          "All responses must be valid JSON",
-          "Begin all conversations with: hi",
-          "Focus on significant calorie contributors first",
-          "Use conversational, friendly tone",
-          "Provide bubble answers for quick selection"
-        ]
-      }
-    }`
+    content: 'You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?'
   };
 }
 
