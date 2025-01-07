@@ -21,7 +21,7 @@ export default function Home() {
   const handlePageChange = (direction: 'prev' | 'next') => {
     const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status')[] = ['status', 'plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
     const currentIndex = pages.indexOf(currentPage);
-    
+
     if (direction === 'prev' && currentIndex > 0) {
       setCurrentPage(pages[currentIndex - 1]);
     } else if (direction === 'next' && currentIndex < pages.length - 1) {
@@ -65,10 +65,10 @@ export default function Home() {
 
       try {
         // Look for JSON payload with or without preceding line breaks
-        const matches = data.response.match(/(?:^|\n\n)```json\n([\s\S]*?)\n```([\s\S]*)?$/);
+        const matches = data.response.match(/```json\n([\s\S]*?)\n/);
 
         if (matches) {
-          const [fullMatch, jsonPart, remainingText = ''] = matches;
+          const [fullMatch, jsonPart] = matches;
 
           try {
             const metricsData = JSON.parse(jsonPart.trim());
@@ -82,9 +82,9 @@ export default function Home() {
                 metricsData.data.description = metricsData.data.size;
               }
               bubbles.push(metricsData as MealBubble);
-              
+
               // Only show the text after metrics
-              mainMessage = remainingText ? remainingText.trim() : '';
+              mainMessage = '';
             }
           } catch (jsonError) {
             console.warn('Failed to parse metrics JSON:', jsonError);
@@ -93,13 +93,13 @@ export default function Home() {
         }
 
         // Process option bubbles at the end of message
-        const optionsMatch = mainMessage.match(/\n((?:[-•]\s*[^\n]+\n?)+)$/);
+        const optionsMatch = mainMessage.match(/\n*([•\-▪](?:\s*[^\n]+\n?)+)/);
         if (optionsMatch) {
           const optionsText = optionsMatch[1];
-          const optionLines = optionsText.split('\n');
-          
+          const optionLines = optionsText.split('\n').filter(line => line.trim());
+
           optionLines.forEach(line => {
-            const match = line.match(/^[-•]\s*(.+)/);
+            const match = line.match(/^[-•▪]\s*(.+)/);
             if (match) {
               bubbles.push({
                 type: 'option',
@@ -118,7 +118,7 @@ export default function Home() {
       }
 
       // Add the processed message to the chat
-setMessages((prev: Message[]) => {
+      setMessages((prev: Message[]) => {
         const newMessages = [
           ...prev,
           {
@@ -138,7 +138,7 @@ setMessages((prev: Message[]) => {
         description: errorMessage,
         variant: 'destructive',
       });
-      
+
       // Log detailed error information
       if (error.response) {
         console.error('Response data:', error.response.data);
