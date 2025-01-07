@@ -39,7 +39,7 @@ function formatInstructions(rawPrompt: string | object): string {
       JSON.parse(formatted);
       return formatted;
     }
-    
+
     console.warn('Instructions not in expected format:', typeof parsed);
     return String(rawPrompt);
   } catch (error) {
@@ -168,7 +168,9 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       sessionID: req.sessionID,
       messageCount: req.session.chatContext.messages.length,
       promptCount: req.session.chatContext.prompts.length,
-      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system'
+      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
+      currentPrompt: req.session.chatContext.prompts[0]?.substring(0, 100),
+      instructionVersion: JSON.parse(req.session.chatContext.prompts[0] || '{}')?.version || 'none'
     });
 
     next();

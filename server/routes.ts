@@ -110,6 +110,14 @@ export function registerRoutes(app: Express): Server {
       if (!instructions?.trim()) {
         return res.status(400).send('Instructions are required');
       }
+      
+      // Force destroy the session to ensure clean state
+      await new Promise<void>((resolve, reject) => {
+        req.session.destroy((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
 
       if (!req.session.chatContext) {
         req.session.chatContext = {
