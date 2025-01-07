@@ -1,13 +1,13 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import { unsplash } from './lib/unsplash';
-import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware"; // Added clearContext import
+import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
 import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
 import { mealsService } from './services/database';
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
-  
+
   app.post('/api/import', async (req, res) => {
     try {
       const meals = Array.isArray(req.body) ? req.body : [req.body];
@@ -41,7 +41,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint with optimized context handling
+  // Chat endpoint with structured JSON response handling
   app.post('/api/chat', contextMiddleware, async (req, res) => {
     try {
       const { message } = req.body;
@@ -69,14 +69,14 @@ export function registerRoutes(app: Express): Server {
         sessionId: req.sessionID,
       });
 
-      if (!result.success) {
+      if (!result.success || !result.response) {
         throw new Error('Failed to get chat completion');
       }
 
       // Add assistant response to context
       req.session.chatContext.messages.push({
         role: 'assistant',
-        content: result.response
+        content: JSON.stringify(result.response)
       });
 
       // Save the session
@@ -87,7 +87,8 @@ export function registerRoutes(app: Express): Server {
         });
       });
 
-      return res.json({ response: result.response });
+      // Return the structured response
+      return res.json(result.response);
     } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';
       console.error('Detailed chat error:', {
@@ -119,7 +120,7 @@ export function registerRoutes(app: Express): Server {
       }
 
       // This will now clear existing context before adding new instructions
-      clearContext(req.session.chatContext); // Updated to use clearContext
+      clearContext(req.session.chatContext); 
       updatePrompt(req.session.chatContext, instructions);
 
       // Save the session
@@ -153,7 +154,7 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Clear context and reinitialize with default system message
-      clearContext(req.session.chatContext); // Updated to use clearContext
+      clearContext(req.session.chatContext); 
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
