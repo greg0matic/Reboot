@@ -263,8 +263,7 @@ export class OpenAIWrapper {
           max_tokens: maxTokens,
           presence_penalty: presencePenalty,
           frequency_penalty: frequencyPenalty,
-          stop,
-          response_format: { type: "json_object" as const }
+          stop
         };
 
         console.log('Sending messages to OpenAI:', {
