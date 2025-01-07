@@ -253,21 +253,24 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Append format instructions to the existing system message
-        const systemMessage = messages[0];
-        if (systemMessage && systemMessage.role === 'system') {
-          systemMessage.content += "\n\nAlways respond in the following JSON format:\n" +
-            "{\n" +
-            '  "conversation": { "text": string, "tone": string },\n' +
-            '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
-            '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
-            '  "bubble_answers": string[]\n' +
-            "}";
-        }
+        // Create a new array with the format system message followed by user messages
+        const formattedMessages = [
+          {
+            role: "system",
+            content: "Always respond in the following JSON format:\n" +
+                    "{\n" +
+                    '  "conversation": { "text": string, "tone": string },\n' +
+                    '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
+                    '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
+                    '  "bubble_answers": string[]\n' +
+                    "}"
+          },
+          ...messages
+        ];
 
         const requestData = {
           model: MODEL_VERSION,
-          messages,
+          messages: formattedMessages,
           temperature,
           max_tokens: maxTokens,
           presence_penalty: presencePenalty,
@@ -277,8 +280,9 @@ export class OpenAIWrapper {
         };
 
         console.log('Sending messages to OpenAI:', {
-          totalMessages: messages.length,
-          systemMessage: messages[0]?.content
+          totalMessages: formattedMessages.length,
+          systemMessage: messages[0]?.content,
+          formatMessage: formattedMessages[0].content.substring(0, 50) + '...'
         });
 
         const completion = await this.client.chat.completions.create(requestData);
