@@ -103,7 +103,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Update instructions endpoint
+  // Update instructions endpoint with proper cache control
   app.post('/api/chat/instructions', contextMiddleware, async (req, res) => {
     try {
       const { instructions } = req.body;
@@ -111,11 +111,12 @@ export function registerRoutes(app: Express): Server {
         return res.status(400).send('Instructions are required');
       }
 
+      // Ensure session exists
       if (!req.session) {
         throw new Error('Session not initialized');
       }
 
-      // Initialize chat context if it doesn't exist
+      // Clear existing context and reinitialize
       if (!req.session.chatContext) {
         req.session.chatContext = {
           messages: [],
@@ -124,16 +125,16 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
+      // Clear existing context
+      clearContext(req.session.chatContext);
+
       // Update with new instructions
       updatePrompt(req.session.chatContext, instructions);
-      
-      // Save session after update
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
+
+      // Set cache control headers
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.setHeader('Expires', '0');
+      res.setHeader('Pragma', 'no-cache');
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -153,10 +154,9 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Update reset endpoint
+  // Reset chat endpoint with cache control
   app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
     try {
-      // Initialize context if it doesn't exist
       if (!req.session.chatContext) {
         req.session.chatContext = {
           messages: [],
@@ -165,8 +165,7 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
-      // Clear context and reinitialize with default system message
-      clearContext(req.session.chatContext); 
+      clearContext(req.session.chatContext);
 
       // Save the session
       await new Promise<void>((resolve, reject) => {
@@ -175,6 +174,11 @@ export function registerRoutes(app: Express): Server {
           else resolve();
         });
       });
+
+      // Set cache control headers
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.setHeader('Expires', '0');
+      res.setHeader('Pragma', 'no-cache');
 
       return res.json({ success: true });
     } catch (error: any) {
