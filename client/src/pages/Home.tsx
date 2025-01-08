@@ -111,23 +111,8 @@ export default function Home() {
     }
   };
 
-  const handleStart = async () => {
-    try {
-      // Trigger the initial context setup
-      await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'hi' })
-      });
-      setCurrentPage('meal');
-    } catch (error) {
-      console.error('Error starting conversation:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to start conversation',
-        variant: 'destructive',
-      });
-    }
+  const handleStart = () => {
+    setCurrentPage('meal');
   };
 
   const handleImportInstructions = () => {
