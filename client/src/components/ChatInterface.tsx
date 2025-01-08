@@ -40,14 +40,7 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   bubbles?: Bubble[];
-  next_question?: {
-    text: string;
-    tone?: string;
-    taxonomy_context?: {
-      category: string;
-      purpose: string;
-    };
-  }; // Added next_question property
+  next_question?: string; // Added next_question property
 }
 
 interface ChatInterfaceProps {
@@ -274,13 +267,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                       {message.content}
                     </div>
-                    {message.role === 'assistant' && message.next_question && typeof message.next_question.text === 'string' && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        {message.next_question.text}
-                      </div>
-                    )}
                   </div>
                 )}
+                {message.next_question && (
+                    <div className="mt-2 text-sm text-gray-600">
+                      {message.next_question}
+                    </div>
+                  )}
                 {message.role === 'assistant' && renderOptionBubbles(message)}
               </div>
             </div>
