@@ -56,13 +56,6 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     role: 'system',
     content: prompt
   }];
-
-  if (isInitialRequest) {
-    context.messages.push({
-      role: 'user',
-      content: 'hi'
-    });
-  }
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {
