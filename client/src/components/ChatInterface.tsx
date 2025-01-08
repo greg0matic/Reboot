@@ -8,9 +8,8 @@ import mealIcon from '@/assets/meal_icon.png';
 
 export interface OptionBubble {
   type: 'option';
-  text: string;
-  value: string;
-  style?: 'default' | 'highlight';
+  label: string;
+  style?: 'default' | string;
 }
 
 export interface MealMetrics {
@@ -170,11 +169,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         {options.map((option, index) => (
           <button
             key={`option-${index}`}
-            onClick={() => handleOptionClick(option.value)}
+            onClick={() => handleOptionClick(option.label)}
             disabled={isLoading}
             className="inline-flex px-4 py-2 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 text-gray-900 shadow-sm hover:from-blue-100 hover:to-blue-200 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {option.text}
+            {option.label}
           </button>
         ))}
       </div>
