@@ -79,15 +79,12 @@ export function registerRoutes(app: Express): Server {
         content: result.response.conversation.text
       });
 
-      // Save the session
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
-        });
+      // Save session in background
+      req.session.save((err) => {
+        if (err) console.error('Session save error:', err);
       });
 
-      // Return the structured response
+      // Return response immediately
       return res.json(result.response);
     } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';

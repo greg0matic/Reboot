@@ -114,7 +114,8 @@ export class OpenAIWrapper {
           delay = Math.min(delay * 2, this.retryConfig.maxDelay || delay);
         }
 
-        if (attempt === 0 && consecutiveFailures > 3) {
+        // Only validate after repeated failures
+        if (attempt === 0 && consecutiveFailures > 5) {
           console.log('Validating connection after multiple failures');
           const testResult = await testConnection();
           if (!testResult.success) {
@@ -122,6 +123,7 @@ export class OpenAIWrapper {
           }
         }
 
+        // Direct operation call without extra wrapping
         const result = await operation();
 
         if (attempt > 0) {
