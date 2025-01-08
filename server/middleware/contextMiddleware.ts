@@ -44,10 +44,14 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.messages = [{
     role: 'system',
     content: prompt
-  }, {
-    role: 'user',
-    content: 'hi'
   }];
+  
+  if (req.path === '/api/chat') {
+    context.messages.push({
+      role: 'user',
+      content: 'hi'
+    });
+  }
 
   console.log('Updated context with new instructions:', {
     promptCount: context.prompts.length,
