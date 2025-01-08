@@ -142,7 +142,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     try {
       await onSendMessage(input);
     } catch (error) {
-      console.error('Failed to send message:', error);
+      console.error('Chat error:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        error
+      });
       setInput(input);
     } finally {
       setIsLoading(false);
@@ -155,7 +158,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     try {
       await onSendMessage(optionValue);
     } catch (error) {
-      console.error('Failed to send option:', error);
+      console.error('Option selection error:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        error
+      });
     } finally {
       setIsLoading(false);
     }
