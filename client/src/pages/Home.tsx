@@ -111,18 +111,8 @@ export default function Home() {
     }
   };
 
-  const handleStart = async () => {
-    try {
-      await handleSendMessage("What do you plan to eat?", false);
-      setCurrentPage('meal');
-    } catch (error) {
-      console.error('Error starting conversation:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to start conversation',
-        variant: 'destructive',
-      });
-    }
+  const handleStart = () => {
+    setCurrentPage('meal');
   };
 
   const handleImportInstructions = () => {
