@@ -56,7 +56,11 @@ export async function setupVite(app: Express, server: Server) {
     },
     appType: "custom",
     optimizeDeps: {
-      force: true // Attempt to resolve dependency issues
+      force: false,
+      entries: [
+        'client/src/**/*.{ts,tsx}',
+      ],
+      include: ['react', 'react-dom']
     }
   });
 
