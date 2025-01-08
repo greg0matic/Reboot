@@ -20,16 +20,13 @@ export interface MealMetrics {
 }
 
 export interface MealBubble {
-  type: 'meal_component';
+  type: string;
   data: {
     name: string;
+    size: string;
     description: string;
     metrics: MealMetrics;
     category: string;
-    context: {
-      meal_type: string;
-      tracking_time: string;
-    };
   };
 }
 
