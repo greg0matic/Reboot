@@ -16,7 +16,12 @@ export type Bubble = OptionBubble;
 
 export interface Message {
   role: 'user' | 'assistant';
-  content: string;
+  conversation?: {
+    version: string;
+    text: string;
+    tone: string;
+  };
+  content?: string;
   meal_metrics?: {
     type: string;
     data: {
