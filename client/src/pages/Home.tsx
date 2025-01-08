@@ -111,8 +111,23 @@ export default function Home() {
     }
   };
 
-  const handleStart = () => {
-    setCurrentPage('meal');
+  const handleStart = async () => {
+    try {
+      // Make initial API call to trigger conversation
+      await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'hi' })
+      });
+      setCurrentPage('meal');
+    } catch (error) {
+      console.error('Error starting conversation:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to start conversation',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleImportInstructions = () => {
