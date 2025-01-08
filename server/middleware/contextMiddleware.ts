@@ -74,7 +74,7 @@ export function clearContext(context: NonNullable<SessionData['chatContext']>) {
     }
   }];
   context.prompts = [];
-  context.hasInitialPrompt: true;
+  context.hasInitialPrompt = true;
 
   console.log('Context cleared and reinitialized with empty system message');
 }
