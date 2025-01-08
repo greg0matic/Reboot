@@ -38,7 +38,7 @@ export type Bubble = OptionBubble | MealBubble;
 export interface Message {
   role: 'user' | 'assistant';
   content: string;
-  meal_components?: MealBubble[];
+  meal_metrics?: MealBubble[];
   next_question?: string;
   bubble_answers?: { label: string; style?: string }[];
 }
@@ -66,8 +66,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       if (message.bubble_answers?.length) {
         console.log('Chat options:', message.bubble_answers);
       }
-      if (message.meal_components?.length) {
-        console.log('Meal components:', message.meal_components);
+      if (message.meal_metrics?.length) {
+        console.log('Meal metrics:', message.meal_metrics);
       }
     });
   }, [messages]);
@@ -228,7 +228,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
                 {message.role === 'assistant' && renderOptionBubbles(message)}
-                {message.role === 'assistant' && message.meal_components && message.meal_components
+                {message.role === 'assistant' && message.meal_metrics && message.meal_metrics
                   .map((component, index) => (
                     <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                       <div className="mb-1">
