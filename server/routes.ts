@@ -57,7 +57,11 @@ export function registerRoutes(app: Express): Server {
       // Add user message to context
       req.session.chatContext.messages.push({
         role: 'user',
-        content: message
+        first_lines: {
+          version: 'unified 3',
+          text: message,
+          tone: 'user'
+        }
       });
 
       // Get OpenAI wrapper
@@ -76,7 +80,7 @@ export function registerRoutes(app: Express): Server {
       // Add assistant response to context
       req.session.chatContext.messages.push({
         role: 'assistant',
-        content: result.response.conversation.text
+        first_lines: result.response.conversation
       });
 
       // Save session in background
