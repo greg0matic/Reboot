@@ -94,7 +94,11 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         messages: [
           {
             role: 'system',
-            content: instructions || createSystemMessage().content
+            first_lines: {
+              version: 'unified 3',
+              text: instructions || createSystemMessage().content,
+              tone: 'system'
+            }
           }
         ],
         prompts: instructions ? [instructions] : [],
