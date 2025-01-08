@@ -371,7 +371,7 @@ export async function testConnection(): Promise<{
       messages: [
         {
           role: "system",
-          request_content: "You are a test assistant. Always respond in JSON format. Respond with JSON containing { 'status': 'connected' }."
+          request_content: "You are a test assistant. Respond with JSON containing { 'status': 'connected' }."
         },
         {
           role: "user",
