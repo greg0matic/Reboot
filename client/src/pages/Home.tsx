@@ -36,11 +36,11 @@ export default function Home() {
     try {
       if (showUserMessage) {
         setMessages(prev => {
-          const newMessages = [...prev, { role: 'user', content: message }];
+          const newMessages = [...prev, { role: 'user', first_lines: { text: message, version: "unified 3", tone: "user" } }];
           // Set meal name from the second user message
           if (newMessages.length === 2 && newMessages[1].role === 'user') {
-            console.log('Setting meal name:', newMessages[1].content);
-            setMealName(newMessages[1].content.charAt(0).toUpperCase() + newMessages[1].content.slice(1));
+            console.log('Setting meal name:', newMessages[1].first_lines?.text);
+            setMealName(newMessages[1].first_lines?.text.charAt(0).toUpperCase() + newMessages[1].first_lines?.text.slice(1) || '');
           }
           console.log('Current messages:', newMessages);
           localStorage.setItem('messages', JSON.stringify(newMessages));
@@ -75,9 +75,9 @@ export default function Home() {
           ...prev,
           {
             role: 'assistant',
-            content: data.conversation.text,
+            first_lines: data.conversation,
             next_question: data.next_question?.text,
-            bubbles: hasValidMetrics ? [
+            bubble_answers: hasValidMetrics ? [
               {
                 type: 'meal_component',
                 data: {
