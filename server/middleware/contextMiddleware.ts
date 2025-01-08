@@ -19,7 +19,12 @@ function formatInstructions(rawPrompt: string | object): string {
   return typeof rawPrompt === 'string' ? rawPrompt : JSON.stringify(rawPrompt);
 }
 
-
+function createSystemMessage(): { role: 'system', content: string } {
+  return {
+    role: 'system',
+    content: ''
+  };
+}
 
 export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
   if (!prompt) return;
@@ -38,16 +43,14 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
-  // Set initial messages with provided prompt as system message
-  context.messages = [{
-    role: 'system',
-    content: prompt
-  }];
+  // Set initial messages with system message only
+  const systemMessage = createSystemMessage();
+  context.messages = [systemMessage];
 
   console.log('Updated context with new instructions:', {
     promptCount: context.prompts.length,
     messageCount: context.messages.length,
-    systemMessage: prompt
+    systemMessage: systemMessage.content
   });
 }
 
