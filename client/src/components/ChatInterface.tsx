@@ -216,38 +216,45 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               <div className={`flex flex-col ${
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
+                {console.log('Message bubbles:', message.bubbles)}
                 {message.role === 'assistant' && message.bubbles && message.bubbles
-                  .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
-                  .map((bubble, index) => (
-                    <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
-                      <div className="mb-1">
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex justify-between items-start">
-                            <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
-                            <span className="text-xs text-gray-500">{bubble.data.description}</span>
+                  .filter((bubble): bubble is MealBubble => {
+                    console.log('Filtering bubble:', bubble);
+                    return bubble.type === 'meal_component';
+                  })
+                  .map((bubble, index) => {
+                    console.log('Rendering bubble:', bubble);
+                    return (
+                      <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
+                        <div className="mb-1">
+                          <div className="flex flex-col gap-0.5">
+                            <div className="flex justify-between items-start">
+                              <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
+                              <span className="text-xs text-gray-500">{bubble.data.description}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-4 gap-2 text-center">
+                          <div className="bg-white/80 rounded-lg p-2">
+                            <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
+                            <div className="text-xs text-gray-500">cal</div>
+                          </div>
+                          <div className="bg-white/80 rounded-lg p-2">
+                            <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
+                            <div className="text-xs text-gray-500">fat</div>
+                          </div>
+                          <div className="bg-white/80 rounded-lg p-2">
+                            <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
+                            <div className="text-xs text-gray-500">protein</div>
+                          </div>
+                          <div className="bg-white/80 rounded-lg p-2">
+                            <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
+                            <div className="text-xs text-gray-500">carbs</div>
                           </div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-4 gap-2 text-center">
-                        <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
-                          <div className="text-xs text-gray-500">cal</div>
-                        </div>
-                        <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
-                          <div className="text-xs text-gray-500">fat</div>
-                        </div>
-                        <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
-                          <div className="text-xs text-gray-500">protein</div>
-                        </div>
-                        <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
-                          <div className="text-xs text-gray-500">carbs</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
 
                 {message.content && (
                   <div className={`rounded-2xl px-4 py-2 shadow-sm mt-2 ${
