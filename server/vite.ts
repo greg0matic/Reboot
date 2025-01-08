@@ -47,11 +47,11 @@ export async function setupVite(app: Express, server: Server) {
     },
     server: {
       middlewareMode: true,
-      hmr: { 
+      hmr: {
         server,
-        timeout: 10000, // Increased timeout for HMR
-        protocol: 'ws',
-        host: '0.0.0.0',
+        protocol: 'wss',
+        clientPort: 443,
+        path: '/_hmr',
       },
     },
     appType: "custom",
