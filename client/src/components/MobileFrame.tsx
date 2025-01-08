@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { InstructionImporter } from '@/components/InstructionImporter';
 import { useToast } from '@/hooks/use-toast';
 import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query'; // Added import
