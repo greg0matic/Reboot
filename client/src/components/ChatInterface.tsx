@@ -272,7 +272,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                       <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                         {message.role === 'assistant' ? 
                           (message.first_lines?.text || '') : 
-                          message}
+                          (message.content || '')}
                       </div>
                       {message.next_question && (
                         <div className="text-sm text-gray-600 border-t border-gray-100 pt-2">
