@@ -118,7 +118,7 @@ export class OpenAIWrapper {
         if (attempt === 0 && consecutiveFailures > 5) {
           console.log('Validating connection after multiple failures');
           const testResult = await testConnection();
-          if (!testResult.success) {
+          if (!testResult.success && testResult.error?.includes('API')) {
             throw new Error('Connection validation failed: ' + testResult.error);
           }
         }
@@ -213,9 +213,11 @@ export class OpenAIWrapper {
 
           const testResult = await testConnection();
           if (!testResult.success) {
-            console.error('Connection health check failed:', testResult.error);
-            await resetInstance();
-            throw new Error('Connection health check failed');
+            console.warn('Connection health check warning:', testResult.error);
+            // Only reset instance if we have a specific API error
+            if (testResult.error?.includes('API')) {
+              await resetInstance();
+            }
           }
           lastConnectionAttempt = now;
 
