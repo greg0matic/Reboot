@@ -71,9 +71,9 @@ app.use((req, res, next) => {
         } else {
           console.error('Server error:', err);
         }
-      });
+      }).keepAliveTimeout = 65000;
     };
-    
+
     startServer(PORT);
   } catch (error: any) {
     console.error('Failed to start server:', error);

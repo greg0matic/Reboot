@@ -47,9 +47,17 @@ export async function setupVite(app: Express, server: Server) {
     },
     server: {
       middlewareMode: true,
-      hmr: { server },
+      hmr: { 
+        server,
+        timeout: 10000, // Increased timeout for HMR
+        protocol: 'ws',
+        host: '0.0.0.0',
+      },
     },
     appType: "custom",
+    optimizeDeps: {
+      force: true // Attempt to resolve dependency issues
+    }
   });
 
   app.use(vite.middlewares);
