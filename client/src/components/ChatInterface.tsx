@@ -39,7 +39,8 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   bubbles?: Bubble[];
-  next_question?: string; // Added next_question property
+  next_question?: string;
+  bubble_answers?: { label: string; style?: string }[];
 }
 
 interface ChatInterfaceProps {
@@ -162,7 +163,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     if (!message.bubbles) return null;
 
     const options = message.bubbles.filter((bubble): bubble is OptionBubble => bubble.type === 'option');
-    if (options.length === 0) return null;
+    if (options.length === 0 && !message.bubble_answers) return null;
 
     return (
       <div className="flex flex-wrap justify-end gap-2 mt-2">
@@ -174,6 +175,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             className="inline-flex px-4 py-2 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 text-gray-900 shadow-sm hover:from-blue-100 hover:to-blue-200 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {option.label}
+          </button>
+        ))}
+        {message.bubble_answers?.map((answer, index) => (
+          <button
+            key={`answer-${index}`}
+            onClick={() => handleOptionClick(answer.label)}
+            disabled={isLoading}
+            className="inline-flex px-4 py-2 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 text-gray-900 shadow-sm hover:from-blue-100 hover:to-blue-200 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {answer.label}
           </button>
         ))}
       </div>
