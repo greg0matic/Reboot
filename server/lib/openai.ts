@@ -423,7 +423,7 @@ export async function testConnection(): Promise<{
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
-  request_content: string;
+  content: string;
 }
 
 interface ChatOptions {
