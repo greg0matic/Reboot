@@ -42,7 +42,7 @@ function addApiLog(log: APILog) {
   const enrichedLog = {
     ...log,
     contextState: {
-      instructionVersion: log.requestData?.messages?.[0]?.content?.match(/version:\s*(\d+)/)?.[1] || 'unknown',
+      instructionVersion: log.requestData?.messages?.[0]?.request_content?.match(/version:\s*(\d+)/)?.[1] || 'unknown',
       messageCount: log.requestData?.messages?.length || 0,
       isSystemMessage: log.requestData?.messages?.[0]?.role === 'system'
     }
@@ -246,8 +246,8 @@ export class OpenAIWrapper {
 
         console.log('Sending messages to OpenAI:', {
           totalMessages: formattedMessages.length,
-          systemMessage: messages[0]?.first_lines?.text || '',
-          formatMessage: formattedMessages[0]?.first_lines?.text?.substring(0, 50) + '...' || ''
+          systemMessage: messages[0]?.request_content || '',
+          formatMessage: formattedMessages[0]?.request_content?.substring(0, 50) + '...' || ''
         });
 
         const completion = await this.client.chat.completions.create({
@@ -369,11 +369,11 @@ export async function testConnection(): Promise<{
       messages: [
         {
           role: "system",
-          content: "You are a test assistant. Respond with JSON containing { 'status': 'connected' }."
+          request_content: "You are a test assistant. Respond with JSON containing { 'status': 'connected' }."
         },
         {
           role: "user",
-          content: "Test connection"
+          request_content: "Test connection"
         }
       ],
       temperature: 0,
@@ -421,7 +421,7 @@ export async function testConnection(): Promise<{
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
-  content: string;
+  request_content: string;
 }
 
 interface ChatOptions {

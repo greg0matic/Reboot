@@ -43,18 +43,10 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   // Set initial messages with provided prompt as system message and a simple greeting
   context.messages = [{
     role: 'system',
-    first_lines: {
-      version: 'unified 3',
-      text: prompt,
-      tone: 'system'
-    }
+    request_content: prompt
   }, {
     role: 'assistant',
-    first_lines: {
-      version: 'unified 3',
-      text: 'Hi',
-      tone: 'assistant'
-    }
+    request_content: 'Hi'
   }];
 
   console.log('Updated context with new instructions:', {

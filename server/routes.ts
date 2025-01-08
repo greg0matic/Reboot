@@ -57,11 +57,7 @@ export function registerRoutes(app: Express): Server {
       // Add user message to context
       req.session.chatContext.messages.push({
         role: 'user',
-        first_lines: {
-          version: 'unified 3',
-          text: message,
-          tone: 'user'
-        }
+        request_content: message
       });
 
       // Get OpenAI wrapper
