@@ -80,8 +80,10 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
-      // Initialize with system message and instructions from request
-      const instructions = req.body?.instructions;
+      // Get instructions from request or existing context
+      const instructions = req.path === '/api/chat/instructions' 
+        ? req.body?.instructions 
+        : req.session.chatContext?.prompts[0];
       
       if (!instructions && req.path === '/api/chat/instructions') {
         return res.status(400).json({ error: 'Instructions are required' });
@@ -94,8 +96,8 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
             content: instructions || createSystemMessage().content
           }
         ],
-        prompts: [],
-        hasInitialPrompt: false
+        prompts: instructions ? [instructions] : [],
+        hasInitialPrompt: !!instructions
       };
 
       console.log('Initialized context with instructions:', {
