@@ -81,20 +81,29 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         existingContext: !!req.session.chatContext
       });
 
-      // Initialize with system message and instructions
-      // Assuming 'instructions' variable is available from elsewhere (e.g., request body)
-      let instructions; //This needs to be fetched from the request.  This is a placeholder.
+      // Initialize with system message and instructions from request
+      const instructions = req.body?.instructions;
+      
+      if (!instructions && req.path === '/api/chat/instructions') {
+        return res.status(400).json({ error: 'Instructions are required' });
+      }
 
       req.session.chatContext = {
         messages: [
           {
             role: 'system',
-            content: instructions || ''
+            content: instructions || createSystemMessage().content
           }
         ],
         prompts: [],
         hasInitialPrompt: false
       };
+
+      console.log('Initialized context with instructions:', {
+        hasInstructions: !!instructions,
+        instructionLength: instructions?.length,
+        sessionID: req.sessionID
+      });
 
       // Save the optimized context
       await new Promise<void>((resolve, reject) => {
