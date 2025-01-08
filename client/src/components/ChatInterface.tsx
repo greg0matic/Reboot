@@ -267,13 +267,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                       {message.content}
                     </div>
+                    {message.role === 'assistant' && message.next_question && (
+                      <div className="mt-2 text-sm text-gray-600 border-t border-gray-100 pt-2">
+                        {message.next_question}
+                      </div>
+                    )}
                   </div>
                 )}
-                {message.next_question && (
-                    <div className="mt-2 text-sm text-gray-600">
-                      {message.next_question}
-                    </div>
-                  )}
                 {message.role === 'assistant' && renderOptionBubbles(message)}
               </div>
             </div>
