@@ -43,7 +43,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   // Set initial messages with provided prompt as system message and a simple greeting
   context.messages = [{
     role: 'system',
-    request_content: prompt
+    request_content: `${prompt} Respond using JSON format.`
   }, {
     role: 'assistant',
     request_content: 'Hi'
