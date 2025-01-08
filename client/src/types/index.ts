@@ -1,4 +1,3 @@
-
 export type MessageRole = "user" | "assistant";
 
 export interface Bubble {
@@ -6,13 +5,14 @@ export interface Bubble {
   type: string;
 }
 
-export interface Message {
-  role: MessageRole;
-  first_lines?: {
+export interface AssistantMessage {
+  role: 'assistant';
+  first_lines: {
     version: string;
     text: string;
     tone: string;
   };
+  next_question?: string;
   bubble_answers?: { label: string; style?: string }[];
   meal_metrics?: {
     type: string;
@@ -28,6 +28,13 @@ export interface Message {
   };
 }
 
+export interface UserMessage {
+  role: 'user';
+  content: string;
+}
+
+export type Message = AssistantMessage | UserMessage;
+
 export interface PlanMetrics {
   calories: number;
   fat: number;
@@ -41,4 +48,3 @@ export interface Plan {
   metrics: PlanMetrics;
   duration: number;
 }
-
