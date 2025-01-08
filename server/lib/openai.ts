@@ -114,8 +114,8 @@ export class OpenAIWrapper {
           delay = Math.min(delay * 2, this.retryConfig.maxDelay || delay);
         }
 
-        if (attempt === 0 && consecutiveFailures > 0) {
-          console.log('Validating connection before operation due to previous failures');
+        if (attempt === 0 && consecutiveFailures > 3) {
+          console.log('Validating connection after multiple failures');
           const testResult = await testConnection();
           if (!testResult.success) {
             throw new Error('Connection validation failed: ' + testResult.error);
@@ -260,7 +260,7 @@ export class OpenAIWrapper {
 
         try {
           const parsedResponse = JSON.parse(responseContent);
-          
+
           addApiLog({
             timestamp: new Date().toISOString(),
             requestData,
