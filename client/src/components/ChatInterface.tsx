@@ -229,10 +229,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               <div className={`flex flex-col ${
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
+                {message.role === 'assistant' && renderOptionBubbles(message)}
                 {message.role === 'assistant' && message.bubbles && message.bubbles
                   .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
-                  .map((bubble, index) => {
-                    return (
+                  .map((bubble, index) => (
                       <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                         <div className="mb-1">
                           <div className="flex flex-col gap-0.5">
