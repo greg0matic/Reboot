@@ -38,7 +38,7 @@ export type Bubble = OptionBubble | MealBubble;
 export interface Message {
   role: 'user' | 'assistant';
   content: string;
-  bubbles?: Bubble[];
+  meal_components?: MealBubble[];
   next_question?: string;
   bubble_answers?: { label: string; style?: string }[];
 }
@@ -63,13 +63,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   useEffect(() => {
     messages.forEach(message => {
-      if (message.bubbles?.length) {
-        console.log('Message bubbles:', message.bubbles);
-        message.bubbles
-          .filter(bubble => bubble.type === 'meal_component')
-          .forEach(bubble => {
-            console.log('Processing bubble:', bubble);
-          });
+      if (message.bubble_answers?.length) {
+        console.log('Chat options:', message.bubble_answers);
+      }
+      if (message.meal_components?.length) {
+        console.log('Meal components:', message.meal_components);
       }
     });
   }, [messages]);
@@ -230,9 +228,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
                 {message.role === 'assistant' && renderOptionBubbles(message)}
-                {message.role === 'assistant' && message.bubbles && message.bubbles
-                  .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
-                  .map((bubble, index) => (
+                {message.role === 'assistant' && message.meal_components && message.meal_components
+                  .map((component, index) => (
                     <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                       <div className="mb-1">
                         <div className="flex flex-col gap-0.5">
