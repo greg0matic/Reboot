@@ -60,7 +60,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   if (isInitialRequest) {
     context.messages.push({
       role: 'user',
-      content: 'What do you plan to eat?'
+      content: 'hi'
     });
   }
 }
