@@ -43,6 +43,20 @@ export interface Message {
   bubble_answers?: { label: string; style?: string }[];
 }
 
+  useEffect(() => {
+    messages.forEach(message => {
+      if (message.bubbles?.length) {
+        console.log('Message bubbles:', message.bubbles);
+        message.bubbles
+          .filter(bubble => bubble.type === 'meal_component')
+          .forEach(bubble => {
+            console.log('Processing bubble:', bubble);
+          });
+      }
+    });
+  }, [messages]);
+
+
 interface ChatInterfaceProps {
   messages: Message[];
   onSendMessage: (message: string) => Promise<void>;
@@ -216,14 +230,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               <div className={`flex flex-col ${
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
-                {console.log('Message bubbles:', message.bubbles)}
                 {message.role === 'assistant' && message.bubbles && message.bubbles
-                  .filter((bubble): bubble is MealBubble => {
-                    console.log('Filtering bubble:', bubble);
-                    return bubble.type === 'meal_component';
-                  })
+                  .filter((bubble): bubble is MealBubble => bubble.type === 'meal_component')
                   .map((bubble, index) => {
-                    console.log('Rendering bubble:', bubble);
                     return (
                       <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                         <div className="mb-1">
