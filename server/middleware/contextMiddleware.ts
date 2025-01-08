@@ -19,32 +19,82 @@ declare module 'express-session' {
   }
 }
 
-export function clearContext(context: SessionData['chatContext']) {
-  if (context) {
-    context.messages = [];
-    context.prompts = [];
-    context.hasInitialPrompt = false;
+function formatInstructions(rawPrompt: string | object): string {
+  return typeof rawPrompt === 'string' ? rawPrompt : JSON.stringify(rawPrompt);
+}
+
+export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string, isInitialRequest: boolean = false) {
+  if (!prompt) return;
+
+  console.log('Processing prompt update:', {
+    isFirstPrompt: !context.hasInitialPrompt,
+    currentPrompts: context.prompts.length
+  });
+
+  context.prompts = [prompt];
+  context.hasInitialPrompt = true;
+  context.messages = [{
+    role: 'system',
+    content: prompt
+  }];
+
+  if (isInitialRequest) {
+    context.messages.push({
+      role: 'user',
+      content: 'hi'
+    });
   }
 }
 
-export function updatePrompt(context: SessionData['chatContext'], instructions: string) {
-  if (context) {
-    context.prompts = [instructions];
-    context.messages = [];
-    context.hasInitialPrompt = true;
-  }
+export function clearContext(context: NonNullable<SessionData['chatContext']>) {
+  context.messages = [{
+    role: 'system',
+    content: ''
+  }];
+  context.prompts = [];
+  context.hasInitialPrompt = false;
 }
 
-export function contextMiddleware(req: Request, res: Response, next: NextFunction) {
-  console.log('Initializing chat context', { sessionID: req.sessionID });
+export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.session) {
+      console.error('Session middleware error - no session object');
+      return res.status(500).json({ error: 'Session middleware failure' });
+    }
 
-  if (!req.session.chatContext) {
-    req.session.chatContext = {
-      messages: [],
-      prompts: [],
-      hasInitialPrompt: false
-    };
+    if (!req.session.chatContext) {
+      console.log('Initializing chat context', {
+        sessionID: req.sessionID
+      });
+
+      req.session.chatContext = {
+        messages: [],
+        prompts: [],
+        hasInitialPrompt: false
+      };
+
+      const isInitialRequest = req.path === '/api/chat';
+      const instructions = req.path === '/api/chat/instructions' ? req.body?.instructions : '';
+
+      if (instructions || isInitialRequest) {
+        updatePrompt(req.session.chatContext, instructions || '', isInitialRequest);
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Failed to save initial context:', err);
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
+      });
+    }
+
+    next();
+  } catch (error) {
+    console.error('Critical error in context middleware:', error);
+    next(error);
   }
-
-  next();
 }
