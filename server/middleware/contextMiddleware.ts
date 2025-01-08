@@ -45,8 +45,8 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     role: 'system',
     content: prompt
   }, {
-    role: 'assistant',
-    content: 'Hi'
+    role: 'user',
+    content: 'hi'
   }];
 
   console.log('Updated context with new instructions:', {
