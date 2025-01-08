@@ -76,6 +76,7 @@ export default function Home() {
           {
             role: 'assistant',
             content: data.conversation.text,
+            next_question: data.next_question?.text,
             bubbles: hasValidMetrics ? [
               {
                 type: 'meal_component',
