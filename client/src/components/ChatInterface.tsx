@@ -264,14 +264,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     {message.role === 'user' && (
                       <div className="text-sm text-white -mt-1">You</div>
                     )}
-                    <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                      {message.content}
-                    </div>
-                    {message.next_question?.text && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        {message.next_question.text}
+                    <div className="space-y-2">
+                      <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
+                        {message.content}
                       </div>
-                    )}
+                      {message.next_question && (
+                        <div className="text-sm text-gray-600 border-t border-gray-100 pt-2">
+                          {message.next_question}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
                 {message.role === 'assistant' && renderOptionBubbles(message)}
