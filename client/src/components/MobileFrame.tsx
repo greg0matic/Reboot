@@ -4,6 +4,7 @@ import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Uploa
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Link } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query'; // Added import
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -54,7 +55,7 @@ interface MobileFrameProps {
   children: ReactNode;
   deviceType?: DeviceType;
   onDeviceChange?: (device: DeviceType) => void;
-  onImportInstructions?: () => void;
+  onImportInstructions?: (instructions: string) => void; // Updated type
   onResetApp?: () => void;
   onResetChat?: () => void;
   onStart?: () => void;
@@ -73,6 +74,7 @@ export function MobileFrame({
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
   const { toast } = useToast();
+  const queryClient = useQueryClient(); // Added useQueryClient hook
 
   const handleExportLogs = async () => {
     try {
@@ -111,6 +113,13 @@ export function MobileFrame({
       });
     }
   };
+
+  const handleImportInstructions = (instructions: string) => {
+    // Handle successful import
+    queryClient.invalidateQueries({ queryKey: ['/api/chat'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/chat/instructions'] });
+  };
+
 
   return (
     <div className="flex items-center justify-center p-4">
@@ -222,14 +231,8 @@ export function MobileFrame({
               Start
             </Button>
 
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={onImportInstructions}
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              Import Instructions
-            </Button>
+            {/* Instruction Importer */}
+            <InstructionImporter onImportSuccess={handleImportInstructions} />
 
             <Button
               variant="outline"
