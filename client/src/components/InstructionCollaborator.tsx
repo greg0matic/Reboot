@@ -123,10 +123,14 @@ export function InstructionCollaborator({
         });
       }
 
-      console.log('File content length:', content.length);
+      console.error('[Instructions Import] Importing instructions:', {
+        fileName: file.name,
+        contentLength: content.length,
+        timestamp: new Date().toISOString()
+      });
+
       let instructions = content;
 
-      instructions = content;
       if (!instructions.trim()) {
         throw new Error('No content found in file');
       }
