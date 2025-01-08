@@ -21,7 +21,6 @@ export interface Message {
     text: string;
     tone: string;
   };
-  content?: string;
   meal_metrics?: {
     type: string;
     data: {
@@ -251,7 +250,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                 )}
 
-                {message.content && (
+                {(message.conversation?.text || message.role === 'user') && (
                   <div className={`rounded-2xl px-4 py-2 shadow-sm mt-2 ${
                     message.role === 'user'
                       ? 'bg-blue-600 text-white'
@@ -265,7 +264,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     )}
                     <div className="space-y-2">
                       <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                        {message.content}
+                        {message.role === 'assistant' ? message.conversation?.text : message}
                       </div>
                       {message.next_question && (
                         <div className="text-sm text-gray-600 border-t border-gray-100 pt-2">
