@@ -85,13 +85,6 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
         hasInitialPrompt: false
       };
 
-      const isInitialRequest = req.path === '/api/chat';
-      const instructions = req.path === '/api/chat/instructions' ? req.body?.instructions : '';
-
-      if (instructions || isInitialRequest) {
-        updatePrompt(req.session.chatContext, instructions || '', isInitialRequest);
-      }
-
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
