@@ -52,7 +52,7 @@ export function clearContext(context: NonNullable<SessionData['chatContext']>) {
     content: ''
   }];
   context.prompts = [];
-  context.hasInitialPrompt = false;
+  context.hasInitialPrompt: false;
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
