@@ -50,12 +50,14 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {
-  const systemMessage = createSystemMessage();
-  context.messages = [systemMessage];
+  context.messages = [{
+    role: 'system',
+    content: ''
+  }];
   context.prompts = [];
   context.hasInitialPrompt = true;
 
-  console.log('Context cleared and reinitialized with default system message');
+  console.log('Context cleared and reinitialized with empty system message');
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
