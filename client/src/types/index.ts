@@ -8,8 +8,24 @@ export interface Bubble {
 
 export interface Message {
   role: MessageRole;
-  content: string;
-  bubbles?: Bubble[];
+  first_lines?: {
+    version: string;
+    text: string;
+    tone: string;
+  };
+  bubble_answers?: { label: string; style?: string }[];
+  meal_metrics?: {
+    type: string;
+    data: {
+      name: string;
+      metrics: {
+        calories: number;
+        fat_g: number;
+        protein_g: number;
+        carbs_g: number;
+      };
+    };
+  };
 }
 
 export interface PlanMetrics {

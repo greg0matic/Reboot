@@ -83,9 +83,9 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     let totalCarbs = 0;
 
     messages.forEach(message => {
-      // First parse any JSON in message content
-      if (message.role === 'assistant' && message.content) {
-        const matches = message.content.match(/\n\n```json\n([\s\S]*?)\n```/g);
+      // First parse any JSON in message first_lines
+      if (message.role === 'assistant' && message.first_lines?.text) {
+        const matches = message.first_lines.text.match(/\n\n```json\n([\s\S]*?)\n```/g);
         if (matches) {
           matches.forEach(match => {
             try {
@@ -250,7 +250,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                 )}
 
-                {(message.conversation?.text || message.role === 'user') && (
+                {(message.first_lines?.text || message.role === 'user') && (
                   <div className={`rounded-2xl px-4 py-2 shadow-sm mt-2 ${
                     message.role === 'user'
                       ? 'bg-blue-600 text-white'
