@@ -12,33 +12,26 @@ export interface OptionBubble {
   style?: 'default' | string;
 }
 
-export interface MealMetrics {
-  calories: number;
-  fat_g: number;
-  protein_g: number;
-  carbs_g: number;
-}
-
-export interface MealBubble {
-  type: 'meal_component';
-  data: {
-    name: string;
-    description: string;
-    metrics: MealMetrics;
-    category: string;
-    context: {
-      meal_type: string;
-      tracking_time: string;
-    };
-  };
-}
-
-export type Bubble = OptionBubble | MealBubble;
+export type Bubble = OptionBubble;
 
 export interface Message {
   role: 'user' | 'assistant';
   content: string;
-  meal_metrics?: MealBubble[];
+  meal_metrics?: {
+    type: string;
+    data: {
+      name: string;
+      size: string;
+      description: string;
+      metrics: {
+        calories: number;
+        fat_g: number;
+        protein_g: number;
+        carbs_g: number;
+      };
+      category: string;
+    };
+  };
   next_question?: string;
   bubble_answers?: { label: string; style?: string }[];
 }
@@ -66,7 +59,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       if (message.bubble_answers?.length) {
         console.log('Chat options:', message.bubble_answers);
       }
-      if (message.meal_metrics?.length) {
+      if (message.meal_metrics) {
         console.log('Meal metrics:', message.meal_metrics);
       }
     });
@@ -108,20 +101,14 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       }
 
       // Then process any bubbles
-      if (message.role === 'assistant' && message.bubbles) {
-        message.bubbles
-          .filter(bubble => bubble.type === 'meal_component')
-          .forEach(bubble => {
-            if (bubble.type === 'meal_component' && 'data' in bubble) {
-              const mealBubble = bubble as unknown as MealBubble;
-              if (mealBubble.data?.metrics) {
-                totalCalories += Math.round(mealBubble.data.metrics.calories);
-                totalFat += Math.round(mealBubble.data.metrics.fat_g);
-                totalProtein += Math.round(mealBubble.data.metrics.protein_g);
-                totalCarbs += Math.round(mealBubble.data.metrics.carbs_g);
-              }
-            }
-          });
+      if (message.role === 'assistant' && message.meal_metrics) {
+          const mealMetrics = message.meal_metrics;
+          if (mealMetrics.data?.metrics) {
+            totalCalories += Math.round(mealMetrics.data.metrics.calories);
+            totalFat += Math.round(mealMetrics.data.metrics.fat_g);
+            totalProtein += Math.round(mealMetrics.data.metrics.protein_g);
+            totalCarbs += Math.round(mealMetrics.data.metrics.carbs_g);
+          }
       }
     });
 
@@ -228,37 +215,36 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                 message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
               }`}>
                 {message.role === 'assistant' && renderOptionBubbles(message)}
-                {message.role === 'assistant' && message.meal_metrics && message.meal_metrics
-                  .map((component, index) => (
-                    <div key={`meal-${index}`} className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
+                {message.role === 'assistant' && message.meal_metrics && (
+                    <div className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                       <div className="mb-1">
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between items-start">
-                            <h3 className="font-semibold text-gray-900">{bubble.data.name}</h3>
-                            <span className="text-xs text-gray-500">{bubble.data.description}</span>
+                            <h3 className="font-semibold text-gray-900">{message.meal_metrics.data.name}</h3>
+                            <span className="text-xs text-gray-500">{message.meal_metrics.data.description}</span>
                           </div>
                         </div>
                       </div>
                       <div className="grid grid-cols-4 gap-2 text-center">
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.calories)}</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.calories)}</div>
                           <div className="text-xs text-gray-500">cal</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.fat_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.fat_g)}g</div>
                           <div className="text-xs text-gray-500">fat</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.protein_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.protein_g)}g</div>
                           <div className="text-xs text-gray-500">protein</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(bubble.data.metrics.carbs_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.carbs_g)}g</div>
                           <div className="text-xs text-gray-500">carbs</div>
                         </div>
                       </div>
                     </div>
-                  ))}
+                )}
 
                 {message.content && (
                   <div className={`rounded-2xl px-4 py-2 shadow-sm mt-2 ${
