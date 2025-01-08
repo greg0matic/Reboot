@@ -6,12 +6,31 @@ declare module 'express-session' {
     chatContext?: {
       messages: Array<{
         role: 'system' | 'user' | 'assistant';
-        first_lines?: {
+        content?: string;
+      } | {
+        role: 'assistant';
+        first_lines: {
           version: string;
           text: string;
           tone: string;
         };
-        content?: string;
+        meal_metrics?: {
+          type: string;
+          data: {
+            name: string;
+            size: string;
+            description: string;
+            metrics: {
+              calories: number;
+              fat_g: number;
+              protein_g: number;
+              carbs_g: number;
+            };
+            category: string;
+          };
+        };
+        next_question?: string;
+        bubble_answers?: { label: string; style?: string }[];
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
