@@ -7,7 +7,11 @@ declare module 'express-session' {
     chatContext?: {
       messages: Array<{
         role: 'system' | 'user' | 'assistant';
-        content: string;
+        first_lines?: {
+          version: string;
+          text: string;
+          tone: string;
+        };
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
@@ -39,10 +43,18 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   // Set initial messages with provided prompt as system message and a simple greeting
   context.messages = [{
     role: 'system',
-    content: prompt
+    first_lines: {
+      version: 'unified 3',
+      text: prompt,
+      tone: 'system'
+    }
   }, {
     role: 'assistant',
-    content: 'Hi'
+    first_lines: {
+      version: 'unified 3',
+      text: 'Hi',
+      tone: 'assistant'
+    }
   }];
 
   console.log('Updated context with new instructions:', {
@@ -55,10 +67,14 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {
   context.messages = [{
     role: 'system',
-    content: ''
+    first_lines: {
+      version: 'unified 3',
+      text: '',
+      tone: 'system'
+    }
   }];
   context.prompts = [];
-  context.hasInitialPrompt = true;
+  context.hasInitialPrompt: true;
 
   console.log('Context cleared and reinitialized with empty system message');
 }
@@ -96,7 +112,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
             role: 'system',
             first_lines: {
               version: 'unified 3',
-              text: instructions || createSystemMessage().content,
+              text: instructions || '', //createSystemMessage().content,
               tone: 'system'
             }
           }
