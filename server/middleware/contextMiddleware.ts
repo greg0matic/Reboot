@@ -36,10 +36,13 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
 
-  // Set initial messages with provided prompt as system message
+  // Set initial messages with provided prompt as system message and a simple greeting
   context.messages = [{
     role: 'system',
     content: prompt
+  }, {
+    role: 'assistant',
+    content: 'Hi'
   }];
 
   console.log('Updated context with new instructions:', {
