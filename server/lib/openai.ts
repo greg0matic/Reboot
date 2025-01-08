@@ -246,8 +246,8 @@ export class OpenAIWrapper {
 
         console.log('Sending messages to OpenAI:', {
           totalMessages: formattedMessages.length,
-          systemMessage: messages[0]?.content,
-          formatMessage: formattedMessages[0].content.substring(0, 50) + '...'
+          systemMessage: messages[0]?.first_lines?.text || '',
+          formatMessage: formattedMessages[0]?.first_lines?.text?.substring(0, 50) + '...' || ''
         });
 
         const completion = await this.client.chat.completions.create({
