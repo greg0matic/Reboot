@@ -20,10 +20,9 @@ function formatInstructions(rawPrompt: string | object): string {
 }
 
 function createSystemMessage(): { role: 'system', content: string } {
-  // Return basic message - actual instructions will be updated via /api/chat/instructions endpoint
   return {
     role: 'system',
-    content: 'You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?'
+    content: ''
   };
 }
 
