@@ -20,26 +20,10 @@ function formatInstructions(rawPrompt: string | object): string {
 }
 
 function createSystemMessage(): { role: 'system', content: string } {
+  // Return basic message - actual instructions will be updated via /api/chat/instructions endpoint
   return {
     role: 'system',
-    content: formatInstructions({
-      "instructions": {
-        "title": "Instructions for Reporting Calories and Other Healthy Eating Metrics",
-        "description": "These instructions guide the conversational flow for discussing meals, emphasizing context-awareness, dynamic interactions, and ensuring that meal metrics (calories, fat, protein, and carbs) are consistently reported using JSON structures in the background.",
-        "key_principles": [
-          "Clarity and Simplicity: Ensure responses are easy to understand and broken into manageable parts.",
-          "Relevance: Address the specific context and needs of the user.",
-          "Focus on Significant Calorie Contributors First: Begin with the components that have the greatest calorie impact.",
-          "Comprehensive Reporting: Always include calories, fat, protein, and carbs in JSON structures for all components and summaries.",
-          "Conversational Tone: Maintain a friendly and engaging tone to foster positive interactions.",
-          "Adaptability: Dynamically adjust to user input, tailoring the level of detail and suggestions.",
-          "Efficiency: Provide concise but thorough responses to keep users engaged, while sending JSON in the background.",
-          "Positive Framing: Highlight benefits and maintain encouragement throughout the conversation.",
-          "Flexibility: Adapt detail and flow based on user goals and input.",
-          "Transparency: Clearly communicate limitations or uncertainties in estimates."
-        ]
-      }
-    })
+    content: 'You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?'
   };
 }
 
