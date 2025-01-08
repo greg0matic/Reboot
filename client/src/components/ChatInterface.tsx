@@ -43,20 +43,6 @@ export interface Message {
   bubble_answers?: { label: string; style?: string }[];
 }
 
-  useEffect(() => {
-    messages.forEach(message => {
-      if (message.bubbles?.length) {
-        console.log('Message bubbles:', message.bubbles);
-        message.bubbles
-          .filter(bubble => bubble.type === 'meal_component')
-          .forEach(bubble => {
-            console.log('Processing bubble:', bubble);
-          });
-      }
-    });
-  }, [messages]);
-
-
 interface ChatInterfaceProps {
   messages: Message[];
   onSendMessage: (message: string) => Promise<void>;
@@ -74,6 +60,19 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    messages.forEach(message => {
+      if (message.bubbles?.length) {
+        console.log('Message bubbles:', message.bubbles);
+        message.bubbles
+          .filter(bubble => bubble.type === 'meal_component')
+          .forEach(bubble => {
+            console.log('Processing bubble:', bubble);
+          });
+      }
+    });
+  }, [messages]);
 
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
