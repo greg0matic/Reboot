@@ -31,12 +31,11 @@ async function testOpenAIConnection() {
       messages: [
         {
           role: "system",
-          content: "Respond with JSON containing { 'status': 'test' }"
+          content: "You are a JSON test system. Reply with 'test'"
         }
       ],
       temperature: 0,
-      max_tokens: 10,
-      response_format: { type: "json_object" }
+      max_tokens: 5
     });
 
     // 4. Verify response
