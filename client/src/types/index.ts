@@ -7,25 +7,28 @@ export interface Bubble {
 
 export interface AssistantMessage {
   role: 'assistant';
-  first_lines: {
+  first_lines?: {
     version: string;
     text: string;
     tone: string;
   };
-  next_question?: string;
-  bubble_answers?: { label: string; style?: string }[];
   meal_metrics?: {
     type: string;
     data: {
       name: string;
+      size: string;
+      description: string;
       metrics: {
         calories: number;
         fat_g: number;
         protein_g: number;
         carbs_g: number;
       };
+      category: string;
     };
   };
+  next_question?: string;
+  bubble_answers?: { label: string; style?: string }[];
 }
 
 export interface UserMessage {
