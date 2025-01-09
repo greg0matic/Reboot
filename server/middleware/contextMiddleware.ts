@@ -96,32 +96,7 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       });
 
       req.session.chatContext = {
-        messages: [{
-          role: 'assistant',
-          first_lines: {
-            version: "unified 3",
-            text: "I am a helpful meal tracking assistant",
-            tone: "friendly"
-          },
-          meal_metrics: {
-            type: "init",
-            data: {
-              name: "",
-              description: "",
-              metrics: {
-                calories: 0,
-                fat_g: 0,
-                protein_g: 0,
-                carbs_g: 0
-              },
-              category: ""
-            }
-          },
-          next_question: {
-            text: "What would you like to track today?"
-          },
-          bubble_answers: []
-        }],
+        messages: [],
         prompts: [],
         hasInitialPrompt: false
       };
