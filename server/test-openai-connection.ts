@@ -30,12 +30,13 @@ async function testOpenAIConnection() {
       model: "gpt-4-0125-preview",
       messages: [
         {
-          role: "user",
-          content: "Say 'test' in one word to verify connection"
+          role: "system",
+          content: "Respond with JSON containing { 'status': 'test' }"
         }
       ],
       temperature: 0,
-      max_tokens: 1
+      max_tokens: 10,
+      response_format: { type: "json_object" }
     });
 
     // 4. Verify response
