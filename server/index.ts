@@ -39,34 +39,6 @@ app.use((req, res, next) => {
 
 (async () => {
   try {
-    // Only seed and migrate when NODE_ENV is development and SKIP_SEED is not set
-    if (process.env.NODE_ENV !== 'production' && !process.env.SKIP_SEED) {
-      console.log('Running migrations and seeding database...');
-      
-      // Run migrations first
-      const { drizzle } = await import('drizzle-kit');
-      await drizzle('push:pg');
-      console.log('Migrations completed');
-
-      // Import required modules
-      const { db } = await import('../db/index.js');
-      const { meals } = await import('../db/schema.js');
-      const { mealFixtures } = await import('../db/fixtures.js');
-
-      try {
-        // Truncate tables
-        await db.delete(meals);
-
-        // Insert fixtures
-        for (const fixture of mealFixtures) {
-          await db.insert(meals).values(fixture);
-        }
-
-        console.log('Database seeded successfully');
-      } catch (error) {
-        console.error('Seeding failed:', error);
-      }
-    }
 
     const server = registerRoutes(app);
 
