@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
+import { Pool } from 'pg';
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
 import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
@@ -29,7 +30,6 @@ export function registerRoutes(app: Express): Server {
   app.get('/api/health', async (_req, res) => {
     try {
       console.log('DATABASE_URL:', process.env.DATABASE_URL);
-      const { Pool } = require('pg');
       const pool = new Pool({
         connectionString: process.env.DATABASE_URL
       });
