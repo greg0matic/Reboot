@@ -68,10 +68,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
-  context.messages = [{
-    role: 'system',
-    content: prompt
-  }];
+  context.messages = [];
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {
