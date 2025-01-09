@@ -5,7 +5,7 @@ declare module 'express-session' {
   interface SessionData {
     chatContext?: {
       messages: Array<{
-        role: 'system' | 'user' ;
+        role: 'system' | 'user';
         content?: string;
       } | {
         role: 'assistant';
@@ -18,7 +18,6 @@ declare module 'express-session' {
           type: string;
           data: {
             name: string;
-            size: string;
             description: string;
             metrics: {
               calories: number;
@@ -29,8 +28,25 @@ declare module 'express-session' {
             category: string;
           };
         };
-        next_question?: string;
-        bubble_answers?: { label: string; style?: string }[];
+        next_question?: {
+          text: string;
+        };
+        bubble_answers?: {
+          type: string;
+          data?: {
+            name: string;
+            description: string;
+            metrics: {
+              calories: number;
+              fat_g: number;
+              protein_g: number;
+              carbs_g: number;
+            };
+            context: {
+              meal_type: string;
+            };
+          };
+        }[];
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
