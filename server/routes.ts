@@ -77,17 +77,16 @@ export function registerRoutes(app: Express): Server {
       // Get OpenAI wrapper
       const openai = await getOpenAIWrapper();
 
-      // Handle initial request differently
-      const isInitialRequest = req.session.chatContext.messages.length <= 1;
-      const messagesToSend = isInitialRequest ? 
-        [{
+      // Always send system instructions first
+      const messagesToSend = [
+        {
           role: 'system',
           content: req.session.chatContext.prompts[0] || ''
-        }, {
-          role: 'user',
-          content: message
-        }] :
-        req.session.chatContext.messages;
+        },
+        ...(req.session.chatContext.messages.length <= 1 
+          ? [{ role: 'user', content: 'hi' }]
+          : req.session.chatContext.messages)
+      ];
 
       const result = await openai.chat({
         messages: messagesToSend,
