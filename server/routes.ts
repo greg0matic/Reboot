@@ -28,6 +28,7 @@ export function registerRoutes(app: Express): Server {
   // Health check endpoint with PostgreSQL status
   app.get('/api/health', async (_req, res) => {
     try {
+      console.log('DATABASE_URL:', process.env.DATABASE_URL);
       const { Pool } = require('pg');
       const pool = new Pool({
         connectionString: process.env.DATABASE_URL
