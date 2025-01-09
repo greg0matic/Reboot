@@ -92,7 +92,8 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       req.session.chatContext = {
         messages: [],
         prompts: [],
-        hasInitialPrompt: false
+        hasInitialPrompt: false,
+        instructions: ''
       };
 
       await new Promise<void>((resolve, reject) => {
