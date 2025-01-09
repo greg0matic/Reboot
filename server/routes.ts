@@ -63,9 +63,17 @@ export function registerRoutes(app: Express): Server {
       // Get OpenAI wrapper
       const openai = await getOpenAIWrapper();
 
-      // Get chat completion with existing context (including system message)
+      // For initial "hi" message, only send system and user message
+      const isInitialRequest = message === 'hi' && req.session.chatContext.messages.length <= 1;
+      const messagesToSend = isInitialRequest ? 
+        req.session.chatContext.messages.filter(msg => msg.role === 'system').concat([{
+          role: 'user',
+          content: message
+        }]) :
+        req.session.chatContext.messages;
+
       const result = await openai.chat({
-        messages: req.session.chatContext.messages,
+        messages: messagesToSend,
         sessionId: req.sessionID,
       });
 
