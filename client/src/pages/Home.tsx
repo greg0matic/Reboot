@@ -75,7 +75,7 @@ export default function Home() {
           ...prev,
           {
             role: 'assistant',
-            first_lines: data.conversation,
+            first_lines: data.text,
             next_question: data.next_question?.text,
             bubble_answers: hasValidMetrics ? [
               {
