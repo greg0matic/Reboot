@@ -96,7 +96,14 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       });
 
       req.session.chatContext = {
-        messages: [],
+        messages: [{
+          role: 'assistant',
+          first_lines: {
+            version: "unified 3",
+            text: "I am a helpful meal tracking assistant",
+            tone: "friendly"
+          }
+        }],
         prompts: [],
         hasInitialPrompt: false
       };
