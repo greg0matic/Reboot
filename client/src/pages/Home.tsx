@@ -36,11 +36,11 @@ export default function Home() {
     try {
       if (showUserMessage) {
         setMessages(prev => {
-          const newMessages = [...prev, { role: 'user', first_lines: { text: message, version: "unified 3", tone: "user" } }];
+          const newMessages = [...prev, { role: 'user', content: message }];
           // Set meal name from the second user message
           if (newMessages.length === 2 && newMessages[1].role === 'user') {
-            console.log('Setting meal name:', newMessages[1].first_lines?.text);
-            setMealName(newMessages[1].first_lines?.text.charAt(0).toUpperCase() + newMessages[1].first_lines?.text.slice(1) || '');
+            console.log('Setting meal name:', message);
+            setMealName(message.charAt(0).toUpperCase() + message.slice(1) || '');
           }
           console.log('Current messages:', newMessages);
           localStorage.setItem('messages', JSON.stringify(newMessages));
