@@ -82,7 +82,7 @@ export function registerRoutes(app: Express): Server {
       const messagesToSend = isInitialRequest ? 
         [{
           role: 'system',
-          content: req.session.chatContext.instructions || ''
+          content: req.session.chatContext.prompts[0] || ''
         }, {
           role: 'user',
           content: message
