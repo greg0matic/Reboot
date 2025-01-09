@@ -25,17 +25,29 @@ export function registerRoutes(app: Express): Server {
       res.status(500).json({ error: error.message });
     }
   });
-  // Health check endpoint with detailed status
-  app.get('/api/health', (_req, res) => {
+  // Health check endpoint with PostgreSQL status
+  app.get('/api/health', async (_req, res) => {
     try {
+      const { Pool } = require('pg');
+      const pool = new Pool({
+        connectionString: process.env.DATABASE_URL
+      });
+
+      const client = await pool.connect();
+      await client.query('SELECT NOW()');
+      client.release();
+
       res.json({ 
         status: 'healthy',
+        database: 'connected',
         timestamp: new Date().toISOString()
       });
     } catch (error) {
+      console.error('Database health check failed:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Health check failed',
+        database: 'disconnected',
+        message: 'Database connection failed',
         timestamp: new Date().toISOString()
       });
     }
