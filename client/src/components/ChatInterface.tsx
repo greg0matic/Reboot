@@ -225,13 +225,27 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
       <div className="flex-1 overflow-y-auto mobile-frame-content">
         <div className="min-h-full p-4 space-y-2">
-          {messages.map((message, i) => (
-            <div key={i} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} gap-2`}>
-              <div className={`flex flex-col ${
-                message.role === 'user' ? 'items-end max-w-[85%]' : 'items-start w-[95%]'
-              }`}>
-                {message.role === 'assistant' && renderOptionBubbles(message)}
-                {message.role === 'assistant' && message.meal_metrics && (
+          {messages.map((message, i) => {
+            if (message.role === 'user') {
+              return (
+                <div key={i} className="flex justify-end gap-2">
+                  <div className="flex flex-col items-end max-w-[85%]">
+                    <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-blue-600 text-white">
+                      <div className="text-sm text-white -mt-1">You</div>
+                      <div className="space-y-2">
+                        <div className="whitespace-pre-wrap">{message.content}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div key={i} className="flex justify-start gap-2">
+                <div className="flex flex-col items-start w-[95%]">
+                  {renderOptionBubbles(message)}
+                  {message.meal_metrics && (
                     <div className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                       <div className="mb-1">
                         <div className="flex flex-col gap-0.5">
@@ -260,47 +274,33 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         </div>
                       </div>
                     </div>
-                )}
+                  )}
 
-                {(message.first_lines?.text || message.role === 'user') && (
-                  <div className={`rounded-2xl px-4 py-2 shadow-sm mt-2 ${
-                    message.role === 'user'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-white'
-                  }`}>
-                    {message.role === 'assistant' && (
+                  {message.first_lines?.text && (
+                    <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
                       <div className="text-sm text-blue-600 -mt-1">Coach</div>
-                    )}
-                    {message.role === 'user' && (
-                      <div className="text-sm text-white -mt-1">You</div>
-                    )}
-                    <div className="space-y-2">
-                      <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
-                        {message.role === 'assistant' ? (
-                          <>
-                            <div>{message.first_lines?.text}</div>
-                            {message.next_question && (
-                              <div className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
-                                {message.next_question.text}
-                                {message.next_question.explanation && (
-                                  <div className="text-xs text-gray-500 mt-1">
-                                    {message.next_question.explanation}
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          message.content
-                        )}
+                      <div className="space-y-2">
+                        <div className="whitespace-pre-wrap text-gray-900">
+                          <div>{message.first_lines.text}</div>
+                          {message.next_question && (
+                            <div className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
+                              {message.next_question.text}
+                              {message.next_question.explanation && (
+                                <div className="text-xs text-gray-500 mt-1">
+                                  {message.next_question.explanation}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-                {message.role === 'assistant' && renderOptionBubbles(message)}
+                  )}
+                  {renderOptionBubbles(message)}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           <div ref={messagesEndRef} />
         </div>
       </div>
