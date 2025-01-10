@@ -101,7 +101,7 @@ export function registerRoutes(app: Express): Server {
       console.log('OpenAI Response:', JSON.stringify(result.response, null, 2));
       req.session.chatContext.messages.push({
         role: 'assistant',
-        content: result.response.conversation_response.text
+        content: result.response.response.conversation_response.text
       });
 
       // Save session in background
