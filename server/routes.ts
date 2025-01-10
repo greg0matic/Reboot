@@ -100,7 +100,7 @@ export function registerRoutes(app: Express): Server {
       // Add assistant response to context
       req.session.chatContext.messages.push({
         role: 'assistant',
-        content: result.response.first_lines.text
+        content: result.response.conversation_response.text
       });
 
       // Save session in background
