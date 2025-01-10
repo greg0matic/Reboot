@@ -30,7 +30,6 @@ export type Message = {
     data: {
       name: string;
       size: string;
-      size: string;
       metrics: {
         calories: number;
         fat_g: number;
@@ -256,7 +255,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between items-start">
                             <h3 className="font-semibold text-gray-900">{message.meal_metrics.data.name}</h3>
-                            <span className="text-xs text-gray-500">{message.meal_metrics.data.description}</span>
+                            <span className="text-xs text-gray-500">{message.meal_metrics.data.size}</span>
                           </div>
                         </div>
                       </div>
