@@ -75,7 +75,7 @@ export default function Home() {
           ...prev,
           {
             role: 'assistant',
-            ...data
+            ...data.response
           }
         ];
         localStorage.setItem('messages', JSON.stringify(newMessages));
