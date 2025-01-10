@@ -98,6 +98,7 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Add assistant response to context
+      console.log('OpenAI Response:', JSON.stringify(result.response, null, 2));
       req.session.chatContext.messages.push({
         role: 'assistant',
         content: result.response.conversation_response.text
