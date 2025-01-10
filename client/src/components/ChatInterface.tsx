@@ -39,7 +39,10 @@ export type Message = {
       category: string;
     };
   };
-  next_question?: string;
+  next_question?: {
+    text: string;
+    explanation: string;
+  };
   bubble_answers?: { label: string; style?: string }[];
 };
 
@@ -278,7 +281,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                             <div>{message.first_lines?.text}</div>
                             {message.next_question && (
                               <div className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
-                                {message.next_question}
+                                {message.next_question.text}
+                                {message.next_question.explanation && (
+                                  <div className="text-xs text-gray-500 mt-1">
+                                    {message.next_question.explanation}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </>
