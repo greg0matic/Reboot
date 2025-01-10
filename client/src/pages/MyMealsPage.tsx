@@ -21,8 +21,18 @@ export default function MyMealsPage() {
   useEffect(() => {
     fetch('/api/meals')
       .then(res => res.json())
-      .then(data => setMeals(data))
-      .catch(err => console.error('Error fetching meals:', err));
+      .then(data => {
+        if (Array.isArray(data)) {
+          setMeals(data);
+        } else {
+          console.error('Expected array of meals, got:', data);
+          setMeals([]);
+        }
+      })
+      .catch(err => {
+        console.error('Error fetching meals:', err);
+        setMeals([]);
+      });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
