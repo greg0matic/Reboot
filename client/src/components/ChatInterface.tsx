@@ -183,7 +183,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             key={`answer-${index}`}
             onClick={() => handleOptionClick(answer.label)}
             disabled={isLoading}
-            className="inline-flex px-4 py-2 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 text-gray-900 shadow-sm hover:from-blue-100 hover:to-blue-200 transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed"
+            className={cn(
+              "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900",
+              answer.style === "highlight" 
+                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+            )}
           >
             {answer.label}
           </button>
