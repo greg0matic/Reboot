@@ -7,7 +7,7 @@ export interface Bubble {
 
 export interface AssistantMessage {
   role: 'assistant';
-  first_lines: {
+  conversation_response: {
     version: string;
     text: string;
     tone: string;

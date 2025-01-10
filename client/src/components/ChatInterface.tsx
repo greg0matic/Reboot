@@ -19,7 +19,7 @@ export type Message = {
   content: string;
 } | {
   role: 'assistant';
-  first_lines?: {
+  conversation_response?: {
     version: string;
     text: string;
     tone: string;
@@ -90,8 +90,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
     messages.forEach(message => {
       // First parse any JSON in message first_lines
-      if (message.role === 'assistant' && message.first_lines?.text) {
-        const matches = message.first_lines.text.match(/\n\n```json\n([\s\S]*?)\n```/g);
+      if (message.role === 'assistant' && message.conversation_response?.text) {
+        const matches = message.conversation_response.text.match(/\n\n```json\n([\s\S]*?)\n```/g);
         if (matches) {
           matches.forEach(match => {
             try {
@@ -276,12 +276,12 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     </div>
                   )}
 
-                  {message.first_lines?.text && (
+                  {message.conversation_response?.text && (
                     <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
                       <div className="text-sm text-blue-600 -mt-1">Coach</div>
                       <div className="space-y-2">
                         <div className="whitespace-pre-wrap text-gray-900">
-                          <div>{message.first_lines.text}</div>
+                          <div>{message.conversation_response.text}</div>
                           {message.next_question && (
                             <div className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
                               {message.next_question.text}

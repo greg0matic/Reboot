@@ -39,8 +39,8 @@ export default function Home() {
           const newMessages = [...prev, { role: 'user', content: message }];
           // Set meal name from the second user message
           if (newMessages.length === 2 && newMessages[1].role === 'user') {
-            console.log('Setting meal name:', newMessages[1].first_lines?.text);
-            setMealName(newMessages[1].first_lines?.text.charAt(0).toUpperCase() + newMessages[1].first_lines?.text.slice(1) || '');
+            console.log('Setting meal name:', newMessages[1].conversation_response?.text);
+            setMealName(newMessages[1].conversation_response?.text.charAt(0).toUpperCase() + newMessages[1].conversation_response?.text.slice(1) || '');
           }
           console.log('Current messages:', newMessages);
           localStorage.setItem('messages', JSON.stringify(newMessages));

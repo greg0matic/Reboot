@@ -9,7 +9,7 @@ declare module 'express-session' {
         content?: string;
       } | {
         role: 'assistant';
-        first_lines: {
+        conversation_response: {
           version: string;
           text: string;
           tone: string;
