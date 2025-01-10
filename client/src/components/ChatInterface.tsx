@@ -14,8 +14,11 @@ export interface OptionBubble {
 
 export type Bubble = OptionBubble;
 
-export interface Message {
-  role: 'user' | 'assistant';
+export type Message = {
+  role: 'user';
+  content: string;
+} | {
+  role: 'assistant';
   first_lines?: {
     version: string;
     text: string;
@@ -38,7 +41,7 @@ export interface Message {
   };
   next_question?: string;
   bubble_answers?: { label: string; style?: string }[];
-}
+};
 
 interface ChatInterfaceProps {
   messages: Message[];
@@ -271,8 +274,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     <div className="space-y-2">
                       <div className={`whitespace-pre-wrap ${message.role === 'assistant' ? 'text-gray-900' : ''}`}>
                         {message.role === 'assistant' ? 
-                          (message.first_lines?.text || '') : 
-                          (message.content || '')}
+                          message.first_lines?.text : 
+                          message.content}
                       </div>
                       {message.next_question && (
                         <div className="text-sm text-gray-600 border-t border-gray-100 pt-2">
