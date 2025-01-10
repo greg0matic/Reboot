@@ -244,7 +244,6 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
             return (
               <div key={i} className="flex justify-start gap-2">
                 <div className="flex flex-col items-start w-[95%]">
-                  {renderOptionBubbles(message)}
                   {message.meal_metrics && (
                     <div className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
                       <div className="mb-1">
