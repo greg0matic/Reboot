@@ -13,7 +13,7 @@ export interface AssistantMessage {
     tone: string;
   };
   next_question?: string;
-  bubble_answers?: { label: string; style?: string }[];
+  bubble_answers?: { label: string; style?: 'standard' | string }[];
   meal_metrics?: {
     type: string;
     data: {

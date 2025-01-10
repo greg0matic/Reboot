@@ -9,7 +9,7 @@ import mealIcon from '@/assets/meal_icon.png';
 export interface OptionBubble {
   type: 'option';
   label: string;
-  style?: 'default' | string;
+  style?: 'standard' | string;
 }
 
 export type Bubble = OptionBubble;
