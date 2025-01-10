@@ -75,21 +75,7 @@ export default function Home() {
           ...prev,
           {
             role: 'assistant',
-            first_lines: data.first_lines,
-            next_question: data.next_question?.text,
-            bubble_answers: hasValidMetrics ? [
-              {
-                type: 'meal_component',
-                data: {
-                  name: data.meal_metrics.data.name,
-                  description: data.meal_metrics.data.description,
-                  metrics: data.meal_metrics.data.metrics,
-                  context: {
-                    meal_type: data.meal_metrics.data.category
-                  }
-                }
-              }
-            ] : []
+            ...data
           }
         ];
         localStorage.setItem('messages', JSON.stringify(newMessages));
