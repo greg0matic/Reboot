@@ -30,7 +30,7 @@ export type Message = {
     data: {
       name: string;
       size: string;
-      description: string;
+      size: string;
       metrics: {
         calories: number;
         fat_g: number;
