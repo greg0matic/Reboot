@@ -89,7 +89,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     let totalCarbs = 0;
 
     messages.forEach(message => {
-      // First parse any JSON in message first_lines
+      // First parse any JSON in conversation response
       if (message.role === 'assistant' && message.conversation_response?.text) {
         const matches = message.conversation_response.text.match(/\n\n```json\n([\s\S]*?)\n```/g);
         if (matches) {
