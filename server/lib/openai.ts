@@ -265,7 +265,7 @@ export class OpenAIWrapper {
         try {
           const parsedResponse = JSON.parse(responseContent);
           
-          // Log API transaction before returning response
+          // Log API transaction before returning response 
           addApiLog({
             timestamp: new Date().toISOString(),
             requestData: {
