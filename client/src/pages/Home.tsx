@@ -75,11 +75,7 @@ export default function Home() {
           ...prev,
           {
             role: 'assistant',
-            first_lines: {
-              version: '1.0',
-              text: data.text,
-              tone: 'friendly'
-            },
+            first_lines: data.first_lines,
             next_question: data.next_question?.text,
             bubble_answers: hasValidMetrics ? [
               {
