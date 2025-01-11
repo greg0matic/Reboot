@@ -254,7 +254,7 @@ export class OpenAIWrapper {
 
         const completion = await this.client.chat.completions.create({
           ...requestData,
-          response_format: "json_object"
+          response_format: { type: "json_object" }
         });
 
         const responseContent = completion.choices[0]?.message?.content;
@@ -380,7 +380,7 @@ export async function testConnection(): Promise<{
       ],
       temperature: 0,
       max_tokens: 10,
-      response_format: "json_object"
+      response_format: { type: "json_object" }
     });
 
     console.log('Received response:', {
