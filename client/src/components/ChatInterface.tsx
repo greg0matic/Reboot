@@ -181,7 +181,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         {message.bubble_answers.map((answer, index) => {
           // Extract calories from parentheses for all answers
           const calories = message.bubble_answers.map(a => {
-            const match = a.match(/\((\d+)\)/);
+            const text = typeof a === 'string' ? a : a.bubble_text || '';
+            const match = text.match(/\((\d+)\)/);
             return match ? parseInt(match[1]) : 0;
           });
           
