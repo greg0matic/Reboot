@@ -294,12 +294,6 @@ export class OpenAIWrapper {
           throw new Error('Invalid JSON response from OpenAI');
         }
 
-        return {
-          success: true,
-          response: parsedResponse,
-          details: completion
-        };
-
       } catch (error: any) {
         addApiLog({
           timestamp: new Date().toISOString(),
