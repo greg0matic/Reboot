@@ -10,7 +10,11 @@ export interface AssistantMessage {
   conversation_response: {
     text: string;
   };
-  next_question?: string;
+  next_question?: {
+    text: string;
+    explanation: string;
+    taxonomy: string;
+  };
   bubble_answers?: { option_text: string; option_type?: 'standard' | string }[];
   meal_metrics?: {
     type: string;
