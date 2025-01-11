@@ -84,7 +84,7 @@ export function registerRoutes(app: Express): Server {
           content: req.session.chatContext.prompts[0] || ''
         },
         ...(req.session.chatContext.messages.length <= 1 
-          ? [{ role: 'user', content: 'hi' }]
+          ? [{ role: 'user', content: 'Please provide your response in JSON format' }]
           : req.session.chatContext.messages)
       ];
 
