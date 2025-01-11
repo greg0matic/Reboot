@@ -181,16 +181,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         {message.bubble_answers.map((answer, index) => (
           <button
             key={`answer-${index}`}
-            onClick={() => handleOptionClick(answer.bubble_text)}
+            onClick={() => handleOptionClick(answer)}
             disabled={isLoading}
-            className={cn(
-              "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900",
-              answer.bubble_type === "highlight" 
-                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
-                : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
-            )}
+            className="inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
           >
-            {answer.bubble_text}
+            {answer}
           </button>
         ))}
       </div>

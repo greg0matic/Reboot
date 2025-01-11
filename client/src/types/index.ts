@@ -15,7 +15,7 @@ export interface AssistantMessage {
     explanation: string;
     taxonomy: string;
   };
-  bubble_answers: { bubble_text: string; bubble_type: 'standard' | 'highlight' | string }[];
+  bubble_answers: string[];
   meal_metrics?: {
     type: string;
     data: {

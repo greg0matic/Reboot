@@ -31,10 +31,7 @@ declare module 'express-session' {
         next_question?: {
           text: string;
         };
-        bubble_answers: {
-          bubble_text: string;
-          bubble_type: string;
-        }[];
+        bubble_answers: string[];
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
