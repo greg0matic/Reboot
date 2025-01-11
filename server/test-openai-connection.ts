@@ -35,7 +35,8 @@ async function testOpenAIConnection() {
         }
       ],
       temperature: 0,
-      max_tokens: 5
+      max_tokens: 5,
+      response_format: { type: "json_object" }
     });
 
     // 4. Verify response
