@@ -371,16 +371,16 @@ export async function testConnection(): Promise<{
       messages: [
         {
           role: "system",
-          request_content: "You are a test assistant. Respond with JSON containing { 'status': 'connected' }."
+          content: "You are an assistant that always outputs responses as JSON objects."
         },
         {
           role: "user",
-          request_content: "Test connection"
+          content: "Please provide your response in JSON format."
         }
       ],
       temperature: 0,
       max_tokens: 10,
-      response_format: { type: "json_object" as const }
+      response_format: "json_object"
     });
 
     console.log('Received response:', {
