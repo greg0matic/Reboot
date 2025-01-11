@@ -34,19 +34,6 @@ declare module 'express-session' {
         bubble_answers?: {
           bubble_text: string;
           bubble_style?: string;
-          data?: {
-            name: string;
-            description: string;
-            metrics: {
-              calories: number;
-              fat_g: number;
-              protein_g: number;
-              carbs_g: number;
-            };
-            context: {
-              meal_type: string;
-            };
-          };
         }[];
       }>;
       prompts: string[];
