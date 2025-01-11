@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 
 // For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
-export const MODEL_VERSION = "gpt-4-turbo-preview";
+export const MODEL_VERSION = "gpt-4o-2024-08-06";
 export const TIMEOUT = 30000; // 30 seconds
 export const MAX_RETRIES = 3;
 export const INITIAL_RETRY_DELAY = 1000; // 1 second
