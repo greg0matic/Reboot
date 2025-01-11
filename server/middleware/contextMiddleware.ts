@@ -33,7 +33,7 @@ declare module 'express-session' {
         };
         bubble_answers: {
           bubble_text: string;
-          bubble_style: string;
+          bubble_type: string;
         }[];
       }>;
       prompts: string[];
