@@ -181,7 +181,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         {message.bubble_answers.map((answer, index) => (
           <button
             key={`answer-${index}`}
-            onClick={() => handleOptionClick(answer.option_text)}
+            onClick={() => handleOptionClick(answer.bubble_text)}
             disabled={isLoading}
             className={cn(
               "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900",
