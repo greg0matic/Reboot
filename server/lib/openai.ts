@@ -254,7 +254,7 @@ export class OpenAIWrapper {
 
         const completion = await this.client.chat.completions.create({
           ...requestData,
-          response_format: { type: "json_object" }
+          response_format: "json_object"
         });
 
         const responseContent = completion.choices[0]?.message?.content;
@@ -264,7 +264,7 @@ export class OpenAIWrapper {
 
         try {
           const parsedResponse = JSON.parse(responseContent);
-          
+
           // Log API transaction before returning response 
           addApiLog({
             timestamp: new Date().toISOString(),
