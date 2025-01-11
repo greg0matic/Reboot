@@ -32,7 +32,8 @@ declare module 'express-session' {
           text: string;
         };
         bubble_answers?: {
-          type: string;
+          bubble_text: string;
+          bubble_style?: string;
           data?: {
             name: string;
             description: string;

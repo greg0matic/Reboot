@@ -43,7 +43,7 @@ export type Message = {
     text: string;
     explanation: string;
   };
-  bubble_answers?: { option_text: string; option_type?: string }[];
+  bubble_answers?: { bubble_text: string; bubble_style?: string }[];
 };
 
 interface ChatInterfaceProps {
