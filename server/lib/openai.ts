@@ -286,11 +286,7 @@ export class OpenAIWrapper {
 
           return {
             success: true,
-            response_format: {
-              json_schema: {
-                schema: parsedResponse
-              }
-            },
+            response: parsedResponse,
             details: completion
           };
         } catch (error) {
