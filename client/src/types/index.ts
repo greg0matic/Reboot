@@ -8,9 +8,7 @@ export interface Bubble {
 export interface AssistantMessage {
   role: 'assistant';
   conversation_response: {
-    version: string;
     text: string;
-    tone: string;
   };
   next_question?: string;
   bubble_answers?: { option_text: string; option_type?: 'standard' | string }[];
