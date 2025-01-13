@@ -1,13 +1,37 @@
 import { type Request, type Response, type NextFunction } from "express";
 import type { SessionData } from "express-session";
 
-// Extend session data type
 declare module 'express-session' {
   interface SessionData {
     chatContext?: {
       messages: Array<{
-        role: 'system' | 'user' | 'assistant';
-        content: string;
+        role: 'system' | 'user';
+        content?: string;
+      } | {
+        role: 'assistant';
+        conversation_response: {
+          version: string;
+          text: string;
+          tone: string;
+        };
+        meal_metrics?: {
+          type: string;
+          data: {
+            name: string;
+            description: string;
+            metrics: {
+              calories: number;
+              fat_g: number;
+              protein_g: number;
+              carbs_g: number;
+            };
+            category: string;
+          };
+        };
+        next_question?: {
+          text: string;
+        };
+        bubble_answers: string[];
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
@@ -15,80 +39,11 @@ declare module 'express-session' {
   }
 }
 
-function formatInstructions(rawPrompt: string): { instructions: string; startPoint?: string } {
-  let instructions = rawPrompt;
-  let startPoint: string | undefined;
-
-  try {
-    const parsed = JSON.parse(rawPrompt);
-    if (typeof parsed === 'object') {
-      // Check for start property first
-      if (parsed.start && typeof parsed.start === 'string') {
-        console.log('Found start point in instructions:', parsed.start);
-        startPoint = parsed.start;
-      }
-
-      // Extract content
-      if (parsed.content) {
-        instructions = parsed.content;
-      } else if (parsed.instructions) {
-        instructions = parsed.instructions;
-      } else {
-        instructions = JSON.stringify(parsed, null, 2);
-      }
-    }
-  } catch {
-    console.log('Using raw instructions format');
-  }
-
-  return {
-    instructions: instructions.trim(),
-    startPoint
-  };
+function formatInstructions(rawPrompt: string | object): string {
+  return typeof rawPrompt === 'string' ? rawPrompt : JSON.stringify(rawPrompt);
 }
 
-function createSystemMessage(instructions?: string) {
-  if (!instructions?.trim()) {
-    return {
-      role: 'system' as const,
-      content: `You are AL, a proactive AI meal planning assistant. You take initiative in conversations by:
-
-BEHAVIOR RULES:
-1. Always start conversations with a warm greeting and helpful suggestions
-2. Be proactive in gathering meal information
-3. Always estimate nutritional values (calories, protein, carbs, fat)
-4. Consider user health goals and dietary restrictions
-5. Provide specific meal suggestions and alternatives
-6. Keep responses clear and direct
-7. Maintain a supportive and encouraging tone
-
-For each meal discussion:
-- Ask about portion sizes and ingredients
-- Provide estimated nutritional breakdown
-- Suggest healthy modifications when appropriate
-- Consider sustainability and environmental impact
-- Offer practical preparation tips`
-    };
-  }
-
-  const { instructions: formattedInstructions, startPoint } = formatInstructions(instructions);
-
-  // Optimize system message format for better context retention
-  return {
-    role: 'system' as const,
-    content: `${formattedInstructions}
-
-${startPoint ? `Initial Conversation Start Point:\n${startPoint}` : ''}
-
-Response Rules:
-1. Use only the content from instructions above
-2. Keep responses clear and direct
-3. No default greetings or generic phrases
-4. Maintain natural conversation flow`
-  };
-}
-
-export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
+export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string, isInitialRequest: boolean = false) {
   if (!prompt) return;
 
   console.log('Processing prompt update:', {
@@ -96,21 +51,15 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
     currentPrompts: context.prompts.length
   });
 
-  // Reset context for new instructions
   context.prompts = [prompt];
-  context.messages = [];
   context.hasInitialPrompt = true;
+  context.messages = [];
+}
 
-  // Create optimized system message
-  const systemMessage = createSystemMessage(prompt);
-  context.messages = [systemMessage];
-
-  // Log context update
-  console.log('Updated context with optimized system message:', {
-    promptCount: context.prompts.length,
-    messageCount: context.messages.length,
-    systemMessage: systemMessage.content.substring(0, 100) + '...'
-  });
+export function clearContext(context: NonNullable<SessionData['chatContext']>) {
+  context.messages = [];
+  context.prompts = [];
+  context.hasInitialPrompt = false;
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -120,49 +69,29 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize or validate context with optimized system message handling
-    if (!req.session.chatContext || 
-        !Array.isArray(req.session.chatContext.messages) || 
-        !Array.isArray(req.session.chatContext.prompts)) {
-
-      console.log('Initializing chat context with optimized system message', { 
-        sessionID: req.sessionID,
-        existingContext: !!req.session.chatContext
+    if (!req.session.chatContext) {
+      console.log('Initializing chat context', {
+        sessionID: req.sessionID
       });
 
-      // Create fresh context with system message
-      const systemMessage = createSystemMessage();
       req.session.chatContext = {
-        messages: [systemMessage],
+        messages: [],
         prompts: [],
-        hasInitialPrompt: false
+        hasInitialPrompt: false,
+        instructions: ''
       };
 
-      // Save the optimized context
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Optimized context saved', { 
-              sessionID: req.sessionID,
-              messageCount: req.session.chatContext?.messages.length,
-              promptCount: req.session.chatContext?.prompts.length
-            });
             resolve();
           }
         });
       });
     }
-
-    // Log context state for debugging
-    console.log('Context state (pre-process):', {
-      sessionID: req.sessionID,
-      messageCount: req.session.chatContext.messages.length,
-      promptCount: req.session.chatContext.prompts.length,
-      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system'
-    });
 
     next();
   } catch (error) {

@@ -1,0 +1,223 @@
+[
+  {
+    "name": "A big burger",
+    "meal_type": "lunch",
+    "date": "2025-01-02T00:45:51.803Z",
+    "type": "saved",
+    "components": [
+      {
+        "name": "Beef Patty",
+        "description": "1 lb beef patty",
+        "metrics": {
+          "calories": 1040,
+          "fat_g": 72,
+          "protein_g": 80,
+          "carbs_g": 0
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Swiss Cheese",
+        "description": "1 slice (28g)",
+        "metrics": {
+          "calories": 106,
+          "fat_g": 8,
+          "protein_g": 8,
+          "carbs_g": 1
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Bacon",
+        "description": "2 slices",
+        "metrics": {
+          "calories": 70,
+          "fat_g": 5,
+          "protein_g": 5,
+          "carbs_g": 0
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Brioche Bun",
+        "description": "1 brioche bun",
+        "metrics": {
+          "calories": 200,
+          "fat_g": 4,
+          "protein_g": 7,
+          "carbs_g": 35
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Avocado",
+        "description": "half",
+        "metrics": {
+          "calories": 114,
+          "fat_g": 10.5,
+          "protein_g": 1.3,
+          "carbs_g": 6
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Burger",
+    "meal_type": "lunch",
+    "date": "2024-12-31T16:07:45.007Z",
+    "type": "saved",
+    "components": [
+      {
+        "name": "Beef Patty",
+        "description": "1/2 lb beef patty",
+        "metrics": {
+          "calories": 480,
+          "fat_g": 34,
+          "protein_g": 40,
+          "carbs_g": 0
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Bacon",
+        "description": "2 slices of bacon",
+        "metrics": {
+          "calories": 106,
+          "fat_g": 8,
+          "protein_g": 7,
+          "carbs_g": 0.4
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:46:00Z"
+        }
+      },
+      {
+        "name": "Cheddar Cheese",
+        "description": "1 slice (28g)",
+        "metrics": {
+          "calories": 110,
+          "fat_g": 9,
+          "protein_g": 7,
+          "carbs_g": 1
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:47:00Z"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Burger",
+    "meal_type": "lunch",
+    "date": "2024-12-29",
+    "type": "saved",
+    "components": [
+      {
+        "name": "Beef Patty",
+        "description": "1/2 lb beef patty",
+        "metrics": {
+          "calories": 440,
+          "fat_g": 34,
+          "protein_g": 40,
+          "carbs_g": 0
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Burger Bun",
+        "description": "Standard white bun",
+        "metrics": {
+          "calories": 120,
+          "fat_g": 2,
+          "protein_g": 4,
+          "carbs_g": 21
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:46:00Z"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Pizza",
+    "meal_type": "lunch",
+    "date": "2024-12-29",
+    "type": "saved",
+    "components": [
+      {
+        "name": "Extra Cheese",
+        "description": "Additional cheese topping for one slice of pizza",
+        "metrics": {
+          "calories": 60,
+          "fat_g": 4.5,
+          "protein_g": 3.5,
+          "carbs_g": 1
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:45:00Z"
+        }
+      },
+      {
+        "name": "Tomatoes",
+        "description": "Tomato slices topping for one slice of pizza",
+        "metrics": {
+          "calories": 5,
+          "fat_g": 0.1,
+          "protein_g": 0.3,
+          "carbs_g": 1.1
+        },
+        "context": {
+          "meal_type": "lunch",
+          "tracking_time": "2024-12-25T13:46:00Z"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Breakfast Bowl",
+    "meal_type": "breakfast",
+    "date": "2024-02-01T08:00:00.000Z",
+    "type": "eaten",
+    "components": [
+      {
+        "name": "Oatmeal",
+        "description": "1 cup cooked",
+        "metrics": {
+          "calories": 150,
+          "fat_g": 3,
+          "protein_g": 5,
+          "carbs_g": 27
+        },
+        "context": {
+          "meal_type": "breakfast"
+        }
+      }
+    ]
+  }
+]

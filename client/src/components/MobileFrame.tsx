@@ -2,8 +2,10 @@ import { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, Lock, Upload, RotateCcw, RefreshCw, Download, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { InstructionImporter } from '@/components/InstructionImporter';
 import { useToast } from '@/hooks/use-toast';
 import { Link } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query'; // Added import
 
 export type DeviceType = 'iphone-14' | 'pixel-7' | 'ipad-mini' | 'galaxy-fold';
 
@@ -54,7 +56,7 @@ interface MobileFrameProps {
   children: ReactNode;
   deviceType?: DeviceType;
   onDeviceChange?: (device: DeviceType) => void;
-  onImportInstructions?: () => void;
+  onImportInstructions?: (instructions: string) => void; // Updated type
   onResetApp?: () => void;
   onResetChat?: () => void;
   onStart?: () => void;
@@ -73,18 +75,23 @@ export function MobileFrame({
 }: MobileFrameProps) {
   const preset = devicePresets[deviceType];
   const { toast } = useToast();
+  const queryClient = useQueryClient(); // Added useQueryClient hook
 
   const handleExportLogs = async () => {
     try {
       const response = await fetch('/api/logs/export');
       if (!response.ok) {
-        throw new Error('Failed to export logs');
+        throw new Error(`Failed to export logs: ${response.statusText}`);
+      }
+
+      const blob = await response.blob();
+      if (blob.size === 0) {
+        throw new Error('No log data available');
       }
 
       const contentDisposition = response.headers.get('content-disposition');
       const filename = contentDisposition?.split('filename=')[1] || 'openai-logs.txt';
 
-      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -107,6 +114,13 @@ export function MobileFrame({
       });
     }
   };
+
+  const handleImportInstructions = (instructions: string) => {
+    // Handle successful import
+    queryClient.invalidateQueries({ queryKey: ['/api/chat'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/chat/instructions'] });
+  };
+
 
   return (
     <div className="flex items-center justify-center p-4">
@@ -218,14 +232,8 @@ export function MobileFrame({
               Start
             </Button>
 
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={onImportInstructions}
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              Import
-            </Button>
+            {/* Instruction Importer */}
+            <InstructionImporter onImportSuccess={handleImportInstructions} />
 
             <Button
               variant="outline"
@@ -252,6 +260,40 @@ export function MobileFrame({
             >
               <Download className="w-4 h-4 mr-2" />
               Export Logs
+            </Button>
+            <Button
+              onClick={() => {
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.json';
+                fileInput.onchange = async (e) => {
+                  const file = (e.target as HTMLInputElement).files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                      const text = e.target?.result as string;
+                      try {
+                        const response = await fetch('/api/import', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: text
+                        });
+                        if (!response.ok) throw new Error('Import failed');
+                        alert('Import successful');
+                      } catch (err) {
+                        alert('Import failed: ' + err);
+                      }
+                    };
+                    reader.readAsText(file);
+                  }
+                };
+                fileInput.click();
+              }}
+              className="w-full justify-start"
+              variant="outline"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Import Data
             </Button>
           </div>
         </div>

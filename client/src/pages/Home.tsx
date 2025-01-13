@@ -8,19 +8,20 @@ import GoalsPage from './GoalsPage';
 import PlanPage from './PlanPage';
 import MyMealsPage from './MyMealsPage';
 import TrackingPage from './TrackingPage';
+import StatusPage from './StatusPage';
 import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise'>('meal');
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('status');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handlePageChange = (direction: 'prev' | 'next') => {
-    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise')[] = ['plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
+    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status')[] = ['status', 'plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
     const currentIndex = pages.indexOf(currentPage);
-    
+
     if (direction === 'prev' && currentIndex > 0) {
       setCurrentPage(pages[currentIndex - 1]);
     } else if (direction === 'next' && currentIndex < pages.length - 1) {
@@ -29,23 +30,24 @@ export default function Home() {
   };
 
   const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
-    if (!message.trim()) return;
-
-    if (showUserMessage) {
-      setMessages((prev: Message[]) => {
-        const newMessages = [...prev, { role: 'user', content: message }];
-        // Set meal name from the second user message
-        if (newMessages.length === 2 && newMessages[1].role === 'user') {
-          console.log('Setting meal name:', newMessages[1].content);
-          setMealName(newMessages[1].content.charAt(0).toUpperCase() + newMessages[1].content.slice(1));
-        }
-        console.log('Current messages:', newMessages);
-        localStorage.setItem('messages', JSON.stringify(newMessages));
-        return newMessages;
-      });
-    }
+    // Don't proceed with empty messages
+    if (!message || typeof message !== 'string') return;
 
     try {
+      if (showUserMessage) {
+        setMessages(prev => {
+          const newMessages = [...prev, { role: 'user', content: message }];
+          // Set meal name from the second user message
+          if (newMessages.length === 2 && newMessages[1].role === 'user') {
+            console.log('Setting meal name:', newMessages[1].conversation_response?.text);
+            setMealName(newMessages[1].conversation_response?.text.charAt(0).toUpperCase() + newMessages[1].conversation_response?.text.slice(1) || '');
+          }
+          console.log('Current messages:', newMessages);
+          localStorage.setItem('messages', JSON.stringify(newMessages));
+          return newMessages;
+        });
+      }
+
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -57,91 +59,42 @@ export default function Home() {
       }
 
       const data = await response.json();
+      console.log('Received response:', data);
 
-      // Initialize bubbles array and set default message
-      const bubbles: Bubble[] = [];
-      let mainMessage = data.response;
+      // Check if the meal metrics are valid (not empty or all zeros)
+      const hasValidMetrics = data.meal_metrics?.data?.metrics && (
+        data.meal_metrics.data.metrics.calories > 0 ||
+        data.meal_metrics.data.metrics.fat_g > 0 ||
+        data.meal_metrics.data.metrics.protein_g > 0 ||
+        data.meal_metrics.data.metrics.carbs_g > 0
+      );
 
-      try {
-        // Look for JSON payload between backticks after double newlines
-        const matches = data.response.match(/\n\n```(?:json)?\n([\s\S]*?)\n```([\s\S]*)?$/);
-
-        if (matches) {
-          const [fullMatch, jsonPart, remainingText = ''] = matches;
-
-          try {
-            const metricsData = JSON.parse(jsonPart.trim());
-
-            if (metricsData?.type === 'meal_component' && metricsData?.data?.metrics) {
-              // Remove markdown formatting from meal name
-              if (metricsData.data.name) {
-                metricsData.data.name = metricsData.data.name.replace(/\*\*/g, '');
-              }
-              bubbles.push(metricsData as MealBubble);
-
-              // Extract text before the JSON
-              const beforeMetrics = data.response.slice(0, data.response.indexOf('\n\n`'));
-
-              // Only show the text after metrics
-              mainMessage = remainingText ? remainingText.trim() : '';
-            }
-          } catch (jsonError) {
-            console.warn('Failed to parse metrics JSON:', jsonError);
-            // Keep the original message intact if JSON parsing fails
-          }
-        }
-
-        // Process option bubbles (if any) after handling metrics
-        const optionsMatch = mainMessage.match(/\n\n((?:[-•][\s\S]*)*)$/);
-        if (optionsMatch) {
-          const optionsText = optionsMatch[1];
-          const optionLines = optionsText.split('\n');
-
-          optionLines.forEach(line => {
-            const match = line.match(/^[-•]\s*(.+)/);
-            if (match) {
-              bubbles.push({
-                type: 'option',
-                text: match[1].trim(),
-                value: match[1].trim()
-              });
-            }
-          });
-
-          // Remove options from main message
-          mainMessage = mainMessage.slice(0, mainMessage.indexOf('\n\n' + optionsText));
-        }
-      } catch (parseError) {
-        console.warn('Error processing response format:', parseError);
-        // Keep original message if any parsing fails
-      }
-
-      // Add the processed message to the chat
-setMessages((prev: Message[]) => {
+      // Add the structured response to messages
+      setMessages(prev => {
         const newMessages = [
           ...prev,
           {
             role: 'assistant',
-            content: mainMessage.trim(),
-            bubbles: bubbles.length > 0 ? bubbles : undefined
-          },
+            ...data
+          }
         ];
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Chat error:', error);
+      const errorMessage = error.response?.data?.error || error.message || 'Failed to send message';
       toast({
         title: 'Error',
-        description: 'Failed to send message. Please try again.',
+        description: errorMessage,
         variant: 'destructive',
       });
-    }
-  };
 
-  const handleStart = async () => {
-    // Pass false as the second argument to not show the initial "hi" message
-    await handleSendMessage('hi', false);
+      if (error.response) {
+        console.error('Response data:', error.response.data);
+        console.error('Response status:', error.response.status);
+      }
+    }
   };
 
   const handleImportInstructions = () => {
@@ -186,11 +139,14 @@ setMessages((prev: Message[]) => {
 
   const handleResetApp = async () => {
     try {
-      await fetch('/api/chat/reset', { method: 'POST' });
+      await Promise.all([
+        fetch('/api/chat/reset', { method: 'POST' }),
+        fetch('/api/logs/clear', { method: 'POST' })
+      ]);
       setMessages([]);
       toast({
         title: 'Success',
-        description: 'Application has been reset successfully.',
+        description: 'Application and logs have been reset successfully.',
       });
     } catch (error) {
       console.error('Failed to reset app:', error);
@@ -225,7 +181,10 @@ setMessages((prev: Message[]) => {
           onImportInstructions={handleImportInstructions}
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
-          onStart={handleStart}
+          onStart={() => {
+            handleSendMessage('hi', false);
+            setCurrentPage('meal');
+          }}
           onPageChange={handlePageChange}
         >
           {currentPage === 'plan' && <PlanPage />}
@@ -240,6 +199,7 @@ setMessages((prev: Message[]) => {
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
           {currentPage === 'tracking' && <TrackingPage />}
+          {currentPage === 'status' && <StatusPage />}
         </MobileFrame>
       </div>
     </div>
