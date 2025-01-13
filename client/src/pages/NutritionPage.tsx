@@ -32,7 +32,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
 
   const handleSaveMeal = async () => {
     if (!selectedDate || !savingType) return;
-    
+
     try {
       const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
       const mealData = {
@@ -42,7 +42,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         date: selectedDate.toISOString(),
         components: mealComponents
       };
-      
+
       const response = await fetch('/api/meals', {
         method: 'POST',
         headers: {
@@ -124,7 +124,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   }, [mealName]);
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-20">
+    <div className="flex flex-col min-h-[calc(100vh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-20">
       <Card className="p-2 mb-1 bg-white border-0 relative">
         <img 
           src={hamburger}
@@ -189,7 +189,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           </Card>
         ))}
       </div>
-      <div className="sticky bottom-0 bg-[#F2F6FC] px-4 py-3 mt-auto">
+      <div className="sticky bottom-0 bg-[#F5F5F5] px-4 py-3 mt-auto">
         <div className="flex justify-center">
           <button 
             onClick={async () => {
@@ -202,9 +202,9 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                   date: new Date().toISOString(),
                   components: JSON.stringify(mealComponents)
                 };
-                
+
                 console.log('Saving meal data:', mealData);
-                
+
                 const response = await fetch('/api/meals', {
                   method: 'POST',
                   headers: {
