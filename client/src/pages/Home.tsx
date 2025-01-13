@@ -167,7 +167,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4">
+    <div className="min-h-screen bg-[#F5F5F5] p-4">
       <div className="container mx-auto max-w-6xl">
         <input
           type="file"
