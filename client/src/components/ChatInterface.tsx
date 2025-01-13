@@ -173,30 +173,55 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     }
   };
 
+  const getBubbleAnswers = (message: Message) => {
+    const knownProps = ['conversation_response', 'meal_metrics', 'next_question', 'role'];
+    const fourthProp = Object.keys(message).find(key => !knownProps.includes(key));
+
+    if (!fourthProp || !message[fourthProp]) {
+      return [];
+    }
+
+    // Direct array case
+    if (Array.isArray(message[fourthProp])) {
+      return message[fourthProp];
+    }
+
+    // Look for nested array in the fourth property
+    if (typeof message[fourthProp] === 'object') {
+      const nestedArray = Object.values(message[fourthProp]).find(Array.isArray);
+      if (nestedArray) {
+        return nestedArray;
+      }
+    }
+    return [];
+  };
+
+
   const renderOptionBubbles = (message: Message) => {
-    if (!message.bubble_answers?.length) return null;
+    const answers = getBubbleAnswers(message);
+    if (!answers.length) return null;
 
     return (
       <div className="flex flex-wrap justify-end gap-2 mt-2">
-        {message.bubble_answers.map((answer, index) => {
+        {answers.map((answer, index) => {
           // Extract calories from parentheses for all answers
-          const calories = message.bubble_answers.map(a => {
+          const calories = answers.map(a => {
             const text = typeof a === 'string' ? a : a.bubble_text || '';
             const match = text.match(/\((\d+)\)/);
             return match ? parseInt(match[1]) : 0;
           });
-          
+
           // Find max calories
           const maxCalories = Math.max(...calories);
-          
+
           // Check if current answer has max calories
           const currentCalories = calories[index];
           const isHighestCalorie = currentCalories === maxCalories && currentCalories > 0;
-          
+
           return (
             <button
               key={`answer-${index}`}
-              onClick={() => handleOptionClick(answer)}
+              onClick={() => handleOptionClick(typeof answer === 'string' ? answer : answer.bubble_text)}
               disabled={isLoading}
               className={cn(
                 "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900",
@@ -205,7 +230,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                   : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
               )}
             >
-              {answer}
+              {typeof answer === 'string' ? answer : answer.bubble_text}
             </button>
           );
         })}
