@@ -370,7 +370,7 @@ export async function testConnection(): Promise<{
       model: MODEL_VERSION,
       messages: [
         {
-          role: "system",
+          role: "developer",
           content: "You are an assistant that always outputs responses as JSON objects."
         },
         {

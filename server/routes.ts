@@ -80,7 +80,7 @@ export function registerRoutes(app: Express): Server {
       // Always send system instructions first
       const messagesToSend = [
         {
-          role: 'system',
+          role: 'developer',
           content: req.session.chatContext.prompts[0] || ''
         },
         ...(req.session.chatContext.messages.length <= 1 

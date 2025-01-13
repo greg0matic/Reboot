@@ -5,7 +5,7 @@ declare module 'express-session' {
   interface SessionData {
     chatContext?: {
       messages: Array<{
-        role: 'system' | 'user';
+        role: 'developer' | 'user';
         content?: string;
       } | {
         role: 'assistant';
