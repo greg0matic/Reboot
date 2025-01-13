@@ -1,8 +1,8 @@
 
-import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const users = pgTable('users', {
-  id: serial('id').primaryKey(),
+  id: text('id').primaryKey(),
   username: text('username').notNull().unique(),
   email: text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
@@ -13,7 +13,8 @@ export const users = pgTable('users', {
 });
 
 export const meals = pgTable('meals', {
-  id: serial('id').primaryKey(),
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').notNull().references(() => users.id),
   name: text('name').notNull(),
   mealType: text('meal_type').notNull(),
   date: timestamp('date').notNull(),
