@@ -308,7 +308,7 @@ export class OpenAIWrapper {
           sessionId,
           error: error.message,
           contextState: {
-            instructionVersion: req.session?.chatContext?.instructionFilename || 'unknown',
+            instructionVersion: process.env.CURRENT_INSTRUCTION_FILENAME || 'unknown',
             messageCount: messages.length,
             isSystemMessage: messages[0]?.role === 'system'
           }
