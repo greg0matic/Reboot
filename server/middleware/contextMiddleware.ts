@@ -43,7 +43,7 @@ function formatInstructions(rawPrompt: string | object): string {
   return typeof rawPrompt === 'string' ? rawPrompt : JSON.stringify(rawPrompt);
 }
 
-export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string, isInitialRequest: boolean = false) {
+export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string, req: Request, isInitialRequest: boolean = false) {
   if (!prompt) return;
 
   console.log('Processing prompt update:', {
@@ -57,7 +57,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
   context.instructions = prompt;
-  context.instructionFilename = req.body.filename;
+  context.instructionFilename = req.body.filename || 'unknown';
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {

@@ -151,7 +151,7 @@ export function registerRoutes(app: Express): Server {
       clearContext(req.session.chatContext);
 
       // Update with new instructions
-      updatePrompt(req.session.chatContext, instructions);
+      updatePrompt(req.session.chatContext, instructions, req);
 
       // Set cache control headers
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
