@@ -53,7 +53,8 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
                       key={mealType}
                       className="w-full p-3 text-left text-white hover:bg-gray-100 hover:text-gray-900 rounded-lg"
                       onClick={() => {
-                        handleSendMessage('Please provide your response in JSON format', false);
+                        const message = `You are an assistant that always outputs responses as JSON objects. I'd like to discuss ${mealType} with you. Can you provide me with a list of healthy, low calorie options using bubble_answers please?`;
+                        handleSendMessage(message, false);
                         setCurrentPage('meal');
                       }}
                     >
