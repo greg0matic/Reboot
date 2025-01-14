@@ -215,7 +215,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                 }
 
                 console.log('Meal saved successfully:', result);
-                alert('Meal saved successfully!');
+                window.location.href = '/#/mymeals';
               } catch (error: any) {
                 console.error('Error saving meal:', error);
               }
