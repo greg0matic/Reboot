@@ -224,10 +224,10 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
               onClick={() => handleOptionClick(typeof answer === 'string' ? answer : answer.bubble_text)}
               disabled={isLoading}
               className={cn(
-                "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900",
+                "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
                 isHighestCalorie
-                  ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200 hover:text-black"
-                  : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 hover:text-black"
+                  ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                  : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
               )}
             >
               {typeof answer === 'string' ? answer : answer.bubble_text}
