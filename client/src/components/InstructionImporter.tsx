@@ -54,6 +54,7 @@ export function InstructionImporter({ onImportSuccess }: InstructionImporterProp
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           instructions: content,
+          filename: file.name,
           timestamp: new Date().getTime(),
         }),
       });

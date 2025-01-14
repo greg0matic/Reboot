@@ -57,6 +57,7 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
   context.instructions = prompt;
+  context.instructionFilename = req.body.filename;
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {

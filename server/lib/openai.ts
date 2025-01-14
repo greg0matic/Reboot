@@ -278,7 +278,7 @@ export class OpenAIWrapper {
             model: MODEL_VERSION,
             sessionId,
             contextState: {
-              instructionVersion: '1',
+              instructionVersion: req.session?.chatContext?.instructionFilename || 'unknown',
               messageCount: messages.length,
               isSystemMessage: messages[0]?.role === 'system'
             }
@@ -308,7 +308,7 @@ export class OpenAIWrapper {
           sessionId,
           error: error.message,
           contextState: {
-            instructionVersion: '1',
+            instructionVersion: req.session?.chatContext?.instructionFilename || 'unknown',
             messageCount: messages.length,
             isSystemMessage: messages[0]?.role === 'system'
           }
