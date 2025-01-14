@@ -213,8 +213,9 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
                 if (!response.ok) {
                   throw new Error(result.error || 'Failed to save meal');
                 }
-
-                console.log('Meal saved successfully:', result);
+                
+                console.log('Meal data sent:', mealData);
+                console.log('Server response:', result);
                 window.location.href = '/#/mymeals';
               } catch (error: any) {
                 console.error('Error saving meal:', error);
