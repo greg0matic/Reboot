@@ -83,9 +83,7 @@ export function registerRoutes(app: Express): Server {
           role: 'developer',
           content: req.session.chatContext.prompts[0] || ''
         },
-        ...(req.session.chatContext.messages.length <= 1 
-          ? [{ role: 'user', content: 'Please provide your response in JSON format' }]
-          : req.session.chatContext.messages)
+        ...req.session.chatContext.messages
       ];
 
       const result = await openai.chat({

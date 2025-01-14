@@ -182,6 +182,7 @@ export default function Home() {
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
           onStart={() => {
+            handleSendMessage('Please provide your response in JSON format', false);
             setCurrentPage('meal');
           }}
           onPageChange={handlePageChange}
