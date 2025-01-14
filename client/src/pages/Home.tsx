@@ -139,13 +139,16 @@ export default function Home() {
 
   const handleResetApp = async () => {
     try {
-      const [chatResp, logsResp] = await Promise.all([
-        fetch('/api/chat/reset', { method: 'POST' }),
-        fetch('/api/logs/clear', { method: 'POST' })
-      ]);
+      // Reset chat first
+      const chatResp = await fetch('/api/chat/reset', { method: 'POST' });
+      if (!chatResp.ok) {
+        throw new Error('Failed to reset chat');
+      }
 
-      if (!chatResp.ok || !logsResp.ok) {
-        throw new Error('Failed to reset app or clear logs');
+      // Then clear logs
+      const logsResp = await fetch('/api/logs/clear', { method: 'POST' });
+      if (!logsResp.ok) {
+        throw new Error('Failed to clear logs');
       }
 
       setMessages([]);
@@ -153,11 +156,11 @@ export default function Home() {
         title: 'Success',
         description: 'Application and logs have been reset successfully.',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to reset app:', error);
       toast({
         title: 'Error',
-        description: 'Failed to reset the application.',
+        description: error.message || 'Failed to reset the application.',
         variant: 'destructive',
       });
     }
