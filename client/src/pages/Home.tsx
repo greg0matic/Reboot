@@ -182,7 +182,6 @@ export default function Home() {
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
           onStart={() => {
-            handleSendMessage('hi', false);
             setCurrentPage('meal');
           }}
           onPageChange={handlePageChange}
