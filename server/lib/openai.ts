@@ -87,28 +87,23 @@ export function clearLogs() {
   // Clear memory logs
   apiLogs = [];
   
-  // Clear file logs
-  const fs = require('fs');
-  const path = require('path');
-  const assetsDir = path.join(process.cwd(), 'attached_assets');
-  const logPath = path.join(assetsDir, 'openai-logs.txt');
-  
   try {
-    // Create or truncate the file
-    fs.writeFileSync(logPath, '', { flag: 'w' });
-    console.log('Logs cleared successfully');
+    const fs = require('fs');
+    const path = require('path');
+    const logPath = path.join(process.cwd(), 'attached_assets', 'openai-logs.txt');
+    
+    // Ensure directory exists
+    const dir = path.dirname(logPath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    
+    // Write empty string
+    fs.writeFileSync(logPath, '');
     return true;
   } catch (error) {
     console.error('Error clearing logs:', error);
-    // Try alternative approach if first attempt fails
-    try {
-      fs.truncateSync(logPath, 0);
-      console.log('Logs cleared successfully using truncate');
-      return true;
-    } catch (truncateError) {
-      console.error('Error truncating logs:', truncateError);
-      throw new Error(`Failed to clear logs: ${error.message}`);
-    }
+    return false;
   }
 }
 

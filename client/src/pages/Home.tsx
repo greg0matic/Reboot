@@ -139,28 +139,25 @@ export default function Home() {
 
   const handleResetApp = async () => {
     try {
-      // Reset chat first
-      const chatResp = await fetch('/api/chat/reset', { method: 'POST' });
-      if (!chatResp.ok) {
-        throw new Error('Failed to reset chat');
-      }
-
-      // Then clear logs
-      const logsResp = await fetch('/api/logs/clear', { method: 'POST' });
-      if (!logsResp.ok) {
-        throw new Error('Failed to clear logs');
-      }
-
+      // Clear messages first
       setMessages([]);
+      localStorage.removeItem('messages');
+      
+      // Reset chat
+      await fetch('/api/chat/reset', { method: 'POST' });
+      
+      // Clear logs
+      await fetch('/api/logs/clear', { method: 'POST' });
+
       toast({
         title: 'Success',
-        description: 'Application and logs have been reset successfully.',
+        description: 'Application has been reset successfully.',
       });
     } catch (error: any) {
       console.error('Failed to reset app:', error);
       toast({
         title: 'Error',
-        description: error.message || 'Failed to reset the application.',
+        description: 'Failed to reset the application.',
         variant: 'destructive',
       });
     }
