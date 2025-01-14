@@ -53,14 +53,7 @@ function addApiLog(log: APILog) {
     apiLogs = apiLogs.slice(-1000);
   }
 
-  // Detailed console logging
-  console.log('\n=== API LOG ===');
-  console.log('Timestamp:', log.timestamp);
-  console.log('Model:', log.model);
-  console.log('Request:', JSON.stringify(log.requestData, null, 2));
-  console.log('Response:', JSON.stringify(log.responseData, null, 2));
-  if (log.error) console.log('Error:', log.error);
-  console.log('==============\n');
+  // Console logging removed
 }
 
 export function exportLogsAsText(): string {
