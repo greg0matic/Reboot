@@ -67,13 +67,32 @@ export function exportLogsAsText(): string {
   if (apiLogs.length === 0) {
     return 'No logs available';
   }
-  return apiLogs.map(log => {
+  const logText = apiLogs.map(log => {
     return `[${log.timestamp}] ${log.model}\nRequest: ${JSON.stringify(log.requestData, null, 2)}\nResponse: ${JSON.stringify(log.responseData, null, 2)}${log.error ? '\nError: ' + log.error : ''}\n----------------------------------------\n\n`;
   }).join('\n');
+
+  // Write to file system as backup
+  const fs = require('fs');
+  const path = require('path');
+  fs.writeFileSync(
+    path.join(process.cwd(), 'attached_assets', 'openai-logs.txt'),
+    logText,
+    { flag: 'w' }
+  );
+  
+  return logText;
 }
 
 export function clearLogs() {
   apiLogs.length = 0;
+  // Also clear the file
+  const fs = require('fs');
+  const path = require('path');
+  fs.writeFileSync(
+    path.join(process.cwd(), 'attached_assets', 'openai-logs.txt'),
+    '',
+    { flag: 'w' }
+  );
 }
 
 export class OpenAIWrapper {
