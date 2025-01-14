@@ -53,12 +53,14 @@ function addApiLog(log: APILog) {
     apiLogs = apiLogs.slice(-1000);
   }
 
-  console.log('API Log added:', {
-    timestamp: log.timestamp,
-    model: log.model,
-    instructionVersion: enrichedLog.contextState.instructionVersion,
-    hasError: !!log.error
-  });
+  // Detailed console logging
+  console.log('\n=== API LOG ===');
+  console.log('Timestamp:', log.timestamp);
+  console.log('Model:', log.model);
+  console.log('Request:', JSON.stringify(log.requestData, null, 2));
+  console.log('Response:', JSON.stringify(log.responseData, null, 2));
+  if (log.error) console.log('Error:', log.error);
+  console.log('==============\n');
 }
 
 export function exportLogsAsText(): string {
@@ -66,15 +68,7 @@ export function exportLogsAsText(): string {
     return 'No logs available';
   }
   return apiLogs.map(log => {
-    const logEntry = {
-      timestamp: log.timestamp,
-      model: log.model,
-      request: log.requestData,
-      response: log.responseData,
-      error: log.error || null,
-      context: log.contextState
-    };
-    return JSON.stringify(logEntry, null, 2) + '\n----------------------------------------\n';
+    return `[${log.timestamp}] ${log.model}\nRequest: ${JSON.stringify(log.requestData, null, 2)}\nResponse: ${JSON.stringify(log.responseData, null, 2)}${log.error ? '\nError: ' + log.error : ''}\n----------------------------------------\n\n`;
   }).join('\n');
 }
 
