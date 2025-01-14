@@ -104,9 +104,9 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           components.push(component);
           totalCalories += Math.round(component.metrics.calories);
           totalFat += Math.round(component.metrics.fat_g);
-            totalProtein += Math.round(component.metrics.protein_g);
-            totalCarbs += Math.round(component.metrics.carbs_g);
-          });
+          totalProtein += Math.round(component.metrics.protein_g);
+          totalCarbs += Math.round(component.metrics.carbs_g);
+        }
       }
     });
 
