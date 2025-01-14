@@ -84,15 +84,27 @@ export function exportLogsAsText(): string {
 }
 
 export function clearLogs() {
-  apiLogs.length = 0;
-  // Also clear the file
+  // Clear memory logs
+  apiLogs = [];
+  
+  // Clear file logs
   const fs = require('fs');
   const path = require('path');
-  fs.writeFileSync(
-    path.join(process.cwd(), 'attached_assets', 'openai-logs.txt'),
-    '',
-    { flag: 'w' }
-  );
+  const logPath = path.join(process.cwd(), 'attached_assets', 'openai-logs.txt');
+  
+  try {
+    // Ensure the file exists and is empty
+    fs.writeFileSync(logPath, '', { flag: 'w' });
+    // Double check file is cleared
+    const stats = fs.statSync(logPath);
+    if (stats.size !== 0) {
+      console.error('Failed to clear logs file completely');
+      // Try truncating if write didn't work
+      fs.truncateSync(logPath, 0);
+    }
+  } catch (error) {
+    console.error('Error clearing logs:', error);
+  }
 }
 
 export class OpenAIWrapper {
