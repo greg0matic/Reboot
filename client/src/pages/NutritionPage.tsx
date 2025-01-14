@@ -87,27 +87,23 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
     let totalCarbs = 0;
 
     messages.forEach((message: any) => {
-      if (message.bubbles) {
-        message.bubbles
-          .filter((bubble: any) => 
-            bubble.type === 'meal_component' && 
-            bubble.data.metrics && (
-              bubble.data.metrics.calories > 0 ||
-              bubble.data.metrics.fat_g > 0 ||
-              bubble.data.metrics.protein_g > 0 ||
-              bubble.data.metrics.carbs_g > 0
-            )
-          )
-          .forEach((bubble: MealBubble) => {
-            const component = {
-              name: bubble.data.name,
-              description: bubble.data.description,
-              metrics: bubble.data.metrics,
-              context: bubble.data.context
-            };
-            components.push(component);
-            totalCalories += Math.round(component.metrics.calories);
-            totalFat += Math.round(component.metrics.fat_g);
+      if (message.role === 'assistant' && message.meal_metrics) {
+        const mealMetrics = message.meal_metrics;
+        if (mealMetrics.data.metrics && (
+          mealMetrics.data.metrics.calories > 0 ||
+          mealMetrics.data.metrics.fat_g > 0 ||
+          mealMetrics.data.metrics.protein_g > 0 ||
+          mealMetrics.data.metrics.carbs_g > 0
+        )) {
+          const component = {
+            name: mealMetrics.data.name,
+            description: mealMetrics.type,
+            metrics: mealMetrics.data.metrics,
+            context: { meal_type: mealMetrics.type }
+          };
+          components.push(component);
+          totalCalories += Math.round(component.metrics.calories);
+          totalFat += Math.round(component.metrics.fat_g);
             totalProtein += Math.round(component.metrics.protein_g);
             totalCarbs += Math.round(component.metrics.carbs_g);
           });
