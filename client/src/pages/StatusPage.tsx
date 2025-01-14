@@ -51,7 +51,7 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
                   {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
                     <button
                       key={mealType}
-                      className="w-full p-3 text-left hover:bg-gray-100 rounded-lg"
+                      className="w-full p-3 text-left text-white hover:bg-gray-100 hover:text-gray-900 rounded-lg"
                       onClick={() => {
                         handleSendMessage('Please provide your response in JSON format', false);
                         setCurrentPage('meal');
