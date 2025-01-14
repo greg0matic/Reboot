@@ -71,7 +71,10 @@ export default function MyMealsPage() {
           {filteredMeals.map((meal) => {
             let totalCalories = 0;
             try {
-              const components = JSON.parse(meal.components);
+              // Handle both string and already parsed components
+              const components = typeof meal.components === 'string' 
+                ? JSON.parse(meal.components) 
+                : meal.components;
               totalCalories = components[0]?.metrics?.calories || 0;
             } catch (e) {
               console.error('Error parsing meal components:', e);
