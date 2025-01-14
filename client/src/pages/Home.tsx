@@ -139,10 +139,15 @@ export default function Home() {
 
   const handleResetApp = async () => {
     try {
-      await Promise.all([
+      const [chatResp, logsResp] = await Promise.all([
         fetch('/api/chat/reset', { method: 'POST' }),
         fetch('/api/logs/clear', { method: 'POST' })
       ]);
+
+      if (!chatResp.ok || !logsResp.ok) {
+        throw new Error('Failed to reset app or clear logs');
+      }
+
       setMessages([]);
       toast({
         title: 'Success',

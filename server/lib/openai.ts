@@ -93,17 +93,24 @@ export function clearLogs() {
   const logPath = path.join(process.cwd(), 'attached_assets', 'openai-logs.txt');
   
   try {
-    // Ensure the file exists and is empty
+    // Create or truncate file
     fs.writeFileSync(logPath, '', { flag: 'w' });
-    // Double check file is cleared
+    
+    // Verify file is empty
     const stats = fs.statSync(logPath);
     if (stats.size !== 0) {
-      console.error('Failed to clear logs file completely');
-      // Try truncating if write didn't work
+      // Force truncate if write didn't clear
       fs.truncateSync(logPath, 0);
+      // Verify again
+      const statsAfterTruncate = fs.statSync(logPath);
+      if (statsAfterTruncate.size !== 0) {
+        throw new Error('Failed to clear logs file');
+      }
     }
+    console.log('Logs cleared successfully');
   } catch (error) {
     console.error('Error clearing logs:', error);
+    throw error; // Re-throw to handle in the route
   }
 }
 
