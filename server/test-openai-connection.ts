@@ -1,10 +1,11 @@
+
 import OpenAI from "openai";
+import { MODEL_VERSION, TIMEOUT } from './lib/openai';
 
 async function testOpenAIConnection() {
   console.log('Starting OpenAI connection test...');
   
   try {
-    // 1. Verify API key presence and format
     if (!process.env.OPENAI_API_KEY) {
       throw new Error('OpenAI API key is missing');
     }
@@ -12,34 +13,35 @@ async function testOpenAIConnection() {
     const apiKey = process.env.OPENAI_API_KEY.trim();
     console.log('API Key validation:', {
       length: apiKey.length,
-      format: apiKey.startsWith('sk-proj-') ? 'project key' : 'standard key',
-      prefix: apiKey.substring(0, 8) + '...'
+      format: apiKey.startsWith('sk-') ? 'standard key' : 'organization key',
+      prefix: apiKey.substring(0, 3) + '...'
     });
 
-    // 2. Initialize client with minimal config
     console.log('Initializing OpenAI client...');
     const client = new OpenAI({
       apiKey: apiKey,
-      timeout: 30000, // 30 seconds
-      maxRetries: 0   // No retries for testing
+      timeout: TIMEOUT,
+      maxRetries: 0
     });
 
-    // 3. Make a simple API call
     console.log('Making test API call...');
     const completion = await client.chat.completions.create({
-      model: "gpt-4-0125-preview",
+      model: MODEL_VERSION,
       messages: [
         {
-          role: "system",
-          content: "You are a JSON test system. Reply with 'test'"
+          role: "developer",
+          content: "You are an assistant that always outputs responses as JSON objects."
+        },
+        {
+          role: "user", 
+          content: "Please provide your response in JSON format."
         }
       ],
       temperature: 0,
-      max_tokens: 5,
+      max_tokens: 10,
       response_format: { type: "json_object" }
     });
 
-    // 4. Verify response
     console.log('Received response:', {
       id: completion.id,
       model: completion.model,
