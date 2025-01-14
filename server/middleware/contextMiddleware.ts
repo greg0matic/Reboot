@@ -48,12 +48,15 @@ export function updatePrompt(context: NonNullable<SessionData['chatContext']>, p
 
   console.log('Processing prompt update:', {
     isFirstPrompt: !context.hasInitialPrompt,
-    currentPrompts: context.prompts.length
+    currentPrompts: context.prompts.length,
+    timestamp: new Date().toISOString()
   });
 
+  // Clear existing context and set new prompt
+  context.messages = [];
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
-  context.messages = [];
+  context.instructions = prompt;
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {
