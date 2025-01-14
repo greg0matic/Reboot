@@ -94,30 +94,21 @@ export function clearLogs() {
   const logPath = path.join(assetsDir, 'openai-logs.txt');
   
   try {
-    // Ensure directory exists with proper permissions
-    if (!fs.existsSync(assetsDir)) {
-      fs.mkdirSync(assetsDir, { recursive: true, mode: 0o755 });
-    }
-    
-    // Write empty string with explicit permissions
-    fs.writeFileSync(logPath, '', { 
-      flag: 'w',
-      mode: 0o644,
-      encoding: 'utf8'
-    });
-    
-    // Verify the operation
-    if (fs.existsSync(logPath)) {
-      const stats = fs.statSync(logPath);
-      if (stats.size === 0) {
-        console.log('Logs cleared successfully');
-        return true;
-      }
-    }
-    throw new Error('Failed to verify log file was cleared');
+    // Create or truncate the file
+    fs.writeFileSync(logPath, '', { flag: 'w' });
+    console.log('Logs cleared successfully');
+    return true;
   } catch (error) {
     console.error('Error clearing logs:', error);
-    throw new Error(`Failed to clear logs: ${error.message}`);
+    // Try alternative approach if first attempt fails
+    try {
+      fs.truncateSync(logPath, 0);
+      console.log('Logs cleared successfully using truncate');
+      return true;
+    } catch (truncateError) {
+      console.error('Error truncating logs:', truncateError);
+      throw new Error(`Failed to clear logs: ${error.message}`);
+    }
   }
 }
 
