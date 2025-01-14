@@ -181,20 +181,8 @@ export default function Home() {
           onImportInstructions={handleImportInstructions}
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
-          onStart={async () => {
-            try {
-              const response = await fetch('/api/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: 'hi' })
-              });
-              if (!response.ok) {
-                throw new Error('Failed to start chat');
-              }
-              setCurrentPage('meal');
-            } catch (error) {
-              console.error('Start error:', error);
-            }
+          onStart={() => {
+            setCurrentPage('meal');
           }}
           onPageChange={handlePageChange}
         >
