@@ -199,7 +199,7 @@ export default function Home() {
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
           {currentPage === 'tracking' && <TrackingPage />}
-          {currentPage === 'status' && <StatusPage />}
+          {currentPage === 'status' && <StatusPage handleSendMessage={handleSendMessage} setCurrentPage={setCurrentPage} />}
         </MobileFrame>
       </div>
     </div>
