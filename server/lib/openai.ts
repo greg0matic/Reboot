@@ -94,28 +94,20 @@ export function clearLogs() {
   const logPath = path.join(assetsDir, 'openai-logs.txt');
   
   try {
-    // Ensure directory exists
-    if (!fs.existsSync(assetsDir)) {
-      fs.mkdirSync(assetsDir, { recursive: true });
+    // Force recreate directory
+    if (fs.existsSync(assetsDir)) {
+      fs.rmSync(assetsDir, { recursive: true, force: true });
     }
+    fs.mkdirSync(assetsDir, { recursive: true });
     
-    // Create or truncate file
-    fs.writeFileSync(logPath, '', { flag: 'w' });
-    
-    // Verify file exists and is empty
-    if (fs.existsSync(logPath)) {
-      const stats = fs.statSync(logPath);
-      if (stats.size !== 0) {
-        fs.truncateSync(logPath, 0);
-      }
-    }
+    // Create empty file
+    fs.writeFileSync(logPath, '', { flag: 'w', mode: 0o666 });
     
     console.log('Logs cleared successfully');
     return true;
   } catch (error) {
     console.error('Error clearing logs:', error);
-    // Don't throw, return false to indicate failure
-    return false;
+    throw error; // Let route handler catch the error
   }
 }
 
