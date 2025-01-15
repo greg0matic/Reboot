@@ -204,9 +204,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     const array = findDeepestArray(message[bubblesProp]);
     return array.map(item => {
       const text = typeof item === 'string' ? item : item.bubble_text;
-      return typeof item === 'string' ? 
-        text.replace(/^'|'$/g, '') : 
-        { ...item, bubble_text: text.replace(/^'|'$/g, '') };
+      const cleanText = text.replace(/^'|'$/g, '').replace(/\n/g, ' ').trim();
+      return typeof item === 'string' ? cleanText : { ...item, bubble_text: cleanText };
     });
   };
 
