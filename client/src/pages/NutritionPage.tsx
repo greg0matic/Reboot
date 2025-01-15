@@ -1,9 +1,8 @@
+
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Calendar } from '@/components/ui/calendar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { MealBubble } from '@/components/ChatInterface';
-import { useEffect, useState } from 'react';
 import hamburger from '../assets/hamburger.png';
 
 interface NutritionPageProps {
@@ -100,60 +99,61 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
     } catch (error: any) {
       console.error('Error saving meal:', error);
       alert(error.message || 'Failed to save meal');
-    } finally {
-      setShowDatePicker(false);
     }
   };
 
   return (
-    <ScrollArea className="h-full mobile-frame-content">
+    <ScrollArea className="h-full bg-background">
       <div className="p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">{displayMealName || 'Meal Details'}</h1>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-4">
+            <img src={hamburger} alt="Meal" className="w-16 h-16 rounded-lg object-cover" />
+            <h1 className="text-2xl font-bold text-foreground">{displayMealName || 'Meal Details'}</h1>
+          </div>
         </div>
 
-        <Card className="p-4">
+        <Card className="p-4 bg-card text-card-foreground">
           <h2 className="text-lg font-semibold mb-2">Nutritional Summary</h2>
           <div className="grid grid-cols-4 gap-4">
             <div className="text-center">
               <div className="text-2xl font-bold">{totals.calories}</div>
-              <div className="text-sm text-gray-500">calories</div>
+              <div className="text-sm text-muted-foreground">calories</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold">{totals.fat}g</div>
-              <div className="text-sm text-gray-500">fat</div>
+              <div className="text-sm text-muted-foreground">fat</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold">{totals.protein}g</div>
-              <div className="text-sm text-gray-500">protein</div>
+              <div className="text-sm text-muted-foreground">protein</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold">{totals.carbs}g</div>
-              <div className="text-sm text-gray-500">carbs</div>
+              <div className="text-sm text-muted-foreground">carbs</div>
             </div>
           </div>
         </Card>
 
         {mealComponents.map((component, index) => (
-          <Card key={index} className="p-4">
+          <Card key={index} className="p-4 bg-card text-card-foreground">
             <h3 className="font-semibold mb-2">{component.name}</h3>
-            <p className="text-sm text-gray-500 mb-2">{component.description}</p>
+            <p className="text-sm text-muted-foreground mb-2">{component.description}</p>
             <div className="grid grid-cols-4 gap-2">
               <div className="text-center">
                 <div className="text-xl font-semibold">{Math.round(component.metrics.calories)}</div>
-                <div className="text-xs text-gray-500">calories</div>
+                <div className="text-xs text-muted-foreground">calories</div>
               </div>
               <div className="text-center">
                 <div className="text-xl font-semibold">{Math.round(component.metrics.fat_g)}g</div>
-                <div className="text-xs text-gray-500">fat</div>
+                <div className="text-xs text-muted-foreground">fat</div>
               </div>
               <div className="text-center">
                 <div className="text-xl font-semibold">{Math.round(component.metrics.protein_g)}g</div>
-                <div className="text-xs text-gray-500">protein</div>
+                <div className="text-xs text-muted-foreground">protein</div>
               </div>
               <div className="text-center">
                 <div className="text-xl font-semibold">{Math.round(component.metrics.carbs_g)}g</div>
-                <div className="text-xs text-gray-500">carbs</div>
+                <div className="text-xs text-muted-foreground">carbs</div>
               </div>
             </div>
           </Card>
