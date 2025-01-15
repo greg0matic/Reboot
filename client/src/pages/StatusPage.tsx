@@ -1,14 +1,15 @@
+
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 interface StatusPageProps {
-  handleSendMessage?: (message: string, showUserMessage?: boolean) => void;
-  setCurrentPage?: (page: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status') => void;
+  handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
+  setCurrentPage: (page: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status') => void;
   onBack?: () => void;
 }
 
-export default function StatusPage({ handleSendMessage, setCurrentPage }: StatusPageProps) {
+export default function StatusPage({ handleSendMessage, setCurrentPage, onBack }: StatusPageProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
@@ -52,10 +53,10 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
                   {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
                     <button
                       key={mealType}
-                      className="w-full p-3 text-left text-white hover:bg-gray-100 hover:text-gray-900 rounded-lg"
-                      onClick={() => {
+                      className="w-full p-3 text-left hover:bg-gray-100 hover:text-gray-900 rounded-lg"
+                      onClick={async () => {
                         const message = `You are an assistant that always outputs responses as JSON objects. I'd like to discuss ${mealType} with you. Can you provide me with a list of healthy, low calorie options using bubble_answers please? When I've selected my main meal item, ask me about that item if it has sub components if appropriate (e.g. a hamburger has a patty and bun, and a pizza has a crust type), then ask about toppings, sides and drinks. Thanks for your help.`;
-                        handleSendMessage(message, false);
+                        await handleSendMessage(message, false);
                         setCurrentPage('meal');
                       }}
                     >
@@ -89,8 +90,7 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
             />
           </div>
         </div>
-
-        </div>
+      </div>
     </div>
   );
 }
