@@ -11,6 +11,7 @@ import MyMealsPage from "@/pages/MyMealsPage";
 import NutritionPage from "@/pages/NutritionPage";
 import ExercisePage from "@/pages/ExercisePage";
 import StatusPage from "@/pages/StatusPage";
+import DevelopersPage from "@/pages/DevelopersPage";
 import { Toaster } from './components/ui/toaster';
 
 // Navigation history stack
@@ -68,6 +69,7 @@ function App() {
         <Route path="/nutrition" component={() => <NutritionPage mealName="" onBack={goBack} />} />
         <Route path="/exercise" component={() => <ExercisePage onBack={goBack} />} />
         <Route path="/status" component={() => <StatusPage onBack={goBack} />} />
+        <Route path="/developers" component={() => <DevelopersPage onBack={goBack} />} />
         <Route component={NotFound} />
       </Switch>
       <Toaster />
