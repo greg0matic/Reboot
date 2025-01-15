@@ -142,10 +142,10 @@ export default function Home() {
       // Clear messages first
       setMessages([]);
       localStorage.removeItem('messages');
-      
+
       // Reset chat
       await fetch('/api/chat/reset', { method: 'POST' });
-      
+
       // Clear logs
       await fetch('/api/logs/clear', { method: 'POST' });
 
@@ -204,7 +204,14 @@ export default function Home() {
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
           {currentPage === 'tracking' && <TrackingPage />}
-          {currentPage === 'status' && <StatusPage handleSendMessage={handleSendMessage} setCurrentPage={setCurrentPage} />}
+          {currentPage === 'status' && (
+            <StatusPage 
+              handleSendMessage={(message: string, showUserMessage?: boolean) => 
+                handleSendMessage(message, showUserMessage)
+              }
+              setCurrentPage={setCurrentPage}
+            />
+          )}
         </MobileFrame>
       </div>
     </div>
