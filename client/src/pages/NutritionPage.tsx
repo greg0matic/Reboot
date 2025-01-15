@@ -1,9 +1,10 @@
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Calendar } from '@/components/ui/calendar';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
-import hamburger from '../assets/hamburger.png'; // Using PNG format
+import hamburger from '../assets/hamburger.png';
 
 interface NutritionPageProps {
   mealName: string;
@@ -29,6 +30,41 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [savingType, setSavingType] = useState<'eaten' | 'planned'>();
+  const [totals, setTotals] = useState({
+    calories: 0,
+    fat: 0,
+    protein: 0,
+    carbs: 0
+  });
+
+  useEffect(() => {
+    console.log('NutritionPage received mealName:', mealName);
+    setDisplayMealName(mealName);
+    const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+    const components: MealComponent[] = [];
+    let totalCalories = 0;
+    let totalFat = 0;
+    let totalProtein = 0;
+    let totalCarbs = 0;
+
+    messages.forEach((message: any) => {
+      if (message.meal_metrics?.data) {
+        components.push(message.meal_metrics.data);
+        totalCalories += message.meal_metrics.data.metrics.calories || 0;
+        totalFat += message.meal_metrics.data.metrics.fat_g || 0;
+        totalProtein += message.meal_metrics.data.metrics.protein_g || 0;
+        totalCarbs += message.meal_metrics.data.metrics.carbs_g || 0;
+      }
+    });
+
+    setMealComponents(components);
+    setTotals({
+      calories: Math.round(totalCalories),
+      fat: Math.round(totalFat),
+      protein: Math.round(totalProtein),
+      carbs: Math.round(totalCarbs)
+    });
+  }, [mealName]);
 
   const handleSaveMeal = async () => {
     if (!selectedDate || !savingType) return;
@@ -68,194 +104,95 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
       setShowDatePicker(false);
     }
   };
-  const [totals, setTotals] = useState({
-    calories: 0,
-    fat: 0,
-    protein: 0,
-    carbs: 0
-  });
-
-  useEffect(() => {
-    // Set meal name from props
-    console.log('NutritionPage received mealName:', mealName);
-    setDisplayMealName(mealName);
-    const messages = JSON.parse(localStorage.getItem('messages') || '[]');
-    const components: MealComponent[] = [];
-    let totalCalories = 0;
-    let totalFat = 0;
-    let totalProtein = 0;
-    let totalCarbs = 0;
-
-    messages.forEach((message: any) => {
-      if (message.role === 'assistant' && message.meal_metrics) {
-        const mealMetrics = message.meal_metrics;
-        if (mealMetrics.data.metrics && (
-          mealMetrics.data.metrics.calories > 0 ||
-          mealMetrics.data.metrics.fat_g > 0 ||
-          mealMetrics.data.metrics.protein_g > 0 ||
-          mealMetrics.data.metrics.carbs_g > 0
-        )) {
-          const component = {
-            name: mealMetrics.data.name,
-            description: mealMetrics.type,
-            metrics: mealMetrics.data.metrics,
-            context: { meal_type: mealMetrics.type }
-          };
-          components.push(component);
-          totalCalories += Math.round(component.metrics.calories);
-          totalFat += Math.round(component.metrics.fat_g);
-          totalProtein += Math.round(component.metrics.protein_g);
-          totalCarbs += Math.round(component.metrics.carbs_g);
-        }
-      }
-    });
-
-    setMealComponents(components);
-    setTotals({
-      calories: totalCalories,
-      fat: totalFat,
-      protein: totalProtein,
-      carbs: totalCarbs
-    });
-  }, [mealName]);
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] pt-8 px-4 pb-20">
-      <Card className="p-2 mb-1 bg-white border-0 relative">
-        <img 
-          src={hamburger}
-          alt="Hamburger"
-          className="absolute top-2 right-2 w-24 h-24 object-cover rounded-lg"
-        />
-        <div className="font-semibold text-gray-900 mb-1 text-xl">
-          {displayMealName || 'No meal name'}
+    <ScrollArea className="h-full mobile-frame-content">
+      <div className="p-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">{displayMealName || 'Meal Details'}</h1>
         </div>
-        <div className="text-base text-gray-600">
-          {mealComponents[0]?.context.meal_type || 'No meal type'}
-        </div>
-      </Card>
-      <Card className="p-2 mb-1 bg-white border-0">
-        <h3 className="font-semibold text-gray-900 mb-2">Total</h3>
-        <div className="grid grid-cols-4 gap-1 text-center">
-          <div className="bg-blue-50 rounded-lg p-1">
-            <div className="font-semibold text-gray-900">{totals.calories}</div>
-            <div className="text-xs text-gray-500">calories</div>
-          </div>
-          <div className="bg-blue-50 rounded-lg p-1">
-            <div className="font-semibold text-gray-900">{totals.fat}g</div>
-            <div className="text-xs text-gray-500">fat</div>
-          </div>
-          <div className="bg-blue-50 rounded-lg p-1">
-            <div className="font-semibold text-gray-900">{totals.protein}g</div>
-            <div className="text-xs text-gray-500">protein</div>
-          </div>
-          <div className="bg-blue-50 rounded-lg p-1">
-            <div className="font-semibold text-gray-900">{totals.carbs}g</div>
-            <div className="text-xs text-gray-500">carbs</div>
-          </div>
-        </div>
-      </Card>
-      <div className="space-y-1">
-        {mealComponents.map((component, index) => (
-          <Card key={index} className="p-1.5 bg-blue-50 border-0">
-            <div className="mb-1">
-              <div className="flex justify-between items-center mb-0.5">
-                <h3 className="font-semibold text-gray-900">{component.name}</h3>
-                <p className="text-sm text-gray-600">{component.description}</p>
-              </div>
+
+        <Card className="p-4">
+          <h2 className="text-lg font-semibold mb-2">Nutritional Summary</h2>
+          <div className="grid grid-cols-4 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold">{totals.calories}</div>
+              <div className="text-sm text-gray-500">calories</div>
             </div>
-            <div className="grid grid-cols-4 gap-1 text-center">
-              <div className="bg-white/80 rounded-lg p-1">
-                <div className="font-semibold text-gray-900">{Math.round(component.metrics.calories)}</div>
-                <div className="text-xs text-gray-500">cal</div>
+            <div className="text-center">
+              <div className="text-2xl font-bold">{totals.fat}g</div>
+              <div className="text-sm text-gray-500">fat</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold">{totals.protein}g</div>
+              <div className="text-sm text-gray-500">protein</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold">{totals.carbs}g</div>
+              <div className="text-sm text-gray-500">carbs</div>
+            </div>
+          </div>
+        </Card>
+
+        {mealComponents.map((component, index) => (
+          <Card key={index} className="p-4">
+            <h3 className="font-semibold mb-2">{component.name}</h3>
+            <p className="text-sm text-gray-500 mb-2">{component.description}</p>
+            <div className="grid grid-cols-4 gap-2">
+              <div className="text-center">
+                <div className="text-xl font-semibold">{Math.round(component.metrics.calories)}</div>
+                <div className="text-xs text-gray-500">calories</div>
               </div>
-              <div className="bg-white/80 rounded-lg p-1">
-                <div className="font-semibold text-gray-900">{Math.round(component.metrics.fat_g)}g</div>
+              <div className="text-center">
+                <div className="text-xl font-semibold">{Math.round(component.metrics.fat_g)}g</div>
                 <div className="text-xs text-gray-500">fat</div>
               </div>
-              <div className="bg-white/80 rounded-lg p-1">
-                <div className="font-semibold text-gray-900">{Math.round(component.metrics.protein_g)}g</div>
+              <div className="text-center">
+                <div className="text-xl font-semibold">{Math.round(component.metrics.protein_g)}g</div>
                 <div className="text-xs text-gray-500">protein</div>
               </div>
-              <div className="bg-white/80 rounded-lg p-1">
-                <div className="font-semibold text-gray-900">{Math.round(component.metrics.carbs_g)}g</div>
+              <div className="text-center">
+                <div className="text-xl font-semibold">{Math.round(component.metrics.carbs_g)}g</div>
                 <div className="text-xs text-gray-500">carbs</div>
               </div>
             </div>
           </Card>
         ))}
+
+        <Dialog open={showDatePicker} onOpenChange={setShowDatePicker}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Select Date</DialogTitle>
+            </DialogHeader>
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              className="rounded-md border"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  setSavingType('eaten');
+                  handleSaveMeal();
+                }}
+                className="px-4 py-2 bg-blue-500 text-white rounded-md"
+              >
+                Save as Eaten
+              </button>
+              <button
+                onClick={() => {
+                  setSavingType('planned');
+                  handleSaveMeal();
+                }}
+                className="px-4 py-2 bg-green-500 text-white rounded-md"
+              >
+                Save as Planned
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
-      <div className="sticky bottom-0 bg-[#F5F5F5] px-4 py-3 mt-auto">
-        <div className="flex justify-center">
-          <button 
-            onClick={async () => {
-              try {
-                const mealType = mealComponents[0]?.context?.meal_type || 'unknown';
-                const mealData = {
-                  name: displayMealName,
-                  meal_type: mealType,
-                  type: 'saved',
-                  date: new Date().toISOString(),
-                  components: JSON.stringify(mealComponents)
-                };
-
-                console.log('Saving meal data:', mealData);
-
-                const response = await fetch('/api/meals', {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                  },
-                  body: JSON.stringify(mealData)
-                });
-
-                const result = await response.json();
-                if (!response.ok) {
-                  throw new Error(result.error || 'Failed to save meal');
-                }
-                
-                console.log('Meal data sent:', mealData);
-                console.log('Server response:', result);
-                window.location.href = '/#/mymeals';
-              } catch (error: any) {
-                console.error('Error saving meal:', error);
-              }
-            }}
-            className="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-lg"
-          >
-            Save
-          </button>
-          <Dialog 
-            open={showDatePicker} 
-            onOpenChange={(open) => {
-              if (!open) {
-                setShowDatePicker(false);
-                setSelectedDate(undefined);
-                setSavingType(undefined);
-              }
-            }}
-          >
-            <DialogContent className="fixed top-1/2 left-1/2 transform -translate-x-[calc(50%+95px)] -translate-y-[calc(50%+150px)] w-[328px] max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-lg">
-              <DialogHeader>
-                <DialogTitle className="text-lg">Select Date for {savingType === 'eaten' ? 'Eaten' : 'Planned'} Meal</DialogTitle>
-              </DialogHeader>
-              <div className="py-4">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={(date) => {
-                    setSelectedDate(date);
-                    if (date) {
-                      handleSaveMeal();
-                    }
-                  }}
-                  className="rounded-md border mx-auto text-black [&_.day-selected]:text-white [&_.day-today]:text-black"
-                />
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
-    </div>
+    </ScrollArea>
   );
 }
