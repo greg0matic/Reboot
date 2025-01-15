@@ -175,25 +175,33 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
   const getBubbleAnswers = (message: Message) => {
     const knownProps = ['conversation_response', 'meal_metrics', 'next_question', 'role'];
-    const fourthProp = Object.keys(message).find(key => !knownProps.includes(key));
+    const bubblesProp = Object.keys(message).find(key => !knownProps.includes(key));
 
-    if (!fourthProp || !message[fourthProp]) {
+    if (!bubblesProp || !message[bubblesProp]) {
       return [];
     }
 
-    // Direct array case
-    if (Array.isArray(message[fourthProp])) {
-      return message[fourthProp];
-    }
-
-    // Look for nested array in the fourth property
-    if (typeof message[fourthProp] === 'object') {
-      const nestedArray = Object.values(message[fourthProp]).find(Array.isArray);
-      if (nestedArray) {
-        return nestedArray;
+    const findDeepestArray = (obj: any): any[] => {
+      if (Array.isArray(obj)) {
+        // If the first element is an array, we want the deeper array
+        if (obj.length > 0 && Array.isArray(obj[0])) {
+          return obj[0];
+        }
+        return obj;
       }
-    }
-    return [];
+      
+      if (typeof obj === 'object') {
+        for (const value of Object.values(obj)) {
+          const result = findDeepestArray(value);
+          if (result.length > 0) {
+            return result;
+          }
+        }
+      }
+      return [];
+    };
+
+    return findDeepestArray(message[bubblesProp]);
   };
 
 
