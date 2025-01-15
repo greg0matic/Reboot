@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import backButton from '@/assets/back_button.png';
+import backButton from '../assets/back_button.png';
 
 export interface OptionBubble {
   type: 'option';
