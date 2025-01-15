@@ -202,11 +202,16 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     };
 
     const array = findDeepestArray(message[bubblesProp]);
-    return array.map(item => {
-      const text = typeof item === 'string' ? item : item.bubble_text;
-      const cleanText = text.replace(/^'|'$/g, '').replace(/\n/g, ' ').trim();
-      return typeof item === 'string' ? cleanText : { ...item, bubble_text: cleanText };
-    });
+    return array
+      .filter(item => {
+        const text = typeof item === 'string' ? item : item.bubble_text;
+        return text && text.trim().length > 0;
+      })
+      .map(item => {
+        const text = typeof item === 'string' ? item : item.bubble_text;
+        const cleanText = text.replace(/^'|'$/g, '').replace(/\n/g, ' ').trim();
+        return typeof item === 'string' ? cleanText : { ...item, bubble_text: cleanText };
+      });
   };
 
 
