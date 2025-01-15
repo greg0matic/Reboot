@@ -1,5 +1,7 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
+import pg from 'pg';
+const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
 import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
@@ -25,17 +27,29 @@ export function registerRoutes(app: Express): Server {
       res.status(500).json({ error: error.message });
     }
   });
-  // Health check endpoint with detailed status
-  app.get('/api/health', (_req, res) => {
+  // Health check endpoint with PostgreSQL status
+  app.get('/api/health', async (_req, res) => {
     try {
+      console.log('DATABASE_URL:', process.env.DATABASE_URL);
+      const pool = new Pool({
+        connectionString: process.env.DATABASE_URL
+      });
+
+      const client = await pool.connect();
+      await client.query('SELECT NOW()');
+      client.release();
+
       res.json({ 
         status: 'healthy',
+        database: 'connected',
         timestamp: new Date().toISOString()
       });
     } catch (error) {
+      console.error('Database health check failed:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Health check failed',
+        database: 'disconnected',
+        message: 'Database connection failed',
         timestamp: new Date().toISOString()
       });
     }
@@ -57,15 +71,23 @@ export function registerRoutes(app: Express): Server {
       // Add user message to context
       req.session.chatContext.messages.push({
         role: 'user',
-        content: message
+        content: message || ''
       });
 
       // Get OpenAI wrapper
       const openai = await getOpenAIWrapper();
 
-      // Get chat completion with existing context (including system message)
+      // Always send system instructions first
+      const messagesToSend = [
+        {
+          role: 'developer',
+          content: req.session.chatContext.prompts[0] || ''
+        },
+        ...req.session.chatContext.messages
+      ];
+
       const result = await openai.chat({
-        messages: req.session.chatContext.messages,
+        messages: messagesToSend,
         sessionId: req.sessionID,
       });
 
@@ -74,20 +96,18 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Add assistant response to context
+      console.log('OpenAI Response:', JSON.stringify(result.response, null, 2));
       req.session.chatContext.messages.push({
         role: 'assistant',
-        content: JSON.stringify(result.response)
+        content: result.response.conversation_response.text
       });
 
-      // Save the session
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
-        });
+      // Save session in background
+      req.session.save((err) => {
+        if (err) console.error('Session save error:', err);
       });
 
-      // Return the structured response
+      // Return response immediately
       return res.json(result.response);
     } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';
@@ -129,7 +149,7 @@ export function registerRoutes(app: Express): Server {
       clearContext(req.session.chatContext);
 
       // Update with new instructions
-      updatePrompt(req.session.chatContext, instructions);
+      updatePrompt(req.session.chatContext, instructions, req);
 
       // Set cache control headers
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');

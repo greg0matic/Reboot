@@ -47,9 +47,21 @@ export async function setupVite(app: Express, server: Server) {
     },
     server: {
       middlewareMode: true,
-      hmr: { server },
+      hmr: {
+        server,
+        protocol: 'wss',
+        clientPort: 443,
+        path: '/_hmr',
+      },
     },
     appType: "custom",
+    optimizeDeps: {
+      force: false,
+      entries: [
+        'client/src/**/*.{ts,tsx}',
+      ],
+      include: ['react', 'react-dom']
+    }
   });
 
   app.use(vite.middlewares);

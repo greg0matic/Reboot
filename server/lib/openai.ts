@@ -1,41 +1,10 @@
 import OpenAI from "openai";
 
 // For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
-export const MODEL_VERSION = "gpt-4-turbo-preview";
+export const MODEL_VERSION = "gpt-4o-2024-08-06";
 export const TIMEOUT = 30000; // 30 seconds
 export const MAX_RETRIES = 3;
 export const INITIAL_RETRY_DELAY = 1000; // 1 second
-
-// Add interface for structured response
-interface ConversationResponse {
-  conversation: {
-    text: string;
-    tone: string;
-  };
-  meal_metrics: {
-    type: string;
-    data: {
-      name: string;
-      description: string;
-      metrics: {
-        calories: number;
-        fat_g: number;
-        protein_g: number;
-        carbs_g: number;
-      };
-      category: string;
-    };
-  };
-  next_question: {
-    text: string;
-    tone: string;
-    taxonomy_context: {
-      category: string;
-      purpose: string;
-    };
-  };
-  bubble_answers: string[];
-}
 
 interface RetryConfig {
   maxRetries: number;
@@ -73,7 +42,7 @@ function addApiLog(log: APILog) {
   const enrichedLog = {
     ...log,
     contextState: {
-      instructionVersion: log.requestData?.messages?.[0]?.content?.match(/version:\s*(\d+)/)?.[1] || 'unknown',
+      instructionVersion: log.requestData?.messages?.[0]?.request_content?.match(/version:\s*(\d+)/)?.[1] || 'unknown',
       messageCount: log.requestData?.messages?.length || 0,
       isSystemMessage: log.requestData?.messages?.[0]?.role === 'system'
     }
@@ -84,26 +53,51 @@ function addApiLog(log: APILog) {
     apiLogs = apiLogs.slice(-1000);
   }
 
-  console.log('API Log added:', {
-    timestamp: log.timestamp,
-    model: log.model,
-    instructionVersion: enrichedLog.contextState.instructionVersion,
-    hasError: !!log.error
-  });
+  // Console logging removed
 }
 
 export function exportLogsAsText(): string {
-  return apiLogs.map(log => {
-    return `[${log.timestamp}] ${log.model}\n` +
-           `Request: ${JSON.stringify(log.requestData, null, 2)}\n` +
-           `Response: ${JSON.stringify(log.responseData, null, 2)}\n` +
-           (log.error ? `Error: ${log.error}\n` : '') +
-           '----------------------------------------\n\n\n';
+  if (apiLogs.length === 0) {
+    return 'No logs available';
+  }
+  const logText = apiLogs.map(log => {
+    return `[${log.timestamp}] ${log.model}\nRequest: ${JSON.stringify(log.requestData, null, 2)}\nResponse: ${JSON.stringify(log.responseData, null, 2)}${log.error ? '\nError: ' + log.error : ''}\n----------------------------------------\n\n`;
   }).join('\n');
+
+  // Write to file system as backup
+  const fs = require('fs');
+  const path = require('path');
+  fs.writeFileSync(
+    path.join(process.cwd(), 'attached_assets', 'openai-logs.txt'),
+    logText,
+    { flag: 'w' }
+  );
+  
+  return logText;
 }
 
 export function clearLogs() {
-  apiLogs.length = 0;
+  // Clear memory logs
+  apiLogs = [];
+  
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const logPath = path.join(process.cwd(), 'attached_assets', 'openai-logs.txt');
+    
+    // Ensure directory exists
+    const dir = path.dirname(logPath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    
+    // Write empty string
+    fs.writeFileSync(logPath, '');
+    return true;
+  } catch (error) {
+    console.error('Error clearing logs:', error);
+    return false;
+  }
 }
 
 export class OpenAIWrapper {
@@ -138,14 +132,16 @@ export class OpenAIWrapper {
           delay = Math.min(delay * 2, this.retryConfig.maxDelay || delay);
         }
 
-        if (attempt === 0 && consecutiveFailures > 0) {
-          console.log('Validating connection before operation due to previous failures');
+        // Only validate after repeated failures
+        if (attempt === 0 && consecutiveFailures > 5) {
+          console.log('Validating connection after multiple failures');
           const testResult = await testConnection();
-          if (!testResult.success) {
+          if (!testResult.success && testResult.error?.includes('API')) {
             throw new Error('Connection validation failed: ' + testResult.error);
           }
         }
 
+        // Direct operation call without extra wrapping
         const result = await operation();
 
         if (attempt > 0) {
@@ -214,7 +210,7 @@ export class OpenAIWrapper {
     sessionId
   }: ChatOptions): Promise<{
     success: boolean;
-    response: ConversationResponse;
+    response: any;
     details?: any;
   }> {
     return this.withRetry(async () => {
@@ -235,9 +231,11 @@ export class OpenAIWrapper {
 
           const testResult = await testConnection();
           if (!testResult.success) {
-            console.error('Connection health check failed:', testResult.error);
-            await resetInstance();
-            throw new Error('Connection health check failed');
+            console.warn('Connection health check warning:', testResult.error);
+            // Only reset instance if we have a specific API error
+            if (testResult.error?.includes('API')) {
+              await resetInstance();
+            }
           }
           lastConnectionAttempt = now;
 
@@ -253,20 +251,8 @@ export class OpenAIWrapper {
           consecutiveFailures = 0;
         }
 
-        // Create a new array with the format system message followed by user messages
-        const formattedMessages = [
-          {
-            role: "system",
-            content: "Always respond in the following JSON format:\n" +
-                    "{\n" +
-                    '  "conversation": { "text": string, "tone": string },\n' +
-                    '  "meal_metrics": { "type": string, "data": { "name": string, "description": string, "metrics": { "calories": number, "fat_g": number, "protein_g": number, "carbs_g": number }, "category": string } },\n' +
-                    '  "next_question": { "text": string, "tone": string, "taxonomy_context": { "category": string, "purpose": string } },\n' +
-                    '  "bubble_answers": string[]\n' +
-                    "}"
-          },
-          ...messages
-        ];
+        // Use the messages array directly since system message is already included
+        const formattedMessages = messages;
 
         const requestData = {
           model: MODEL_VERSION,
@@ -275,44 +261,56 @@ export class OpenAIWrapper {
           max_tokens: maxTokens,
           presence_penalty: presencePenalty,
           frequency_penalty: frequencyPenalty,
-          stop,
-          response_format: { type: "json_object" as const }
+          stop
         };
 
         console.log('Sending messages to OpenAI:', {
           totalMessages: formattedMessages.length,
-          systemMessage: messages[0]?.content,
-          formatMessage: formattedMessages[0].content.substring(0, 50) + '...'
+          systemMessage: messages[0]?.request_content || '',
+          formatMessage: formattedMessages[0]?.request_content?.substring(0, 50) + '...' || ''
         });
 
-        const completion = await this.client.chat.completions.create(requestData);
+        const completion = await this.client.chat.completions.create({
+          ...requestData,
+          response_format: { type: "json_object" }
+        });
 
-        // Parse the response content as JSON
         const responseContent = completion.choices[0]?.message?.content;
         if (!responseContent?.trim()) {
           throw new Error('Empty content in OpenAI response');
         }
 
-        const parsedResponse = JSON.parse(responseContent) as ConversationResponse;
+        try {
+          const parsedResponse = JSON.parse(responseContent);
 
-        addApiLog({
-          timestamp: new Date().toISOString(),
-          requestData,
-          responseData: completion,
-          model: MODEL_VERSION,
-          sessionId,
-          contextState: {
-            instructionVersion: '1',
-            messageCount: messages.length,
-            isSystemMessage: messages[0]?.role === 'system'
-          }
-        });
+          // Log API transaction before returning response 
+          addApiLog({
+            timestamp: new Date().toISOString(),
+            requestData: {
+              messages: messages,
+              model: MODEL_VERSION,
+              temperature,
+              maxTokens
+            },
+            responseData: parsedResponse,
+            model: MODEL_VERSION,
+            sessionId,
+            contextState: {
+              instructionVersion: process.env.CURRENT_INSTRUCTION_FILENAME || 'unknown',
+              messageCount: messages.length,
+              isSystemMessage: messages[0]?.role === 'system'
+            }
+          });
 
-        return {
-          success: true,
-          response: parsedResponse,
-          details: completion
-        };
+          return {
+            success: true,
+            response: parsedResponse,
+            details: completion
+          };
+        } catch (error) {
+          console.error('JSON parsing error:', error);
+          throw new Error('Invalid JSON response from OpenAI');
+        }
 
       } catch (error: any) {
         addApiLog({
@@ -328,7 +326,7 @@ export class OpenAIWrapper {
           sessionId,
           error: error.message,
           contextState: {
-            instructionVersion: '1',
+            instructionVersion: process.env.CURRENT_INSTRUCTION_FILENAME || 'unknown',
             messageCount: messages.length,
             isSystemMessage: messages[0]?.role === 'system'
           }
@@ -390,17 +388,17 @@ export async function testConnection(): Promise<{
       model: MODEL_VERSION,
       messages: [
         {
-          role: "system",
-          content: "You are a test assistant. Respond with JSON containing { 'status': 'connected' }."
+          role: "developer",
+          content: "You are an assistant that always outputs responses as JSON objects."
         },
         {
           role: "user",
-          content: "Test connection"
+          content: "Please provide your response in JSON format."
         }
       ],
       temperature: 0,
       max_tokens: 10,
-      response_format: { type: "json_object" as const }
+      response_format: { type: "json_object" }
     });
 
     console.log('Received response:', {

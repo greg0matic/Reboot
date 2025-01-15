@@ -1,13 +1,24 @@
 
-// Using native SQLite schema instead of Drizzle
-export const SCHEMA = `
-CREATE TABLE IF NOT EXISTS meals (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  meal_type TEXT NOT NULL,
-  date DATETIME NOT NULL,
-  type TEXT NOT NULL,
-  components TEXT NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-`;
+import { pgTable, text, integer, timestamp, uuid } from "drizzle-orm/pg-core";
+
+export const users = pgTable('users', {
+  id: text('id').primaryKey(),
+  username: text('username').notNull().unique(),
+  email: text('email').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  name: text('name'),
+  targetCalories: integer('target_calories'),
+  targetProtein: integer('target_protein'),
+  createdAt: timestamp('created_at').defaultNow()
+});
+
+export const meals = pgTable('meals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').notNull().references(() => users.id),
+  name: text('name').notNull(),
+  mealType: text('meal_type').notNull(),
+  date: timestamp('date').notNull(),
+  type: text('type').notNull(),
+  components: text('components').notNull(),
+  createdAt: timestamp('created_at').defaultNow()
+});

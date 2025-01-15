@@ -39,8 +39,8 @@ export default function Home() {
           const newMessages = [...prev, { role: 'user', content: message }];
           // Set meal name from the second user message
           if (newMessages.length === 2 && newMessages[1].role === 'user') {
-            console.log('Setting meal name:', newMessages[1].content);
-            setMealName(newMessages[1].content.charAt(0).toUpperCase() + newMessages[1].content.slice(1));
+            console.log('Setting meal name:', newMessages[1].conversation_response?.text);
+            setMealName(newMessages[1].conversation_response?.text.charAt(0).toUpperCase() + newMessages[1].conversation_response?.text.slice(1) || '');
           }
           console.log('Current messages:', newMessages);
           localStorage.setItem('messages', JSON.stringify(newMessages));
@@ -75,20 +75,7 @@ export default function Home() {
           ...prev,
           {
             role: 'assistant',
-            content: data.conversation.text,
-            bubbles: hasValidMetrics ? [
-              {
-                type: 'meal_component',
-                data: {
-                  name: data.meal_metrics.data.name,
-                  description: data.meal_metrics.data.description,
-                  metrics: data.meal_metrics.data.metrics,
-                  context: {
-                    meal_type: data.meal_metrics.data.category
-                  }
-                }
-              }
-            ] : []
+            ...data
           }
         ];
         localStorage.setItem('messages', JSON.stringify(newMessages));
@@ -107,20 +94,6 @@ export default function Home() {
         console.error('Response data:', error.response.data);
         console.error('Response status:', error.response.status);
       }
-    }
-  };
-
-  const handleStart = async () => {
-    try {
-      await handleSendMessage("What do you plan to eat?", false);
-      setCurrentPage('meal');
-    } catch (error) {
-      console.error('Error starting conversation:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to start conversation',
-        variant: 'destructive',
-      });
     }
   };
 
@@ -166,16 +139,21 @@ export default function Home() {
 
   const handleResetApp = async () => {
     try {
-      await Promise.all([
-        fetch('/api/chat/reset', { method: 'POST' }),
-        fetch('/api/logs/clear', { method: 'POST' })
-      ]);
+      // Clear messages first
       setMessages([]);
+      localStorage.removeItem('messages');
+      
+      // Reset chat
+      await fetch('/api/chat/reset', { method: 'POST' });
+      
+      // Clear logs
+      await fetch('/api/logs/clear', { method: 'POST' });
+
       toast({
         title: 'Success',
-        description: 'Application and logs have been reset successfully.',
+        description: 'Application has been reset successfully.',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to reset app:', error);
       toast({
         title: 'Error',
@@ -194,7 +172,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4">
+    <div className="min-h-screen bg-[#F5F5F5] p-4">
       <div className="container mx-auto max-w-6xl">
         <input
           type="file"
@@ -208,7 +186,10 @@ export default function Home() {
           onImportInstructions={handleImportInstructions}
           onResetApp={handleResetApp}
           onResetChat={handleResetChat}
-          onStart={handleStart}
+          onStart={() => {
+            handleSendMessage('Please provide your response in JSON format', false);
+            setCurrentPage('meal');
+          }}
           onPageChange={handlePageChange}
         >
           {currentPage === 'plan' && <PlanPage />}
@@ -223,7 +204,7 @@ export default function Home() {
           {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
           {currentPage === 'exercise' && <ExercisePage />}
           {currentPage === 'tracking' && <TrackingPage />}
-          {currentPage === 'status' && <StatusPage />}
+          {currentPage === 'status' && <StatusPage handleSendMessage={handleSendMessage} setCurrentPage={setCurrentPage} />}
         </MobileFrame>
       </div>
     </div>

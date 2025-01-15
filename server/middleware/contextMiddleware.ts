@@ -1,13 +1,37 @@
 import { type Request, type Response, type NextFunction } from "express";
 import type { SessionData } from "express-session";
 
-// Extend session data type
 declare module 'express-session' {
   interface SessionData {
     chatContext?: {
       messages: Array<{
-        role: 'system' | 'user' | 'assistant';
-        content: string;
+        role: 'developer' | 'user';
+        content?: string;
+      } | {
+        role: 'assistant';
+        conversation_response: {
+          version: string;
+          text: string;
+          tone: string;
+        };
+        meal_metrics?: {
+          type: string;
+          data: {
+            name: string;
+            description: string;
+            metrics: {
+              calories: number;
+              fat_g: number;
+              protein_g: number;
+              carbs_g: number;
+            };
+            category: string;
+          };
+        };
+        next_question?: {
+          text: string;
+        };
+        bubble_answers: string[];
       }>;
       prompts: string[];
       hasInitialPrompt: boolean;
@@ -16,76 +40,30 @@ declare module 'express-session' {
 }
 
 function formatInstructions(rawPrompt: string | object): string {
-  try {
-    const parsed = typeof rawPrompt === 'string' ? JSON.parse(rawPrompt) : rawPrompt;
-
-    if (typeof parsed === 'object' && parsed !== null) {
-      // Log the parsed structure for debugging
-      console.log('Parsed instruction structure:', {
-        hasInstructions: !!parsed.instructions,
-        type: typeof parsed.instructions,
-        keys: Object.keys(parsed)
-      });
-
-      if (parsed.instructions) {
-        return parsed.instructions;
-      }
-      return JSON.stringify(parsed, null, 2);
-    }
-
-    console.warn('Instructions not in expected format:', typeof parsed);
-    return String(rawPrompt);
-  } catch (error) {
-    console.error('Instructions parsing error:', error);
-    throw new Error('Failed to parse instructions: ' + (error as Error).message);
-  }
+  return typeof rawPrompt === 'string' ? rawPrompt : JSON.stringify(rawPrompt);
 }
 
-function createSystemMessage(): { role: 'system', content: string } {
-  return {
-    role: 'system',
-    content: "You are a meal-tracking assistant. Begin all conversations with: What do you plan to eat?"
-  };
-}
-
-export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string) {
+export function updatePrompt(context: NonNullable<SessionData['chatContext']>, prompt: string, req: Request, isInitialRequest: boolean = false) {
   if (!prompt) return;
 
   console.log('Processing prompt update:', {
     isFirstPrompt: !context.hasInitialPrompt,
-    currentPrompts: context.prompts.length
+    currentPrompts: context.prompts.length,
+    timestamp: new Date().toISOString()
   });
 
-  // Clear existing context completely
-  context.prompts = [];
+  // Clear existing context and set new prompt
   context.messages = [];
-  context.hasInitialPrompt = false;
-
-  // Add new instruction
   context.prompts = [prompt];
   context.hasInitialPrompt = true;
-
-  // Set initial messages with system message only
-  const systemMessage = createSystemMessage();
-  context.messages = [systemMessage];
-
-  console.log('Updated context with new instructions:', {
-    promptCount: context.prompts.length,
-    messageCount: context.messages.length,
-    systemMessage: systemMessage.content
-  });
+  context.instructions = prompt;
+  process.env.CURRENT_INSTRUCTION_FILENAME = req.body.filename || 'unknown';
 }
 
 export function clearContext(context: NonNullable<SessionData['chatContext']>) {
   context.messages = [];
   context.prompts = [];
   context.hasInitialPrompt = false;
-
-  // Reinitialize with default system message
-  const systemMessage = createSystemMessage();
-  context.messages = [systemMessage];
-
-  console.log('Context cleared and reinitialized with default system message');
 }
 
 export async function contextMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -95,50 +73,29 @@ export async function contextMiddleware(req: Request, res: Response, next: NextF
       return res.status(500).json({ error: 'Session middleware failure' });
     }
 
-    // Initialize or validate context with optimized system message handling
-    if (!req.session.chatContext ||
-        !Array.isArray(req.session.chatContext.messages) ||
-        !Array.isArray(req.session.chatContext.prompts)) {
-
-      console.log('Initializing chat context with system message', {
-        sessionID: req.sessionID,
-        existingContext: !!req.session.chatContext
+    if (!req.session.chatContext) {
+      console.log('Initializing chat context', {
+        sessionID: req.sessionID
       });
 
-      // Create fresh context with system message
-      const systemMessage = createSystemMessage();
       req.session.chatContext = {
-        messages: [systemMessage],
+        messages: [],
         prompts: [],
-        hasInitialPrompt: false
+        hasInitialPrompt: false,
+        instructions: ''
       };
 
-      // Save the optimized context
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error('Failed to save initial context:', err);
             reject(err);
           } else {
-            console.log('Context saved', {
-              sessionID: req.sessionID,
-              messageCount: req.session.chatContext?.messages.length,
-              promptCount: req.session.chatContext?.prompts.length
-            });
             resolve();
           }
         });
       });
     }
-
-    // Log context state for debugging
-    console.log('Context state (pre-process):', {
-      sessionID: req.sessionID,
-      messageCount: req.session.chatContext.messages.length,
-      promptCount: req.session.chatContext.prompts.length,
-      hasSystemMessage: req.session.chatContext.messages[0]?.role === 'system',
-      currentPrompt: req.session.chatContext.prompts[0]?.substring(0, 100)
-    });
 
     next();
   } catch (error) {

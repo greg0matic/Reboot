@@ -1,7 +1,13 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-export default function StatusPage() {
+interface StatusPageProps {
+  handleSendMessage: (message: string, showUserMessage?: boolean) => void;
+  setCurrentPage: (page: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status') => void;
+}
+
+export default function StatusPage({ handleSendMessage, setCurrentPage }: StatusPageProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
@@ -31,9 +37,33 @@ export default function StatusPage() {
 
           {/* Right Column Stats */}
           <div className="space-y-2 w-[130px]">
-            <div className="bg-black text-white p-2 rounded-lg text-center w-[130px]">
-              Meals
-            </div>
+            <Dialog>
+              <DialogTrigger>
+                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+                  Discuss a Meal
+                </div>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Select Meal Type</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-2">
+                  {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
+                    <button
+                      key={mealType}
+                      className="w-full p-3 text-left text-white hover:bg-gray-100 hover:text-gray-900 rounded-lg"
+                      onClick={() => {
+                        const message = `You are an assistant that always outputs responses as JSON objects. I'd like to discuss ${mealType} with you. Can you provide me with a list of healthy, low calorie options using bubble_answers please? When I've selected my main meal item, ask me about that item if it has sub components if appropriate (e.g. a hamburger has a patty and bun, and a pizza has a crust type), then ask about toppings, sides and drinks. Thanks for your help.`;
+                        handleSendMessage(message, false);
+                        setCurrentPage('meal');
+                      }}
+                    >
+                      {mealType}
+                    </button>
+                  ))}
+                </div>
+              </DialogContent>
+            </Dialog>
             <div className="bg-blue-100 px-4 pb-4 pt-2 rounded-xl w-[130px]">
               <div className="text-[12pt] font-semibold text-black">Today</div>
               <div className="text-[40pt] font-bold text-black text-center leading-none">350</div>
@@ -49,7 +79,7 @@ export default function StatusPage() {
 
         {/* Progress Section */}
         <div className="flex flex-col flex-1">
-          <h2 className="text-[40px] my-8 text-black text-center">Right on track!</h2>
+          <h2 className="text-[32px] my-8 text-black text-center">Watch the snacking!</h2>
           <div className="flex-1 bg-white rounded-xl flex flex-col">
             <img 
               src="src/assets/10 week graph mockup.png"

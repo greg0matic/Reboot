@@ -51,7 +51,7 @@ export default function GoalsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+    <div className="flex flex-col h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="flex-none p-2">
         <Card className="p-2 pt-[25px] bg-white border-0 relative h-24">
           <img 

@@ -21,8 +21,18 @@ export default function MyMealsPage() {
   useEffect(() => {
     fetch('/api/meals')
       .then(res => res.json())
-      .then(data => setMeals(data))
-      .catch(err => console.error('Error fetching meals:', err));
+      .then(data => {
+        if (Array.isArray(data)) {
+          setMeals(data);
+        } else {
+          console.error('Expected array of meals, got:', data);
+          setMeals([]);
+        }
+      })
+      .catch(err => {
+        console.error('Error fetching meals:', err);
+        setMeals([]);
+      });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,7 +55,7 @@ export default function MyMealsPage() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+    <div className="flex flex-col h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="p-4 border-b border-gray-200">
         <Input
           type="text"
@@ -61,7 +71,10 @@ export default function MyMealsPage() {
           {filteredMeals.map((meal) => {
             let totalCalories = 0;
             try {
-              const components = JSON.parse(meal.components);
+              // Handle both string and already parsed components
+              const components = typeof meal.components === 'string' 
+                ? JSON.parse(meal.components) 
+                : meal.components;
               totalCalories = components[0]?.metrics?.calories || 0;
             } catch (e) {
               console.error('Error parsing meal components:', e);
