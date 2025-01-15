@@ -310,7 +310,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
                     message.meal_metrics.data.metrics.fat_g > 0 ||
                     message.meal_metrics.data.metrics.protein_g > 0 ||
                     message.meal_metrics.data.metrics.carbs_g > 0) && (
-                    <div className="mt-2 bg-blue-50 rounded-2xl p-4 shadow-sm w-full">
+                    <div className="mt-2 bg-blue-50 rounded-2xl px-4 py-2 shadow-sm w-full">
                       <div className="mb-1">
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between items-start">
