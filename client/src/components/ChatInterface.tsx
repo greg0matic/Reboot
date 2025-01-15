@@ -183,9 +183,11 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
 
     const findDeepestArray = (obj: any): any[] => {
       if (Array.isArray(obj)) {
+        // If array is empty, return empty array
+        if (obj.length === 0) return [];
         // If the first element is an array, we want the deeper array
-        if (obj.length > 0 && Array.isArray(obj[0])) {
-          return obj[0];
+        if (Array.isArray(obj[0])) {
+          return obj[0].length > 0 ? obj[0] : [];
         }
         return obj;
       }
@@ -202,6 +204,7 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
     };
 
     const array = findDeepestArray(message[bubblesProp]);
+    if (array.length === 0) return [];
     return array
       .filter(item => {
         const text = typeof item === 'string' ? item : item.bubble_text;
