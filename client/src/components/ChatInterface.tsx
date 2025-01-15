@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import mealIcon from '@/assets/meal_icon.png';
+import backButton from '../assets/back_button.png';
 
 export interface OptionBubble {
   type: 'option';
@@ -256,8 +256,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4">
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
           <img
-            src={mealIcon}
-            alt="Meal Icon"
+            src={backButton}
+            alt="Back Button"
             className="h-10 w-10 object-contain"
           />
         </div>
