@@ -113,7 +113,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
           <h1 className="text-2xl font-bold text-gray-900">{displayMealName || 'Meal Details'}</h1>
         </div>
 
-        <Card className="bg-white shadow-lg p-4">
+        <Card className="bg-white/80 backdrop-blur-sm shadow-lg p-4">
           <h2 className="text-lg font-semibold mb-2 text-gray-900">Nutritional Summary</h2>
           <div className="grid grid-cols-4 gap-4">
             <div className="text-center">
@@ -136,7 +136,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
         </Card>
 
         {mealComponents.map((component, index) => (
-          <Card key={index} className="bg-white shadow-lg p-4">
+          <Card key={index} className="bg-white/80 backdrop-blur-sm shadow-lg p-4">
             <h3 className="font-semibold mb-2 text-gray-900">{component.name}</h3>
             <p className="text-sm text-gray-500 mb-2">{component.description}</p>
             <div className="grid grid-cols-4 gap-2">
