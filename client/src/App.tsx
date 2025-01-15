@@ -59,10 +59,10 @@ function App() {
   const { goBack } = useNavigationStack();
 
   return (
-    <div className="app min-h-screen bg-[#F2F6FC]">
+    <div className="app min-h-screen">
       <Switch hook={useHashLocation}>
-        <Route path="/" component={() => <StatusPage />} />
-        <Route path="/status" component={() => <StatusPage />} />
+        <Route path="/" component={StatusPage} />
+        <Route path="/status" component={StatusPage} />
         <Route path="/tracking" component={() => <TrackingPage onBack={goBack} />} />
         <Route path="/goals" component={() => <GoalsPage onBack={goBack} />} />
         <Route path="/my-meals" component={() => <MyMealsPage onBack={goBack} />} />

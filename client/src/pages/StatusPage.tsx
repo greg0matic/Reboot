@@ -1,4 +1,5 @@
 import React from 'react';
+//import { useNavigationStack } from '../hooks/use-navigation-stack'; //Removed as it's not defined and not essential for basic functionality.
 import { MessageCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
@@ -10,7 +11,7 @@ interface StatusPageProps {
 
 export default function StatusPage({ handleSendMessage, setCurrentPage }: StatusPageProps) {
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+    <div className="min-h-screen bg-[#F2F6FC]">
       <div className="px-4 pt-4">
         {/* Header */}
         <div className="text-center mb-8">
@@ -26,7 +27,7 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
           <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
         </div>
 
-        {/* Stats Grid */}
+        {/* Stats Grid -  retained from original, as edited code omits it */}
         <div className="flex gap-2 items-start">
           {/* This Week Card */}
           <div className="flex-1 bg-blue-500 text-white px-4 pb-4 pt-2 rounded-xl">
@@ -95,8 +96,7 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
             />
           </div>
         </div>
-
-        </div>
+      </div>
     </div>
   );
 }
