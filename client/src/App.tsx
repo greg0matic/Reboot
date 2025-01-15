@@ -67,16 +67,12 @@ function App() {
     <div className="app">
       <Switch>
         <Route path="/" component={() => (
-          <StatusPage
-            handleSendMessage={handleSendMessage}
-          />
+          <StatusPage handleSendMessage={handleSendMessage} />
         )} />
         <Route path="/index.html" component={() => (
-          <StatusPage
-            handleSendMessage={handleSendMessage}
-          />
+          <StatusPage handleSendMessage={handleSendMessage} />
         )} />
-        <Route path="/meal" component={() => (
+        <Route path="/meal_builder" component={() => (
           <Home handleSendMessage={handleSendMessage} />
         )} />
         <Route path="/tracking" component={TrackingPage} />
@@ -85,9 +81,7 @@ function App() {
         <Route path="/nutrition" component={() => <NutritionPage mealName="" />} />
         <Route path="/exercise" component={ExercisePage} />
         <Route path="/status" component={() => (
-          <StatusPage
-            handleSendMessage={handleSendMessage}
-          />
+          <StatusPage handleSendMessage={handleSendMessage} />
         )} />
         <Route path="/developers" component={DevelopersPage} />
         <Route component={NotFound} />
