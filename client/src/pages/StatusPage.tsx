@@ -14,12 +14,9 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
       <div className="px-4 pt-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <button 
-            onClick={() => window.location.hash = '#/developers'} 
-            className="bg-black hover:bg-gray-800 transition-colors text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px] cursor-pointer"
-          >
+          <div className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px]">
             Y
-          </button>
+          </div>
           <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
         </div>
 
