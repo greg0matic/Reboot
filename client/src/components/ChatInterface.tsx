@@ -189,8 +189,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
         }
         return obj;
       }
-      
-      if (typeof obj === 'object') {
+
+      if (typeof obj === "object") {
         for (const value of Object.values(obj)) {
           const result = findDeepestArray(value);
           if (result.length > 0) {
@@ -201,7 +201,13 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
       return [];
     };
 
-    return findDeepestArray(message[bubblesProp]);
+    const array = findDeepestArray(message[bubblesProp]);
+    return array.map(item => {
+      const text = typeof item === 'string' ? item : item.bubble_text;
+      return typeof item === 'string' ? 
+        text.replace(/^'|'$/g, '') : 
+        { ...item, bubble_text: text.replace(/^'|'$/g, '') };
+    });
   };
 
 
