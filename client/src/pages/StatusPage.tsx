@@ -3,8 +3,9 @@ import { MessageCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 interface StatusPageProps {
-  handleSendMessage: (message: string, showUserMessage?: boolean) => void;
-  setCurrentPage: (page: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status') => void;
+  handleSendMessage?: (message: string, showUserMessage?: boolean) => void;
+  setCurrentPage?: (page: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status') => void;
+  onBack?: () => void;
 }
 
 export default function StatusPage({ handleSendMessage, setCurrentPage }: StatusPageProps) {
