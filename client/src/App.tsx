@@ -61,8 +61,8 @@ function App() {
   return (
     <div className="app min-h-screen bg-[#F2F6FC]">
       <Switch hook={useHashLocation}>
-        <Route path="/" component={() => <StatusPage />} />
-        <Route path="/index.html" component={() => <StatusPage />} />
+        <Route path="/" component={StatusPage} />
+        <Route path="/index.html" component={StatusPage} />
         <Route path="/tracking" component={() => <TrackingPage onBack={goBack} />} />
         <Route path="/goals" component={() => <GoalsPage onBack={goBack} />} />
         <Route path="/my-meals" component={() => <MyMealsPage onBack={goBack} />} />
