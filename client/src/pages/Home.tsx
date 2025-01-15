@@ -9,15 +9,11 @@ import PlanPage from './PlanPage';
 import MyMealsPage from './MyMealsPage';
 import TrackingPage from './TrackingPage';
 import StatusPage from './StatusPage';
-import type { Message } from '@/components/ChatInterface';
+import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
 
-interface HomeProps {
-  handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
-}
-
-export default function Home({ handleSendMessage }: HomeProps) {
+export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('meal');
+  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('status');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -30,6 +26,74 @@ export default function Home({ handleSendMessage }: HomeProps) {
       setCurrentPage(pages[currentIndex - 1]);
     } else if (direction === 'next' && currentIndex < pages.length - 1) {
       setCurrentPage(pages[currentIndex + 1]);
+    }
+  };
+
+  const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
+    // Don't proceed with empty messages
+    if (!message || typeof message !== 'string') return;
+
+    try {
+      if (showUserMessage) {
+        setMessages(prev => {
+          const newMessages = [...prev, { role: 'user', content: message }];
+          // Set meal name from the second user message
+          if (newMessages.length === 2 && newMessages[1].role === 'user') {
+            console.log('Setting meal name:', newMessages[1].conversation_response?.text);
+            setMealName(newMessages[1].conversation_response?.text.charAt(0).toUpperCase() + newMessages[1].conversation_response?.text.slice(1) || '');
+          }
+          console.log('Current messages:', newMessages);
+          localStorage.setItem('messages', JSON.stringify(newMessages));
+          return newMessages;
+        });
+      }
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get response from server');
+      }
+
+      const data = await response.json();
+      console.log('Received response:', data);
+
+      // Check if the meal metrics are valid (not empty or all zeros)
+      const hasValidMetrics = data.meal_metrics?.data?.metrics && (
+        data.meal_metrics.data.metrics.calories > 0 ||
+        data.meal_metrics.data.metrics.fat_g > 0 ||
+        data.meal_metrics.data.metrics.protein_g > 0 ||
+        data.meal_metrics.data.metrics.carbs_g > 0
+      );
+
+      // Add the structured response to messages
+      setMessages(prev => {
+        const newMessages = [
+          ...prev,
+          {
+            role: 'assistant',
+            ...data
+          }
+        ];
+        localStorage.setItem('messages', JSON.stringify(newMessages));
+        return newMessages;
+      });
+    } catch (error: any) {
+      console.error('Chat error:', error);
+      const errorMessage = error.response?.data?.error || error.message || 'Failed to send message';
+      toast({
+        title: 'Error',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+
+      if (error.response) {
+        console.error('Response data:', error.response.data);
+        console.error('Response status:', error.response.status);
+      }
     }
   };
 
@@ -75,9 +139,14 @@ export default function Home({ handleSendMessage }: HomeProps) {
 
   const handleResetApp = async () => {
     try {
+      // Clear messages first
       setMessages([]);
       localStorage.removeItem('messages');
+
+      // Reset chat
       await fetch('/api/chat/reset', { method: 'POST' });
+
+      // Clear logs
       await fetch('/api/logs/clear', { method: 'POST' });
 
       toast({
@@ -119,6 +188,7 @@ export default function Home({ handleSendMessage }: HomeProps) {
           onResetChat={handleResetChat}
           onStart={() => {
             handleSendMessage('Please provide your response in JSON format', false);
+            setCurrentPage('meal');
           }}
           onPageChange={handlePageChange}
         >
@@ -136,7 +206,10 @@ export default function Home({ handleSendMessage }: HomeProps) {
           {currentPage === 'tracking' && <TrackingPage />}
           {currentPage === 'status' && (
             <StatusPage 
-              handleSendMessage={handleSendMessage}
+              handleSendMessage={(message: string, showUserMessage?: boolean) => 
+                handleSendMessage(message, showUserMessage)
+              }
+              setCurrentPage={setCurrentPage}
             />
           )}
         </MobileFrame>

@@ -44,20 +44,37 @@ app.use((req, res, next) => {
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
+
       res.status(status).json({ message });
       throw err;
     });
 
+    // importantly only setup vite in development and after
+    // setting up all the other routes so the catch-all route
+    // doesn't interfere with the other routes
     if (app.get("env") === "development") {
       await setupVite(app, server);
     } else {
       serveStatic(app);
     }
 
-    const PORT = 5000;
-    server.listen(PORT, "0.0.0.0", () => {
-      log(`serving on port ${PORT}`);
-    }).keepAliveTimeout = 65000;
+    // ALWAYS serve the app on port 5000
+    // this serves both the API and the client
+    const PORT = process.env.PORT || 5000;
+    const startServer = (port: number) => {
+      server.listen(port, "0.0.0.0", () => {
+        log(`serving on port ${port}`);
+      }).on('error', (err: any) => {
+        if (err.code === 'EADDRINUSE') {
+          console.error(`Port ${port} is already in use. Trying port ${port + 1}`);
+          startServer(port + 1);
+        } else {
+          console.error('Server error:', err);
+        }
+      }).keepAliveTimeout = 65000;
+    };
+
+    startServer(PORT);
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);
