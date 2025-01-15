@@ -142,10 +142,10 @@ export default function Home() {
       // Clear messages first
       setMessages([]);
       localStorage.removeItem('messages');
-      
+
       // Reset chat
       await fetch('/api/chat/reset', { method: 'POST' });
-      
+
       // Clear logs
       await fetch('/api/logs/clear', { method: 'POST' });
 
