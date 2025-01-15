@@ -15,7 +15,10 @@ export default function StatusPage({ handleSendMessage, setCurrentPage }: Status
         {/* Header */}
         <div className="text-center mb-8">
           <button 
-            onClick={() => window.location.hash = '#/developers'} 
+            onClick={() => {
+              window.location.hash = '#/developers';
+              window.scrollTo(0, 0);
+            }} 
             className="bg-black hover:bg-gray-800 transition-colors text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px] cursor-pointer"
           >
             Y
