@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
 import { useToast } from '@/hooks/use-toast';
+import { useHashLocation } from '@/hooks/use-hash-location';
 import NutritionPage from './NutritionPage';
 import ExercisePage from './ExercisePage';
 import GoalsPage from './GoalsPage';
