@@ -39,7 +39,11 @@ function addApiLog(log: APILog) {
         apiLogs = apiLogs.slice(-1000);
     }
 
-    // Console logging removed
+    // Log to console
+    console.log(`[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest:`, enrichedLog.requestData, '\nResponse:', enrichedLog.responseData);
+    if (enrichedLog.error) {
+        console.error('Error:', enrichedLog.error);
+    }
 }
 
 export function exportLogsAsText(): string {
