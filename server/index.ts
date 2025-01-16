@@ -61,19 +61,26 @@ app.use((req, res, next) => {
     const initialPort = Number.isNaN(envPort) ? defaultPort : envPort;
 
     // Check if a port is available
-    const isPortAvailable = (port: number): Promise<boolean> => {
-      return new Promise((resolve) => {
+    const isPortAvailable = async (port: number): Promise<boolean> => {
+      try {
         const testServer = createServer();
-        testServer.once('error', () => {
-          testServer.close();
-          resolve(false);
+
+        const result = await new Promise<boolean>((resolve) => {
+          testServer.once('error', () => {
+            resolve(false);
+          });
+
+          testServer.once('listening', () => {
+            testServer.close(() => resolve(true));
+          });
+
+          testServer.listen(port, '0.0.0.0');
         });
-        testServer.once('listening', () => {
-          testServer.close();
-          resolve(true);
-        });
-        testServer.listen(port, '0.0.0.0');
-      });
+
+        return result;
+      } catch {
+        return false;
+      }
     };
 
     const MAX_PORT_ATTEMPTS = 10;
@@ -82,46 +89,53 @@ app.use((req, res, next) => {
     // Try to start server on available port
     const startServer = async (startPort: number): Promise<number> => {
       for (let port = startPort; port < startPort + MAX_PORT_ATTEMPTS; port++) {
-        log(`Checking port ${port}...`);
+        log(`Attempting to check availability of port ${port}...`);
 
         const available = await isPortAvailable(port);
         if (!available) {
-          log(`Port ${port} is not available, trying next port`);
+          log(`Port ${port} is already in use, trying next port...`);
           continue;
         }
 
+        log(`Port ${port} appears to be available, attempting to start server...`);
+
         try {
-          // Close previous server instance if it exists
           if (activeServer) {
             await new Promise<void>((resolve) => {
               activeServer.close(() => resolve());
             });
           }
 
-          // Try to start server on the available port
-          activeServer = await new Promise((resolve, reject) => {
+          const serverStarted = await new Promise<boolean>((resolve) => {
             const newServer = server.listen(port, '0.0.0.0', () => {
-              log(`Server successfully started on port ${port}`);
-              resolve(newServer);
+              activeServer = newServer;
+              resolve(true);
             });
 
             newServer.once('error', (err: any) => {
               if (err.code === 'EADDRINUSE') {
+                log(`Port ${port} was taken before we could start the server`);
                 newServer.close();
-                resolve(null); // Allow trying next port
+                resolve(false);
               } else {
-                reject(err);
+                throw err;
               }
             });
 
             newServer.keepAliveTimeout = 65000;
           });
 
-          if (activeServer) {
-            return port; // Successfully bound to port
+          if (serverStarted) {
+            log(`Successfully bound server to port ${port}`);
+            return port;
           }
+
         } catch (err: any) {
-          log(`Error starting server on port ${port}: ${err.message}`);
+          log(`Failed to start server on port ${port}: ${err.message}`);
+          if (activeServer) {
+            activeServer.close();
+            activeServer = null;
+          }
         }
       }
 
