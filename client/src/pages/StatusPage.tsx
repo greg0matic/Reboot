@@ -9,7 +9,7 @@ interface StatusPageProps {
   onBack?: () => void;
 }
 
-export default function StatusPage({ handleSendMessage, setCurrentPage, onBack }: StatusPageProps) {
+export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack }: StatusPageProps) {
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
