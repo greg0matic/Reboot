@@ -12,13 +12,13 @@ import StatusPage from './StatusPage';
 import type { Message } from '@/components/ChatInterface';
 
 interface HomeProps {
+  currentScreen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers';
   setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
 }
 
-export default function Home({ setCurrentScreen }: HomeProps) {
+export default function Home({ currentScreen, setCurrentScreen }: HomeProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [mealName, setMealName] = useState<string>('');
-  const [currentScreen, setLocalScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('meal');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 

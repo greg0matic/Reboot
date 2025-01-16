@@ -8,9 +8,15 @@ import ExercisePage from "@/pages/ExercisePage";
 import StatusPage from "@/pages/StatusPage";
 import DevelopersPage from "@/pages/DevelopersPage";
 import Home from "@/pages/Home";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ErrorBoundary } from 'react-error-boundary';
+
+
+const queryClient = new QueryClient();
+
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState('status');
+  const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('developers');
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -30,6 +36,8 @@ function App() {
         return <DevelopersPage setCurrentScreen={setCurrentScreen} />;
       case 'meal':
         return <Home setCurrentScreen={setCurrentScreen} />;
+      case 'plan':
+        return <Home setCurrentScreen={setCurrentScreen} />; // Added case for 'plan' screen
       default:
         return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
     }
@@ -37,7 +45,11 @@ function App() {
 
   return (
     <div className="app min-h-screen bg-background">
-      {renderScreen()}
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          {renderScreen()}
+        </QueryClientProvider>
+      </ErrorBoundary>
       <Toaster />
     </div>
   );
