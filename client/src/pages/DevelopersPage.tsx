@@ -83,12 +83,47 @@ export default function DevelopersPage({ setCurrentScreen, onResetApp, onResetCh
                   <RefreshCw className="w-4 h-4" />
                   Reset Chat
                 </button>
-                <button 
-                  onClick={() => document.getElementById('instruction-file-input')?.click()}
-                  className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors"
-                >
-                  Import Instructions
-                </button>
+                <input
+                type="file"
+                id="instruction-file-input"
+                accept=".txt,.json"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  
+                  try {
+                    const text = await file.text();
+                    const response = await fetch('/api/chat/instructions', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ instructions: text }),
+                    });
+
+                    if (!response.ok) {
+                      throw new Error('Failed to import instructions');
+                    }
+
+                    toast({
+                      title: 'Success',
+                      description: 'Instructions imported successfully'
+                    });
+                  } catch (error) {
+                    console.error('Failed to import instructions:', error);
+                    toast({
+                      title: 'Error',
+                      description: 'Failed to import instructions',
+                      variant: 'destructive'
+                    });
+                  }
+                }}
+              />
+              <button 
+                onClick={() => document.getElementById('instruction-file-input')?.click()}
+                className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors"
+              >
+                Import Instructions
+              </button>
                 <button
                   onClick={() => {
                     const fileInput = document.createElement('input');
