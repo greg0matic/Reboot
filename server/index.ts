@@ -82,23 +82,32 @@ app.use((req, res, next) => {
     const startServer = async (port: number): Promise<void> => {
       try {
         await new Promise<void>((resolve, reject) => {
-          server.once('error', (err: any) => {
-            if (err.code === 'EADDRINUSE') {
-              log(`Port ${port} is in use`);
-              resolve();
-            } else {
-              reject(err);
+          const tryNextPort = (currentPort: number) => {
+            if (currentPort > PORT_RANGE_END) {
+              reject(new Error('No available ports in range'));
+              return;
             }
-          });
 
-          server.listen(port, '0.0.0.0', () => {
-            log(`Server successfully started on port ${port}`);
-            log(`Application is running at http://0.0.0.0:${port}`);
-            resolve();
-          });
+            server.once('error', (err: any) => {
+              if (err.code === 'EADDRINUSE') {
+                log(`Port ${currentPort} is in use, trying next port...`);
+                tryNextPort(currentPort + 1);
+              } else {
+                reject(err);
+              }
+            });
 
-          server.keepAliveTimeout = 65000;
+            server.listen(currentPort, '0.0.0.0', () => {
+              log(`Server successfully started on port ${currentPort}`);
+              log(`Application is running at http://0.0.0.0:${currentPort}`);
+              resolve();
+            });
+          };
+
+          tryNextPort(port);
         });
+
+        server.keepAliveTimeout = 65000;
       } catch (err: any) {
         log(`Failed to start server: ${err.message}`);
         throw err;
