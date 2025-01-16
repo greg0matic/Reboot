@@ -238,36 +238,34 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
               <div key={i} className="flex justify-start gap-2">
                 <div className="flex flex-col items-start w-[95%]">
                   {message.meal_component.metrics &&
-                   message.meal_component.metrics.data &&
-                   message.meal_component.metrics.data.metrics &&
-                   (message.meal_component.metrics.data.metrics.calories > 0 ||
-                    message.meal_component.metrics.data.metrics.fat_g > 0 ||
-                    message.meal_component.metrics.data.metrics.protein_g > 0 ||
-                    message.meal_component.metrics.data.metrics.carbs_g > 0) && (
+                   (message.meal_component.metrics.calories > 0 ||
+                    message.meal_component.metrics.fat_g > 0 ||
+                    message.meal_component.metrics.protein_g > 0 ||
+                    message.meal_component.metrics.carbs_g > 0) && (
                     <div className="mt-2 bg-blue-50 rounded-2xl px-4 py-2 shadow-sm w-full">
                       <div className="mb-1">
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between items-start">
-                            <h3 className="font-semibold text-gray-900">{message.meal_component.metrics.data.name}</h3>
-                            <span className="text-xs text-gray-500">{message.meal_component.metrics.data.size}</span>
+                            <h3 className="font-semibold text-gray-900">{message.meal_component.name}</h3>
+                            <span className="text-xs text-gray-500">{message.meal_component.size}</span>
                           </div>
                         </div>
                       </div>
                       <div className="grid grid-cols-4 gap-2 text-center">
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.calories)}</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.calories)}</div>
                           <div className="text-xs text-gray-500">cal</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.fat_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.fat_g)}g</div>
                           <div className="text-xs text-gray-500">fat</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.protein_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.protein_g)}g</div>
                           <div className="text-xs text-gray-500">protein</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.carbs_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.carbs_g)}g</div>
                           <div className="text-xs text-gray-500">carbs</div>
                         </div>
                       </div>
