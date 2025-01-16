@@ -258,7 +258,8 @@ export function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
           <img
             src={backButton}
             alt="Back Button"
-            className="h-10 w-10 object-contain"
+            className="h-10 w-10 object-contain cursor-pointer"
+            onClick={() => setCurrentScreen('status')}
           />
         </div>
 
