@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
-  setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status') => void;
+  setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
   onBack?: () => void;
 }
 
@@ -16,7 +16,10 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         {/* Header */}
         <div className="text-center mb-8">
           <div 
-            onClick={() => setCurrentScreen('developers')}
+            onClick={() => {
+              console.log('Navigating to developers screen');
+              setCurrentScreen('developers');
+            }}
             className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px] cursor-pointer hover:bg-gray-800"
           >
             Y
