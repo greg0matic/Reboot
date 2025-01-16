@@ -6,7 +6,6 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Simple request logging
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -49,16 +48,17 @@ app.use((req, res, next) => {
       throw err;
     });
 
-    // importantly only setup vite in development and after
-    // setting up all the other routes so the catch-all route
-    // doesn't interfere with the other routes
     if (app.get("env") === "development") {
       await setupVite(app, server);
     } else {
       serveStatic(app);
     }
 
-    const PORT = process.env.PORT || 5000;
+    // Parse PORT from environment variable or use default
+    const defaultPort = 5000;
+    const envPort = process.env.PORT ? parseInt(process.env.PORT, 10) : defaultPort;
+    const initialPort = Number.isNaN(envPort) ? defaultPort : envPort;
+
     const MAX_PORT_ATTEMPTS = 10;
     let currentServer: any = null;
 
@@ -125,7 +125,7 @@ app.use((req, res, next) => {
       cleanup();
     });
 
-    await startServer(PORT);
+    await startServer(initialPort);
   } catch (error: any) {
     log(`Fatal error: ${error.message}`);
     process.exit(1);
