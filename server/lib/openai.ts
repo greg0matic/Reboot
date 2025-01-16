@@ -23,6 +23,9 @@ interface APILog {
 
 let apiLogs: APILog[] = [];
 
+// Clear logs on initialization
+clearLogs();
+
 function addApiLog(log: APILog) {
     // Add context tracking
     const enrichedLog = {
@@ -63,6 +66,9 @@ export function clearLogs() {
 const openai = new OpenAI();
 
 export async function chatMeal({messages}: { messages: Array<ChatCompletionMessageParam> }): Promise<MealResponse> {
+    // Log the chat request
+    const timestamp = new Date().toISOString();
+    
     const developerMessage: ChatCompletionMessageParam = {
         role: 'system',
         content: `You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.
@@ -71,14 +77,39 @@ Each element in the structure must always be present, even if some data fields a
 `
     };
 
-    const completion = await openai.beta.chat.completions.parse({
-        model: MODEL_VERSION,
-        messages: [
-            developerMessage,
-            ...messages
-        ],
-        response_format: zodResponseFormat(MealResponseSchema, "meal_response"),
-    });
+    const fullMessages = [developerMessage, ...messages];
+    
+    try {
+        const completion = await openai.beta.chat.completions.parse({
+            model: MODEL_VERSION,
+            messages: fullMessages,
+            response_format: zodResponseFormat(MealResponseSchema, "meal_response"),
+        });
 
-    return completion.choices[0].message.parsed as MealResponse;
+        // Log successful API call
+        addApiLog({
+            timestamp,
+            requestData: {
+                model: MODEL_VERSION,
+                messages: fullMessages
+            },
+            responseData: completion,
+            model: MODEL_VERSION
+        });
+
+        return completion.choices[0].message.parsed as MealResponse;
+    } catch (error) {
+        // Log failed API call
+        addApiLog({
+            timestamp,
+            requestData: {
+                model: MODEL_VERSION,
+                messages: fullMessages
+            },
+            responseData: null,
+            model: MODEL_VERSION,
+            error: error instanceof Error ? error.message : 'Unknown error'
+        });
+        throw error;
+    }
 }
