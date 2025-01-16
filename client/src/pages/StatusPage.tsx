@@ -2,7 +2,6 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { useHashLocation } from '@/hooks/use-hash-location';
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -11,7 +10,6 @@ interface StatusPageProps {
 }
 
 export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack }: StatusPageProps) {
-  const [, navigate] = useHashLocation();
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
@@ -19,8 +17,8 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         <div className="text-center mb-8">
           <div 
             onClick={() => {
-              console.log('Navigating to developers screen');
-              navigate('/developers');
+              console.log('Setting screen to developers');
+              setCurrentScreen('developers');
             }}
             className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px] cursor-pointer hover:bg-gray-800"
           >
