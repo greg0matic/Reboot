@@ -18,6 +18,7 @@ interface HomeProps {
 export default function Home({ setCurrentScreen }: HomeProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [mealName, setMealName] = useState<string>('');
+  const [currentScreen, setLocalScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('meal');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
