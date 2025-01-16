@@ -127,12 +127,16 @@ export function registerRoutes(app: Express): Server {
   app.post('/api/chat/instructions', contextMiddleware, async (req, res) => {
     try {
       const { instructions } = req.body;
+      console.log('Received instructions:', instructions?.slice(0, 100) + '...');
+      
       if (!instructions?.trim()) {
-        return res.status(400).send('Instructions are required');
+        console.error('Instructions missing or empty');
+        return res.status(400).json({ error: 'Instructions are required' });
       }
 
       // Ensure session exists
       if (!req.session) {
+        console.error('Session not initialized');
         throw new Error('Session not initialized');
       }
 
@@ -150,6 +154,7 @@ export function registerRoutes(app: Express): Server {
 
       // Update with new instructions
       updatePrompt(req.session.chatContext, instructions, req);
+      console.log('Instructions updated successfully');
 
       // Set cache control headers
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -159,12 +164,17 @@ export function registerRoutes(app: Express): Server {
       // Save the session
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
+          if (err) {
+            console.error('Session save error:', err);
+            reject(err);
+          } else {
+            resolve();
+          }
         });
       });
 
-      return res.json({ success: true });
+      console.log('Session saved successfully');
+      return res.json({ success: true, message: 'Instructions updated successfully' });
     } catch (error: any) {
       console.error('Update instructions error:', error);
       res.status(500).json({ 

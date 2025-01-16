@@ -1,4 +1,3 @@
-
 import { ScrollArea } from '@/components/ui/scroll-area';
 import backIcon from '../assets/noun-back-button-2916775.png';
 import { Download, RefreshCw, RotateCcw } from 'lucide-react';
@@ -91,9 +90,10 @@ export default function DevelopersPage({ setCurrentScreen, onResetApp, onResetCh
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
-                  
+
                   try {
                     const text = await file.text();
+                    console.log('Importing instructions, file size:', text.length);
                     const response = await fetch('/api/chat/instructions', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
@@ -101,11 +101,13 @@ export default function DevelopersPage({ setCurrentScreen, onResetApp, onResetCh
                     });
 
                     const data = await response.json();
-                    
+
                     if (!response.ok) {
+                      console.error('Import failed:', data);
                       throw new Error(data.error || 'Failed to import instructions');
                     }
 
+                    console.log('Import successful:', data);
                     toast({
                       title: 'Success',
                       description: 'Instructions imported successfully'
