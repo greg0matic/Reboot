@@ -16,7 +16,7 @@ const queryClient = new QueryClient();
 
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('developers');
+  const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('status');
 
   const renderScreen = () => {
     switch (currentScreen) {
