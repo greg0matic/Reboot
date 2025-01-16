@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import backButton from '../assets/noun-back-button-2916775.png';
+import {MealResponse} from "../../../shared/schema";
 
 export interface OptionBubble {
   type: 'option';
@@ -46,8 +47,10 @@ export type Message = {
   bubble_answers?: { bubble_text: string; bubble_type?: string }[];
 };
 
+type MessageOrResponse = Message | MealResponse;
+
 interface ChatInterfaceProps {
-  messages: Message[];
+  messages: MessageOrResponse[];
   onSendMessage: (message: string) => Promise<void>;
   setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
 }
@@ -65,17 +68,6 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    messages.forEach(message => {
-      if (message.bubble_answers?.length) {
-        console.log('Chat options:', message.bubble_answers);
-      }
-      if (message.meal_metrics) {
-        console.log('Meal metrics:', message.meal_metrics);
-      }
-    });
-  }, [messages]);
-
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
     fat: 0,
@@ -90,36 +82,13 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
     let totalCarbs = 0;
 
     messages.forEach(message => {
-      // First parse any JSON in conversation response
-      if (message.role === 'assistant' && message.conversation_response?.text) {
-        const matches = message.conversation_response.text.match(/\n\n```json\n([\s\S]*?)\n```/g);
-        if (matches) {
-          matches.forEach(match => {
-            try {
-              const jsonContent = match.replace(/\n\n```json\n([\s\S]*?)\n```/, '$1');
-              const parsed = JSON.parse(jsonContent);
-              if (parsed.type === 'meal_component' && parsed.data?.metrics) {
-                totalCalories += Math.round(parsed.data.metrics.calories);
-                totalFat += Math.round(parsed.data.metrics.fat_g);
-                totalProtein += Math.round(parsed.data.metrics.protein_g);
-                totalCarbs += Math.round(parsed.data.metrics.carbs_g);
-              }
-            } catch (e) {
-              console.error('Failed to parse meal metrics JSON:', e);
-            }
-          });
-        }
-      }
-
       // Then process any bubbles
-      if (message.role === 'assistant' && message.meal_metrics) {
-          const mealMetrics = message.meal_metrics;
-          if (mealMetrics.data?.metrics) {
-            totalCalories += Math.round(mealMetrics.data.metrics.calories);
-            totalFat += Math.round(mealMetrics.data.metrics.fat_g);
-            totalProtein += Math.round(mealMetrics.data.metrics.protein_g);
-            totalCarbs += Math.round(mealMetrics.data.metrics.carbs_g);
-          }
+      if (message.meal_component) {
+          const metrics = message.meal_component.metrics;
+          totalCalories += Math.round(metrics.calories);
+          totalFat += Math.round(metrics.fat_g);
+          totalProtein += Math.round(metrics.protein_g);
+          totalCarbs += Math.round(metrics.carbs_g);
       }
     });
 
@@ -174,45 +143,8 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
     }
   };
 
-  const getBubbleAnswers = (message: Message) => {
-    const knownProps = ['conversation_response', 'meal_metrics', 'next_question', 'role'];
-    const bubblesProp = Object.keys(message).find(key => !knownProps.includes(key));
-
-    if (!bubblesProp || !message[bubblesProp]) {
-      return [];
-    }
-
-    const findDeepestArray = (obj: any): any[] => {
-      if (Array.isArray(obj)) {
-        // If the first element is an array, we want the deeper array
-        if (obj.length > 0 && Array.isArray(obj[0])) {
-          return obj[0];
-        }
-        return obj;
-      }
-
-      if (typeof obj === "object") {
-        for (const value of Object.values(obj)) {
-          const result = findDeepestArray(value);
-          if (result.length > 0) {
-            return result;
-          }
-        }
-      }
-      return [];
-    };
-
-    const array = findDeepestArray(message[bubblesProp]);
-    return array.map(item => {
-      const text = typeof item === 'string' ? item : item.bubble_text;
-      const cleanText = text.replace(/^'|'$/g, '').replace(/\n/g, ' ').replace(/^- /, '').trim();
-      return typeof item === 'string' ? cleanText : { ...item, bubble_text: cleanText };
-    });
-  };
-
-
   const renderOptionBubbles = (message: Message) => {
-    const answers = getBubbleAnswers(message);
+    const answers = message.bubble_answers;
     if (!answers.length) return null;
 
     return (
@@ -305,52 +237,52 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
             return (
               <div key={i} className="flex justify-start gap-2">
                 <div className="flex flex-col items-start w-[95%]">
-                  {message.meal_metrics && 
-                   message.meal_metrics.data && 
-                   message.meal_metrics.data.metrics && 
-                   (message.meal_metrics.data.metrics.calories > 0 ||
-                    message.meal_metrics.data.metrics.fat_g > 0 ||
-                    message.meal_metrics.data.metrics.protein_g > 0 ||
-                    message.meal_metrics.data.metrics.carbs_g > 0) && (
+                  {message.meal_component.metrics &&
+                   message.meal_component.metrics.data &&
+                   message.meal_component.metrics.data.metrics &&
+                   (message.meal_component.metrics.data.metrics.calories > 0 ||
+                    message.meal_component.metrics.data.metrics.fat_g > 0 ||
+                    message.meal_component.metrics.data.metrics.protein_g > 0 ||
+                    message.meal_component.metrics.data.metrics.carbs_g > 0) && (
                     <div className="mt-2 bg-blue-50 rounded-2xl px-4 py-2 shadow-sm w-full">
                       <div className="mb-1">
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between items-start">
-                            <h3 className="font-semibold text-gray-900">{message.meal_metrics.data.name}</h3>
-                            <span className="text-xs text-gray-500">{message.meal_metrics.data.size}</span>
+                            <h3 className="font-semibold text-gray-900">{message.meal_component.metrics.data.name}</h3>
+                            <span className="text-xs text-gray-500">{message.meal_component.metrics.data.size}</span>
                           </div>
                         </div>
                       </div>
                       <div className="grid grid-cols-4 gap-2 text-center">
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.calories)}</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.calories)}</div>
                           <div className="text-xs text-gray-500">cal</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.fat_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.fat_g)}g</div>
                           <div className="text-xs text-gray-500">fat</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.protein_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.protein_g)}g</div>
                           <div className="text-xs text-gray-500">protein</div>
                         </div>
                         <div className="bg-white/80 rounded-lg p-2">
-                          <div className="font-semibold text-gray-900">{Math.round(message.meal_metrics.data.metrics.carbs_g)}g</div>
+                          <div className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.data.metrics.carbs_g)}g</div>
                           <div className="text-xs text-gray-500">carbs</div>
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {message.conversation_response?.text && (
+                  {message.conversation_response && (
                     <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
                       <div className="text-sm text-blue-600 -mt-1">Coach</div>
                       <div className="space-y-2">
                         <div className="whitespace-pre-wrap text-gray-900">
-                          <div>{message.conversation_response.text}</div>
+                          <div>{message.conversation_response}</div>
                           {message.next_question && (
                             <div className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
-                              {message.next_question.text}
+                              {message.next_question}
                               {message.next_question.explanation && (
                                 <div className="text-xs text-gray-500 mt-1">
                                   {message.next_question.explanation}

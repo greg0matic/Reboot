@@ -1,3 +1,5 @@
+import {MealResponse} from "../../../shared/schema";
+
 export type MessageRole = "user" | "assistant";
 
 export interface Bubble {
@@ -35,7 +37,7 @@ export interface UserMessage {
   content: string;
 }
 
-export type Message = AssistantMessage | UserMessage;
+export type Message = AssistantMessage | UserMessage | MealResponse;
 
 export interface PlanMetrics {
   calories: number;
