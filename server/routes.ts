@@ -4,8 +4,10 @@ import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
-import { getOpenAIWrapper, exportLogsAsText, clearLogs } from "./lib/openai";
+import {exportLogsAsText, clearLogs, chatMeal, MealResponse} from "./lib/openai";
 import { mealsService } from './services/database';
+import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
+import {meals} from "../db/schema";
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -57,58 +59,32 @@ export function registerRoutes(app: Express): Server {
 
   // Chat endpoint with structured JSON response handling
   app.post('/api/chat', contextMiddleware, async (req, res) => {
+    const { message } = req.body;
+    if (!message?.trim()) {
+      return res.status(400).send('Message is required');
+    }
+
+    // Ensure chat context exists
+    if (!req.session.chatContext) {
+      return res.status(400).send('Chat context not initialized');
+      throw new Error();
+    }
+
+    // Add user message to context
+    req.session.chatContext.messages.push({
+      role: 'user',
+      content: message || ''
+    });
+
+    let mealResponse : MealResponse;
     try {
-      const { message } = req.body;
-      if (!message?.trim()) {
-        return res.status(400).send('Message is required');
-      }
-
-      // Ensure chat context exists
-      if (!req.session.chatContext) {
-        throw new Error('Chat context not initialized');
-      }
-
-      // Add user message to context
-      req.session.chatContext.messages.push({
-        role: 'user',
-        content: message || ''
-      });
-
-      // Get OpenAI wrapper
-      const openai = await getOpenAIWrapper();
-
       // Always send system instructions first
-      const messagesToSend = [
-        {
-          role: 'developer',
-          content: req.session.chatContext.prompts[0] || ''
-        },
-        ...req.session.chatContext.messages
-      ];
-
-      const result = await openai.chat({
-        messages: messagesToSend,
-        sessionId: req.sessionID,
+      mealResponse = await chatMeal({
+        messages: req.session.chatContext.messages as Array<ChatCompletionMessageParam>,
       });
-
-      if (!result.success || !result.response) {
-        throw new Error('Failed to get chat completion');
-      }
 
       // Add assistant response to context
-      console.log('OpenAI Response:', JSON.stringify(result.response, null, 2));
-      req.session.chatContext.messages.push({
-        role: 'assistant',
-        content: result.response.conversation_response.text
-      });
-
-      // Save session in background
-      req.session.save((err) => {
-        if (err) console.error('Session save error:', err);
-      });
-
-      // Return response immediately
-      return res.json(result.response);
+      console.log('OpenAI Response:', JSON.stringify(mealResponse, null, 2));
     } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Internal server error';
       console.error('Detailed chat error:', {
@@ -116,23 +92,41 @@ export function registerRoutes(app: Express): Server {
         stack: error instanceof Error ? error.stack : undefined,
         timestamp: new Date().toISOString()
       });
-      res.status(500).json({ 
+      res.status(500).json({
         error: errorMessage,
         timestamp: new Date().toISOString()
       });
+      return;
     }
+
+    const assistantMessage : ChatCompletionMessageParam = {
+      role: 'assistant',
+      content: mealResponse.conversation_response
+    }
+    req.session.chatContext.messages.push(assistantMessage);
+
+    // Save session in background
+    req.session.save((err) => {
+      if (err) console.error('Session save error:', err);
+    });
+
+    return res.json(mealResponse);
   });
 
   // Update instructions endpoint with proper cache control
   app.post('/api/chat/instructions', contextMiddleware, async (req, res) => {
     try {
       const { instructions } = req.body;
+      console.log('Received instructions:', instructions?.slice(0, 100) + '...');
+      
       if (!instructions?.trim()) {
-        return res.status(400).send('Instructions are required');
+        console.error('Instructions missing or empty');
+        return res.status(400).json({ error: 'Instructions are required' });
       }
 
       // Ensure session exists
       if (!req.session) {
+        console.error('Session not initialized');
         throw new Error('Session not initialized');
       }
 
@@ -150,6 +144,7 @@ export function registerRoutes(app: Express): Server {
 
       // Update with new instructions
       updatePrompt(req.session.chatContext, instructions, req);
+      console.log('Instructions updated successfully');
 
       // Set cache control headers
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -159,12 +154,17 @@ export function registerRoutes(app: Express): Server {
       // Save the session
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
+          if (err) {
+            console.error('Session save error:', err);
+            reject(err);
+          } else {
+            resolve();
+          }
         });
       });
 
-      return res.json({ success: true });
+      console.log('Session saved successfully');
+      return res.json({ success: true, message: 'Instructions updated successfully' });
     } catch (error: any) {
       console.error('Update instructions error:', error);
       res.status(500).json({ 

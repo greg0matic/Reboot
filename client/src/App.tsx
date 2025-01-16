@@ -1,5 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
-import { useHashLocation } from "./hooks/use-hash-location";
+import { useState } from 'react';
 import { Toaster } from './components/ui/toaster';
 import TrackingPage from "@/pages/TrackingPage";
 import GoalsPage from "@/pages/GoalsPage";
@@ -9,21 +8,48 @@ import ExercisePage from "@/pages/ExercisePage";
 import StatusPage from "@/pages/StatusPage";
 import DevelopersPage from "@/pages/DevelopersPage";
 import Home from "@/pages/Home";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+
+
+const queryClient = new QueryClient();
+
 
 function App() {
+  const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('status');
+
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'tracking':
+        return <TrackingPage />;
+      case 'goals':
+        return <GoalsPage />;
+      case 'my_meals':
+        return <MyMealsPage />;
+      case 'nutrition':
+        return <NutritionPage mealName="" />;
+      case 'exercise':
+        return <ExercisePage />;
+      case 'status':
+        return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
+      case 'developers':
+        return <DevelopersPage setCurrentScreen={setCurrentScreen} />;
+      case 'meal':
+        return <Home setCurrentScreen={setCurrentScreen} />;
+      case 'plan':
+        return <Home setCurrentScreen={setCurrentScreen} />; // Added case for 'plan' screen
+      default:
+        return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
+    }
+  };
+
   return (
     <div className="app min-h-screen bg-background">
-      <Switch hook={useHashLocation}>
-        <Route path="/" component={Home} />
-        <Route path="/index.html" component={Home} />
-        <Route path="/tracking" component={TrackingPage} />
-        <Route path="/goals" component={GoalsPage} />
-        <Route path="/my-meals" component={MyMealsPage} />
-        <Route path="/nutrition" component={() => <NutritionPage mealName="" />} />
-        <Route path="/exercise" component={ExercisePage} />
-        <Route path="/status" component={StatusPage} />
-        <Route path="/developers" component={DevelopersPage} />
-      </Switch>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          {renderScreen()}
+        </QueryClientProvider>
+      </ErrorBoundary>
       <Toaster />
     </div>
   );
