@@ -74,6 +74,18 @@ app.use((req, res, next) => {
       }).keepAliveTimeout = 65000;
     };
 
+    const cleanup = () => {
+      console.log('Cleaning up...');
+      process.exit(0);
+    };
+
+    process.on('SIGINT', cleanup);
+    process.on('SIGTERM', cleanup);
+    process.on('uncaughtException', (err) => {
+      console.error('Uncaught exception:', err);
+      cleanup();
+    });
+
     startServer(PORT);
   } catch (error: any) {
     console.error('Failed to start server:', error);
