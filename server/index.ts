@@ -96,9 +96,18 @@ app.use((req, res, next) => {
       }
     };
 
+    let serverInstance: Server | null = null;
+
     const cleanup = () => {
       console.log('Cleaning up...');
-      process.exit(0);
+      if (serverInstance) {
+        serverInstance.close(() => {
+          console.log('Server closed');
+          process.exit(0);
+        });
+      } else {
+        process.exit(0);
+      }
     };
 
     process.on('SIGINT', cleanup);
@@ -108,7 +117,7 @@ app.use((req, res, next) => {
       cleanup();
     });
 
-    startServer(PORT);
+    serverInstance = await startServer(PORT);
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);
