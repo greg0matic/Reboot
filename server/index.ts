@@ -61,6 +61,7 @@ app.use((req, res, next) => {
 
     const MAX_PORT_ATTEMPTS = 10;
     let currentServer: any = null;
+    let finalPort: number | null = null;
 
     const startServer = async (initialPort: number): Promise<void> => {
       for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
@@ -72,16 +73,19 @@ app.use((req, res, next) => {
             });
           }
 
+          // Create a new promise that will resolve when the server starts
+          // or reject if there's an error
           await new Promise<void>((resolve, reject) => {
-            currentServer = server.listen(port, "0.0.0.0", () => {
-              log(`Server successfully started on port ${port}`);
+            const newServer = server.listen(port, "0.0.0.0", () => {
+              finalPort = port;
+              currentServer = newServer;
               resolve();
             });
 
-            currentServer.on('error', (err: any) => {
+            newServer.on('error', (err: any) => {
               if (err.code === 'EADDRINUSE') {
                 log(`Port ${port} is in use, trying next port...`);
-                currentServer.close();
+                newServer.close();
                 resolve(); // Resolve to try next port
               } else {
                 reject(err); // Reject for other errors
@@ -89,12 +93,14 @@ app.use((req, res, next) => {
             });
 
             // Set keep-alive timeout
-            currentServer.keepAliveTimeout = 65000;
+            newServer.keepAliveTimeout = 65000;
           });
 
-          // If we get here without error, we've successfully started the server
-          log(`Application is running on port ${port}`);
-          return; // Exit the function after successful start
+          // If we successfully bound to a port, break out of the loop
+          if (finalPort !== null) {
+            log(`Server successfully started on port ${finalPort}`);
+            return;
+          }
         } catch (err: any) {
           if (port === initialPort + MAX_PORT_ATTEMPTS - 1) {
             log(`Failed to find an available port after ${MAX_PORT_ATTEMPTS} attempts`);
@@ -104,6 +110,9 @@ app.use((req, res, next) => {
           log(`Failed to start on port ${port}: ${err.message}`);
         }
       }
+
+      // If we get here without finding a port, throw an error
+      throw new Error(`Could not find an available port after ${MAX_PORT_ATTEMPTS} attempts`);
     };
 
     const cleanup = () => {
