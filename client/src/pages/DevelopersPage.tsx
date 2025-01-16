@@ -5,12 +5,48 @@ import { useToast } from '@/hooks/use-toast';
 
 interface DevelopersPageProps {
   setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
-  onResetApp?: () => void;
-  onResetChat?: () => void;
 }
 
-export default function DevelopersPage({ setCurrentScreen, onResetApp, onResetChat }: DevelopersPageProps) {
+export default function DevelopersPage({ setCurrentScreen }: DevelopersPageProps) {
   const { toast } = useToast();
+
+  const handleResetApp = async () => {
+    try {
+      await fetch('/api/reset', { method: 'POST' });
+      localStorage.clear();
+      window.location.reload();
+      toast({
+        title: 'Success',
+        description: 'App reset successfully'
+      });
+    } catch (error) {
+      console.error('Reset app error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reset app',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const handleResetChat = async () => {
+    try {
+      await fetch('/api/chat/reset', { method: 'POST' });
+      localStorage.removeItem('messages');
+      window.location.reload();
+      toast({
+        title: 'Success',
+        description: 'Chat reset successfully'
+      });
+    } catch (error) {
+      console.error('Reset chat error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reset chat',
+        variant: 'destructive'
+      });
+    }
+  };
 
   const handleExportLogs = async () => {
     try {
@@ -69,14 +105,14 @@ export default function DevelopersPage({ setCurrentScreen, onResetApp, onResetCh
               <p className="text-gray-600 mb-4">Manage application state and data</p>
               <div className="space-y-3">
                 <button 
-                  onClick={onResetApp}
+                  onClick={handleResetApp}
                   className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Reset App
                 </button>
                 <button 
-                  onClick={onResetChat}
+                  onClick={handleResetChat}
                   className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />
