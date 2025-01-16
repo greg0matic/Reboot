@@ -16,11 +16,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         {/* Header */}
         <div className="text-center mb-8">
           <div 
-            onClick={() => {
-              console.log('Setting screen to developers');
-              setCurrentScreen('developers');
-            }}
-            className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px] cursor-pointer hover:bg-gray-800"
+            className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px]"
           >
             Y
           </div>
