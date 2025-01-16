@@ -11,11 +11,17 @@ import StatusPage from './StatusPage';
 import type { Message } from '@/components/ChatInterface';
 
 export default function Home() {
+  const [loc] = useHashLocation();
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('status');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const screen = loc.replace('/', '') || 'status';
+    setCurrentScreen(screen as any);
+  }, [loc]);
 
   const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
     if (!message || typeof message !== 'string') return;
