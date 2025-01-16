@@ -46,7 +46,10 @@ function addApiLog(log: APILog) {
         apiLogs = apiLogs.slice(-1000);
     }
 
-    // Log to console
+    // Log to console and file
+    const logEntry = `[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest: ${JSON.stringify(enrichedLog.requestData, null, 2)}\nResponse: ${JSON.stringify(enrichedLog.responseData, null, 2)}${enrichedLog.error ? '\nError: ' + enrichedLog.error : ''}\n----------------------------------------\n\n`;
+    writeFileSync('attached_assets/openai-logs.txt', logEntry, { flag: 'a' });
+    
     console.log(`[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest:`, enrichedLog.requestData, '\nResponse:', enrichedLog.responseData);
     if (enrichedLog.error) {
         console.error('Error:', enrichedLog.error);
