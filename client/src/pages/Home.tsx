@@ -18,10 +18,7 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const screen = loc.replace('/', '') || 'status';
-    setCurrentScreen(screen as any);
-  }, [loc]);
+  // Remove URL-based navigation
 
   const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
     if (!message || typeof message !== 'string') return;
@@ -71,7 +68,7 @@ export default function Home() {
       case 'goals':
         return <GoalsPage />;
       case 'meal':
-        return <ChatInterface messages={messages} onSendMessage={handleSendMessage} />;
+        return <ChatInterface messages={messages} onSendMessage={handleSendMessage} setCurrentScreen={setCurrentScreen} />;
       case 'my_meals':
         return <MyMealsPage />;
       case 'tracking':
