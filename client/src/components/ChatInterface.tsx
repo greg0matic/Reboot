@@ -301,9 +301,9 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
         </div>
       </div>
 
-      <div className="p-4 border-t border-gray-200/10 bg-white mt-auto flex-shrink-0">
+      <div className="p-4 mt-auto flex-shrink-0">
         <form onSubmit={handleSubmit}>
-          <div className="relative">
+          <div className="relative bg-white rounded-xl shadow-sm">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
