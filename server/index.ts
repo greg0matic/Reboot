@@ -58,21 +58,20 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    // ALWAYS serve the app on port 5000
-    // this serves both the API and the client
     const PORT = process.env.PORT || 3000;
-    const startServer = async () => {
-      try {
-        server.listen(PORT, "0.0.0.0", () => {
-          log(`serving on port ${PORT}`);
-        }).keepAliveTimeout = 65000;
-      } catch (err: any) {
-        console.error('Server start error:', err);
-        process.exit(1);
+    
+    server.on('error', (err: any) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is in use, trying ${PORT + 1}`);
+        server.listen(PORT + 1, "0.0.0.0");
+      } else {
+        console.error('Server error:', err);
       }
-    };
+    });
 
-    startServer();
+    server.listen(PORT, "0.0.0.0", () => {
+      log(`serving on port ${PORT}`);
+    }).keepAliveTimeout = 65000;
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);
