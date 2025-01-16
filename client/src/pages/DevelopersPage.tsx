@@ -27,7 +27,21 @@ export default function DevelopersPage({ setCurrentScreen }: DevelopersPageProps
           <div className="space-y-4">
             <div className="bg-white/80 backdrop-blur-sm shadow-lg rounded-lg p-4">
               <h2 className="text-xl font-semibold mb-2">API Documentation</h2>
-              <p className="text-gray-600">Coming soon...</p>
+              <p className="text-gray-600 mb-4">Access developer resources and tools</p>
+              <div className="space-y-3">
+                <button className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors">
+                  View API Docs
+                </button>
+                <button className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors">
+                  Download SDK
+                </button>
+                <button className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors">
+                  Get API Key
+                </button>
+                <button className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors">
+                  Test Environment
+                </button>
+              </div>
             </div>
           </div>
         </ScrollArea>
