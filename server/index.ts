@@ -3,7 +3,6 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import session from "express-session";
 import createMemoryStore from "memorystore";
-import {createServer} from 'http';
 
 const app = express();
 
@@ -59,40 +58,47 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    // API server will run on port 3001
-    const PORT = process.env.PORT || 3001;
-
-    const startServer = async () => {
-      return new Promise((resolve, reject) => {
-        const server = createServer(app)
-          .listen(PORT, '0.0.0.0')
-          .once('listening', () => {
-            log(`API Server started on port ${PORT}`);
-            resolve(server);
-          })
-          .once('error', (err: any) => {
-            if (err.code === 'EADDRINUSE') {
-              log(`Port ${PORT} in use, cannot start server`);
-              reject(new Error(`Port ${PORT} is in use`));
-            } else {
-              reject(err);
-            }
+    // ALWAYS serve the app on port 5000
+    // this serves both the API and the client
+    const PORT = process.env.PORT || 5000;
+    const MAX_PORT_ATTEMPTS = 10;
+    
+    const startServer = async (initialPort: number) => {
+      for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
+        try {
+          await new Promise((resolve, reject) => {
+            const instance = server.listen(port, "0.0.0.0", () => {
+              log(`serving on port ${port}`);
+              resolve(instance);
+            });
+            
+            instance.on('error', (err: any) => {
+              if (err.code === 'EADDRINUSE') {
+                log(`Port ${port} is in use, trying next port`);
+                instance.close();
+                resolve(null);
+              } else {
+                reject(err);
+              }
+            });
+            
+            instance.keepAliveTimeout = 65000;
           });
-      });
+          
+          // If we get here, the server started successfully
+          break;
+        } catch (err) {
+          console.error('Server error:', err);
+          if (port === initialPort + MAX_PORT_ATTEMPTS - 1) {
+            throw err; // Give up after MAX_PORT_ATTEMPTS
+          }
+        }
+      }
     };
-
-    let serverInstance: any | null = null;
 
     const cleanup = () => {
       console.log('Cleaning up...');
-      if (serverInstance) {
-        serverInstance.close(() => {
-          console.log('Server closed');
-          process.exit(0);
-        });
-      } else {
-        process.exit(0);
-      }
+      process.exit(0);
     };
 
     process.on('SIGINT', cleanup);
@@ -102,7 +108,7 @@ app.use((req, res, next) => {
       cleanup();
     });
 
-    serverInstance = await startServer(PORT);
+    startServer(PORT);
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);
