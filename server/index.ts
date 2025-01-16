@@ -59,39 +59,26 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    // ALWAYS serve the app on port 5000
-    // this serves both the API and the client
-    const PORT = process.env.PORT || 3000;
-    const MAX_PORT_ATTEMPTS = 10;
+    // API server will run on port 3001
+    const PORT = process.env.PORT || 3001;
 
-    const startServer = async (initialPort: number) => {
-      let currentPort = initialPort;
-
-      const tryPort = async (port: number) => {
-        return new Promise((resolve, reject) => {
-          const server = createServer(app)
-            .listen(port, '0.0.0.0')
-            .once('listening', () => {
-              log(`Server started on port ${port}`);
-              resolve(server);
-            })
-            .once('error', (err: any) => {
-              if (err.code === 'EADDRINUSE') {
-                log(`Port ${port} in use, trying next port...`);
-                resolve(null);
-              } else {
-                reject(err);
-              }
-            });
-        });
-      };
-
-      while (currentPort < initialPort + MAX_PORT_ATTEMPTS) {
-        const server = await tryPort(currentPort);
-        if (server) return server;
-        currentPort++;
-      }
-      throw new Error('No available ports found');
+    const startServer = async () => {
+      return new Promise((resolve, reject) => {
+        const server = createServer(app)
+          .listen(PORT, '0.0.0.0')
+          .once('listening', () => {
+            log(`API Server started on port ${PORT}`);
+            resolve(server);
+          })
+          .once('error', (err: any) => {
+            if (err.code === 'EADDRINUSE') {
+              log(`Port ${PORT} in use, cannot start server`);
+              reject(new Error(`Port ${PORT} is in use`));
+            } else {
+              reject(err);
+            }
+          });
+      });
     };
 
     let serverInstance: any | null = null;
