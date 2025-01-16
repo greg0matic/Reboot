@@ -78,7 +78,7 @@ export default function Home() {
         return (
           <StatusPage
             handleSendMessage={handleSendMessage}
-            setCurrentScreen={setCurrentScreen}
+            setCurrentScreen={(screen) => setCurrentScreen(screen)}
           />
         );
       default:
