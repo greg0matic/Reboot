@@ -1,39 +1,39 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import session from "express-session";
-import createMemoryStore from "memorystore";
 
 const app = express();
-
-// Basic middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-
-// Setup session middleware
-const MemoryStore = createMemoryStore(session);
-const sessionMiddleware = session({
-  secret: process.env.REPL_ID || "meal-planner-secret",
-  resave: false,
-  saveUninitialized: false,
-  store: new MemoryStore({
-    checkPeriod: 86400000 // prune expired entries every 24h
-  }),
-  cookie: {
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 24 * 60 * 60 * 1000 // 24 hours
-  }
-});
-
-app.use(sessionMiddleware);
 
 // Simple request logging
 app.use((req, res, next) => {
   const start = Date.now();
+  const path = req.path;
+  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+
+  const originalResJson = res.json;
+  res.json = function (bodyJson, ...args) {
+    capturedJsonResponse = bodyJson;
+    return originalResJson.apply(res, [bodyJson, ...args]);
+  };
+
   res.on("finish", () => {
     const duration = Date.now() - start;
-    log(`${req.method} ${req.path} ${res.statusCode} in ${duration}ms`);
+    if (path.startsWith("/api")) {
+      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+      if (capturedJsonResponse) {
+        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      }
+
+      if (logLine.length > 80) {
+        logLine = logLine.slice(0, 79) + "…";
+      }
+
+      log(logLine);
+    }
   });
+
   next();
 });
 
@@ -58,59 +58,76 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    // ALWAYS serve the app on port 5000
-    // this serves both the API and the client
     const PORT = process.env.PORT || 5000;
     const MAX_PORT_ATTEMPTS = 10;
-    
-    const startServer = async (initialPort: number) => {
+    let currentServer: any = null;
+
+    const startServer = async (initialPort: number): Promise<void> => {
       for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
         try {
-          await new Promise((resolve, reject) => {
-            const instance = server.listen(port, "0.0.0.0", () => {
-              log(`serving on port ${port}`);
-              resolve(instance);
+          // Clean up previous server instance if it exists
+          if (currentServer) {
+            await new Promise<void>((resolve) => {
+              currentServer.close(() => resolve());
             });
-            
-            instance.on('error', (err: any) => {
+          }
+
+          await new Promise<void>((resolve, reject) => {
+            currentServer = server.listen(port, "0.0.0.0", () => {
+              log(`Server successfully started on port ${port}`);
+              resolve();
+            });
+
+            currentServer.on('error', (err: any) => {
               if (err.code === 'EADDRINUSE') {
-                log(`Port ${port} is in use, trying next port`);
-                instance.close();
-                resolve(null);
+                log(`Port ${port} is in use, trying next port...`);
+                currentServer.close();
+                resolve(); // Resolve to try next port
               } else {
-                reject(err);
+                reject(err); // Reject for other errors
               }
             });
-            
-            instance.keepAliveTimeout = 65000;
+
+            // Set keep-alive timeout
+            currentServer.keepAliveTimeout = 65000;
           });
-          
-          // If we get here, the server started successfully
-          break;
-        } catch (err) {
-          console.error('Server error:', err);
+
+          // If we get here without error, we've successfully started the server
+          log(`Application is running on port ${port}`);
+          return; // Exit the function after successful start
+        } catch (err: any) {
           if (port === initialPort + MAX_PORT_ATTEMPTS - 1) {
-            throw err; // Give up after MAX_PORT_ATTEMPTS
+            log(`Failed to find an available port after ${MAX_PORT_ATTEMPTS} attempts`);
+            throw err;
           }
+          // Log the error but continue trying
+          log(`Failed to start on port ${port}: ${err.message}`);
         }
       }
     };
 
     const cleanup = () => {
-      console.log('Cleaning up...');
-      process.exit(0);
+      if (currentServer) {
+        currentServer.close(() => {
+          log('Server closed gracefully');
+          process.exit(0);
+        });
+      } else {
+        process.exit(0);
+      }
     };
 
+    // Setup cleanup handlers
     process.on('SIGINT', cleanup);
     process.on('SIGTERM', cleanup);
     process.on('uncaughtException', (err) => {
-      console.error('Uncaught exception:', err);
+      log(`Uncaught exception: ${err.message}`);
       cleanup();
     });
 
-    startServer(PORT);
+    await startServer(PORT);
   } catch (error: any) {
-    console.error('Failed to start server:', error);
+    log(`Fatal error: ${error.message}`);
     process.exit(1);
   }
 })();
