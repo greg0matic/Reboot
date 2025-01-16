@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { ChatInterface } from '@/components/ChatInterface';
-import { MobileFrame } from '@/components/MobileFrame';
 import { useToast } from '@/hooks/use-toast';
 import NutritionPage from './NutritionPage';
 import ExercisePage from './ExercisePage';
@@ -9,40 +8,25 @@ import PlanPage from './PlanPage';
 import MyMealsPage from './MyMealsPage';
 import TrackingPage from './TrackingPage';
 import StatusPage from './StatusPage';
-import type { Message, OptionBubble, MealBubble, Bubble } from '@/components/ChatInterface';
+import type { Message } from '@/components/ChatInterface';
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentPage, setCurrentPage] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('status');
+  const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status'>('status');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const handlePageChange = (direction: 'prev' | 'next') => {
-    const pages: ('plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status')[] = ['status', 'plan', 'goals', 'meal', 'my_meals', 'tracking', 'nutrition', 'exercise'];
-    const currentIndex = pages.indexOf(currentPage);
-
-    if (direction === 'prev' && currentIndex > 0) {
-      setCurrentPage(pages[currentIndex - 1]);
-    } else if (direction === 'next' && currentIndex < pages.length - 1) {
-      setCurrentPage(pages[currentIndex + 1]);
-    }
-  };
-
   const handleSendMessage = async (message: string, showUserMessage: boolean = true) => {
-    // Don't proceed with empty messages
     if (!message || typeof message !== 'string') return;
 
     try {
       if (showUserMessage) {
         setMessages(prev => {
           const newMessages = [...prev, { role: 'user', content: message }];
-          // Set meal name from the second user message
           if (newMessages.length === 2 && newMessages[1].role === 'user') {
-            console.log('Setting meal name:', newMessages[1].conversation_response?.text);
             setMealName(newMessages[1].conversation_response?.text.charAt(0).toUpperCase() + newMessages[1].conversation_response?.text.slice(1) || '');
           }
-          console.log('Current messages:', newMessages);
           localStorage.setItem('messages', JSON.stringify(newMessages));
           return newMessages;
         });
@@ -59,161 +43,93 @@ export default function Home() {
       }
 
       const data = await response.json();
-      console.log('Received response:', data);
-
-      // Check if the meal metrics are valid (not empty or all zeros)
-      const hasValidMetrics = data.meal_metrics?.data?.metrics && (
-        data.meal_metrics.data.metrics.calories > 0 ||
-        data.meal_metrics.data.metrics.fat_g > 0 ||
-        data.meal_metrics.data.metrics.protein_g > 0 ||
-        data.meal_metrics.data.metrics.carbs_g > 0
-      );
-
-      // Add the structured response to messages
       setMessages(prev => {
-        const newMessages = [
-          ...prev,
-          {
-            role: 'assistant',
-            ...data
-          }
-        ];
+        const newMessages = [...prev, { role: 'assistant', ...data }];
         localStorage.setItem('messages', JSON.stringify(newMessages));
         return newMessages;
       });
     } catch (error: any) {
       console.error('Chat error:', error);
-      const errorMessage = error.response?.data?.error || error.message || 'Failed to send message';
       toast({
         title: 'Error',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-
-      if (error.response) {
-        console.error('Response data:', error.response.data);
-        console.error('Response status:', error.response.status);
-      }
-    }
-  };
-
-  const handleImportInstructions = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    try {
-      const text = await file.text();
-      const instructions = text.trim();
-
-      const response = await fetch('/api/chat/instructions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instructions }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to import instructions');
-      }
-
-      toast({
-        title: 'Success',
-        description: 'Instructions imported successfully.',
-      });
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    } catch (error) {
-      console.error('Failed to import instructions:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to import instructions. Please try again.',
+        description: error.message || 'Failed to send message',
         variant: 'destructive',
       });
     }
   };
 
-  const handleResetApp = async () => {
-    try {
-      // Clear messages first
-      setMessages([]);
-      localStorage.removeItem('messages');
-
-      // Reset chat
-      await fetch('/api/chat/reset', { method: 'POST' });
-
-      // Clear logs
-      await fetch('/api/logs/clear', { method: 'POST' });
-
-      toast({
-        title: 'Success',
-        description: 'Application has been reset successfully.',
-      });
-    } catch (error: any) {
-      console.error('Failed to reset app:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to reset the application.',
-        variant: 'destructive',
-      });
+  const renderCurrentScreen = () => {
+    switch (currentScreen) {
+      case 'plan':
+        return <PlanPage />;
+      case 'goals':
+        return <GoalsPage />;
+      case 'meal':
+        return <ChatInterface messages={messages} onSendMessage={handleSendMessage} />;
+      case 'my_meals':
+        return <MyMealsPage />;
+      case 'tracking':
+        return <TrackingPage />;
+      case 'nutrition':
+        return <NutritionPage mealName={mealName} />;
+      case 'exercise':
+        return <ExercisePage />;
+      case 'status':
+        return (
+          <StatusPage
+            handleSendMessage={handleSendMessage}
+            setCurrentScreen={(screen) => setCurrentScreen(screen)}
+          />
+        );
+      default:
+        return <StatusPage handleSendMessage={handleSendMessage} setCurrentScreen={setCurrentScreen} />;
     }
-  };
-
-  const handleResetChat = () => {
-    setMessages([]);
-    toast({
-      title: 'Success',
-      description: 'Chat history has been cleared.',
-    });
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] p-4">
-      <div className="container mx-auto max-w-6xl">
-        <input
-          type="file"
-          ref={fileInputRef}
-          className="hidden"
-          accept="*"
-          onChange={handleFileSelect}
-        />
-        <MobileFrame
-          deviceType="iphone-14"
-          onImportInstructions={handleImportInstructions}
-          onResetApp={handleResetApp}
-          onResetChat={handleResetChat}
-          onStart={() => {
-            handleSendMessage('Please provide your response in JSON format', false);
-            setCurrentPage('meal');
-          }}
-          onPageChange={handlePageChange}
-        >
-          {currentPage === 'plan' && <PlanPage />}
-          {currentPage === 'goals' && <GoalsPage />}
-          {currentPage === 'my_meals' && <MyMealsPage />}
-          {currentPage === 'meal' && (
-            <ChatInterface
-              messages={messages}
-              onSendMessage={handleSendMessage}
-            />
-          )}
-          {currentPage === 'nutrition' && <NutritionPage mealName={mealName} />}
-          {currentPage === 'exercise' && <ExercisePage />}
-          {currentPage === 'tracking' && <TrackingPage />}
-          {currentPage === 'status' && (
-            <StatusPage 
-              handleSendMessage={(message: string, showUserMessage?: boolean) => 
-                handleSendMessage(message, showUserMessage)
-              }
-              setCurrentPage={setCurrentPage}
-            />
-          )}
-        </MobileFrame>
-      </div>
+    <div className="min-h-screen bg-background">
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept="*"
+        onChange={async (event: React.ChangeEvent<HTMLInputElement>) => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+
+          try {
+            const text = await file.text();
+            const instructions = text.trim();
+
+            const response = await fetch('/api/chat/instructions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ instructions }),
+            });
+
+            if (!response.ok) {
+              throw new Error('Failed to import instructions');
+            }
+
+            toast({
+              title: 'Success',
+              description: 'Instructions imported successfully.',
+            });
+
+            if (fileInputRef.current) {
+              fileInputRef.current.value = '';
+            }
+          } catch (error) {
+            console.error('Failed to import instructions:', error);
+            toast({
+              title: 'Error',
+              description: 'Failed to import instructions. Please try again.',
+              variant: 'destructive',
+            });
+          }
+        }}
+      />
+      {renderCurrentScreen()}
     </div>
   );
 }

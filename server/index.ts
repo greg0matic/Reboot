@@ -61,18 +61,52 @@ app.use((req, res, next) => {
     // ALWAYS serve the app on port 5000
     // this serves both the API and the client
     const PORT = process.env.PORT || 5000;
-    const startServer = (port: number) => {
-      server.listen(port, "0.0.0.0", () => {
-        log(`serving on port ${port}`);
-      }).on('error', (err: any) => {
-        if (err.code === 'EADDRINUSE') {
-          console.error(`Port ${port} is already in use. Trying port ${port + 1}`);
-          startServer(port + 1);
-        } else {
+    const MAX_PORT_ATTEMPTS = 10;
+    
+    const startServer = async (initialPort: number) => {
+      for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
+        try {
+          await new Promise((resolve, reject) => {
+            const instance = server.listen(port, "0.0.0.0", () => {
+              log(`serving on port ${port}`);
+              resolve(instance);
+            });
+            
+            instance.on('error', (err: any) => {
+              if (err.code === 'EADDRINUSE') {
+                log(`Port ${port} is in use, trying next port`);
+                instance.close();
+                resolve(null);
+              } else {
+                reject(err);
+              }
+            });
+            
+            instance.keepAliveTimeout = 65000;
+          });
+          
+          // If we get here, the server started successfully
+          break;
+        } catch (err) {
           console.error('Server error:', err);
+          if (port === initialPort + MAX_PORT_ATTEMPTS - 1) {
+            throw err; // Give up after MAX_PORT_ATTEMPTS
+          }
         }
-      }).keepAliveTimeout = 65000;
+      }
     };
+
+    const cleanup = () => {
+      console.log('Cleaning up...');
+      process.exit(0);
+    };
+
+    process.on('SIGINT', cleanup);
+    process.on('SIGTERM', cleanup);
+    process.on('uncaughtException', (err) => {
+      console.error('Uncaught exception:', err);
+      cleanup();
+    });
 
     startServer(PORT);
   } catch (error: any) {
