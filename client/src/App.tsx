@@ -13,7 +13,7 @@ import Home from "@/pages/Home";
 function App() {
   return (
     <div className="app min-h-screen bg-background">
-      <Switch hook={useHashLocation}>
+      <Switch hook={useHashLocation} base="">
         <Route path="/" component={Home} />
         <Route path="/index.html" component={Home} />
         <Route path="/tracking" component={TrackingPage} />
@@ -23,6 +23,7 @@ function App() {
         <Route path="/exercise" component={ExercisePage} />
         <Route path="/status" component={StatusPage} />
         <Route path="/developers" component={DevelopersPage} />
+        <Route component={Home} />
       </Switch>
       <Toaster />
     </div>
