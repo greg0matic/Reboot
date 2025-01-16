@@ -60,10 +60,24 @@ app.use((req, res, next) => {
 
     // ALWAYS serve the app on port 5000
     // this serves both the API and the client
-    const PORT = process.env.PORT || 5000;
+    const PORT = process.env.PORT || 5001; // Change default port to 5001
     const MAX_PORT_ATTEMPTS = 10;
     
     const startServer = async (initialPort: number) => {
+      // Try to release the port if it's in use
+      const net = require('net');
+      const testServer = net.createServer()
+        .once('error', async (err: any) => {
+          if (err.code === 'EADDRINUSE') {
+            console.log(`Port ${initialPort} in use, trying alternative ports...`);
+          }
+        })
+        .once('listening', () => {
+          testServer.close();
+        });
+
+      await new Promise(resolve => testServer.listen(initialPort, '0.0.0.0', resolve));
+
       for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
         try {
           await new Promise((resolve, reject) => {
