@@ -65,7 +65,7 @@ app.use((req, res, next) => {
     
     const startServer = async (initialPort: number) => {
       // Try to release the port if it's in use
-      import * as net from 'net';
+      const net = await import('net');
       const testServer = net.createServer()
         .once('error', async (err: any) => {
           if (err.code === 'EADDRINUSE') {
