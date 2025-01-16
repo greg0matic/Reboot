@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import session from "express-session";
 import createMemoryStore from "memorystore";
+import {createServer} from 'http';
 
 const app = express();
 
@@ -60,70 +61,40 @@ app.use((req, res, next) => {
 
     // ALWAYS serve the app on port 5000
     // this serves both the API and the client
-    const PORT = process.env.PORT || 5001;
+    const PORT = process.env.PORT || 3000;
     const MAX_PORT_ATTEMPTS = 10;
-    
+
     const startServer = async (initialPort: number) => {
       let currentPort = initialPort;
-      
-      while (currentPort < initialPort + MAX_PORT_ATTEMPTS) {
-        try {
-          const instance = await new Promise((resolve, reject) => {
-            const server = createServer(app)
-              .listen(currentPort, '0.0.0.0', () => {
-                console.log(`Server started on port ${currentPort}`);
-                resolve(server);
-              })
-              .on('error', (err: any) => {
-                if (err.code === 'EADDRINUSE') {
-                  console.log(`Port ${currentPort} in use, trying next port...`);
-                  currentPort++;
-                } else {
-                  reject(err);
-                }
-              });
-          });
-          return instance;
-        } catch (err) {
-          if (currentPort === initialPort + MAX_PORT_ATTEMPTS - 1) {
-            throw new Error('No available ports found');
-          }
-        }
-      }
 
-      for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
-        try {
-          await new Promise((resolve, reject) => {
-            const instance = server.listen(port, "0.0.0.0", () => {
-              log(`serving on port ${port}`);
-              resolve(instance);
-            });
-            
-            instance.on('error', (err: any) => {
+      const tryPort = async (port: number) => {
+        return new Promise((resolve, reject) => {
+          const server = createServer(app)
+            .listen(port, '0.0.0.0')
+            .once('listening', () => {
+              log(`Server started on port ${port}`);
+              resolve(server);
+            })
+            .once('error', (err: any) => {
               if (err.code === 'EADDRINUSE') {
-                log(`Port ${port} is in use, trying next port`);
-                instance.close();
+                log(`Port ${port} in use, trying next port...`);
                 resolve(null);
               } else {
                 reject(err);
               }
             });
-            
-            instance.keepAliveTimeout = 65000;
-          });
-          
-          // If we get here, the server started successfully
-          break;
-        } catch (err) {
-          console.error('Server error:', err);
-          if (port === initialPort + MAX_PORT_ATTEMPTS - 1) {
-            throw err; // Give up after MAX_PORT_ATTEMPTS
-          }
-        }
+        });
+      };
+
+      while (currentPort < initialPort + MAX_PORT_ATTEMPTS) {
+        const server = await tryPort(currentPort);
+        if (server) return server;
+        currentPort++;
       }
+      throw new Error('No available ports found');
     };
 
-    let serverInstance: Server | null = null;
+    let serverInstance: any | null = null;
 
     const cleanup = () => {
       console.log('Cleaning up...');
