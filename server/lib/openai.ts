@@ -25,6 +25,8 @@ let apiLogs: APILog[] = [];
 
 // Clear logs on initialization
 clearLogs();
+// Clear log file
+require('fs').writeFileSync('attached_assets/openai-logs.txt', '');
 
 function addApiLog(log: APILog) {
     // Add context tracking
@@ -50,12 +52,15 @@ function addApiLog(log: APILog) {
 }
 
 export function exportLogsAsText(): string {
-    if (apiLogs.length === 0) {
-        return 'No logs available';
-    }
-    return apiLogs.map(log => {
-        return `[${log.timestamp}] ${log.model}\nRequest: ${JSON.stringify(log.requestData, null, 2)}\nResponse: ${JSON.stringify(log.responseData, null, 2)}${log.error ? '\nError: ' + log.error : ''}\n----------------------------------------\n\n`;
-    }).join('\n');
+    const fs = require('fs');
+    const logContent = apiLogs.length === 0 ? 'No logs available' :
+        apiLogs.map(log => {
+            return `[${log.timestamp}] ${log.model}\nRequest: ${JSON.stringify(log.requestData, null, 2)}\nResponse: ${JSON.stringify(log.responseData, null, 2)}${log.error ? '\nError: ' + log.error : ''}\n----------------------------------------\n\n`;
+        }).join('\n');
+    
+    // Write to file
+    fs.writeFileSync('attached_assets/openai-logs.txt', logContent);
+    return logContent;
 }
 
 export function clearLogs() {
