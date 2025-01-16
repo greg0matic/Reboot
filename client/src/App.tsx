@@ -29,7 +29,7 @@ function App() {
       case 'developers':
         return <DevelopersPage setCurrentScreen={setCurrentScreen} />;
       case 'meal':
-        return <Home />;
+        return <Home setCurrentScreen={setCurrentScreen} />;
       default:
         return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
     }

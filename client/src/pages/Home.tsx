@@ -11,9 +11,12 @@ import TrackingPage from './TrackingPage';
 import StatusPage from './StatusPage';
 import type { Message } from '@/components/ChatInterface';
 
-export default function Home() {
+interface HomeProps {
+  setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
+}
+
+export default function Home({ setCurrentScreen }: HomeProps) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('meal');
   const [mealName, setMealName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
