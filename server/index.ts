@@ -58,20 +58,35 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    const PORT = process.env.PORT || 3000;
+    const PORT = 3000;
+    const MAX_PORT = 3010;
     
-    server.on('error', (err: any) => {
-      if (err.code === 'EADDRINUSE') {
-        console.error(`Port ${PORT} is in use, trying ${PORT + 1}`);
-        server.listen(PORT + 1, "0.0.0.0");
-      } else {
-        console.error('Server error:', err);
-      }
-    });
+    const tryPort = (port: number): Promise<number> => {
+      return new Promise((resolve, reject) => {
+        server.once('error', (err: any) => {
+          if (err.code === 'EADDRINUSE') {
+            if (port < MAX_PORT) {
+              resolve(tryPort(port + 1));
+            } else {
+              reject(new Error('No available ports'));
+            }
+          } else {
+            reject(err);
+          }
+        });
+        
+        server.listen(port, "0.0.0.0", () => {
+          server.keepAliveTimeout = 65000;
+          log(`serving on port ${port}`);
+          resolve(port);
+        });
+      });
+    };
 
-    server.listen(PORT, "0.0.0.0", () => {
-      log(`serving on port ${PORT}`);
-    }).keepAliveTimeout = 65000;
+    tryPort(PORT).catch(err => {
+      console.error('Failed to start server:', err);
+      process.exit(1);
+    });
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);
