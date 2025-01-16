@@ -2,6 +2,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import backIcon from '../assets/noun-back-button-2916775.png';
 import { Download, RefreshCw, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { InstructionImporter } from '@/components/InstructionImporter';
 
 interface DevelopersPageProps {
   setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
@@ -118,52 +119,14 @@ export default function DevelopersPage({ setCurrentScreen }: DevelopersPageProps
                   <RefreshCw className="w-4 h-4" />
                   Reset Chat
                 </button>
-                <input
-                type="file"
-                id="instruction-file-input"
-                accept=".txt,.json"
-                className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-
-                  try {
-                    const text = await file.text();
-                    console.log('Importing instructions, file size:', text.length);
-                    const response = await fetch('/api/chat/instructions', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ instructions: text }),
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                      console.error('Import failed:', data);
-                      throw new Error(data.error || 'Failed to import instructions');
-                    }
-
-                    console.log('Import successful:', data);
+                <InstructionImporter 
+                  onImportSuccess={(instructions) => {
                     toast({
                       title: 'Success',
                       description: 'Instructions imported successfully'
                     });
-                  } catch (error) {
-                    console.error('Failed to import instructions:', error);
-                    toast({
-                      title: 'Error',
-                      description: 'Failed to import instructions',
-                      variant: 'destructive'
-                    });
-                  }
-                }}
-              />
-              <button 
-                onClick={() => document.getElementById('instruction-file-input')?.click()}
-                className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors"
-              >
-                Import Instructions
-              </button>
+                  }} 
+                />
                 <button
                   onClick={() => {
                     const fileInput = document.createElement('input');
