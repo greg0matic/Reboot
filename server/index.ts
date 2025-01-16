@@ -61,24 +61,18 @@ app.use((req, res, next) => {
     // ALWAYS serve the app on port 5000
     // this serves both the API and the client
     const PORT = process.env.PORT || 5000;
-    const findAvailablePort = async (startPort: number): Promise<number> => {
-      return new Promise((resolve) => {
-        const srv = server.listen(startPort, "0.0.0.0", () => {
-          srv.close(() => resolve(startPort));
-        });
-        
-        srv.on('error', (err: any) => {
-          if (err.code === 'EADDRINUSE') {
-            resolve(findAvailablePort(startPort + 1));
-          }
-        });
-      });
+    const startServer = async () => {
+      try {
+        server.listen(PORT, "0.0.0.0", () => {
+          log(`serving on port ${PORT}`);
+        }).keepAliveTimeout = 65000;
+      } catch (err: any) {
+        console.error('Server start error:', err);
+        process.exit(1);
+      }
     };
 
-    const port = await findAvailablePort(PORT);
-    server.listen(port, "0.0.0.0", () => {
-      log(`serving on port ${port}`);
-    }).keepAliveTimeout = 65000;
+    startServer();
   } catch (error: any) {
     console.error('Failed to start server:', error);
     process.exit(1);
