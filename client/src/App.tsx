@@ -9,7 +9,7 @@ import StatusPage from "@/pages/StatusPage";
 import DevelopersPage from "@/pages/DevelopersPage";
 import Home from "@/pages/Home";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 
 const queryClient = new QueryClient();
