@@ -100,8 +100,10 @@ export default function DevelopersPage({ setCurrentScreen, onResetApp, onResetCh
                       body: JSON.stringify({ instructions: text }),
                     });
 
+                    const data = await response.json();
+                    
                     if (!response.ok) {
-                      throw new Error('Failed to import instructions');
+                      throw new Error(data.error || 'Failed to import instructions');
                     }
 
                     toast({
