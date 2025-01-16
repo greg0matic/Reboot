@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { createServer } from "http";
 
 const app = express();
 app.use(express.json());
@@ -48,9 +49,6 @@ app.use((req, res, next) => {
       throw err;
     });
 
-    // importantly only setup vite in development and after
-    // setting up all the other routes so the catch-all route
-    // doesn't interfere with the other routes
     if (app.get("env") === "development") {
       await setupVite(app, server);
     } else {
@@ -62,65 +60,78 @@ app.use((req, res, next) => {
     const envPort = process.env.PORT ? parseInt(process.env.PORT, 10) : defaultPort;
     const initialPort = Number.isNaN(envPort) ? defaultPort : envPort;
 
-    const MAX_PORT_ATTEMPTS = 10;
-    let currentServer: any = null;
-    let finalPort: number | null = null;
+    // Check if a port is available
+    const isPortAvailable = (port: number): Promise<boolean> => {
+      return new Promise((resolve) => {
+        const testServer = createServer();
+        testServer.once('error', () => {
+          testServer.close();
+          resolve(false);
+        });
+        testServer.once('listening', () => {
+          testServer.close();
+          resolve(true);
+        });
+        testServer.listen(port, '0.0.0.0');
+      });
+    };
 
-    const startServer = async (initialPort: number): Promise<void> => {
-      for (let port = initialPort; port < initialPort + MAX_PORT_ATTEMPTS; port++) {
+    const MAX_PORT_ATTEMPTS = 10;
+    let activeServer: any = null;
+
+    // Try to start server on available port
+    const startServer = async (startPort: number): Promise<number> => {
+      for (let port = startPort; port < startPort + MAX_PORT_ATTEMPTS; port++) {
+        log(`Checking port ${port}...`);
+
+        const available = await isPortAvailable(port);
+        if (!available) {
+          log(`Port ${port} is not available, trying next port`);
+          continue;
+        }
+
         try {
-          // Clean up previous server instance if it exists
-          if (currentServer) {
+          // Close previous server instance if it exists
+          if (activeServer) {
             await new Promise<void>((resolve) => {
-              currentServer.close(() => resolve());
+              activeServer.close(() => resolve());
             });
           }
 
-          // Create a new promise that will resolve when the server starts
-          // or reject if there's an error
-          await new Promise<void>((resolve, reject) => {
-            const newServer = server.listen(port, "0.0.0.0", () => {
-              finalPort = port;
-              currentServer = newServer;
-              resolve();
+          // Try to start server on the available port
+          activeServer = await new Promise((resolve, reject) => {
+            const newServer = server.listen(port, '0.0.0.0', () => {
+              log(`Server successfully started on port ${port}`);
+              resolve(newServer);
             });
 
-            newServer.on('error', (err: any) => {
+            newServer.once('error', (err: any) => {
               if (err.code === 'EADDRINUSE') {
-                log(`Port ${port} is in use, trying next port...`);
                 newServer.close();
-                resolve(); // Resolve to try next port
+                resolve(null); // Allow trying next port
               } else {
-                reject(err); // Reject for other errors
+                reject(err);
               }
             });
 
-            // Set keep-alive timeout
             newServer.keepAliveTimeout = 65000;
           });
 
-          // If we successfully bound to a port, break out of the loop
-          if (finalPort !== null) {
-            log(`Server successfully started on port ${finalPort}`);
-            return;
+          if (activeServer) {
+            return port; // Successfully bound to port
           }
         } catch (err: any) {
-          if (port === initialPort + MAX_PORT_ATTEMPTS - 1) {
-            log(`Failed to find an available port after ${MAX_PORT_ATTEMPTS} attempts`);
-            throw err;
-          }
-          // Log the error but continue trying
-          log(`Failed to start on port ${port}: ${err.message}`);
+          log(`Error starting server on port ${port}: ${err.message}`);
         }
       }
 
-      // If we get here without finding a port, throw an error
       throw new Error(`Could not find an available port after ${MAX_PORT_ATTEMPTS} attempts`);
     };
 
+    // Graceful shutdown handler
     const cleanup = () => {
-      if (currentServer) {
-        currentServer.close(() => {
+      if (activeServer) {
+        activeServer.close(() => {
           log('Server closed gracefully');
           process.exit(0);
         });
@@ -137,7 +148,9 @@ app.use((req, res, next) => {
       cleanup();
     });
 
-    await startServer(initialPort);
+    const boundPort = await startServer(initialPort);
+    log(`Application is running at http://0.0.0.0:${boundPort}`);
+
   } catch (error: any) {
     log(`Fatal error: ${error.message}`);
     process.exit(1);
