@@ -27,11 +27,18 @@ interface MealComponent {
   };
 }
 
-export default function NutritionPage({ mealName }: NutritionPageProps) {
-  const navigate = useNavigate();
+export default function NutritionPage({ mealName, setCurrentScreen }: NutritionPageProps & { setCurrentScreen?: (screen: string) => void }) {
   const [mealComponents, setMealComponents] = useState<MealComponent[]>([]);
   const [displayMealName, setDisplayMealName] = useState(mealName);
   const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const handleBack = () => {
+    if (setCurrentScreen) {
+      setCurrentScreen('meal');
+    } else {
+      window.history.back();
+    }
+  };
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [savingType, setSavingType] = useState<'eaten' | 'planned'>();
   const [totals, setTotals] = useState({
@@ -118,7 +125,7 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
               src={backButton}
               alt="Back Button"
               className="h-10 w-10 object-contain cursor-pointer"
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
             />
           </div>
         </div>

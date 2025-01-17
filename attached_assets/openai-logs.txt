@@ -1,4 +1,4 @@
-[2025-01-17T01:41:38.686Z] gpt-4o-2024-08-06
+[2025-01-17T03:02:35.403Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -8,44 +8,43 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with breakfast please"
+      "content": "dinner"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVec1UfYd4sT7nVBhT9wOZBdoB7X",
+  "id": "chatcmpl-AqWuyHK1zbaCGAdhA4o4Wl4Hkt9Eh",
   "object": "chat.completion",
-  "created": 1737078098,
+  "created": 1737082956,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Sure, let's make a healthy and delicious breakfast choice!\",\"next_question\":\"What would you like as a main component for your breakfast?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Omelette (200)\",\"Avocado Toast (250)\",\"Greek Yogurt with Berries (180)\",\"Pancakes with Maple Syrup (350)\",\"Smoothie Bowl (300)\"]}",
+        "content": "{\"conversation_response\":\"For dinner, let's pick something balanced and nutritious. While it's important to enjoy your meal, being mindful of portions can guide you towards your goals.\",\"next_question\":\"Which main dish are you having for dinner?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Breast\",\"size\":\"150g\",\"description\":\"A perfectly grilled skinless chicken breast seasoned with herbs.\",\"metrics\":{\"calories\":230,\"fat_g\":5,\"protein_g\":43,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Salmon (300)\",\"Spaghetti Bolognese (450)\",\"Veggie Stir Fry (250)\",\"Chicken Caesar Salad (350)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Sure, let's make a healthy and delicious breakfast choice!",
-          "next_question": "What would you like as a main component for your breakfast?",
+          "conversation_response": "For dinner, let's pick something balanced and nutritious. While it's important to enjoy your meal, being mindful of portions can guide you towards your goals.",
+          "next_question": "Which main dish are you having for dinner?",
           "meal_component": {
-            "type": "",
-            "name": "",
-            "size": "",
-            "description": "",
+            "type": "primary item",
+            "name": "Grilled Chicken Breast",
+            "size": "150g",
+            "description": "A perfectly grilled skinless chicken breast seasoned with herbs.",
             "metrics": {
-              "calories": 0,
-              "fat_g": 0,
-              "protein_g": 0,
+              "calories": 230,
+              "fat_g": 5,
+              "protein_g": 43,
               "carbs_g": 0
             }
           },
           "bubble_answers": [
-            "Omelette (200)",
-            "Avocado Toast (250)",
-            "Greek Yogurt with Berries (180)",
-            "Pancakes with Maple Syrup (350)",
-            "Smoothie Bowl (300)"
+            "Grilled Salmon (300)",
+            "Spaghetti Bolognese (450)",
+            "Veggie Stir Fry (250)",
+            "Chicken Caesar Salad (350)"
           ]
         }
       },
@@ -54,9 +53,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 512,
-    "completion_tokens": 114,
-    "total_tokens": 626,
+    "prompt_tokens": 509,
+    "completion_tokens": 140,
+    "total_tokens": 649,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -73,7 +72,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T01:41:45.088Z] gpt-4o-2024-08-06
+[2025-01-17T03:03:07.360Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -83,52 +82,52 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with breakfast please"
+      "content": "dinner"
     },
     {
       "role": "assistant",
-      "content": "Sure, let's make a healthy and delicious breakfast choice!"
+      "content": "For dinner, let's pick something balanced and nutritious. While it's important to enjoy your meal, being mindful of portions can guide you towards your goals."
     },
     {
       "role": "user",
-      "content": "Pancakes with Maple Syrup (350)"
+      "content": "Veggie Stir Fry (250)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVejirhm1DTRx7HeA8PimN2hIXt3",
+  "id": "chatcmpl-AqWvTjOXmtyfblcsziTWGH7rETllc",
   "object": "chat.completion",
-  "created": 1737078105,
+  "created": 1737082987,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Great choice! Pancakes with maple syrup are a delicious breakfast treat. Let's gather some additional details to ensure we have the right nutritional information.\",\"next_question\":\"Could you specify if there are any additional toppings like butter or fruits on your pancakes?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Pancakes with Maple Syrup\",\"size\":\"2 medium pancakes\",\"description\":\"Fluffy pancakes topped with authentic maple syrup.\",\"metrics\":{\"calories\":350,\"fat_g\":8,\"protein_g\":6,\"carbs_g\":60}},\"bubble_answers\":[\"Pancakes with Maple Syrup (350)\",\"Pancakes, Butter, and Syrup (450)\",\"Pancakes with Syrup and Berries (400)\",\"Plain Pancakes (300)\",\"Pancakes with Almonds (420)\"]}",
+        "content": "{\"conversation_response\":\"A veggie stir fry is a healthy, colorful, and nutrient-packed option for dinner. It's great to see you opting for something nutritious!\",\"next_question\":\"Would you like to add any sauces or toppings to your veggie stir fry?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Veggie Stir Fry\",\"size\":\"1 cup\",\"description\":\"A delightful mix of vegetables stir-fried with a blend of soy sauce and spices, typically including broccoli, bell peppers, carrots, and snap peas.\",\"metrics\":{\"calories\":250,\"fat_g\":10,\"protein_g\":8,\"carbs_g\":30}},\"bubble_answers\":[\"Veggie Stir Fry (250)\",\"Chicken Stir Fry (350)\",\"Beef Stir Fry (400)\",\"Tofu Stir Fry (270)\",\"Shrimp Stir Fry (290)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Great choice! Pancakes with maple syrup are a delicious breakfast treat. Let's gather some additional details to ensure we have the right nutritional information.",
-          "next_question": "Could you specify if there are any additional toppings like butter or fruits on your pancakes?",
+          "conversation_response": "A veggie stir fry is a healthy, colorful, and nutrient-packed option for dinner. It's great to see you opting for something nutritious!",
+          "next_question": "Would you like to add any sauces or toppings to your veggie stir fry?",
           "meal_component": {
             "type": "primary item",
-            "name": "Pancakes with Maple Syrup",
-            "size": "2 medium pancakes",
-            "description": "Fluffy pancakes topped with authentic maple syrup.",
+            "name": "Veggie Stir Fry",
+            "size": "1 cup",
+            "description": "A delightful mix of vegetables stir-fried with a blend of soy sauce and spices, typically including broccoli, bell peppers, carrots, and snap peas.",
             "metrics": {
-              "calories": 350,
-              "fat_g": 8,
-              "protein_g": 6,
-              "carbs_g": 60
+              "calories": 250,
+              "fat_g": 10,
+              "protein_g": 8,
+              "carbs_g": 30
             }
           },
           "bubble_answers": [
-            "Pancakes with Maple Syrup (350)",
-            "Pancakes, Butter, and Syrup (450)",
-            "Pancakes with Syrup and Berries (400)",
-            "Plain Pancakes (300)",
-            "Pancakes with Almonds (420)"
+            "Veggie Stir Fry (250)",
+            "Chicken Stir Fry (350)",
+            "Beef Stir Fry (400)",
+            "Tofu Stir Fry (270)",
+            "Shrimp Stir Fry (290)"
           ]
         }
       },
@@ -137,100 +136,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 545,
+    "prompt_tokens": 557,
     "completion_tokens": 171,
-    "total_tokens": 716,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:42:13.225Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help me with breakfast please"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, let's make a healthy and delicious breakfast choice!"
-    },
-    {
-      "role": "user",
-      "content": "Pancakes with Maple Syrup (350)"
-    },
-    {
-      "role": "assistant",
-      "content": "Great choice! Pancakes with maple syrup are a delicious breakfast treat. Let's gather some additional details to ensure we have the right nutritional information."
-    },
-    {
-      "role": "user",
-      "content": "Pancakes with Syrup and Berries (400)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVfBkP3Z1QXGiFtuuYYlV8gjUpHh",
-  "object": "chat.completion",
-  "created": 1737078133,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"You've picked a tasty breakfast option! Pancakes with syrup and berries provide a sweet start to the day.\",\"next_question\":\"Would you like to know the nutritional breakdown for this meal?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Pancakes\",\"size\":\"two medium-sized pancakes\",\"description\":\"Fluffy pancakes topped with maple syrup and a selection of fresh berries.\",\"metrics\":{\"calories\":400,\"fat_g\":9,\"protein_g\":7,\"carbs_g\":72}},\"bubble_answers\":[\"Pancakes with Maple Syrup (350)\",\"Egg White Omelette (150)\",\"Greek Yogurt & Berries (180)\",\"Avocado Toast (240)\",\"Oatmeal with Honey (200)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "You've picked a tasty breakfast option! Pancakes with syrup and berries provide a sweet start to the day.",
-          "next_question": "Would you like to know the nutritional breakdown for this meal?",
-          "meal_component": {
-            "type": "primary item",
-            "name": "Pancakes",
-            "size": "two medium-sized pancakes",
-            "description": "Fluffy pancakes topped with maple syrup and a selection of fresh berries.",
-            "metrics": {
-              "calories": 400,
-              "fat_g": 9,
-              "protein_g": 7,
-              "carbs_g": 72
-            }
-          },
-          "bubble_answers": [
-            "Pancakes with Maple Syrup (350)",
-            "Egg White Omelette (150)",
-            "Greek Yogurt & Berries (180)",
-            "Avocado Toast (240)",
-            "Oatmeal with Honey (200)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 597,
-    "completion_tokens": 152,
-    "total_tokens": 749,
+    "total_tokens": 728,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0

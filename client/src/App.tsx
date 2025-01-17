@@ -27,7 +27,7 @@ function App() {
       case 'my_meals':
         return <MyMealsPage />;
       case 'nutrition':
-        return <NutritionPage mealName="" />;
+        return <NutritionPage mealName="" setCurrentScreen={setCurrentScreen} />;
       case 'exercise':
         return <ExercisePage />;
       case 'status':
