@@ -19,6 +19,12 @@ function App() {
   const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('status');
   const [messages, setMessages] = useState<any[]>([]);
 
+  useEffect(() => {
+    if (currentScreen === 'status') {
+      setMessages([]);
+    }
+  }, [currentScreen]);
+
   const handleSendMessage = async (message: string) => {
     const response = await fetch('/api/chat', {
       method: 'POST',
@@ -42,7 +48,6 @@ function App() {
       case 'exercise':
         return <ExercisePage />;
       case 'status':
-        setMessages([]); // Reset messages when going to status page
         return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
       case 'developers':
         return <DevelopersPage setCurrentScreen={setCurrentScreen} />;
