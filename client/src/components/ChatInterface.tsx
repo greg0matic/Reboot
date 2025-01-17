@@ -195,7 +195,7 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
           />
         </div>
 
-        <div className="flex-1">
+        <div className="flex-1 cursor-pointer" onClick={() => setCurrentScreen('nutrition')}>
           <NutritionMetrics metrics={{
             calories: metrics.calories,
             fat_g: metrics.fat,
