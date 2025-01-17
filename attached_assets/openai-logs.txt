@@ -1,0 +1,247 @@
+[2025-01-17T00:24:57.442Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqUSQVQ3uN9aXxt3nJZDuR1VPQKbL",
+  "object": "chat.completion",
+  "created": 1737073498,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Hello! How can I assist you with tracking your meals today?\",\"next_question\":\"What meal or food item would you like to start with?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Log Breakfast\",\"Log Lunch\",\"Log Dinner\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Hello! How can I assist you with tracking your meals today?",
+          "next_question": "What meal or food item would you like to start with?",
+          "meal_component": {
+            "type": "",
+            "name": "",
+            "size": "",
+            "description": "",
+            "metrics": {
+              "calories": 0,
+              "fat_g": 0,
+              "protein_g": 0,
+              "carbs_g": 0
+            }
+          },
+          "bubble_answers": [
+            "Log Breakfast",
+            "Log Lunch",
+            "Log Dinner"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 467,
+    "completion_tokens": 83,
+    "total_tokens": 550,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T00:25:07.735Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you with tracking your meals today?"
+    },
+    {
+      "role": "user",
+      "content": "Log Breakfast"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqUSZxpDG4Wm7QoORzgF1SkJJU1k6",
+  "object": "chat.completion",
+  "created": 1737073507,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Great! Let's get started with logging your breakfast.\",\"next_question\":\"What did you have for breakfast today?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Omelette\",\"Pancakes\",\"Yogurt with Granola\",\"Smoothie\",\"Avocado Toast\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Great! Let's get started with logging your breakfast.",
+          "next_question": "What did you have for breakfast today?",
+          "meal_component": {
+            "type": "",
+            "name": "",
+            "size": "",
+            "description": "",
+            "metrics": {
+              "calories": 0,
+              "fat_g": 0,
+              "protein_g": 0,
+              "carbs_g": 0
+            }
+          },
+          "bubble_answers": [
+            "Omelette",
+            "Pancakes",
+            "Yogurt with Granola",
+            "Smoothie",
+            "Avocado Toast"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 494,
+    "completion_tokens": 88,
+    "total_tokens": 582,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T00:25:11.976Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you with tracking your meals today?"
+    },
+    {
+      "role": "user",
+      "content": "Log Breakfast"
+    },
+    {
+      "role": "assistant",
+      "content": "Great! Let's get started with logging your breakfast."
+    },
+    {
+      "role": "user",
+      "content": "Omelette"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqUSeFw8pwvR4JGTdI5BWVh2kCvFF",
+  "object": "chat.completion",
+  "created": 1737073512,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"An omelette makes a delicious start to the day!\",\"next_question\":\"Could you tell me more about what’s in your omelette, like the type of ingredients or portions?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Omelette\",\"size\":\"\",\"description\":\"A dish made from beaten eggs cooked with butter or oil in a frying pan.\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Cheese\",\"Vegetables\",\"Ham\",\"Plain\",\"Spinach\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "An omelette makes a delicious start to the day!",
+          "next_question": "Could you tell me more about what’s in your omelette, like the type of ingredients or portions?",
+          "meal_component": {
+            "type": "primary item",
+            "name": "Omelette",
+            "size": "",
+            "description": "A dish made from beaten eggs cooked with butter or oil in a frying pan.",
+            "metrics": {
+              "calories": 0,
+              "fat_g": 0,
+              "protein_g": 0,
+              "carbs_g": 0
+            }
+          },
+          "bubble_answers": [
+            "Cheese",
+            "Vegetables",
+            "Ham",
+            "Plain",
+            "Spinach"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 519,
+    "completion_tokens": 116,
+    "total_tokens": 635,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
