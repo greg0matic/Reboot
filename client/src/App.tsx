@@ -17,6 +17,17 @@ const queryClient = new QueryClient();
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('status');
+  const [messages, setMessages] = useState<any[]>([]);
+
+  const handleSendMessage = async (message: string) => {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    });
+    const data = await response.json();
+    setMessages(prev => [...prev, { role: 'user', content: message }, data]);
+  };
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -35,9 +46,9 @@ function App() {
       case 'developers':
         return <DevelopersPage setCurrentScreen={setCurrentScreen} />;
       case 'meal':
-        return <Home setCurrentScreen={setCurrentScreen} />;
+        return <Home messages={messages} onSendMessage={handleSendMessage} setCurrentScreen={setCurrentScreen} />;
       case 'plan':
-        return <Home setCurrentScreen={setCurrentScreen} />; // Added case for 'plan' screen
+        return <Home messages={messages} onSendMessage={handleSendMessage} setCurrentScreen={setCurrentScreen} />;
       default:
         return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
     }
