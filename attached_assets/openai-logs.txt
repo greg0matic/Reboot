@@ -1,4 +1,4 @@
-[2025-01-17T01:19:21.997Z] gpt-4o-2024-08-06
+[2025-01-17T01:24:07.448Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -8,26 +8,26 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with dinner"
+      "content": "help with dinner please"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVJ4qkqMEgohHKsF1PE4PmtUdlkZ",
+  "id": "chatcmpl-AqVNf4dQrDRqJLiYEVlVbnsBeOttu",
   "object": "chat.completion",
-  "created": 1737076762,
+  "created": 1737077047,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important.\",\"next_question\":\"What type of dinner component would you like to add: a main dish, a side, a drink, or something else?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (200)\",\"Quinoa Salad (180)\",\"Steamed Broccoli (55)\",\"Baked Salmon (250)\",\"Brown Rice (220)\"]}",
+        "content": "{\"conversation_response\":\"Sure, I'd be happy to help with your dinner planning!\",\"next_question\":\"What kind of meal are you planning for dinner?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (140)\",\"Caesar Salad (150)\",\"Spaghetti Bolognese (350)\",\"Vegetable Stir Fry (200)\",\"Salmon Fillet (230)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important.",
-          "next_question": "What type of dinner component would you like to add: a main dish, a side, a drink, or something else?",
+          "conversation_response": "Sure, I'd be happy to help with your dinner planning!",
+          "next_question": "What kind of meal are you planning for dinner?",
           "meal_component": {
             "type": "",
             "name": "",
@@ -41,11 +41,11 @@ Response: {
             }
           },
           "bubble_answers": [
-            "Grilled Chicken Breast (200)",
-            "Quinoa Salad (180)",
-            "Steamed Broccoli (55)",
-            "Baked Salmon (250)",
-            "Brown Rice (220)"
+            "Grilled Chicken Breast (140)",
+            "Caesar Salad (150)",
+            "Spaghetti Bolognese (350)",
+            "Vegetable Stir Fry (200)",
+            "Salmon Fillet (230)"
           ]
         }
       },
@@ -54,9 +54,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 494,
-    "completion_tokens": 137,
-    "total_tokens": 631,
+    "prompt_tokens": 511,
+    "completion_tokens": 112,
+    "total_tokens": 623,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -73,7 +73,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T01:19:40.434Z] gpt-4o-2024-08-06
+[2025-01-17T01:24:14.139Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -83,51 +83,345 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with dinner"
+      "content": "help with dinner please"
     },
     {
       "role": "assistant",
-      "content": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important."
+      "content": "Sure, I'd be happy to help with your dinner planning!"
     },
     {
       "role": "user",
-      "content": "Grilled Chicken Breast (200)"
+      "content": "Spaghetti Bolognese (350)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVJMyMz3zsi5hic3wPr5dGlS1a1L",
+  "id": "chatcmpl-AqVNmjAJKQWLmUoz72Teq6jRUHmHA",
   "object": "chat.completion",
-  "created": 1737076780,
+  "created": 1737077054,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat.\",\"next_question\":\"What would you like to have with your grilled chicken breast, perhaps a side or a drink?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Breast\",\"size\":\"200 grams\",\"description\":\"A juicy and tender grilled chicken breast, seasoned with herbs and spices.\",\"metrics\":{\"calories\":200,\"fat_g\":4,\"protein_g\":38,\"carbs_g\":0}},\"bubble_answers\":[\"Small Salad (150)\",\"Quinoa (120)\",\"Steamed Vegetables (80)\",\"Baked Sweet Potato (160)\"]}",
+        "content": "{\"conversation_response\":\"Great choice! Spaghetti Bolognese is a classic and well-rounded meal.\",\"next_question\":\"Would you like to add any sides or drinks to your meal?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Spaghetti Bolognese\",\"size\":\"one serving\",\"description\":\"A delicious combination of spaghetti pasta topped with a rich tomato-based meat sauce.\",\"metrics\":{\"calories\":350,\"fat_g\":12,\"protein_g\":16,\"carbs_g\":45}},\"bubble_answers\":[\"Caesar Salad (180)\",\"Garlic Bread (150)\",\"Red Wine, Glass (120)\",\"Sparkling Water (0)\",\"Mixed Vegetables (50)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat.",
-          "next_question": "What would you like to have with your grilled chicken breast, perhaps a side or a drink?",
+          "conversation_response": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal.",
+          "next_question": "Would you like to add any sides or drinks to your meal?",
           "meal_component": {
             "type": "primary item",
-            "name": "Grilled Chicken Breast",
-            "size": "200 grams",
-            "description": "A juicy and tender grilled chicken breast, seasoned with herbs and spices.",
+            "name": "Spaghetti Bolognese",
+            "size": "one serving",
+            "description": "A delicious combination of spaghetti pasta topped with a rich tomato-based meat sauce.",
             "metrics": {
-              "calories": 200,
-              "fat_g": 4,
-              "protein_g": 38,
+              "calories": 350,
+              "fat_g": 12,
+              "protein_g": 16,
+              "carbs_g": 45
+            }
+          },
+          "bubble_answers": [
+            "Caesar Salad (180)",
+            "Garlic Bread (150)",
+            "Red Wine, Glass (120)",
+            "Sparkling Water (0)",
+            "Mixed Vegetables (50)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 544,
+    "completion_tokens": 142,
+    "total_tokens": 686,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:24:28.942Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help with dinner please"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, I'd be happy to help with your dinner planning!"
+    },
+    {
+      "role": "user",
+      "content": "Spaghetti Bolognese (350)"
+    },
+    {
+      "role": "assistant",
+      "content": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal."
+    },
+    {
+      "role": "user",
+      "content": "Garlic Bread (150)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVO1p9WzZl244MQH6zwJbipIFWEu",
+  "object": "chat.completion",
+  "created": 1737077069,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese.\",\"next_question\":\"Let's continue building a tasty meal. Would you like to add a drink or perhaps a dessert?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Garlic Bread\",\"size\":\"1 slice\",\"description\":\"A slice of warm garlic bread, seasoned with butter and herbs.\",\"metrics\":{\"calories\":150,\"fat_g\":6,\"protein_g\":3,\"carbs_g\":18}},\"bubble_answers\":[\"Caesar Salad (180)\",\"Broccoli (55)\",\"Cheesecake (320)\",\"Water (0)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese.",
+          "next_question": "Let's continue building a tasty meal. Would you like to add a drink or perhaps a dessert?",
+          "meal_component": {
+            "type": "side",
+            "name": "Garlic Bread",
+            "size": "1 slice",
+            "description": "A slice of warm garlic bread, seasoned with butter and herbs.",
+            "metrics": {
+              "calories": 150,
+              "fat_g": 6,
+              "protein_g": 3,
+              "carbs_g": 18
+            }
+          },
+          "bubble_answers": [
+            "Caesar Salad (180)",
+            "Broccoli (55)",
+            "Cheesecake (320)",
+            "Water (0)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 579,
+    "completion_tokens": 132,
+    "total_tokens": 711,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:24:37.842Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help with dinner please"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, I'd be happy to help with your dinner planning!"
+    },
+    {
+      "role": "user",
+      "content": "Spaghetti Bolognese (350)"
+    },
+    {
+      "role": "assistant",
+      "content": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal."
+    },
+    {
+      "role": "user",
+      "content": "Garlic Bread (150)"
+    },
+    {
+      "role": "assistant",
+      "content": "Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese."
+    },
+    {
+      "role": "user",
+      "content": "Cheesecake (320)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVOAuR4fJZSLw3keBXD9dlSOVxtp",
+  "object": "chat.completion",
+  "created": 1737077078,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Cheesecake is a delightful choice for dessert!\",\"next_question\":\"What would you like to know more about your meal or would you like to track something else?\",\"meal_component\":{\"type\":\"desert\",\"name\":\"Cheesecake\",\"size\":\"1 slice\",\"description\":\"A creamy slice of classic cheesecake, known for its rich and tangy flavor.\",\"metrics\":{\"calories\":320,\"fat_g\":22,\"protein_g\":5,\"carbs_g\":28}},\"bubble_answers\":[\"Cheesecake (320)\",\"Chocolate Cake (350)\",\"Apple Pie (300)\",\"Brownie (400)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Cheesecake is a delightful choice for dessert!",
+          "next_question": "What would you like to know more about your meal or would you like to track something else?",
+          "meal_component": {
+            "type": "desert",
+            "name": "Cheesecake",
+            "size": "1 slice",
+            "description": "A creamy slice of classic cheesecake, known for its rich and tangy flavor.",
+            "metrics": {
+              "calories": 320,
+              "fat_g": 22,
+              "protein_g": 5,
+              "carbs_g": 28
+            }
+          },
+          "bubble_answers": [
+            "Cheesecake (320)",
+            "Chocolate Cake (350)",
+            "Apple Pie (300)",
+            "Brownie (400)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 615,
+    "completion_tokens": 129,
+    "total_tokens": 744,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:24:49.765Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help with dinner please"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, I'd be happy to help with your dinner planning!"
+    },
+    {
+      "role": "user",
+      "content": "Spaghetti Bolognese (350)"
+    },
+    {
+      "role": "assistant",
+      "content": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal."
+    },
+    {
+      "role": "user",
+      "content": "Garlic Bread (150)"
+    },
+    {
+      "role": "assistant",
+      "content": "Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese."
+    },
+    {
+      "role": "user",
+      "content": "Cheesecake (320)"
+    },
+    {
+      "role": "assistant",
+      "content": "Cheesecake is a delightful choice for dessert!"
+    },
+    {
+      "role": "user",
+      "content": "All done."
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVOLPYRirHDMf0gPgRDSKVgQE88S",
+  "object": "chat.completion",
+  "created": 1737077089,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Let's wrap up your meal details: Spaghetti Bolognese for the main course, garlic bread as a side, and cheesecake for dessert. Sounds delicious!\",\"next_question\":\"Was there anything specific about your meal you wanted to know or track more closely?\",\"meal_component\":{\"type\":\"desert\",\"name\":\"Cheesecake\",\"size\":\"Slice\",\"description\":\"A slice of rich and creamy cheesecake.\",\"metrics\":{\"calories\":320,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Spaghetti Bolognese (350)\",\"Garlic Bread (150)\",\"Cheesecake (320)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Let's wrap up your meal details: Spaghetti Bolognese for the main course, garlic bread as a side, and cheesecake for dessert. Sounds delicious!",
+          "next_question": "Was there anything specific about your meal you wanted to know or track more closely?",
+          "meal_component": {
+            "type": "desert",
+            "name": "Cheesecake",
+            "size": "Slice",
+            "description": "A slice of rich and creamy cheesecake.",
+            "metrics": {
+              "calories": 320,
+              "fat_g": 0,
+              "protein_g": 0,
               "carbs_g": 0
             }
           },
           "bubble_answers": [
-            "Small Salad (150)",
-            "Quinoa (120)",
-            "Steamed Vegetables (80)",
-            "Baked Sweet Potato (160)"
+            "Spaghetti Bolognese (350)",
+            "Garlic Bread (150)",
+            "Cheesecake (320)"
           ]
         }
       },
@@ -136,195 +430,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 541,
-    "completion_tokens": 141,
-    "total_tokens": 682,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:20:29.173Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help me with dinner"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important."
-    },
-    {
-      "role": "user",
-      "content": "Grilled Chicken Breast (200)"
-    },
-    {
-      "role": "assistant",
-      "content": "Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat."
-    },
-    {
-      "role": "user",
-      "content": "Steamed Vegetables (80)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVK9qldFFhs6Jy0eyelKzy4TEgRZ",
-  "object": "chat.completion",
-  "created": 1737076829,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Adding steamed vegetables to your meal is an excellent choice! They add fiber, vitamins, and minerals while keeping your meal low in calories.\",\"next_question\":\"What's your choice for a side dish or drink with your meal?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Vegetables\",\"size\":\"medium\",\"description\":\"A serving of mixed steamed vegetables, typically includes items like broccoli, carrots, and green beans.\",\"metrics\":{\"calories\":80,\"fat_g\":0,\"protein_g\":3,\"carbs_g\":15}},\"bubble_answers\":[\"Steamed Broccoli (55)\",\"Mixed Vegetables (70)\",\"Steamed Carrots (60)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Adding steamed vegetables to your meal is an excellent choice! They add fiber, vitamins, and minerals while keeping your meal low in calories.",
-          "next_question": "What's your choice for a side dish or drink with your meal?",
-          "meal_component": {
-            "type": "side",
-            "name": "Steamed Vegetables",
-            "size": "medium",
-            "description": "A serving of mixed steamed vegetables, typically includes items like broccoli, carrots, and green beans.",
-            "metrics": {
-              "calories": 80,
-              "fat_g": 0,
-              "protein_g": 3,
-              "carbs_g": 15
-            }
-          },
-          "bubble_answers": [
-            "Steamed Broccoli (55)",
-            "Mixed Vegetables (70)",
-            "Steamed Carrots (60)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 581,
-    "completion_tokens": 139,
-    "total_tokens": 720,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:20:38.749Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help me with dinner"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important."
-    },
-    {
-      "role": "user",
-      "content": "Grilled Chicken Breast (200)"
-    },
-    {
-      "role": "assistant",
-      "content": "Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat."
-    },
-    {
-      "role": "user",
-      "content": "Steamed Vegetables (80)"
-    },
-    {
-      "role": "assistant",
-      "content": "Adding steamed vegetables to your meal is an excellent choice! They add fiber, vitamins, and minerals while keeping your meal low in calories."
-    },
-    {
-      "role": "user",
-      "content": "Steamed Carrots (60)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVKIHdJOBjlRRqXwqJHYvBivJzkv",
-  "object": "chat.completion",
-  "created": 1737076838,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Steamed carrots are a nutritious and low-calorie side that are rich in beta-carotene and add a touch of natural sweetness to your dinner.\",\"next_question\":\"Would you like to add any toppings or condiments to your meal?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Carrots\",\"size\":\"One Cup\",\"description\":\"Fresh carrots, steamed until tender.\",\"metrics\":{\"calories\":60,\"fat_g\":0,\"protein_g\":1,\"carbs_g\":14}},\"bubble_answers\":[\"Steamed Carrots (60)\",\"Roasted Carrots (80)\",\"Carrot Salad (90)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Steamed carrots are a nutritious and low-calorie side that are rich in beta-carotene and add a touch of natural sweetness to your dinner.",
-          "next_question": "Would you like to add any toppings or condiments to your meal?",
-          "meal_component": {
-            "type": "side",
-            "name": "Steamed Carrots",
-            "size": "One Cup",
-            "description": "Fresh carrots, steamed until tender.",
-            "metrics": {
-              "calories": 60,
-              "fat_g": 0,
-              "protein_g": 1,
-              "carbs_g": 14
-            }
-          },
-          "bubble_answers": [
-            "Steamed Carrots (60)",
-            "Roasted Carrots (80)",
-            "Carrot Salad (90)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 627,
-    "completion_tokens": 132,
-    "total_tokens": 759,
+    "prompt_tokens": 640,
+    "completion_tokens": 138,
+    "total_tokens": 778,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
