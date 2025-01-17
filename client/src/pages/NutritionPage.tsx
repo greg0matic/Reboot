@@ -49,12 +49,12 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
     let totalCarbs = 0;
 
     messages.forEach((message: any) => {
-      if (message.meal_metrics?.data) {
-        components.push(message.meal_metrics.data);
-        totalCalories += message.meal_metrics.data.metrics.calories || 0;
-        totalFat += message.meal_metrics.data.metrics.fat_g || 0;
-        totalProtein += message.meal_metrics.data.metrics.protein_g || 0;
-        totalCarbs += message.meal_metrics.data.metrics.carbs_g || 0;
+      if (message.meal_component) {
+        components.push(message.meal_component);
+        totalCalories += message.meal_component.metrics.calories || 0;
+        totalFat += message.meal_component.metrics.fat_g || 0;
+        totalProtein += message.meal_component.metrics.protein_g || 0;
+        totalCarbs += message.meal_component.metrics.carbs_g || 0;
       }
     });
 

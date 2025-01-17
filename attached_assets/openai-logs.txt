@@ -1,4 +1,4 @@
-[2025-01-17T00:51:41.992Z] gpt-4o-2024-08-06
+[2025-01-17T01:19:21.997Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -8,26 +8,26 @@ Request: {
     },
     {
       "role": "user",
-      "content": "hi"
+      "content": "help me with dinner"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUsIER88GKHapDKZdeiOo2m2Hbgx",
+  "id": "chatcmpl-AqVJ4qkqMEgohHKsF1PE4PmtUdlkZ",
   "object": "chat.completion",
-  "created": 1737075102,
+  "created": 1737076762,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Hello! Let’s work together to make tracking your meals easier and more informative.\",\"next_question\":\"What type of meal component would you like to add or learn about next?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Small Salad (100)\",\"Grilled Chicken (200)\",\"Fruit Smoothie (150)\",\"Whole Wheat Sandwich (350)\"]}",
+        "content": "{\"conversation_response\":\"Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important.\",\"next_question\":\"What type of dinner component would you like to add: a main dish, a side, a drink, or something else?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (200)\",\"Quinoa Salad (180)\",\"Steamed Broccoli (55)\",\"Baked Salmon (250)\",\"Brown Rice (220)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Hello! Let’s work together to make tracking your meals easier and more informative.",
-          "next_question": "What type of meal component would you like to add or learn about next?",
+          "conversation_response": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important.",
+          "next_question": "What type of dinner component would you like to add: a main dish, a side, a drink, or something else?",
           "meal_component": {
             "type": "",
             "name": "",
@@ -41,10 +41,11 @@ Response: {
             }
           },
           "bubble_answers": [
-            "Small Salad (100)",
-            "Grilled Chicken (200)",
-            "Fruit Smoothie (150)",
-            "Whole Wheat Sandwich (350)"
+            "Grilled Chicken Breast (200)",
+            "Quinoa Salad (180)",
+            "Steamed Broccoli (55)",
+            "Baked Salmon (250)",
+            "Brown Rice (220)"
           ]
         }
       },
@@ -53,9 +54,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 491,
-    "completion_tokens": 106,
-    "total_tokens": 597,
+    "prompt_tokens": 494,
+    "completion_tokens": 137,
+    "total_tokens": 631,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -72,7 +73,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T00:51:48.693Z] gpt-4o-2024-08-06
+[2025-01-17T01:19:40.434Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -82,50 +83,51 @@ Request: {
     },
     {
       "role": "user",
-      "content": "hi"
+      "content": "help me with dinner"
     },
     {
       "role": "assistant",
-      "content": "Hello! Let’s work together to make tracking your meals easier and more informative."
+      "content": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important."
     },
     {
       "role": "user",
-      "content": "Grilled Chicken (200)"
+      "content": "Grilled Chicken Breast (200)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUsOlVUK4RgcldUT4zk5qz4eRuJi",
+  "id": "chatcmpl-AqVJMyMz3zsi5hic3wPr5dGlS1a1L",
   "object": "chat.completion",
-  "created": 1737075108,
+  "created": 1737076780,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"You've chosen Grilled Chicken, a great lean protein source!\",\"next_question\":\"What would be the portion size for this Grilled Chicken?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken\",\"size\":\"\",\"description\":\"A piece of grilled chicken breast.\",\"metrics\":{\"calories\":200,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"100g (165)\",\"150g (248)\",\"200g (330)\"]}",
+        "content": "{\"conversation_response\":\"Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat.\",\"next_question\":\"What would you like to have with your grilled chicken breast, perhaps a side or a drink?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Breast\",\"size\":\"200 grams\",\"description\":\"A juicy and tender grilled chicken breast, seasoned with herbs and spices.\",\"metrics\":{\"calories\":200,\"fat_g\":4,\"protein_g\":38,\"carbs_g\":0}},\"bubble_answers\":[\"Small Salad (150)\",\"Quinoa (120)\",\"Steamed Vegetables (80)\",\"Baked Sweet Potato (160)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "You've chosen Grilled Chicken, a great lean protein source!",
-          "next_question": "What would be the portion size for this Grilled Chicken?",
+          "conversation_response": "Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat.",
+          "next_question": "What would you like to have with your grilled chicken breast, perhaps a side or a drink?",
           "meal_component": {
             "type": "primary item",
-            "name": "Grilled Chicken",
-            "size": "",
-            "description": "A piece of grilled chicken breast.",
+            "name": "Grilled Chicken Breast",
+            "size": "200 grams",
+            "description": "A juicy and tender grilled chicken breast, seasoned with herbs and spices.",
             "metrics": {
               "calories": 200,
-              "fat_g": 0,
-              "protein_g": 0,
+              "fat_g": 4,
+              "protein_g": 38,
               "carbs_g": 0
             }
           },
           "bubble_answers": [
-            "100g (165)",
-            "150g (248)",
-            "200g (330)"
+            "Small Salad (150)",
+            "Quinoa (120)",
+            "Steamed Vegetables (80)",
+            "Baked Sweet Potato (160)"
           ]
         }
       },
@@ -134,9 +136,195 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 525,
-    "completion_tokens": 105,
-    "total_tokens": 630,
+    "prompt_tokens": 541,
+    "completion_tokens": 141,
+    "total_tokens": 682,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:20:29.173Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help me with dinner"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important."
+    },
+    {
+      "role": "user",
+      "content": "Grilled Chicken Breast (200)"
+    },
+    {
+      "role": "assistant",
+      "content": "Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat."
+    },
+    {
+      "role": "user",
+      "content": "Steamed Vegetables (80)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVK9qldFFhs6Jy0eyelKzy4TEgRZ",
+  "object": "chat.completion",
+  "created": 1737076829,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Adding steamed vegetables to your meal is an excellent choice! They add fiber, vitamins, and minerals while keeping your meal low in calories.\",\"next_question\":\"What's your choice for a side dish or drink with your meal?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Vegetables\",\"size\":\"medium\",\"description\":\"A serving of mixed steamed vegetables, typically includes items like broccoli, carrots, and green beans.\",\"metrics\":{\"calories\":80,\"fat_g\":0,\"protein_g\":3,\"carbs_g\":15}},\"bubble_answers\":[\"Steamed Broccoli (55)\",\"Mixed Vegetables (70)\",\"Steamed Carrots (60)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Adding steamed vegetables to your meal is an excellent choice! They add fiber, vitamins, and minerals while keeping your meal low in calories.",
+          "next_question": "What's your choice for a side dish or drink with your meal?",
+          "meal_component": {
+            "type": "side",
+            "name": "Steamed Vegetables",
+            "size": "medium",
+            "description": "A serving of mixed steamed vegetables, typically includes items like broccoli, carrots, and green beans.",
+            "metrics": {
+              "calories": 80,
+              "fat_g": 0,
+              "protein_g": 3,
+              "carbs_g": 15
+            }
+          },
+          "bubble_answers": [
+            "Steamed Broccoli (55)",
+            "Mixed Vegetables (70)",
+            "Steamed Carrots (60)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 581,
+    "completion_tokens": 139,
+    "total_tokens": 720,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:20:38.749Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help me with dinner"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure thing! Let's figure out the best meal option for you tonight. Keeping it healthy, satisfying, and within your calorie goals is important."
+    },
+    {
+      "role": "user",
+      "content": "Grilled Chicken Breast (200)"
+    },
+    {
+      "role": "assistant",
+      "content": "Grilled chicken breast is a great choice for dinner as it's high in protein and generally low in fat."
+    },
+    {
+      "role": "user",
+      "content": "Steamed Vegetables (80)"
+    },
+    {
+      "role": "assistant",
+      "content": "Adding steamed vegetables to your meal is an excellent choice! They add fiber, vitamins, and minerals while keeping your meal low in calories."
+    },
+    {
+      "role": "user",
+      "content": "Steamed Carrots (60)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVKIHdJOBjlRRqXwqJHYvBivJzkv",
+  "object": "chat.completion",
+  "created": 1737076838,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Steamed carrots are a nutritious and low-calorie side that are rich in beta-carotene and add a touch of natural sweetness to your dinner.\",\"next_question\":\"Would you like to add any toppings or condiments to your meal?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Carrots\",\"size\":\"One Cup\",\"description\":\"Fresh carrots, steamed until tender.\",\"metrics\":{\"calories\":60,\"fat_g\":0,\"protein_g\":1,\"carbs_g\":14}},\"bubble_answers\":[\"Steamed Carrots (60)\",\"Roasted Carrots (80)\",\"Carrot Salad (90)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Steamed carrots are a nutritious and low-calorie side that are rich in beta-carotene and add a touch of natural sweetness to your dinner.",
+          "next_question": "Would you like to add any toppings or condiments to your meal?",
+          "meal_component": {
+            "type": "side",
+            "name": "Steamed Carrots",
+            "size": "One Cup",
+            "description": "Fresh carrots, steamed until tender.",
+            "metrics": {
+              "calories": 60,
+              "fat_g": 0,
+              "protein_g": 1,
+              "carbs_g": 14
+            }
+          },
+          "bubble_answers": [
+            "Steamed Carrots (60)",
+            "Roasted Carrots (80)",
+            "Carrot Salad (90)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 627,
+    "completion_tokens": 132,
+    "total_tokens": 759,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
