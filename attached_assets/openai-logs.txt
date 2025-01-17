@@ -1,4 +1,4 @@
-[2025-01-17T01:24:07.448Z] gpt-4o-2024-08-06
+[2025-01-17T01:34:48.123Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -8,420 +8,44 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help with dinner please"
+      "content": "help me with dinner please"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVNf4dQrDRqJLiYEVlVbnsBeOttu",
+  "id": "chatcmpl-AqVY0btZfa5JNx4H7OZOwdvhHq7y1",
   "object": "chat.completion",
-  "created": 1737077047,
+  "created": 1737077688,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Sure, I'd be happy to help with your dinner planning!\",\"next_question\":\"What kind of meal are you planning for dinner?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (140)\",\"Caesar Salad (150)\",\"Spaghetti Bolognese (350)\",\"Vegetable Stir Fry (200)\",\"Salmon Fillet (230)\"]}",
+        "content": "{\"conversation_response\":\"Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!\",\"next_question\":\"What main course are you considering for dinner?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Breast\",\"size\":\"150g portion\",\"description\":\"A lean protein option that is low in fat but high in protein, perfect for a healthy dinner.\",\"metrics\":{\"calories\":220,\"fat_g\":5,\"protein_g\":40,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (220)\",\"Baked Salmon (300)\",\"Veggie Stir-Fry (180)\",\"Spaghetti with Marinara (350)\",\"Quinoa Salad (250)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Sure, I'd be happy to help with your dinner planning!",
-          "next_question": "What kind of meal are you planning for dinner?",
-          "meal_component": {
-            "type": "",
-            "name": "",
-            "size": "",
-            "description": "",
-            "metrics": {
-              "calories": 0,
-              "fat_g": 0,
-              "protein_g": 0,
-              "carbs_g": 0
-            }
-          },
-          "bubble_answers": [
-            "Grilled Chicken Breast (140)",
-            "Caesar Salad (150)",
-            "Spaghetti Bolognese (350)",
-            "Vegetable Stir Fry (200)",
-            "Salmon Fillet (230)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 511,
-    "completion_tokens": 112,
-    "total_tokens": 623,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:24:14.139Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help with dinner please"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, I'd be happy to help with your dinner planning!"
-    },
-    {
-      "role": "user",
-      "content": "Spaghetti Bolognese (350)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVNmjAJKQWLmUoz72Teq6jRUHmHA",
-  "object": "chat.completion",
-  "created": 1737077054,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Great choice! Spaghetti Bolognese is a classic and well-rounded meal.\",\"next_question\":\"Would you like to add any sides or drinks to your meal?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Spaghetti Bolognese\",\"size\":\"one serving\",\"description\":\"A delicious combination of spaghetti pasta topped with a rich tomato-based meat sauce.\",\"metrics\":{\"calories\":350,\"fat_g\":12,\"protein_g\":16,\"carbs_g\":45}},\"bubble_answers\":[\"Caesar Salad (180)\",\"Garlic Bread (150)\",\"Red Wine, Glass (120)\",\"Sparkling Water (0)\",\"Mixed Vegetables (50)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal.",
-          "next_question": "Would you like to add any sides or drinks to your meal?",
+          "conversation_response": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!",
+          "next_question": "What main course are you considering for dinner?",
           "meal_component": {
             "type": "primary item",
-            "name": "Spaghetti Bolognese",
-            "size": "one serving",
-            "description": "A delicious combination of spaghetti pasta topped with a rich tomato-based meat sauce.",
+            "name": "Grilled Chicken Breast",
+            "size": "150g portion",
+            "description": "A lean protein option that is low in fat but high in protein, perfect for a healthy dinner.",
             "metrics": {
-              "calories": 350,
-              "fat_g": 12,
-              "protein_g": 16,
-              "carbs_g": 45
-            }
-          },
-          "bubble_answers": [
-            "Caesar Salad (180)",
-            "Garlic Bread (150)",
-            "Red Wine, Glass (120)",
-            "Sparkling Water (0)",
-            "Mixed Vegetables (50)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 544,
-    "completion_tokens": 142,
-    "total_tokens": 686,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:24:28.942Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help with dinner please"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, I'd be happy to help with your dinner planning!"
-    },
-    {
-      "role": "user",
-      "content": "Spaghetti Bolognese (350)"
-    },
-    {
-      "role": "assistant",
-      "content": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal."
-    },
-    {
-      "role": "user",
-      "content": "Garlic Bread (150)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVO1p9WzZl244MQH6zwJbipIFWEu",
-  "object": "chat.completion",
-  "created": 1737077069,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese.\",\"next_question\":\"Let's continue building a tasty meal. Would you like to add a drink or perhaps a dessert?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Garlic Bread\",\"size\":\"1 slice\",\"description\":\"A slice of warm garlic bread, seasoned with butter and herbs.\",\"metrics\":{\"calories\":150,\"fat_g\":6,\"protein_g\":3,\"carbs_g\":18}},\"bubble_answers\":[\"Caesar Salad (180)\",\"Broccoli (55)\",\"Cheesecake (320)\",\"Water (0)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese.",
-          "next_question": "Let's continue building a tasty meal. Would you like to add a drink or perhaps a dessert?",
-          "meal_component": {
-            "type": "side",
-            "name": "Garlic Bread",
-            "size": "1 slice",
-            "description": "A slice of warm garlic bread, seasoned with butter and herbs.",
-            "metrics": {
-              "calories": 150,
-              "fat_g": 6,
-              "protein_g": 3,
-              "carbs_g": 18
-            }
-          },
-          "bubble_answers": [
-            "Caesar Salad (180)",
-            "Broccoli (55)",
-            "Cheesecake (320)",
-            "Water (0)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 579,
-    "completion_tokens": 132,
-    "total_tokens": 711,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:24:37.842Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help with dinner please"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, I'd be happy to help with your dinner planning!"
-    },
-    {
-      "role": "user",
-      "content": "Spaghetti Bolognese (350)"
-    },
-    {
-      "role": "assistant",
-      "content": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal."
-    },
-    {
-      "role": "user",
-      "content": "Garlic Bread (150)"
-    },
-    {
-      "role": "assistant",
-      "content": "Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese."
-    },
-    {
-      "role": "user",
-      "content": "Cheesecake (320)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVOAuR4fJZSLw3keBXD9dlSOVxtp",
-  "object": "chat.completion",
-  "created": 1737077078,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Cheesecake is a delightful choice for dessert!\",\"next_question\":\"What would you like to know more about your meal or would you like to track something else?\",\"meal_component\":{\"type\":\"desert\",\"name\":\"Cheesecake\",\"size\":\"1 slice\",\"description\":\"A creamy slice of classic cheesecake, known for its rich and tangy flavor.\",\"metrics\":{\"calories\":320,\"fat_g\":22,\"protein_g\":5,\"carbs_g\":28}},\"bubble_answers\":[\"Cheesecake (320)\",\"Chocolate Cake (350)\",\"Apple Pie (300)\",\"Brownie (400)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Cheesecake is a delightful choice for dessert!",
-          "next_question": "What would you like to know more about your meal or would you like to track something else?",
-          "meal_component": {
-            "type": "desert",
-            "name": "Cheesecake",
-            "size": "1 slice",
-            "description": "A creamy slice of classic cheesecake, known for its rich and tangy flavor.",
-            "metrics": {
-              "calories": 320,
-              "fat_g": 22,
-              "protein_g": 5,
-              "carbs_g": 28
-            }
-          },
-          "bubble_answers": [
-            "Cheesecake (320)",
-            "Chocolate Cake (350)",
-            "Apple Pie (300)",
-            "Brownie (400)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 615,
-    "completion_tokens": 129,
-    "total_tokens": 744,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:24:49.765Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help with dinner please"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, I'd be happy to help with your dinner planning!"
-    },
-    {
-      "role": "user",
-      "content": "Spaghetti Bolognese (350)"
-    },
-    {
-      "role": "assistant",
-      "content": "Great choice! Spaghetti Bolognese is a classic and well-rounded meal."
-    },
-    {
-      "role": "user",
-      "content": "Garlic Bread (150)"
-    },
-    {
-      "role": "assistant",
-      "content": "Garlic bread makes a delicious and complementary side to your Spaghetti Bolognese."
-    },
-    {
-      "role": "user",
-      "content": "Cheesecake (320)"
-    },
-    {
-      "role": "assistant",
-      "content": "Cheesecake is a delightful choice for dessert!"
-    },
-    {
-      "role": "user",
-      "content": "All done."
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVOLPYRirHDMf0gPgRDSKVgQE88S",
-  "object": "chat.completion",
-  "created": 1737077089,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Let's wrap up your meal details: Spaghetti Bolognese for the main course, garlic bread as a side, and cheesecake for dessert. Sounds delicious!\",\"next_question\":\"Was there anything specific about your meal you wanted to know or track more closely?\",\"meal_component\":{\"type\":\"desert\",\"name\":\"Cheesecake\",\"size\":\"Slice\",\"description\":\"A slice of rich and creamy cheesecake.\",\"metrics\":{\"calories\":320,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Spaghetti Bolognese (350)\",\"Garlic Bread (150)\",\"Cheesecake (320)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Let's wrap up your meal details: Spaghetti Bolognese for the main course, garlic bread as a side, and cheesecake for dessert. Sounds delicious!",
-          "next_question": "Was there anything specific about your meal you wanted to know or track more closely?",
-          "meal_component": {
-            "type": "desert",
-            "name": "Cheesecake",
-            "size": "Slice",
-            "description": "A slice of rich and creamy cheesecake.",
-            "metrics": {
-              "calories": 320,
-              "fat_g": 0,
-              "protein_g": 0,
+              "calories": 220,
+              "fat_g": 5,
+              "protein_g": 40,
               "carbs_g": 0
             }
           },
           "bubble_answers": [
-            "Spaghetti Bolognese (350)",
-            "Garlic Bread (150)",
-            "Cheesecake (320)"
+            "Grilled Chicken Breast (220)",
+            "Baked Salmon (300)",
+            "Veggie Stir-Fry (180)",
+            "Spaghetti with Marinara (350)",
+            "Quinoa Salad (250)"
           ]
         }
       },
@@ -430,9 +54,279 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 640,
-    "completion_tokens": 138,
-    "total_tokens": 778,
+    "prompt_tokens": 512,
+    "completion_tokens": 178,
+    "total_tokens": 690,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:34:57.137Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help me with dinner please"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!"
+    },
+    {
+      "role": "user",
+      "content": "Baked Salmon (300)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVY9UoQGqKwYjCcBVKs45wCT2anV",
+  "object": "chat.completion",
+  "created": 1737077697,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart.\",\"next_question\":\"Would you like to add a side dish to complement your baked salmon?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Baked Salmon\",\"size\":\"6 oz\",\"description\":\"A portion of salmon baked with light seasoning, offering a rich source of protein and healthy fats.\",\"metrics\":{\"calories\":300,\"fat_g\":13,\"protein_g\":34,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (220)\",\"Beef Stir-fry (350)\",\"Vegetable Pasta (400)\",\"Tofu Stir-fry (250)\",\"Quinoa Salad (280)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart.",
+          "next_question": "Would you like to add a side dish to complement your baked salmon?",
+          "meal_component": {
+            "type": "primary item",
+            "name": "Baked Salmon",
+            "size": "6 oz",
+            "description": "A portion of salmon baked with light seasoning, offering a rich source of protein and healthy fats.",
+            "metrics": {
+              "calories": 300,
+              "fat_g": 13,
+              "protein_g": 34,
+              "carbs_g": 0
+            }
+          },
+          "bubble_answers": [
+            "Grilled Chicken Breast (220)",
+            "Beef Stir-fry (350)",
+            "Vegetable Pasta (400)",
+            "Tofu Stir-fry (250)",
+            "Quinoa Salad (280)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 578,
+    "completion_tokens": 161,
+    "total_tokens": 739,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:35:18.914Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help me with dinner please"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!"
+    },
+    {
+      "role": "user",
+      "content": "Baked Salmon (300)"
+    },
+    {
+      "role": "assistant",
+      "content": "Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart."
+    },
+    {
+      "role": "user",
+      "content": "Quinoa Salad (280)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVYVxoxNMjkS3CqzzdKY9WdZIFhM",
+  "object": "chat.completion",
+  "created": 1737077719,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Quinoa salad is a fantastic choice for a side dish! It's light, nutritious, and provides a good source of protein and fiber.\",\"next_question\":\"Would you like to add something to drink or perhaps a dessert?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Quinoa Salad\",\"size\":\"1 cup\",\"description\":\"A refreshing quinoa salad with mixed vegetables and a light lemon dressing.\",\"metrics\":{\"calories\":280,\"fat_g\":10,\"protein_g\":8,\"carbs_g\":34}},\"bubble_answers\":[\"Steamed Broccoli (50)\",\"Brown Rice (215)\",\"Roasted Veggies (150)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Quinoa salad is a fantastic choice for a side dish! It's light, nutritious, and provides a good source of protein and fiber.",
+          "next_question": "Would you like to add something to drink or perhaps a dessert?",
+          "meal_component": {
+            "type": "side",
+            "name": "Quinoa Salad",
+            "size": "1 cup",
+            "description": "A refreshing quinoa salad with mixed vegetables and a light lemon dressing.",
+            "metrics": {
+              "calories": 280,
+              "fat_g": 10,
+              "protein_g": 8,
+              "carbs_g": 34
+            }
+          },
+          "bubble_answers": [
+            "Steamed Broccoli (50)",
+            "Brown Rice (215)",
+            "Roasted Veggies (150)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 626,
+    "completion_tokens": 132,
+    "total_tokens": 758,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_50cad350e4"
+}
+----------------------------------------
+
+[2025-01-17T01:35:27.549Z] gpt-4o-2024-08-06
+Request: {
+  "model": "gpt-4o-2024-08-06",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
+    },
+    {
+      "role": "user",
+      "content": "help me with dinner please"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!"
+    },
+    {
+      "role": "user",
+      "content": "Baked Salmon (300)"
+    },
+    {
+      "role": "assistant",
+      "content": "Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart."
+    },
+    {
+      "role": "user",
+      "content": "Quinoa Salad (280)"
+    },
+    {
+      "role": "assistant",
+      "content": "Quinoa salad is a fantastic choice for a side dish! It's light, nutritious, and provides a good source of protein and fiber."
+    },
+    {
+      "role": "user",
+      "content": "Steamed Broccoli (50)"
+    }
+  ]
+}
+Response: {
+  "id": "chatcmpl-AqVYdqR8L37Nv69m2LQbjFHM20mKE",
+  "object": "chat.completion",
+  "created": 1737077727,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"conversation_response\":\"Steamed broccoli makes a wonderful and nutritious addition to your dinner! It's low in calories and high in vitamins, making it a healthy choice.\",\"next_question\":\"Would you like to add a drink or dessert to complement your meal?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Broccoli\",\"size\":\"1 cup\",\"description\":\"Fresh broccoli florets steamed until tender, seasoned lightly with salt and pepper.\",\"metrics\":{\"calories\":50,\"fat_g\":0.5,\"protein_g\":4,\"carbs_g\":10}},\"bubble_answers\":[\"Grilled Chicken Breast (220)\",\"Baked Salmon (300)\",\"Quinoa Salad (280)\",\"Steamed Broccoli (50)\"]}",
+        "refusal": null,
+        "tool_calls": [],
+        "parsed": {
+          "conversation_response": "Steamed broccoli makes a wonderful and nutritious addition to your dinner! It's low in calories and high in vitamins, making it a healthy choice.",
+          "next_question": "Would you like to add a drink or dessert to complement your meal?",
+          "meal_component": {
+            "type": "side",
+            "name": "Steamed Broccoli",
+            "size": "1 cup",
+            "description": "Fresh broccoli florets steamed until tender, seasoned lightly with salt and pepper.",
+            "metrics": {
+              "calories": 50,
+              "fat_g": 0.5,
+              "protein_g": 4,
+              "carbs_g": 10
+            }
+          },
+          "bubble_answers": [
+            "Grilled Chicken Breast (220)",
+            "Baked Salmon (300)",
+            "Quinoa Salad (280)",
+            "Steamed Broccoli (50)"
+          ]
+        }
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 672,
+    "completion_tokens": 147,
+    "total_tokens": 819,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
