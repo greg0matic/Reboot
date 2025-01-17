@@ -38,7 +38,7 @@ Principles:
         .describe(`Structured nutritional data for the meal component being discussed.`),
     bubble_answers: z.array(z.string())
         .describe(`A string array of 3-5 individual popular answers for the app to parse and present in the UI.
-Each representing a single answer.`)
+Each representing a single answer. Each string must include a clear, concise answer with the calories in parentheses (e.g., 'Small Fries (250)').`)
 });
 
 export type MealResponse = z.infer<typeof MealResponseSchema>;
