@@ -6,6 +6,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { MealBubble } from '@/components/ChatInterface';
 import { useEffect, useState } from 'react';
 import hamburger from '../assets/hamburger.png';
+import backButton from '../assets/noun-back-button-2916775.png';
+import { useNavigate } from 'react-router-dom';
 
 interface NutritionPageProps {
   mealName: string;
@@ -26,6 +28,7 @@ interface MealComponent {
 }
 
 export default function NutritionPage({ mealName }: NutritionPageProps) {
+  const navigate = useNavigate();
   const [mealComponents, setMealComponents] = useState<MealComponent[]>([]);
   const [displayMealName, setDisplayMealName] = useState(mealName);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -109,8 +112,15 @@ export default function NutritionPage({ mealName }: NutritionPageProps) {
   return (
     <ScrollArea className="h-full mobile-frame-content">
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">{displayMealName || 'Meal Details'}</h1>
+        <div className="flex items-center gap-4 mb-2">
+          <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
+            <img
+              src={backButton}
+              alt="Back Button"
+              className="h-10 w-10 object-contain cursor-pointer"
+              onClick={() => navigate(-1)}
+            />
+          </div>
         </div>
 
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg p-4">
