@@ -17,7 +17,7 @@ const MealComponentSchema = z.object({
     name: z.string()
         .describe("String representing the meal or component name."),
     size: z.string()
-        .describe("String indicating the portion size."),
+        .describe("String indicating the portion size. Assume a small but typical portion size. Don't ask the user for the portion size."),
     description: z.string()
         .describe("String providing details about the component."),
     metrics: MealMetricsSchema
