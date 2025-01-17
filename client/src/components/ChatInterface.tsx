@@ -196,24 +196,12 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
           />
         </div>
 
-        <div className="flex-1 grid grid-cols-4 gap-2 text-center">
-          <div className="bg-white/80 rounded-lg p-2">
-            <div className="font-semibold text-gray-900">{metrics.calories}</div>
-            <div className="text-xs text-gray-500">cal</div>
-          </div>
-          <div className="bg-white/80 rounded-lg p-2">
-            <div className="font-semibold text-gray-900">{metrics.fat}g</div>
-            <div className="text-xs text-gray-500">fat</div>
-          </div>
-          <div className="bg-white/80 rounded-lg p-2">
-            <div className="font-semibold text-gray-900">{metrics.protein}g</div>
-            <div className="text-xs text-gray-500">protein</div>
-          </div>
-          <div className="bg-white/80 rounded-lg p-2">
-            <div className="font-semibold text-gray-900">{metrics.carbs}g</div>
-            <div className="text-xs text-gray-500">carbs</div>
-          </div>
-        </div>
+        <NutritionMetrics metrics={{
+          calories: metrics.calories,
+          fat_g: metrics.fat,
+          protein_g: metrics.protein,
+          carbs_g: metrics.carbs
+        }} />
       </div>
 
       <div className="flex-1 overflow-y-auto">
