@@ -1,4 +1,4 @@
-[2025-01-17T01:34:48.123Z] gpt-4o-2024-08-06
+[2025-01-17T01:39:27.681Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -8,44 +8,44 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with dinner please"
+      "content": "help me with lunch please"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVY0btZfa5JNx4H7OZOwdvhHq7y1",
+  "id": "chatcmpl-AqVcV6Yv10PnHar0dsJTimEdIJrmj",
   "object": "chat.completion",
-  "created": 1737077688,
+  "created": 1737077967,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!\",\"next_question\":\"What main course are you considering for dinner?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Breast\",\"size\":\"150g portion\",\"description\":\"A lean protein option that is low in fat but high in protein, perfect for a healthy dinner.\",\"metrics\":{\"calories\":220,\"fat_g\":5,\"protein_g\":40,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (220)\",\"Baked Salmon (300)\",\"Veggie Stir-Fry (180)\",\"Spaghetti with Marinara (350)\",\"Quinoa Salad (250)\"]}",
+        "content": "{\"conversation_response\":\"Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal.\",\"next_question\":\"What type of main dish are you considering for lunch?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Salad\",\"size\":\"medium\",\"description\":\"A healthy salad with grilled chicken breast, mixed greens, cherry tomatoes, cucumbers, and a light vinaigrette.\",\"metrics\":{\"calories\":350,\"fat_g\":10,\"protein_g\":30,\"carbs_g\":25}},\"bubble_answers\":[\"Grilled Chicken Salad (350)\",\"Quinoa and Black Bean Bowl (400)\",\"Turkey Sandwich (450)\",\"Sushi Roll (300)\",\"Lentil Soup (250)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!",
-          "next_question": "What main course are you considering for dinner?",
+          "conversation_response": "Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal.",
+          "next_question": "What type of main dish are you considering for lunch?",
           "meal_component": {
             "type": "primary item",
-            "name": "Grilled Chicken Breast",
-            "size": "150g portion",
-            "description": "A lean protein option that is low in fat but high in protein, perfect for a healthy dinner.",
+            "name": "Grilled Chicken Salad",
+            "size": "medium",
+            "description": "A healthy salad with grilled chicken breast, mixed greens, cherry tomatoes, cucumbers, and a light vinaigrette.",
             "metrics": {
-              "calories": 220,
-              "fat_g": 5,
-              "protein_g": 40,
-              "carbs_g": 0
+              "calories": 350,
+              "fat_g": 10,
+              "protein_g": 30,
+              "carbs_g": 25
             }
           },
           "bubble_answers": [
-            "Grilled Chicken Breast (220)",
-            "Baked Salmon (300)",
-            "Veggie Stir-Fry (180)",
-            "Spaghetti with Marinara (350)",
-            "Quinoa Salad (250)"
+            "Grilled Chicken Salad (350)",
+            "Quinoa and Black Bean Bowl (400)",
+            "Turkey Sandwich (450)",
+            "Sushi Roll (300)",
+            "Lentil Soup (250)"
           ]
         }
       },
@@ -55,8 +55,8 @@ Response: {
   ],
   "usage": {
     "prompt_tokens": 512,
-    "completion_tokens": 178,
-    "total_tokens": 690,
+    "completion_tokens": 158,
+    "total_tokens": 670,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -73,7 +73,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T01:34:57.137Z] gpt-4o-2024-08-06
+[2025-01-17T01:39:35.397Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -83,52 +83,52 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with dinner please"
+      "content": "help me with lunch please"
     },
     {
       "role": "assistant",
-      "content": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!"
+      "content": "Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal."
     },
     {
       "role": "user",
-      "content": "Baked Salmon (300)"
+      "content": "Turkey Sandwich (450)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVY9UoQGqKwYjCcBVKs45wCT2anV",
+  "id": "chatcmpl-AqVcdpMvIkBKWCigSyFJNFqVy78Af",
   "object": "chat.completion",
-  "created": 1737077697,
+  "created": 1737077975,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart.\",\"next_question\":\"Would you like to add a side dish to complement your baked salmon?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Baked Salmon\",\"size\":\"6 oz\",\"description\":\"A portion of salmon baked with light seasoning, offering a rich source of protein and healthy fats.\",\"metrics\":{\"calories\":300,\"fat_g\":13,\"protein_g\":34,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (220)\",\"Beef Stir-fry (350)\",\"Vegetable Pasta (400)\",\"Tofu Stir-fry (250)\",\"Quinoa Salad (280)\"]}",
+        "content": "{\"conversation_response\":\"Great choice! A turkey sandwich is a satisfying and balanced option for lunch.\",\"next_question\":\"Would you like any toppings or sides with your turkey sandwich?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Turkey Sandwich\",\"size\":\"medium-sized\",\"description\":\"A sandwich made with fresh turkey slices, whole wheat bread, lettuce, tomato, and a light spread of mayonnaise.\",\"metrics\":{\"calories\":450,\"fat_g\":12,\"protein_g\":30,\"carbs_g\":45}},\"bubble_answers\":[\"Turkey Sandwich (450)\",\"Veggie Wrap (350)\",\"Grilled Chicken Salad (400)\",\"Lentil Soup (250)\",\"Quinoa Bowl (500)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart.",
-          "next_question": "Would you like to add a side dish to complement your baked salmon?",
+          "conversation_response": "Great choice! A turkey sandwich is a satisfying and balanced option for lunch.",
+          "next_question": "Would you like any toppings or sides with your turkey sandwich?",
           "meal_component": {
             "type": "primary item",
-            "name": "Baked Salmon",
-            "size": "6 oz",
-            "description": "A portion of salmon baked with light seasoning, offering a rich source of protein and healthy fats.",
+            "name": "Turkey Sandwich",
+            "size": "medium-sized",
+            "description": "A sandwich made with fresh turkey slices, whole wheat bread, lettuce, tomato, and a light spread of mayonnaise.",
             "metrics": {
-              "calories": 300,
-              "fat_g": 13,
-              "protein_g": 34,
-              "carbs_g": 0
+              "calories": 450,
+              "fat_g": 12,
+              "protein_g": 30,
+              "carbs_g": 45
             }
           },
           "bubble_answers": [
-            "Grilled Chicken Breast (220)",
-            "Beef Stir-fry (350)",
-            "Vegetable Pasta (400)",
-            "Tofu Stir-fry (250)",
-            "Quinoa Salad (280)"
+            "Turkey Sandwich (450)",
+            "Veggie Wrap (350)",
+            "Grilled Chicken Salad (400)",
+            "Lentil Soup (250)",
+            "Quinoa Bowl (500)"
           ]
         }
       },
@@ -137,9 +137,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 578,
-    "completion_tokens": 161,
-    "total_tokens": 739,
+    "prompt_tokens": 555,
+    "completion_tokens": 143,
+    "total_tokens": 698,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -156,7 +156,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T01:35:18.914Z] gpt-4o-2024-08-06
+[2025-01-17T01:39:43.297Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -166,58 +166,60 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with dinner please"
+      "content": "help me with lunch please"
     },
     {
       "role": "assistant",
-      "content": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!"
+      "content": "Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal."
     },
     {
       "role": "user",
-      "content": "Baked Salmon (300)"
+      "content": "Turkey Sandwich (450)"
     },
     {
       "role": "assistant",
-      "content": "Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart."
+      "content": "Great choice! A turkey sandwich is a satisfying and balanced option for lunch."
     },
     {
       "role": "user",
-      "content": "Quinoa Salad (280)"
+      "content": "Lentil Soup (250)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVYVxoxNMjkS3CqzzdKY9WdZIFhM",
+  "id": "chatcmpl-AqVclFS72mAf4RZUyOOObdAfPPIYb",
   "object": "chat.completion",
-  "created": 1737077719,
+  "created": 1737077983,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Quinoa salad is a fantastic choice for a side dish! It's light, nutritious, and provides a good source of protein and fiber.\",\"next_question\":\"Would you like to add something to drink or perhaps a dessert?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Quinoa Salad\",\"size\":\"1 cup\",\"description\":\"A refreshing quinoa salad with mixed vegetables and a light lemon dressing.\",\"metrics\":{\"calories\":280,\"fat_g\":10,\"protein_g\":8,\"carbs_g\":34}},\"bubble_answers\":[\"Steamed Broccoli (50)\",\"Brown Rice (215)\",\"Roasted Veggies (150)\"]}",
+        "content": "{\"conversation_response\":\"Lentil soup is a wonderful choice, offering plenty of fiber and nutrition while being filling and satisfying.\",\"next_question\":\"Are there any toppings, sides, or drinks you would like to add to your meal?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Lentil Soup\",\"size\":\"1 bowl\",\"description\":\"A hearty bowl of lentil soup made with lentils, vegetables, and a savory broth.\",\"metrics\":{\"calories\":250,\"fat_g\":4,\"protein_g\":12,\"carbs_g\":40}},\"bubble_answers\":[\"Turkey Sandwich (450)\",\"Garden Salad (150)\",\"Chicken Wrap (400)\",\"Quinoa Bowl (350)\",\"Veggie Stir-fry (300)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Quinoa salad is a fantastic choice for a side dish! It's light, nutritious, and provides a good source of protein and fiber.",
-          "next_question": "Would you like to add something to drink or perhaps a dessert?",
+          "conversation_response": "Lentil soup is a wonderful choice, offering plenty of fiber and nutrition while being filling and satisfying.",
+          "next_question": "Are there any toppings, sides, or drinks you would like to add to your meal?",
           "meal_component": {
-            "type": "side",
-            "name": "Quinoa Salad",
-            "size": "1 cup",
-            "description": "A refreshing quinoa salad with mixed vegetables and a light lemon dressing.",
+            "type": "primary item",
+            "name": "Lentil Soup",
+            "size": "1 bowl",
+            "description": "A hearty bowl of lentil soup made with lentils, vegetables, and a savory broth.",
             "metrics": {
-              "calories": 280,
-              "fat_g": 10,
-              "protein_g": 8,
-              "carbs_g": 34
+              "calories": 250,
+              "fat_g": 4,
+              "protein_g": 12,
+              "carbs_g": 40
             }
           },
           "bubble_answers": [
-            "Steamed Broccoli (50)",
-            "Brown Rice (215)",
-            "Roasted Veggies (150)"
+            "Turkey Sandwich (450)",
+            "Garden Salad (150)",
+            "Chicken Wrap (400)",
+            "Quinoa Bowl (350)",
+            "Veggie Stir-fry (300)"
           ]
         }
       },
@@ -226,107 +228,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 626,
-    "completion_tokens": 132,
-    "total_tokens": 758,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T01:35:27.549Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "help me with dinner please"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, I'd be happy to help you plan your dinner! Let's start by deciding what you'd like to eat. Here's a suggestion: how about a grilled chicken breast, a side salad, and a baked sweet potato? It's nutritious and delicious!"
-    },
-    {
-      "role": "user",
-      "content": "Baked Salmon (300)"
-    },
-    {
-      "role": "assistant",
-      "content": "Baked salmon is an excellent choice for dinner! It's tasty and packed with nutrients like omega-3 fatty acids, which are great for your heart."
-    },
-    {
-      "role": "user",
-      "content": "Quinoa Salad (280)"
-    },
-    {
-      "role": "assistant",
-      "content": "Quinoa salad is a fantastic choice for a side dish! It's light, nutritious, and provides a good source of protein and fiber."
-    },
-    {
-      "role": "user",
-      "content": "Steamed Broccoli (50)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqVYdqR8L37Nv69m2LQbjFHM20mKE",
-  "object": "chat.completion",
-  "created": 1737077727,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Steamed broccoli makes a wonderful and nutritious addition to your dinner! It's low in calories and high in vitamins, making it a healthy choice.\",\"next_question\":\"Would you like to add a drink or dessert to complement your meal?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Broccoli\",\"size\":\"1 cup\",\"description\":\"Fresh broccoli florets steamed until tender, seasoned lightly with salt and pepper.\",\"metrics\":{\"calories\":50,\"fat_g\":0.5,\"protein_g\":4,\"carbs_g\":10}},\"bubble_answers\":[\"Grilled Chicken Breast (220)\",\"Baked Salmon (300)\",\"Quinoa Salad (280)\",\"Steamed Broccoli (50)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Steamed broccoli makes a wonderful and nutritious addition to your dinner! It's low in calories and high in vitamins, making it a healthy choice.",
-          "next_question": "Would you like to add a drink or dessert to complement your meal?",
-          "meal_component": {
-            "type": "side",
-            "name": "Steamed Broccoli",
-            "size": "1 cup",
-            "description": "Fresh broccoli florets steamed until tender, seasoned lightly with salt and pepper.",
-            "metrics": {
-              "calories": 50,
-              "fat_g": 0.5,
-              "protein_g": 4,
-              "carbs_g": 10
-            }
-          },
-          "bubble_answers": [
-            "Grilled Chicken Breast (220)",
-            "Baked Salmon (300)",
-            "Quinoa Salad (280)",
-            "Steamed Broccoli (50)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 672,
-    "completion_tokens": 147,
-    "total_tokens": 819,
+    "prompt_tokens": 589,
+    "completion_tokens": 151,
+    "total_tokens": 740,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
