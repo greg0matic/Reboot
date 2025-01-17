@@ -196,22 +196,22 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
           />
         </div>
 
-        <div className="flex-1 grid grid-cols-4 gap-2">
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.calories}</span>
-            <span className="text-xs text-gray-600">calories</span>
+        <div className="flex-1 grid grid-cols-4 gap-2 text-center">
+          <div className="bg-white/80 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{metrics.calories}</div>
+            <div className="text-xs text-gray-500">cal</div>
           </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.fat}</span>
-            <span className="text-xs text-gray-600">g fat</span>
+          <div className="bg-white/80 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{metrics.fat}g</div>
+            <div className="text-xs text-gray-500">fat</div>
           </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.protein}</span>
-            <span className="text-xs text-gray-600">g protein</span>
+          <div className="bg-white/80 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{metrics.protein}g</div>
+            <div className="text-xs text-gray-500">protein</div>
           </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-gray-900">{metrics.carbs}</span>
-            <span className="text-xs text-gray-600">g carbs</span>
+          <div className="bg-white/80 rounded-lg p-2">
+            <div className="font-semibold text-gray-900">{metrics.carbs}g</div>
+            <div className="text-xs text-gray-500">carbs</div>
           </div>
         </div>
       </div>
