@@ -49,7 +49,7 @@ function addApiLog(log: APILog) {
     // Log to console and file
     const logEntry = `[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest: ${JSON.stringify(enrichedLog.requestData, null, 2)}\nResponse: ${JSON.stringify(enrichedLog.responseData, null, 2)}${enrichedLog.error ? '\nError: ' + enrichedLog.error : ''}\n----------------------------------------\n\n`;
     writeFileSync('attached_assets/openai-logs.txt', logEntry, { flag: 'a' });
-    
+
     console.log(`[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest:`, enrichedLog.requestData, '\nResponse:', enrichedLog.responseData);
     if (enrichedLog.error) {
         console.error('Error:', enrichedLog.error);
@@ -61,7 +61,7 @@ export function exportLogsAsText(): string {
         apiLogs.map(log => {
             return `[${log.timestamp}] ${log.model}\nRequest: ${JSON.stringify(log.requestData, null, 2)}\nResponse: ${JSON.stringify(log.responseData, null, 2)}${log.error ? '\nError: ' + log.error : ''}\n----------------------------------------\n\n`;
         }).join('\n');
-    
+
     // Write to file
     fs.writeFileSync('attached_assets/openai-logs.txt', logContent);
     return logContent;
@@ -77,7 +77,7 @@ const openai = new OpenAI();
 export async function chatMeal({messages}: { messages: Array<ChatCompletionMessageParam> }): Promise<MealResponse> {
     // Log the chat request
     const timestamp = new Date().toISOString();
-    
+
     const developerMessage: ChatCompletionMessageParam = {
         role: 'system',
         content: `You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.
@@ -87,12 +87,12 @@ Each element in the structure must always be present, even if some data fields a
     };
 
     const fullMessages = [developerMessage, ...messages];
-    
+
     try {
         const completion = await openai.beta.chat.completions.parse({
             model: MODEL_VERSION,
             messages: fullMessages,
-            response_format: zodResponseFormat(MealResponseSchema, "meal_response"),
+            response_format: zodResponseFormat(MealResponseSchema, "meal_component"),
         });
 
         // Log successful API call

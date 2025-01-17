@@ -1,4 +1,4 @@
-[2025-01-17T00:24:57.442Z] gpt-4o-2024-08-06
+[2025-01-17T00:28:09.133Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -13,21 +13,21 @@ Request: {
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUSQVQ3uN9aXxt3nJZDuR1VPQKbL",
+  "id": "chatcmpl-AqUVVZvTSeA9AGCKdkpmGcpOQ9wBL",
   "object": "chat.completion",
-  "created": 1737073498,
+  "created": 1737073689,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Hello! How can I assist you with tracking your meals today?\",\"next_question\":\"What meal or food item would you like to start with?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Log Breakfast\",\"Log Lunch\",\"Log Dinner\"]}",
+        "content": "{\"conversation_response\":\"Hello! I'm here to help you keep track of your meals. How can I assist you today?\",\"next_question\":\"What meal component would you like to add or inquire about?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Breakfast\",\"Lunch\",\"Dinner\",\"Snack\",\"Beverage\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Hello! How can I assist you with tracking your meals today?",
-          "next_question": "What meal or food item would you like to start with?",
+          "conversation_response": "Hello! I'm here to help you keep track of your meals. How can I assist you today?",
+          "next_question": "What meal component would you like to add or inquire about?",
           "meal_component": {
             "type": "",
             "name": "",
@@ -41,9 +41,11 @@ Response: {
             }
           },
           "bubble_answers": [
-            "Log Breakfast",
-            "Log Lunch",
-            "Log Dinner"
+            "Breakfast",
+            "Lunch",
+            "Dinner",
+            "Snack",
+            "Beverage"
           ]
         }
       },
@@ -53,8 +55,8 @@ Response: {
   ],
   "usage": {
     "prompt_tokens": 467,
-    "completion_tokens": 83,
-    "total_tokens": 550,
+    "completion_tokens": 93,
+    "total_tokens": 560,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -71,7 +73,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T00:25:07.735Z] gpt-4o-2024-08-06
+[2025-01-17T00:28:14.326Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -85,32 +87,32 @@ Request: {
     },
     {
       "role": "assistant",
-      "content": "Hello! How can I assist you with tracking your meals today?"
+      "content": "Hello! I'm here to help you keep track of your meals. How can I assist you today?"
     },
     {
       "role": "user",
-      "content": "Log Breakfast"
+      "content": "Breakfast"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUSZxpDG4Wm7QoORzgF1SkJJU1k6",
+  "id": "chatcmpl-AqUVaFBgkOTE5DqI7BOD3tQQfcOB5",
   "object": "chat.completion",
-  "created": 1737073507,
+  "created": 1737073694,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Great! Let's get started with logging your breakfast.\",\"next_question\":\"What did you have for breakfast today?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Omelette\",\"Pancakes\",\"Yogurt with Granola\",\"Smoothie\",\"Avocado Toast\"]}",
+        "content": "{\"conversation_response\":\"Great! Let's start tracking your breakfast.\",\"next_question\":\"What did you have for breakfast today?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Omelet\",\"Pancakes\",\"Smoothie\",\"Cereal\",\"Avocado Toast\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Great! Let's get started with logging your breakfast.",
+          "conversation_response": "Great! Let's start tracking your breakfast.",
           "next_question": "What did you have for breakfast today?",
           "meal_component": {
-            "type": "",
+            "type": "primary item",
             "name": "",
             "size": "",
             "description": "",
@@ -122,10 +124,10 @@ Response: {
             }
           },
           "bubble_answers": [
-            "Omelette",
+            "Omelet",
             "Pancakes",
-            "Yogurt with Granola",
             "Smoothie",
+            "Cereal",
             "Avocado Toast"
           ]
         }
@@ -135,9 +137,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 494,
-    "completion_tokens": 88,
-    "total_tokens": 582,
+    "prompt_tokens": 500,
+    "completion_tokens": 84,
+    "total_tokens": 584,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -154,7 +156,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T00:25:11.976Z] gpt-4o-2024-08-06
+[2025-01-17T00:28:18.320Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -168,56 +170,56 @@ Request: {
     },
     {
       "role": "assistant",
-      "content": "Hello! How can I assist you with tracking your meals today?"
+      "content": "Hello! I'm here to help you keep track of your meals. How can I assist you today?"
     },
     {
       "role": "user",
-      "content": "Log Breakfast"
+      "content": "Breakfast"
     },
     {
       "role": "assistant",
-      "content": "Great! Let's get started with logging your breakfast."
+      "content": "Great! Let's start tracking your breakfast."
     },
     {
       "role": "user",
-      "content": "Omelette"
+      "content": "Omelet"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUSeFw8pwvR4JGTdI5BWVh2kCvFF",
+  "id": "chatcmpl-AqUVeW0E5WYVYGY48MJWrcShqU5s4",
   "object": "chat.completion",
-  "created": 1737073512,
+  "created": 1737073698,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"An omelette makes a delicious start to the day!\",\"next_question\":\"Could you tell me more about what’s in your omelette, like the type of ingredients or portions?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Omelette\",\"size\":\"\",\"description\":\"A dish made from beaten eggs cooked with butter or oil in a frying pan.\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Cheese\",\"Vegetables\",\"Ham\",\"Plain\",\"Spinach\"]}",
+        "content": "{\"conversation_response\":\"Yum! Omelets are a delicious breakfast choice.\",\"next_question\":\"What did you have in your omelet or on the side?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Omelet\",\"size\":\"\",\"description\":\"A cooked dish made from beaten eggs, often folded around a filling such as cheese, vegetables, or meats.\",\"metrics\":{\"calories\":154,\"fat_g\":11,\"protein_g\":11,\"carbs_g\":1}},\"bubble_answers\":[\"Cheese\",\"Vegetables\",\"Ham\",\"Bacon\",\"Mushrooms\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "An omelette makes a delicious start to the day!",
-          "next_question": "Could you tell me more about what’s in your omelette, like the type of ingredients or portions?",
+          "conversation_response": "Yum! Omelets are a delicious breakfast choice.",
+          "next_question": "What did you have in your omelet or on the side?",
           "meal_component": {
             "type": "primary item",
-            "name": "Omelette",
+            "name": "Omelet",
             "size": "",
-            "description": "A dish made from beaten eggs cooked with butter or oil in a frying pan.",
+            "description": "A cooked dish made from beaten eggs, often folded around a filling such as cheese, vegetables, or meats.",
             "metrics": {
-              "calories": 0,
-              "fat_g": 0,
-              "protein_g": 0,
-              "carbs_g": 0
+              "calories": 154,
+              "fat_g": 11,
+              "protein_g": 11,
+              "carbs_g": 1
             }
           },
           "bubble_answers": [
             "Cheese",
             "Vegetables",
             "Ham",
-            "Plain",
-            "Spinach"
+            "Bacon",
+            "Mushrooms"
           ]
         }
       },
@@ -226,9 +228,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 519,
+    "prompt_tokens": 523,
     "completion_tokens": 116,
-    "total_tokens": 635,
+    "total_tokens": 639,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
