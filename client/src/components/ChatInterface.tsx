@@ -187,7 +187,7 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
 
   return (
     <div className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="bg-white h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
+      <div className="bg-blue-50 h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
           <img
             src={backButton}
@@ -197,12 +197,14 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
           />
         </div>
 
-        <NutritionMetrics metrics={{
-          calories: metrics.calories,
-          fat_g: metrics.fat,
-          protein_g: metrics.protein,
-          carbs_g: metrics.carbs
-        }} />
+        <div className="flex-1">
+          <NutritionMetrics metrics={{
+            calories: metrics.calories,
+            fat_g: metrics.fat,
+            protein_g: metrics.protein,
+            carbs_g: metrics.carbs
+          }} />
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
