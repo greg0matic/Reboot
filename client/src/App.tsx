@@ -42,6 +42,7 @@ function App() {
       case 'exercise':
         return <ExercisePage />;
       case 'status':
+        setMessages([]); // Reset messages when going to status page
         return <StatusPage handleSendMessage={async () => {}} setCurrentScreen={setCurrentScreen} />;
       case 'developers':
         return <DevelopersPage setCurrentScreen={setCurrentScreen} />;
