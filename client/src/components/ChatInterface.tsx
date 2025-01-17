@@ -27,19 +27,17 @@ export type Message = {
     text: string;
     tone: string;
   };
-  meal_metrics?: {
+  meal_component?: {
     type: string;
-    data: {
-      name: string;
-      size: string;
-      metrics: {
-        calories: number;
-        fat_g: number;
-        protein_g: number;
-        carbs_g: number;
-      };
-      category: string;
-    };
+    name: string;
+    size: string;
+    description: string;
+    metrics: {
+      calories: number;
+      fat_g: number;
+      protein_g: number;
+      carbs_g: number;
+    }
   };
   next_question?: {
     text: string;
