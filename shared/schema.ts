@@ -9,7 +9,7 @@ const MealMetricsSchema = z.object({
         .describe("Number of grams of protein. Defaults to 0 if missing."),
     carbs_g: z.number()
         .describe("Number of grams of carbohydrates. Defaults to 0 if missing."),
-});
+}).required();
 
 const MealComponentSchema = z.object({
     type: z.string()

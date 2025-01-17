@@ -1,4 +1,4 @@
-[2025-01-17T00:33:00.398Z] gpt-4o-2024-08-06
+[2025-01-17T00:51:41.992Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -13,21 +13,21 @@ Request: {
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUaD80DRJcAxFzTPXHX9dAheDsrv",
+  "id": "chatcmpl-AqUsIER88GKHapDKZdeiOo2m2Hbgx",
   "object": "chat.completion",
-  "created": 1737073981,
+  "created": 1737075102,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Hello! How can I help you with your meal tracking today?\",\"next_question\":\"What meal component would you like to log? For example, a drink, a side, or a dessert?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[]}",
+        "content": "{\"conversation_response\":\"Hello! Let’s work together to make tracking your meals easier and more informative.\",\"next_question\":\"What type of meal component would you like to add or learn about next?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Small Salad (100)\",\"Grilled Chicken (200)\",\"Fruit Smoothie (150)\",\"Whole Wheat Sandwich (350)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Hello! How can I help you with your meal tracking today?",
-          "next_question": "What meal component would you like to log? For example, a drink, a side, or a dessert?",
+          "conversation_response": "Hello! Let’s work together to make tracking your meals easier and more informative.",
+          "next_question": "What type of meal component would you like to add or learn about next?",
           "meal_component": {
             "type": "",
             "name": "",
@@ -40,7 +40,12 @@ Response: {
               "carbs_g": 0
             }
           },
-          "bubble_answers": []
+          "bubble_answers": [
+            "Small Salad (100)",
+            "Grilled Chicken (200)",
+            "Fruit Smoothie (150)",
+            "Whole Wheat Sandwich (350)"
+          ]
         }
       },
       "logprobs": null,
@@ -49,8 +54,8 @@ Response: {
   ],
   "usage": {
     "prompt_tokens": 491,
-    "completion_tokens": 84,
-    "total_tokens": 575,
+    "completion_tokens": 106,
+    "total_tokens": 597,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -67,7 +72,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T00:33:22.568Z] gpt-4o-2024-08-06
+[2025-01-17T00:51:48.693Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -81,137 +86,46 @@ Request: {
     },
     {
       "role": "assistant",
-      "content": "Hello! How can I help you with your meal tracking today?"
+      "content": "Hello! Let’s work together to make tracking your meals easier and more informative."
     },
     {
       "role": "user",
-      "content": "dinner"
+      "content": "Grilled Chicken (200)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqUaYgpX6f4z11QJ2Ql7pGrnGGHRr",
+  "id": "chatcmpl-AqUsOlVUK4RgcldUT4zk5qz4eRuJi",
   "object": "chat.completion",
-  "created": 1737074002,
+  "created": 1737075108,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Great! Let's talk about your dinner. What did you have for dinner today?\",\"next_question\":\"Could you please specify the main dish or component of your dinner?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Grilled Chicken Breast (300)\",\"Baked Salmon (400)\",\"Vegetable Stir-Fry (350)\",\"Quinoa Salad (250)\",\"Spaghetti Bolognese (600)\"]}",
+        "content": "{\"conversation_response\":\"You've chosen Grilled Chicken, a great lean protein source!\",\"next_question\":\"What would be the portion size for this Grilled Chicken?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken\",\"size\":\"\",\"description\":\"A piece of grilled chicken breast.\",\"metrics\":{\"calories\":200,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"100g (165)\",\"150g (248)\",\"200g (330)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Great! Let's talk about your dinner. What did you have for dinner today?",
-          "next_question": "Could you please specify the main dish or component of your dinner?",
-          "meal_component": {
-            "type": "",
-            "name": "",
-            "size": "",
-            "description": "",
-            "metrics": {
-              "calories": 0,
-              "fat_g": 0,
-              "protein_g": 0,
-              "carbs_g": 0
-            }
-          },
-          "bubble_answers": [
-            "Grilled Chicken Breast (300)",
-            "Baked Salmon (400)",
-            "Vegetable Stir-Fry (350)",
-            "Quinoa Salad (250)",
-            "Spaghetti Bolognese (600)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 518,
-    "completion_tokens": 119,
-    "total_tokens": 637,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T00:33:29.067Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "hi"
-    },
-    {
-      "role": "assistant",
-      "content": "Hello! How can I help you with your meal tracking today?"
-    },
-    {
-      "role": "user",
-      "content": "dinner"
-    },
-    {
-      "role": "assistant",
-      "content": "Great! Let's talk about your dinner. What did you have for dinner today?"
-    },
-    {
-      "role": "user",
-      "content": "Baked Salmon (400)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqUafiuEAsCWL8rRYAmCJiw0vATMh",
-  "object": "chat.completion",
-  "created": 1737074009,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Baked salmon sounds delicious and is a great source of protein!\",\"next_question\":\"Could you tell me about any sides, drinks, or additional components you had with the salmon?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Baked Salmon\",\"size\":\"\",\"description\":\"A portion of oven-baked Atlantic salmon, typically seasoned with herbs and lemon.\",\"metrics\":{\"calories\":400,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Medium Baked Salmon (400)\",\"Large Baked Salmon (600)\",\"Small Baked Salmon (300)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Baked salmon sounds delicious and is a great source of protein!",
-          "next_question": "Could you tell me about any sides, drinks, or additional components you had with the salmon?",
+          "conversation_response": "You've chosen Grilled Chicken, a great lean protein source!",
+          "next_question": "What would be the portion size for this Grilled Chicken?",
           "meal_component": {
             "type": "primary item",
-            "name": "Baked Salmon",
+            "name": "Grilled Chicken",
             "size": "",
-            "description": "A portion of oven-baked Atlantic salmon, typically seasoned with herbs and lemon.",
+            "description": "A piece of grilled chicken breast.",
             "metrics": {
-              "calories": 400,
+              "calories": 200,
               "fat_g": 0,
               "protein_g": 0,
               "carbs_g": 0
             }
           },
           "bubble_answers": [
-            "Medium Baked Salmon (400)",
-            "Large Baked Salmon (600)",
-            "Small Baked Salmon (300)"
+            "100g (165)",
+            "150g (248)",
+            "200g (330)"
           ]
         }
       },
@@ -220,215 +134,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 552,
-    "completion_tokens": 128,
-    "total_tokens": 680,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T00:41:52.964Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "hi"
-    },
-    {
-      "role": "assistant",
-      "content": "Hello! How can I help you with your meal tracking today?"
-    },
-    {
-      "role": "user",
-      "content": "dinner"
-    },
-    {
-      "role": "assistant",
-      "content": "Great! Let's talk about your dinner. What did you have for dinner today?"
-    },
-    {
-      "role": "user",
-      "content": "Baked Salmon (400)"
-    },
-    {
-      "role": "assistant",
-      "content": "Baked salmon sounds delicious and is a great source of protein!"
-    },
-    {
-      "role": "user",
-      "content": "Large Baked Salmon (600)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqUin1b7DQtXMJukwEJ5snTRYIsnZ",
-  "object": "chat.completion",
-  "created": 1737074513,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"You've had a large portion of baked salmon. That's a nutritious choice and provides healthy fats.\",\"next_question\":\"What else did you have with your baked salmon for dinner?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Baked Salmon\",\"size\":\"Large\",\"description\":\"A large portion of salmon, baked to perfection.\",\"metrics\":{\"calories\":600,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Large Baked Salmon (600)\",\"Grilled Chicken (400)\",\"Steamed Vegetables (150)\",\"Brown Rice (200)\",\"Caesar Salad (350)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "You've had a large portion of baked salmon. That's a nutritious choice and provides healthy fats.",
-          "next_question": "What else did you have with your baked salmon for dinner?",
-          "meal_component": {
-            "type": "primary item",
-            "name": "Baked Salmon",
-            "size": "Large",
-            "description": "A large portion of salmon, baked to perfection.",
-            "metrics": {
-              "calories": 600,
-              "fat_g": 0,
-              "protein_g": 0,
-              "carbs_g": 0
-            }
-          },
-          "bubble_answers": [
-            "Large Baked Salmon (600)",
-            "Grilled Chicken (400)",
-            "Steamed Vegetables (150)",
-            "Brown Rice (200)",
-            "Caesar Salad (350)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 584,
-    "completion_tokens": 133,
-    "total_tokens": 717,
-    "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "audio_tokens": 0
-    },
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "audio_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  },
-  "service_tier": "default",
-  "system_fingerprint": "fp_50cad350e4"
-}
-----------------------------------------
-
-[2025-01-17T00:41:59.328Z] gpt-4o-2024-08-06
-Request: {
-  "model": "gpt-4o-2024-08-06",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.\nAll responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.\nEach element in the structure must always be present, even if some data fields are incomplete or zero-filled.\n"
-    },
-    {
-      "role": "user",
-      "content": "hi"
-    },
-    {
-      "role": "assistant",
-      "content": "Hello! How can I help you with your meal tracking today?"
-    },
-    {
-      "role": "user",
-      "content": "dinner"
-    },
-    {
-      "role": "assistant",
-      "content": "Great! Let's talk about your dinner. What did you have for dinner today?"
-    },
-    {
-      "role": "user",
-      "content": "Baked Salmon (400)"
-    },
-    {
-      "role": "assistant",
-      "content": "Baked salmon sounds delicious and is a great source of protein!"
-    },
-    {
-      "role": "user",
-      "content": "Large Baked Salmon (600)"
-    },
-    {
-      "role": "assistant",
-      "content": "You've had a large portion of baked salmon. That's a nutritious choice and provides healthy fats."
-    },
-    {
-      "role": "user",
-      "content": "Steamed Vegetables (150)"
-    }
-  ]
-}
-Response: {
-  "id": "chatcmpl-AqUitHhEKDfauNzm1qFYAZYI3aiE2",
-  "object": "chat.completion",
-  "created": 1737074519,
-  "model": "gpt-4o-2024-08-06",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "{\"conversation_response\":\"Steamed vegetables are an excellent addition to your meal, providing essential vitamins and minerals.\",\"next_question\":\"Did you have any other components with your dinner, like a drink or a dessert?\",\"meal_component\":{\"type\":\"side\",\"name\":\"Steamed Vegetables\",\"size\":\"One serving\",\"description\":\"A mix of steamed vegetables, likely including a variety of colorful veggies.\",\"metrics\":{\"calories\":150,\"fat_g\":0,\"protein_g\":5,\"carbs_g\":35}},\"bubble_answers\":[\"Large Baked Salmon (600)\",\"Steamed Vegetables (150)\",\"Garlic Bread (200)\",\"Caesar Salad (250)\",\"Mashed Potatoes (300)\"]}",
-        "refusal": null,
-        "tool_calls": [],
-        "parsed": {
-          "conversation_response": "Steamed vegetables are an excellent addition to your meal, providing essential vitamins and minerals.",
-          "next_question": "Did you have any other components with your dinner, like a drink or a dessert?",
-          "meal_component": {
-            "type": "side",
-            "name": "Steamed Vegetables",
-            "size": "One serving",
-            "description": "A mix of steamed vegetables, likely including a variety of colorful veggies.",
-            "metrics": {
-              "calories": 150,
-              "fat_g": 0,
-              "protein_g": 5,
-              "carbs_g": 35
-            }
-          },
-          "bubble_answers": [
-            "Large Baked Salmon (600)",
-            "Steamed Vegetables (150)",
-            "Garlic Bread (200)",
-            "Caesar Salad (250)",
-            "Mashed Potatoes (300)"
-          ]
-        }
-      },
-      "logprobs": null,
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 621,
-    "completion_tokens": 144,
-    "total_tokens": 765,
+    "prompt_tokens": 525,
+    "completion_tokens": 105,
+    "total_tokens": 630,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
