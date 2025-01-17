@@ -22,6 +22,7 @@ function App() {
   useEffect(() => {
     if (currentScreen === 'status') {
       setMessages([]);
+      localStorage.removeItem('messages');
     }
   }, [currentScreen]);
 
