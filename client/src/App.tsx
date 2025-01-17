@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Toaster } from './components/ui/toaster';
 import TrackingPage from "@/pages/TrackingPage";
 import GoalsPage from "@/pages/GoalsPage";
