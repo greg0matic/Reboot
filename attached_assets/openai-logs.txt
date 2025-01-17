@@ -1,4 +1,4 @@
-[2025-01-17T01:39:27.681Z] gpt-4o-2024-08-06
+[2025-01-17T01:41:38.686Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -8,44 +8,44 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with lunch please"
+      "content": "help me with breakfast please"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVcV6Yv10PnHar0dsJTimEdIJrmj",
+  "id": "chatcmpl-AqVec1UfYd4sT7nVBhT9wOZBdoB7X",
   "object": "chat.completion",
-  "created": 1737077967,
+  "created": 1737078098,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal.\",\"next_question\":\"What type of main dish are you considering for lunch?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Grilled Chicken Salad\",\"size\":\"medium\",\"description\":\"A healthy salad with grilled chicken breast, mixed greens, cherry tomatoes, cucumbers, and a light vinaigrette.\",\"metrics\":{\"calories\":350,\"fat_g\":10,\"protein_g\":30,\"carbs_g\":25}},\"bubble_answers\":[\"Grilled Chicken Salad (350)\",\"Quinoa and Black Bean Bowl (400)\",\"Turkey Sandwich (450)\",\"Sushi Roll (300)\",\"Lentil Soup (250)\"]}",
+        "content": "{\"conversation_response\":\"Sure, let's make a healthy and delicious breakfast choice!\",\"next_question\":\"What would you like as a main component for your breakfast?\",\"meal_component\":{\"type\":\"\",\"name\":\"\",\"size\":\"\",\"description\":\"\",\"metrics\":{\"calories\":0,\"fat_g\":0,\"protein_g\":0,\"carbs_g\":0}},\"bubble_answers\":[\"Omelette (200)\",\"Avocado Toast (250)\",\"Greek Yogurt with Berries (180)\",\"Pancakes with Maple Syrup (350)\",\"Smoothie Bowl (300)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal.",
-          "next_question": "What type of main dish are you considering for lunch?",
+          "conversation_response": "Sure, let's make a healthy and delicious breakfast choice!",
+          "next_question": "What would you like as a main component for your breakfast?",
           "meal_component": {
-            "type": "primary item",
-            "name": "Grilled Chicken Salad",
-            "size": "medium",
-            "description": "A healthy salad with grilled chicken breast, mixed greens, cherry tomatoes, cucumbers, and a light vinaigrette.",
+            "type": "",
+            "name": "",
+            "size": "",
+            "description": "",
             "metrics": {
-              "calories": 350,
-              "fat_g": 10,
-              "protein_g": 30,
-              "carbs_g": 25
+              "calories": 0,
+              "fat_g": 0,
+              "protein_g": 0,
+              "carbs_g": 0
             }
           },
           "bubble_answers": [
-            "Grilled Chicken Salad (350)",
-            "Quinoa and Black Bean Bowl (400)",
-            "Turkey Sandwich (450)",
-            "Sushi Roll (300)",
-            "Lentil Soup (250)"
+            "Omelette (200)",
+            "Avocado Toast (250)",
+            "Greek Yogurt with Berries (180)",
+            "Pancakes with Maple Syrup (350)",
+            "Smoothie Bowl (300)"
           ]
         }
       },
@@ -55,8 +55,8 @@ Response: {
   ],
   "usage": {
     "prompt_tokens": 512,
-    "completion_tokens": 158,
-    "total_tokens": 670,
+    "completion_tokens": 114,
+    "total_tokens": 626,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -73,7 +73,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T01:39:35.397Z] gpt-4o-2024-08-06
+[2025-01-17T01:41:45.088Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -83,52 +83,52 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with lunch please"
+      "content": "help me with breakfast please"
     },
     {
       "role": "assistant",
-      "content": "Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal."
+      "content": "Sure, let's make a healthy and delicious breakfast choice!"
     },
     {
       "role": "user",
-      "content": "Turkey Sandwich (450)"
+      "content": "Pancakes with Maple Syrup (350)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVcdpMvIkBKWCigSyFJNFqVy78Af",
+  "id": "chatcmpl-AqVejirhm1DTRx7HeA8PimN2hIXt3",
   "object": "chat.completion",
-  "created": 1737077975,
+  "created": 1737078105,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Great choice! A turkey sandwich is a satisfying and balanced option for lunch.\",\"next_question\":\"Would you like any toppings or sides with your turkey sandwich?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Turkey Sandwich\",\"size\":\"medium-sized\",\"description\":\"A sandwich made with fresh turkey slices, whole wheat bread, lettuce, tomato, and a light spread of mayonnaise.\",\"metrics\":{\"calories\":450,\"fat_g\":12,\"protein_g\":30,\"carbs_g\":45}},\"bubble_answers\":[\"Turkey Sandwich (450)\",\"Veggie Wrap (350)\",\"Grilled Chicken Salad (400)\",\"Lentil Soup (250)\",\"Quinoa Bowl (500)\"]}",
+        "content": "{\"conversation_response\":\"Great choice! Pancakes with maple syrup are a delicious breakfast treat. Let's gather some additional details to ensure we have the right nutritional information.\",\"next_question\":\"Could you specify if there are any additional toppings like butter or fruits on your pancakes?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Pancakes with Maple Syrup\",\"size\":\"2 medium pancakes\",\"description\":\"Fluffy pancakes topped with authentic maple syrup.\",\"metrics\":{\"calories\":350,\"fat_g\":8,\"protein_g\":6,\"carbs_g\":60}},\"bubble_answers\":[\"Pancakes with Maple Syrup (350)\",\"Pancakes, Butter, and Syrup (450)\",\"Pancakes with Syrup and Berries (400)\",\"Plain Pancakes (300)\",\"Pancakes with Almonds (420)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Great choice! A turkey sandwich is a satisfying and balanced option for lunch.",
-          "next_question": "Would you like any toppings or sides with your turkey sandwich?",
+          "conversation_response": "Great choice! Pancakes with maple syrup are a delicious breakfast treat. Let's gather some additional details to ensure we have the right nutritional information.",
+          "next_question": "Could you specify if there are any additional toppings like butter or fruits on your pancakes?",
           "meal_component": {
             "type": "primary item",
-            "name": "Turkey Sandwich",
-            "size": "medium-sized",
-            "description": "A sandwich made with fresh turkey slices, whole wheat bread, lettuce, tomato, and a light spread of mayonnaise.",
+            "name": "Pancakes with Maple Syrup",
+            "size": "2 medium pancakes",
+            "description": "Fluffy pancakes topped with authentic maple syrup.",
             "metrics": {
-              "calories": 450,
-              "fat_g": 12,
-              "protein_g": 30,
-              "carbs_g": 45
+              "calories": 350,
+              "fat_g": 8,
+              "protein_g": 6,
+              "carbs_g": 60
             }
           },
           "bubble_answers": [
-            "Turkey Sandwich (450)",
-            "Veggie Wrap (350)",
-            "Grilled Chicken Salad (400)",
-            "Lentil Soup (250)",
-            "Quinoa Bowl (500)"
+            "Pancakes with Maple Syrup (350)",
+            "Pancakes, Butter, and Syrup (450)",
+            "Pancakes with Syrup and Berries (400)",
+            "Plain Pancakes (300)",
+            "Pancakes with Almonds (420)"
           ]
         }
       },
@@ -137,9 +137,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 555,
-    "completion_tokens": 143,
-    "total_tokens": 698,
+    "prompt_tokens": 545,
+    "completion_tokens": 171,
+    "total_tokens": 716,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -156,7 +156,7 @@ Response: {
 }
 ----------------------------------------
 
-[2025-01-17T01:39:43.297Z] gpt-4o-2024-08-06
+[2025-01-17T01:42:13.225Z] gpt-4o-2024-08-06
 Request: {
   "model": "gpt-4o-2024-08-06",
   "messages": [
@@ -166,60 +166,60 @@ Request: {
     },
     {
       "role": "user",
-      "content": "help me with lunch please"
+      "content": "help me with breakfast please"
     },
     {
       "role": "assistant",
-      "content": "Absolutely! Let's make a healthy lunch choice. Consider incorporating a mix of protein, vegetables, and whole grains for a balanced meal."
+      "content": "Sure, let's make a healthy and delicious breakfast choice!"
     },
     {
       "role": "user",
-      "content": "Turkey Sandwich (450)"
+      "content": "Pancakes with Maple Syrup (350)"
     },
     {
       "role": "assistant",
-      "content": "Great choice! A turkey sandwich is a satisfying and balanced option for lunch."
+      "content": "Great choice! Pancakes with maple syrup are a delicious breakfast treat. Let's gather some additional details to ensure we have the right nutritional information."
     },
     {
       "role": "user",
-      "content": "Lentil Soup (250)"
+      "content": "Pancakes with Syrup and Berries (400)"
     }
   ]
 }
 Response: {
-  "id": "chatcmpl-AqVclFS72mAf4RZUyOOObdAfPPIYb",
+  "id": "chatcmpl-AqVfBkP3Z1QXGiFtuuYYlV8gjUpHh",
   "object": "chat.completion",
-  "created": 1737077983,
+  "created": 1737078133,
   "model": "gpt-4o-2024-08-06",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"conversation_response\":\"Lentil soup is a wonderful choice, offering plenty of fiber and nutrition while being filling and satisfying.\",\"next_question\":\"Are there any toppings, sides, or drinks you would like to add to your meal?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Lentil Soup\",\"size\":\"1 bowl\",\"description\":\"A hearty bowl of lentil soup made with lentils, vegetables, and a savory broth.\",\"metrics\":{\"calories\":250,\"fat_g\":4,\"protein_g\":12,\"carbs_g\":40}},\"bubble_answers\":[\"Turkey Sandwich (450)\",\"Garden Salad (150)\",\"Chicken Wrap (400)\",\"Quinoa Bowl (350)\",\"Veggie Stir-fry (300)\"]}",
+        "content": "{\"conversation_response\":\"You've picked a tasty breakfast option! Pancakes with syrup and berries provide a sweet start to the day.\",\"next_question\":\"Would you like to know the nutritional breakdown for this meal?\",\"meal_component\":{\"type\":\"primary item\",\"name\":\"Pancakes\",\"size\":\"two medium-sized pancakes\",\"description\":\"Fluffy pancakes topped with maple syrup and a selection of fresh berries.\",\"metrics\":{\"calories\":400,\"fat_g\":9,\"protein_g\":7,\"carbs_g\":72}},\"bubble_answers\":[\"Pancakes with Maple Syrup (350)\",\"Egg White Omelette (150)\",\"Greek Yogurt & Berries (180)\",\"Avocado Toast (240)\",\"Oatmeal with Honey (200)\"]}",
         "refusal": null,
         "tool_calls": [],
         "parsed": {
-          "conversation_response": "Lentil soup is a wonderful choice, offering plenty of fiber and nutrition while being filling and satisfying.",
-          "next_question": "Are there any toppings, sides, or drinks you would like to add to your meal?",
+          "conversation_response": "You've picked a tasty breakfast option! Pancakes with syrup and berries provide a sweet start to the day.",
+          "next_question": "Would you like to know the nutritional breakdown for this meal?",
           "meal_component": {
             "type": "primary item",
-            "name": "Lentil Soup",
-            "size": "1 bowl",
-            "description": "A hearty bowl of lentil soup made with lentils, vegetables, and a savory broth.",
+            "name": "Pancakes",
+            "size": "two medium-sized pancakes",
+            "description": "Fluffy pancakes topped with maple syrup and a selection of fresh berries.",
             "metrics": {
-              "calories": 250,
-              "fat_g": 4,
-              "protein_g": 12,
-              "carbs_g": 40
+              "calories": 400,
+              "fat_g": 9,
+              "protein_g": 7,
+              "carbs_g": 72
             }
           },
           "bubble_answers": [
-            "Turkey Sandwich (450)",
-            "Garden Salad (150)",
-            "Chicken Wrap (400)",
-            "Quinoa Bowl (350)",
-            "Veggie Stir-fry (300)"
+            "Pancakes with Maple Syrup (350)",
+            "Egg White Omelette (150)",
+            "Greek Yogurt & Berries (180)",
+            "Avocado Toast (240)",
+            "Oatmeal with Honey (200)"
           ]
         }
       },
@@ -228,9 +228,9 @@ Response: {
     }
   ],
   "usage": {
-    "prompt_tokens": 589,
-    "completion_tokens": 151,
-    "total_tokens": 740,
+    "prompt_tokens": 597,
+    "completion_tokens": 152,
+    "total_tokens": 749,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
