@@ -1,7 +1,5 @@
 export function initialMealMessage(mealType: string) {
-    return `You are an assistant that always outputs responses as JSON objects.
-I'd like to discuss ${mealType} with you. Can you provide me with a list of healthy, low calorie options 
-using bubble_answers please? When I've selected my main meal item, ask me about that item if it has sub
-components if appropriate (e.g. a hamburger has a patty and bun, and a pizza has a crust type), then ask about 
-toppings, sides and drinks. Thanks for your help.`;
+    return `You could help me plan ${mealType}. Let's go step by step. You can ask me several questions in order for me to describe my complete meal (e.g. main dish, toppings, sides, condiments and sauces, drink). You may need to ask additional clarifying questions, especially about the main dish, in order to have sufficient information to report on its calories. "Hamburger" is not sufficient as there are several different types with differing calories (e.g. beef, chicken, veggie patties; brioche, standard white, whole wheat, extra thin buns).
+
+Please respond with "What are you thinking about for your main dish?" And then present me with several options including some low-calorie options.`;
 }
