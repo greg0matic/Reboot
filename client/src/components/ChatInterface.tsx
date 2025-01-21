@@ -7,7 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import backButton from '../assets/noun-back-button-2916775.png';
-import {MealResponse} from "../../../shared/schema";
+import {ChatPostRequest, MealResponse} from "../../../shared/schema";
 import {NavLink} from "react-router-dom";
 import {NewChatRequest, NewChatResponse} from "../../../shared/schema"
 
@@ -64,7 +64,7 @@ interface NutritionMetrics {
   carbs: number;
 }
 
-export function ChatInterface({ mealType, onSendMessage, setCurrentScreen }: ChatInterfaceProps) {
+export function ChatInterface({ mealType }: ChatInterfaceProps) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -90,6 +90,7 @@ export function ChatInterface({ mealType, onSendMessage, setCurrentScreen }: Cha
       if (cancel) {
         return;
       }
+      setChatId(response.chatId);
       setMessages(prev => [...prev, response.meal]);
     }
     fetchData();
@@ -135,6 +136,20 @@ export function ChatInterface({ mealType, onSendMessage, setCurrentScreen }: Cha
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const onSendMessage = async function(message: string) {
+    let req: ChatPostRequest = {
+      chatId: chatId,
+      message: message
+    };
+    const resp = await fetch('/api/chat/post', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    });
+    const response = await resp.json() as NewChatResponse;
+    setMessages(prev => [...prev, response.meal]);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

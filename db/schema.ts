@@ -22,3 +22,22 @@ export const meals = pgTable('meals', {
   components: text('components').notNull(),
   createdAt: timestamp('created_at').defaultNow()
 });
+
+
+export const chatTable = pgTable('chat', {
+  id: uuid('id').primaryKey().defaultRandom(),
+});
+
+export const messageTable = pgTable('message', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  chatId: uuid('chat_id').notNull().references(() => chatTable.id),
+  createdAt: timestamp('created_at').defaultNow(),
+  content: text('content').notNull(),
+  role: text('role').notNull(),
+  // userId: text('user_id').notNull().references(() => users.id),
+  // name: text('name').notNull(),
+  // mealType: text('meal_type').notNull(),
+  // date: timestamp('date').notNull(),
+  // type: text('type').notNull(),
+  // components: text('components').notNull(),
+});

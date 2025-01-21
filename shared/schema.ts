@@ -50,10 +50,18 @@ export const NewChatRequestSchema = z.object({
 })
 
 export const NewChatResponseSchema = z.object({
-    id: z.string(),
+    chatId: z.string(),
     meal: MealResponseSchema,
 })
 
 export type NewChatRequest = z.infer<typeof NewChatRequestSchema>;
 export type NewChatResponse = z.infer<typeof NewChatResponseSchema>;
 
+//
+
+export const ChatPostRequestSchema = z.object({
+    chatId: z.string(),
+    message: z.string(),
+})
+
+export type ChatPostRequest = z.infer<typeof ChatPostRequestSchema>;

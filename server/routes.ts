@@ -7,9 +7,12 @@ import { contextMiddleware, updatePrompt, clearContext } from "./middleware/cont
 import {exportLogsAsText, clearLogs, chatMeal, MealResponse} from "./lib/openai";
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {meals} from "../db/schema";
-import {NewChatRequest, NewChatRequestSchema, NewChatResponse} from "../shared/schema";
+import {ChatPostRequestSchema, NewChatRequest, NewChatRequestSchema, NewChatResponse, ChatPostRequest} from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
+import {db} from "../db";
+import {chatTable, messageTable} from "../db/schema"
+import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
+import {eq} from "drizzle-orm";
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -186,14 +189,59 @@ export function registerRoutes(app: Express): Server {
       return;
     }
 
-    const messages = [{
+    const initialMessage: ChatCompletionMessageParam = {
       role: 'user',
       content: initialMealMessage(body.mealType)
-    } as ChatCompletionMessageParam];
-    const chatResponse = await chatMeal({messages: messages});
+    };
+    const chatResponse = await chatMeal({messages: [initialMessage]});
+
+    const chatRow = await db.insert(chatTable).values({}).returning();
+    const chatId=  chatRow[0].id;
+
+    await db.insert(messageTable).values([{...initialMessage,
+      chatId: chatId}, {
+      content: JSON.stringify(chatResponse),
+      role: 'system',
+      chatId: chatId
+    }]);
 
     res.json({
-      id: 'fixmechatid',
+      chatId: chatId,
+      meal: chatResponse
+    });
+  });
+
+  app.post('/api/chat/post', contextMiddleware, async (req, res) => {
+    let body: ChatPostRequest;
+    try {
+      body = ChatPostRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
+    }
+    const chatId = body.chatId;
+
+    // Load all messages in the chat.
+    const messageRows = await db.query.messageTable.findMany({
+      where: eq(messageTable.chatId, body.chatId)
+    });
+
+    const newMessage = {
+      role: 'user',
+      content: body.message
+    };
+    const messages = [...messageRows, newMessage];
+    const chatResponse = await chatMeal({messages: messages});
+
+    await db.insert(messageTable).values([{...newMessage,
+      chatId: chatId}, {
+      content: JSON.stringify(chatResponse),
+      role: 'system',
+      chatId: chatId
+    }]);
+
+    res.json({
+      chatId: chatId,
       meal: chatResponse
     });
   });
