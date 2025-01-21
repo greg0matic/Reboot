@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Toaster } from './components/ui/toaster';
 import TrackingPage from "@/pages/TrackingPage";
 import GoalsPage from "@/pages/GoalsPage";
@@ -18,6 +18,13 @@ const queryClient = new QueryClient();
 function App() {
   const [currentScreen, setCurrentScreen] = useState<'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers'>('status');
   const [messages, setMessages] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (currentScreen === 'status') {
+      setMessages([]);
+      localStorage.removeItem('messages');
+    }
+  }, [currentScreen]);
 
   const handleSendMessage = async (message: string) => {
     const response = await fetch('/api/chat', {

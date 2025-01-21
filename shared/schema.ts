@@ -42,3 +42,26 @@ Each representing a single answer. Each string must include a clear, concise ans
 });
 
 export type MealResponse = z.infer<typeof MealResponseSchema>;
+
+//
+
+export const NewChatRequestSchema = z.object({
+    mealType: z.string(),
+})
+
+export const NewChatResponseSchema = z.object({
+    chatId: z.string(),
+    meal: MealResponseSchema,
+})
+
+export type NewChatRequest = z.infer<typeof NewChatRequestSchema>;
+export type NewChatResponse = z.infer<typeof NewChatResponseSchema>;
+
+//
+
+export const ChatPostRequestSchema = z.object({
+    chatId: z.string(),
+    message: z.string(),
+})
+
+export type ChatPostRequest = z.infer<typeof ChatPostRequestSchema>;

@@ -33,6 +33,8 @@ export default function NutritionPage({ mealName, setCurrentScreen }: NutritionP
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const handleBack = () => {
+    // Clear stored meal data
+    localStorage.removeItem('messages');
     if (setCurrentScreen) {
       setCurrentScreen('meal');
     } else {

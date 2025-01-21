@@ -7,7 +7,12 @@ import { contextMiddleware, updatePrompt, clearContext } from "./middleware/cont
 import {exportLogsAsText, clearLogs, chatMeal, MealResponse} from "./lib/openai";
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {meals} from "../db/schema";
+import {ChatPostRequestSchema, NewChatRequest, NewChatRequestSchema, NewChatResponse, ChatPostRequest} from "../shared/schema";
+import {initialMealMessage} from "./lib/prompt";
+import {db} from "../db";
+import {chatTable, messageTable} from "../db/schema"
+import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
+import {eq} from "drizzle-orm";
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -118,7 +123,7 @@ export function registerRoutes(app: Express): Server {
     try {
       const { instructions } = req.body;
       console.log('Received instructions:', instructions?.slice(0, 100) + '...');
-      
+
       if (!instructions?.trim()) {
         console.error('Instructions missing or empty');
         return res.status(400).json({ error: 'Instructions are required' });
@@ -167,11 +172,78 @@ export function registerRoutes(app: Express): Server {
       return res.json({ success: true, message: 'Instructions updated successfully' });
     } catch (error: any) {
       console.error('Update instructions error:', error);
-      res.status(500).json({ 
+      res.status(500).json({
         error: error.message || 'Internal server error',
         timestamp: new Date().toISOString()
       });
     }
+  });
+
+
+  app.post('/api/chat/new', contextMiddleware, async (req, res) => {
+    let body: NewChatRequest;
+    try {
+      body = NewChatRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
+    }
+
+    const initialMessage: ChatCompletionMessageParam = {
+      role: 'user',
+      content: initialMealMessage(body.mealType)
+    };
+    const chatResponse = await chatMeal({messages: [initialMessage]});
+
+    const chatRow = await db.insert(chatTable).values({}).returning();
+    const chatId=  chatRow[0].id;
+
+    await db.insert(messageTable).values([{...initialMessage,
+      chatId: chatId}, {
+      content: JSON.stringify(chatResponse),
+      role: 'system',
+      chatId: chatId
+    }]);
+
+    res.json({
+      chatId: chatId,
+      meal: chatResponse
+    });
+  });
+
+  app.post('/api/chat/post', contextMiddleware, async (req, res) => {
+    let body: ChatPostRequest;
+    try {
+      body = ChatPostRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
+    }
+    const chatId = body.chatId;
+
+    // Load all messages in the chat.
+    const messageRows = await db.query.messageTable.findMany({
+      where: eq(messageTable.chatId, body.chatId)
+    });
+
+    const newMessage = {
+      role: 'user',
+      content: body.message
+    };
+    const messages = [...messageRows, newMessage];
+    const chatResponse = await chatMeal({messages: messages});
+
+    await db.insert(messageTable).values([{...newMessage,
+      chatId: chatId}, {
+      content: JSON.stringify(chatResponse),
+      role: 'system',
+      chatId: chatId
+    }]);
+
+    res.json({
+      chatId: chatId,
+      meal: chatResponse
+    });
   });
 
   // Reset chat endpoint with cache control

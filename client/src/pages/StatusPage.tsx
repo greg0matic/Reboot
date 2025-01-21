@@ -1,7 +1,6 @@
-
 import React from 'react';
-import { MessageCircle } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
+import {NavLink} from "react-router-dom";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -15,7 +14,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
       <div className="px-4 pt-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <div 
+          <div
             className="bg-black text-white w-24 h-24 rounded-full flex items-center justify-center mx-auto text-4xl font-bold mt-[30px]"
           >
             Y
@@ -53,17 +52,10 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
                 </DialogHeader>
                 <div className="flex flex-col gap-2">
                   {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
-                    <button
-                      key={mealType}
-                      className="w-full p-3 text-left hover:bg-gray-100 hover:text-gray-900 rounded-lg"
-                      onClick={async () => {
-                        const message = `You are an assistant that always outputs responses as JSON objects. I'd like to discuss ${mealType} with you. Can you provide me with a list of healthy, low calorie options using bubble_answers please? When I've selected my main meal item, ask me about that item if it has sub components if appropriate (e.g. a hamburger has a patty and bun, and a pizza has a crust type), then ask about toppings, sides and drinks. Thanks for your help.`;
-                        await handleSendMessage(message, false);
-                        setCurrentScreen('meal');
-                      }}
-                    >
-                      {mealType}
-                    </button>
+                      <NavLink
+                          to={`/meal/${mealType}`}>
+                          {mealType}
+                      </NavLink>
                   ))}
                 </div>
               </DialogContent>
@@ -85,7 +77,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         <div className="flex flex-col flex-1">
           <h2 className="text-[32px] my-8 text-black text-center">Watch the snacking!</h2>
           <div className="flex-1 bg-white rounded-xl flex flex-col">
-            <img 
+            <img
               src="src/assets/10 week graph mockup.png"
               alt="10 week progress graph"
               className="flex-1 w-full h-full object-contain"
