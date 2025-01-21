@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -8,6 +8,8 @@ import { MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import backButton from '../assets/noun-back-button-2916775.png';
 import {MealResponse} from "../../../shared/schema";
+import {NavLink} from "react-router-dom";
+import {NewChatRequest, NewChatResponse} from "../../../shared/schema"
 
 export interface OptionBubble {
   type: 'option';
@@ -52,6 +54,7 @@ interface ChatInterfaceProps {
   messages: MessageOrResponse[];
   onSendMessage: (message: string) => Promise<void>;
   setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
+  mealType: string;
 }
 
 interface NutritionMetrics {
@@ -61,11 +64,37 @@ interface NutritionMetrics {
   carbs: number;
 }
 
-export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: ChatInterfaceProps) {
+export function ChatInterface({ mealType, onSendMessage, setCurrentScreen }: ChatInterfaceProps) {
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const [chatId, setChatId] = useState('');
+
+  useEffect(() => {
+    if (chatId) {
+      return;
+    }
+    let cancel = false;
+    const req: NewChatRequest = {
+      mealType: mealType
+    }
+    const fetchData = async() => {
+      const resp = await fetch('/api/chat/new', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req),
+      });
+      const response = await resp.json() as NewChatResponse;
+      if (cancel) {
+        return;
+      }
+      setMessages(prev => [...prev, response.meal]);
+    }
+    fetchData();
+    return () => cancel = true;
+  }, [chatId]);
 
   const [metrics, setMetrics] = useState<NutritionMetrics>({
     calories: 0,
@@ -187,12 +216,14 @@ export function ChatInterface({ messages, onSendMessage, setCurrentScreen }: Cha
     <div className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="bg-blue-50 h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
         <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-          <img
-            src={backButton}
-            alt="Back Button"
-            className="h-10 w-10 object-contain cursor-pointer"
-            onClick={() => setCurrentScreen('status')}
-          />
+          <NavLink
+              to="/">
+            <img
+              src={backButton}
+              alt="Back Button"
+              className="h-10 w-10 object-contain cursor-pointer"
+            />
+          </NavLink>
         </div>
 
         <div className="flex-1 cursor-pointer" onClick={() => setCurrentScreen('nutrition')}>

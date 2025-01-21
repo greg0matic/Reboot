@@ -8,6 +8,8 @@ import {exportLogsAsText, clearLogs, chatMeal, MealResponse} from "./lib/openai"
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {meals} from "../db/schema";
+import {NewChatRequest, NewChatRequestSchema, NewChatResponse} from "../shared/schema";
+import {initialMealMessage} from "./lib/prompt";
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -118,7 +120,7 @@ export function registerRoutes(app: Express): Server {
     try {
       const { instructions } = req.body;
       console.log('Received instructions:', instructions?.slice(0, 100) + '...');
-      
+
       if (!instructions?.trim()) {
         console.error('Instructions missing or empty');
         return res.status(400).json({ error: 'Instructions are required' });
@@ -167,11 +169,33 @@ export function registerRoutes(app: Express): Server {
       return res.json({ success: true, message: 'Instructions updated successfully' });
     } catch (error: any) {
       console.error('Update instructions error:', error);
-      res.status(500).json({ 
+      res.status(500).json({
         error: error.message || 'Internal server error',
         timestamp: new Date().toISOString()
       });
     }
+  });
+
+
+  app.post('/api/chat/new', contextMiddleware, async (req, res) => {
+    let body: NewChatRequest;
+    try {
+      body = NewChatRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
+    }
+
+    const messages = [{
+      role: 'user',
+      content: initialMealMessage(body.mealType)
+    } as ChatCompletionMessageParam];
+    const chatResponse = await chatMeal({messages: messages});
+
+    res.json({
+      id: 'fixmechatid',
+      meal: chatResponse
+    });
   });
 
   // Reset chat endpoint with cache control
