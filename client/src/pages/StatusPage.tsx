@@ -53,6 +53,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
                 <div className="flex flex-col gap-2">
                   {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
                       <NavLink
+                          key={mealType}
                           to={`/meal/${mealType}`}>
                           {mealType}
                       </NavLink>
