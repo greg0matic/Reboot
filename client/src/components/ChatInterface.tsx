@@ -7,6 +7,7 @@ import backButton from '../assets/noun-back-button-2916775.png';
 import {ChatPostRequest, MealResponse, NewChatRequest, NewChatResponse} from "../../../shared/schema";
 import {NavLink} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
+import {CoachMessage} from "@/components/CoachMessage";
 
 export type Message = {
     role: 'user';
@@ -225,81 +226,12 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
                             return (
-                                <ChatMessage key={i} message={message}/>
+                                <ChatMessage key={i} message={message as Message}/>
                             );
                         }
-
-                        return (
-                            <div key={i} className="flex justify-start gap-2">
-                                <div className="flex flex-col items-start w-[95%]">
-                                    {message.meal_component.metrics &&
-                                        (message.meal_component.metrics.calories > 0 ||
-                                            message.meal_component.metrics.fat_g > 0 ||
-                                            message.meal_component.metrics.protein_g > 0 ||
-                                            message.meal_component.metrics.carbs_g > 0) && (
-                                            <div className="mt-2 bg-blue-50 rounded-2xl px-4 py-2 shadow-sm w-full">
-                                                <div className="mb-1">
-                                                    <div className="flex flex-col gap-0.5">
-                                                        <div className="flex justify-between items-start">
-                                                            <h3 className="font-semibold text-gray-900">{message.meal_component.name}</h3>
-                                                            <span
-                                                                className="text-xs text-gray-500">{message.meal_component.size}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2 text-center">
-                                                    <div className="bg-white/80 rounded-lg p-2">
-                                                        <div
-                                                            className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.calories)}</div>
-                                                        <div className="text-xs text-gray-500">cal</div>
-                                                    </div>
-                                                    <div className="bg-white/80 rounded-lg p-2">
-                                                        <div
-                                                            className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.fat_g)}g
-                                                        </div>
-                                                        <div className="text-xs text-gray-500">fat</div>
-                                                    </div>
-                                                    <div className="bg-white/80 rounded-lg p-2">
-                                                        <div
-                                                            className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.protein_g)}g
-                                                        </div>
-                                                        <div className="text-xs text-gray-500">protein</div>
-                                                    </div>
-                                                    <div className="bg-white/80 rounded-lg p-2">
-                                                        <div
-                                                            className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.carbs_g)}g
-                                                        </div>
-                                                        <div className="text-xs text-gray-500">carbs</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                    {message.conversation_response && (
-                                        <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
-                                            <div className="text-sm text-blue-600 -mt-1">Coach</div>
-                                            <div className="space-y-2">
-                                                <div className="whitespace-pre-wrap text-gray-900">
-                                                    <div>{message.conversation_response}</div>
-                                                    {message.next_question && (
-                                                        <div
-                                                            className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
-                                                            {message.next_question}
-                                                            {message.next_question.explanation && (
-                                                                <div className="text-xs text-gray-500 mt-1">
-                                                                    {message.next_question.explanation}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {renderOptionBubbles(message)}
-                                </div>
-                            </div>
-                        );
+                        return <CoachMessage key={i} message={message as MealResponse}
+                                             handleOptionClick={handleOptionClick}
+                                             isLoading={isLoading}/>
                     })}
                     <div ref={messagesEndRef}/>
                 </div>
