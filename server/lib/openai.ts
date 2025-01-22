@@ -24,6 +24,7 @@ interface APILog {
 let apiLogs: APILog[] = [];
 
 import { writeFileSync } from 'fs';
+import {systemPrompt} from "./prompt";
 
 // Clear logs on initialization
 clearLogs();
@@ -80,10 +81,7 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
 
     const developerMessage: ChatCompletionMessageParam = {
         role: 'system',
-        content: `You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.
-All responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.
-Each element in the structure must always be present, even if some data fields are incomplete or zero-filled.
-`
+        content: systemPrompt()
     };
 
     const fullMessages = [developerMessage, ...messages];
