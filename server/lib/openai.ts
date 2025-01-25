@@ -24,7 +24,7 @@ interface APILog {
 let apiLogs: APILog[] = [];
 
 import { writeFileSync } from 'fs';
-import {systemPrompt} from "./prompt";
+import {systemPrompt, temperature} from "./prompt";
 
 // Clear logs on initialization
 clearLogs();
@@ -87,10 +87,11 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
     const fullMessages = [developerMessage, ...messages];
 
     try {
-        const completion = await openai.beta.chat.completions.parse({
+        const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: fullMessages,
             response_format: zodResponseFormat(MealResponseSchema, "meal_component"),
+            temperature: temperature(),
         });
 
         // Log successful API call
