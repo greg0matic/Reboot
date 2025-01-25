@@ -4,15 +4,24 @@ import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
-import {exportLogsAsText, clearLogs, chatMeal, MealResponse} from "./lib/openai";
+import {exportLogsAsText, clearLogs, chatMeal} from "./lib/openai";
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {ChatPostRequestSchema, NewChatRequest, NewChatRequestSchema, NewChatResponse, ChatPostRequest} from "../shared/schema";
+import {
+  ChatPostRequestSchema,
+  NewChatRequest,
+  NewChatRequestSchema,
+  NewChatResponse,
+  ChatPostRequest,
+  MealResponseSchema
+} from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
 import {chatTable, messageTable} from "../db/schema"
 import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
 import {eq} from "drizzle-orm";
+import { zodToJsonSchema } from "zod-to-json-schema";
+
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -378,6 +387,10 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch image' });
     }
+  });
+
+  app.get('/api/zod', async (req, res) => {
+    res.json(zodToJsonSchema(MealResponseSchema));
   });
 
   const httpServer = createServer(app);
