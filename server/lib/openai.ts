@@ -48,14 +48,26 @@ function addApiLog(log: APILog) {
     }
 
     // Log to console and file
-    const logEntry = `[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest: ${JSON.stringify(enrichedLog.requestData, null, 2)}\nResponse: ${JSON.stringify(enrichedLog.responseData, null, 2)}${enrichedLog.error ? '\nError: ' + enrichedLog.error : ''}\n----------------------------------------\n\n`;
+    const formatJsonOutput = (obj: any) => {
+        try {
+            if (typeof obj === 'string') {
+                return JSON.stringify(JSON.parse(obj), null, 2);
+            }
+            return JSON.stringify(obj, null, 2);
+        } catch {
+            return obj;
+        }
+    };
+
+    const logEntry = `[${enrichedLog.timestamp}] ${enrichedLog.model}\nRequest: ${formatJsonOutput(enrichedLog.requestData)}\nResponse: ${formatJsonOutput(enrichedLog.responseData)}${enrichedLog.error ? '\nError: ' + enrichedLog.error : ''}\n----------------------------------------\n\n`;
     writeFileSync('attached_assets/openai-logs.txt', logEntry, { flag: 'a' });
 
     console.log(`[${enrichedLog.timestamp}] ${enrichedLog.model}`);
     console.log('Request:');
-    console.log(JSON.stringify(enrichedLog.requestData, null, 2));
+    console.log(formatJsonOutput(enrichedLog.requestData));
     console.log('Response:');
-    console.log(JSON.stringify(enrichedLog.responseData.choices[0].message.content, null, 2));
+    const responseContent = enrichedLog.responseData?.choices?.[0]?.message?.content;
+    console.log(formatJsonOutput(responseContent));
     if (enrichedLog.error) {
         console.error('Error:', enrichedLog.error);
     }
