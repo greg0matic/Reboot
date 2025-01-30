@@ -36,7 +36,7 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
                                 : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
                         )}
                     >
-                        {answer.option}
+                        {answer.option} ({answer.calories})
                     </button>
                 );
             })}
@@ -46,45 +46,49 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
 
 
 export function CoachMessage({message, handleOptionClick, isLoading}: CoachInterfaceProps) {
+
+    const meal = message.user_response.meal_metrics;
+    const metrics = message.user_response.meal_metrics.metrics;
+
     return (
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
-                {false && message.meal_component.metrics &&
-                    (message.meal_component.metrics.calories > 0 ||
-                        message.meal_component.metrics.fat_g > 0 ||
-                        message.meal_component.metrics.protein_g > 0 ||
-                        message.meal_component.metrics.carbs_g > 0) && (
+                {metrics &&
+                    (metrics.calories > 0 ||
+                        metrics.fat_g > 0 ||
+                        metrics.protein_g > 0 ||
+                        metrics.carbs_g > 0) && (
                         <div className="mt-2 bg-blue-50 rounded-2xl px-4 py-2 shadow-sm w-full">
                             <div className="mb-1">
                                 <div className="flex flex-col gap-0.5">
                                     <div className="flex justify-between items-start">
-                                        <h3 className="font-semibold text-gray-900">{message.meal_component.name}</h3>
+                                        <h3 className="font-semibold text-gray-900">{meal.name}</h3>
                                         <span
-                                            className="text-xs text-gray-500">{message.meal_component.size}</span>
+                                            className="text-xs text-gray-500">{meal.size}</span>
                                     </div>
                                 </div>
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center">
                                 <div className="bg-white/80 rounded-lg p-2">
                                     <div
-                                        className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.calories)}</div>
+                                        className="font-semibold text-gray-900">{Math.round(metrics.calories)}</div>
                                     <div className="text-xs text-gray-500">cal</div>
                                 </div>
                                 <div className="bg-white/80 rounded-lg p-2">
                                     <div
-                                        className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.fat_g)}g
+                                        className="font-semibold text-gray-900">{Math.round(metrics.fat_g)}g
                                     </div>
                                     <div className="text-xs text-gray-500">fat</div>
                                 </div>
                                 <div className="bg-white/80 rounded-lg p-2">
                                     <div
-                                        className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.protein_g)}g
+                                        className="font-semibold text-gray-900">{Math.round(metrics.protein_g)}g
                                     </div>
                                     <div className="text-xs text-gray-500">protein</div>
                                 </div>
                                 <div className="bg-white/80 rounded-lg p-2">
                                     <div
-                                        className="font-semibold text-gray-900">{Math.round(message.meal_component.metrics.carbs_g)}g
+                                        className="font-semibold text-gray-900">{Math.round(metrics.carbs_g)}g
                                     </div>
                                     <div className="text-xs text-gray-500">carbs</div>
                                 </div>
