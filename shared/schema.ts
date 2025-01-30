@@ -1,6 +1,6 @@
 import {z} from "zod";
 
-const MealMetricsSchema = z.object({
+const MealMetricsNumericalSchema = z.object({
     calories: z.number()
         .describe("Number of calories. Defaults to 0 if missing."),
     fat_g: z.number()
@@ -9,39 +9,68 @@ const MealMetricsSchema = z.object({
         .describe("Number of grams of protein. Defaults to 0 if missing."),
     carbs_g: z.number()
         .describe("Number of grams of carbohydrates. Defaults to 0 if missing."),
+});
+
+const MealMetricsSchema = z.object({
+    component_type: z.string()
+        .describe("component type: base items, toppings, condiments, sides, drinks and desserts. Default value is '0'"),
+    name: z.string()
+        .describe("component name. Default value is empty"),
+    portion_size: z.string()
+        .describe("Small, medium or large. Default value is '0'."),
+    measured_size: z.string()
+        .describe("Volume and weight. Default value is '0'."),
+    description: z.string()
+        .describe("String providing details about the component. Default value is '0'"),
+    metrics: MealMetricsNumericalSchema
 }).required();
 
-const MealComponentSchema = z.object({
-    type: z.string()
-        .describe(`String categorizing the component as primary item, topping, side, condiment, drink, snack or desert.`),
-    name: z.string()
-        .describe("String representing the meal or component name."),
-    size: z.string()
-        .describe("String indicating the portion size. Assume a small but typical portion size. Don't ask the user for the portion size."),
-    description: z.string()
-        .describe("String providing details about the component."),
-    metrics: MealMetricsSchema
+const MealClassificationItemSchema = z.object({
+    component_name: z.string()
+        .describe(`parsed name of the component`),
+    classification: z.string()
+        .describe(`classify each component as generic or specific`),
+    reasoning: z.string()
+        .describe(`Provide your reasoning for the component classification.`),
 });
 
-export const MealResponseSchema = z.object({
-    conversation_response: z.string()
-        .describe(`The conversational message shown to the user.
-Principles:
-- Ensure clarity and positivity in the responses.
-- Adapt the tone to encourage and engage the user.`),
+const MealClassificationSchema = z.object({
+    component_class: z.array(MealClassificationItemSchema)
+        .describe(`An array with an element for each component in the message indicating its classification and reasoning for that selection.`),
+    message_class: z.string()
+        .describe('specific, multiple specific, generic, multiple generic, both.')
+});
+
+
+
+const MealBubbleAnswerSchema = z.object({
+    option: z.string()
+        .describe(`Answer text representing a clear and concise option. For example: 'Small Fries'.`),
+    calories: z.number()
+        .describe(`Calories for this option. For example: 250.`)
+});
+
+
+const MealNextQuestionSchema = z.object({
     next_question: z.string()
-        .describe(`The next question to prompt the user and guide the interaction.
-Principles:
-- Avoid embedding possible answers in the question text, as the app manages them separately.
-- If user input is ambiguous, prioritize clarifying questions before moving to additional components.`),
-    meal_component: MealComponentSchema
-        .describe(`Structured nutritional data for the meal component being discussed.`),
-    bubble_answers: z.array(z.string())
-        .describe(`A string array of 3-5 individual popular answers for the app to parse and present in the UI.
-Each representing a single answer. Each string must include a clear, concise answer with the calories in parentheses (e.g., 'Small Fries (250)').`)
+        .describe("A question to prompt the user and guide the interaction."),
+    bubble_answers: z.array(MealBubbleAnswerSchema)
+        .describe('An array of 4-6 objects, each containing an \'option\' string and a \'calories\' number. This data is used for the app to parse and present in the UI.')
 });
 
-export type MealResponse = z.infer<typeof MealResponseSchema>;
+export const MealUserResponseSchema = z.object({
+    confirmation_response: z.string()
+        .describe("The confirmation message shown to the user."),
+    meal_metrics: MealMetricsSchema,
+    next_question_answers: MealNextQuestionSchema,
+});
+
+export const MealComponentSchema = z.object({
+    classifications: MealClassificationSchema,
+    user_response: MealUserResponseSchema,
+});
+
+export type MealComponent = z.infer<typeof MealComponentSchema>;
 
 //
 
@@ -51,7 +80,7 @@ export const NewChatRequestSchema = z.object({
 
 export const NewChatResponseSchema = z.object({
     chatId: z.string(),
-    meal: MealResponseSchema,
+    meal: MealComponentSchema,
 })
 
 export type NewChatRequest = z.infer<typeof NewChatRequestSchema>;

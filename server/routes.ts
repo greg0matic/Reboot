@@ -13,7 +13,7 @@ import {
   NewChatRequestSchema,
   NewChatResponse,
   ChatPostRequest,
-  MealResponseSchema
+  MealComponentSchema
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
@@ -90,7 +90,7 @@ export function registerRoutes(app: Express): Server {
       content: message || ''
     });
 
-    let mealResponse : MealResponse;
+    let mealResponse : MealComponent;
     try {
       // Always send system instructions first
       mealResponse = await chatMeal({
@@ -390,7 +390,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   app.get('/api/zod', async (req, res) => {
-    res.json(zodToJsonSchema(MealResponseSchema));
+    res.json(zodToJsonSchema(MealComponentSchema));
   });
 
   const httpServer = createServer(app);

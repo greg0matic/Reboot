@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {MealResponse, MealResponseSchema} from "../../shared/schema";
+import {MealComponent, MealComponentSchema} from "../../shared/schema";
 
 // For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
 export const MODEL_VERSION = "gpt-4o-2024-08-06";
@@ -75,7 +75,7 @@ export function clearLogs() {
 
 const openai = new OpenAI();
 
-export async function chatMeal({messages}: { messages: Array<ChatCompletionMessageParam> }): Promise<MealResponse> {
+export async function chatMeal({messages}: { messages: Array<ChatCompletionMessageParam> }): Promise<MealComponent> {
     // Log the chat request
     const timestamp = new Date().toISOString();
 
@@ -90,7 +90,7 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
         const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: fullMessages,
-            response_format: zodResponseFormat(MealResponseSchema, "meal_component"),
+            response_format: zodResponseFormat(MealComponentSchema, "meal_component"),
             temperature: temperature(),
         });
 
@@ -105,7 +105,7 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
             model: MODEL_VERSION
         });
 
-        return completion.choices[0].message.parsed as MealResponse;
+        return completion.choices[0].message.parsed as MealComponent;
     } catch (error) {
         // Log failed API call
         addApiLog({
