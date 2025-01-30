@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {MealResponse, MealResponseSchema} from "../../shared/schema";
+import {MealComponent, MealComponentSchema} from "../../shared/schema";
 
 // For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
 export const MODEL_VERSION = "gpt-4o-2024-08-06";
@@ -24,6 +24,7 @@ interface APILog {
 let apiLogs: APILog[] = [];
 
 import { writeFileSync } from 'fs';
+import {systemPrompt, temperature} from "./prompt";
 
 // Clear logs on initialization
 clearLogs();
@@ -74,25 +75,23 @@ export function clearLogs() {
 
 const openai = new OpenAI();
 
-export async function chatMeal({messages}: { messages: Array<ChatCompletionMessageParam> }): Promise<MealResponse> {
+export async function chatMeal({messages}: { messages: Array<ChatCompletionMessageParam> }): Promise<MealComponent> {
     // Log the chat request
     const timestamp = new Date().toISOString();
 
     const developerMessage: ChatCompletionMessageParam = {
         role: 'system',
-        content: `You are a friendly, helpful, and knowledgeable meal calorie tracking assistant that is part of a weight loss and healthy eating application.
-All responses must adhere to the single unified JSON response structure using the exact property names provided in the schema.
-Each element in the structure must always be present, even if some data fields are incomplete or zero-filled.
-`
+        content: systemPrompt()
     };
 
     const fullMessages = [developerMessage, ...messages];
 
     try {
-        const completion = await openai.beta.chat.completions.parse({
+        const completion = await openai.chat.completions.create({
             model: MODEL_VERSION,
             messages: fullMessages,
-            response_format: zodResponseFormat(MealResponseSchema, "meal_component"),
+            response_format: zodResponseFormat(MealComponentSchema, "meal_component"),
+            temperature: temperature(),
         });
 
         // Log successful API call
@@ -106,7 +105,7 @@ Each element in the structure must always be present, even if some data fields a
             model: MODEL_VERSION
         });
 
-        return completion.choices[0].message.parsed as MealResponse;
+        return MealComponentSchema.parse(JSON.parse(completion.choices[0].message.content));
     } catch (error) {
         // Log failed API call
         addApiLog({
