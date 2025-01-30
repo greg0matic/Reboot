@@ -58,7 +58,7 @@ const MealNextQuestionSchema = z.object({
         .describe('An array of 4-6 objects, each containing an \'option\' string and a \'calories\' number. This data is used for the app to parse and present in the UI.')
 });
 
-export const MealUserResponseSchema = z.object({
+const MealUserResponseSchema = z.object({
     confirmation_response: z.string()
         .describe("The confirmation message shown to the user."),
     meal_metrics: MealMetricsSchema,
@@ -71,7 +71,7 @@ export const MealComponentSchema = z.object({
 });
 
 export type MealComponent = z.infer<typeof MealComponentSchema>;
-
+export type MealBubbleAnswerSchema = z.infer<typeof MealBubbleAnswerSchema>
 //
 
 export const NewChatRequestSchema = z.object({

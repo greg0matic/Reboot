@@ -105,7 +105,7 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
             model: MODEL_VERSION
         });
 
-        return completion.choices[0].message.parsed as MealComponent;
+        return MealComponentSchema.parse(JSON.parse(completion.choices[0].message.content));
     } catch (error) {
         // Log failed API call
         addApiLog({

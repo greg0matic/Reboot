@@ -1,59 +1,55 @@
 import React from 'react';
 import {cn} from '@/lib/utils';
-import {MealResponse} from "../../../shared/schema";
+import {MealComponent, MealBubbleAnswerSchema} from "../../../shared/schema";
 
 interface CoachInterfaceProps {
-    message: MealResponse;
+    message: MealComponent;
     handleOptionClick: any;
     isLoading: boolean;
 }
 
+function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick, isLoading) {
+    return (
+        <div className="flex flex-wrap justify-end gap-2 mt-2">
+            {answers.map((answer, index) => {
+                // Extract calories from parentheses for all answers
+                const calories = answers.map(a => {
+                    return a.calories;
+                });
+
+                // Find max calories
+                const maxCalories = Math.max(...calories);
+
+                // Check if current answer has max calories
+                const currentCalories = calories[index];
+                const isHighestCalorie = currentCalories === maxCalories && currentCalories > 0;
+
+                return (
+                    <button
+                        key={`answer-${index}`}
+                        onClick={() => handleOptionClick(typeof answer === 'string' ? answer : answer.option)}
+                        disabled={isLoading}
+                        className={cn(
+                            "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
+                            isHighestCalorie
+                                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+                        )}
+                    >
+                        {answer.option}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+
 export function CoachMessage({message, handleOptionClick, isLoading}: CoachInterfaceProps) {
-    const renderOptionBubbles = () => {
-        const answers = message.bubble_answers;
-        if (!answers.length) return null;
-
-        return (
-            <div className="flex flex-wrap justify-end gap-2 mt-2">
-                {answers.map((answer, index) => {
-                    // Extract calories from parentheses for all answers
-                    const calories = answers.map(a => {
-                        const text = typeof a === 'string' ? a : a.bubble_text || '';
-                        const match = text.match(/\((\d+)\)/);
-                        return match ? parseInt(match[1]) : 0;
-                    });
-
-                    // Find max calories
-                    const maxCalories = Math.max(...calories);
-
-                    // Check if current answer has max calories
-                    const currentCalories = calories[index];
-                    const isHighestCalorie = currentCalories === maxCalories && currentCalories > 0;
-
-                    return (
-                        <button
-                            key={`answer-${index}`}
-                            onClick={() => handleOptionClick(typeof answer === 'string' ? answer : answer.bubble_text)}
-                            disabled={isLoading}
-                            className={cn(
-                                "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
-                                isHighestCalorie
-                                    ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
-                                    : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
-                            )}
-                        >
-                            {typeof answer === 'string' ? answer : answer.bubble_text}
-                        </button>
-                    );
-                })}
-            </div>
-        );
-    };
-
     return (
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
-                {message.meal_component.metrics &&
+                {false && message.meal_component.metrics &&
                     (message.meal_component.metrics.calories > 0 ||
                         message.meal_component.metrics.fat_g > 0 ||
                         message.meal_component.metrics.protein_g > 0 ||
@@ -96,19 +92,19 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                         </div>
                     )}
 
-                {message.conversation_response && (
+                {message.user_response && (
                     <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
                         <div className="text-sm text-blue-600 -mt-1">Coach</div>
                         <div className="space-y-2">
                             <div className="whitespace-pre-wrap text-gray-900">
-                                <div>{message.conversation_response}</div>
-                                {message.next_question && (
+                                <div>{message.user_response.confirmation_response}</div>
+                                {message.user_response.next_question_answers && (
                                     <div
                                         className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
-                                        {message.next_question}
-                                        {message.next_question.explanation && (
+                                        {message.user_response.next_question_answers.next_question}
+                                        {message.user_response.next_question_answers.explanation && (
                                             <div className="text-xs text-gray-500 mt-1">
-                                                {message.next_question.explanation}
+                                                {message.user_response.next_question_answers.explanation}
                                             </div>
                                         )}
                                     </div>
@@ -117,7 +113,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                         </div>
                     </div>
                 )}
-                {renderOptionBubbles(message)}
+                {renderOptionBubbles(message.user_response.next_question_answers.bubble_answers, handleOptionClick, isLoading)}
             </div>
         </div>
     );
