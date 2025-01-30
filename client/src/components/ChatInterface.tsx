@@ -75,12 +75,12 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
 
         messages.forEach(message => {
             // Then process any bubbles
-            if (message.meal_component) {
-                const metrics = message.meal_component.metrics;
-                totalCalories += Math.round(metrics.calories);
-                totalFat += Math.round(metrics.fat_g);
-                totalProtein += Math.round(metrics.protein_g);
-                totalCarbs += Math.round(metrics.carbs_g);
+            if (message.meal_component?.nutritional_metrics) {
+                const metrics = message.meal_component.nutritional_metrics;
+                totalCalories += Math.round(metrics.calories || 0);
+                totalFat += Math.round(metrics.fat_g || 0);
+                totalProtein += Math.round(metrics.protein_g || 0);
+                totalCarbs += Math.round(metrics.carbs_g || 0);
             }
         });
 
