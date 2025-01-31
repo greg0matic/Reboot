@@ -31,6 +31,10 @@
             color: #666;
             font-size: 0.9em;
         }
+        .chat-message {
+            margin-top: 8px;
+            color: #444;
+        }
         h1 {
             color: #333;
             margin-bottom: 20px;
@@ -46,10 +50,14 @@
                 <div>
                     <strong>Chat ID: <%= chat.id %></strong>
                     <div class="chat-date">
-                        Created: <%= new Date(chat.firstMessage?.createdAt || chat.createdAt).toLocaleString() %>
+                        Created: <%= new Date(chat.firstMessage?.createdAt || Date.now()).toLocaleString() %>
                     </div>
                     <% if (chat.firstMessage) { %>
-                        <div>First message: <%= chat.firstMessage.content.slice(0, 100) %>...</div>
+                        <div class="chat-message">
+                            <%= chat.firstMessage.content.slice(0, 100) %><%= chat.firstMessage.content.length > 100 ? '...' : '' %>
+                        </div>
+                    <% } else { %>
+                        <div class="chat-message">No messages yet</div>
                     <% } %>
                 </div>
             </a>
