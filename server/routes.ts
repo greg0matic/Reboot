@@ -210,7 +210,7 @@ export function registerRoutes(app: Express): Server {
     await db.insert(messageTable).values([{...initialMessage,
       chatId: chatId}, {
       content: JSON.stringify(chatResponse),
-      role: 'system',
+      role: 'assistant',
       chatId: chatId
     }]);
 
