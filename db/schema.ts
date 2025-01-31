@@ -1,5 +1,5 @@
-
 import { pgTable, text, integer, timestamp, uuid } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
@@ -23,7 +23,6 @@ export const meals = pgTable('meals', {
   createdAt: timestamp('created_at').defaultNow()
 });
 
-
 export const chatTable = pgTable('chat', {
   id: uuid('id').primaryKey().defaultRandom(),
 });
@@ -34,10 +33,16 @@ export const messageTable = pgTable('message', {
   createdAt: timestamp('created_at').defaultNow(),
   content: text('content').notNull(),
   role: text('role').notNull(),
-  // userId: text('user_id').notNull().references(() => users.id),
-  // name: text('name').notNull(),
-  // mealType: text('meal_type').notNull(),
-  // date: timestamp('date').notNull(),
-  // type: text('type').notNull(),
-  // components: text('components').notNull(),
 });
+
+// Define relations
+export const chatRelations = relations(chatTable, ({ many }) => ({
+  messages: many(messageTable)
+}));
+
+export const messageRelations = relations(messageTable, ({ one }) => ({
+  chat: one(chatTable, {
+    fields: [messageTable.chatId],
+    references: [chatTable.id],
+  })
+}));
