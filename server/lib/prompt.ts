@@ -2,7 +2,7 @@ export function temperature() {
     // What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while
     // lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or top_p
     // but not both.
-    return 0.7;
+    return 0.5;
 }
 
 export function systemPrompt() {
@@ -27,16 +27,18 @@ Follow these two steps (Classification, User Response) responding with the JSON 
      > Brand name products should be considered as one specific component.
      > Terms joined by "and" should be treated as separate components unless common in the context.
        -- Examples: "ham and cheese sandwich" should parse ("ham and cheese", "sandwich").
-     >  For a noun modifier or adjectives modifier of a noun, the modifier is its own component.
-       -- Examples: "cheese burger" should parse "cheese", "burger".
-     >  A past participle adjective term and its noun (e.g. "Scrambled eggs") should parse as one component.
+     > For a noun modifier or an adjective modifier of a noun, the modifier is treated as its own independent component, separate from the noun it modifies. If "noun2 with moun1" is equivalent in meaning to "noun1 noun2", then treat "noun1" and "noun2" as independent components.
+       -- Example: "cheese burger" → "burger with cheese" → "cheese", "burger"
+     > For a past participle adjective + noun combination, the phrase should be treated as a single component.
+       -- Example: "scrambled eggs" → "scrambled eggs"
 
 1.2  **Classify Each Component**
     - Complete Step 1.1 completely before processing this step and classifying each component. 
     - Complete the component classification step before attempting to classify the user message (Step 1.3).
     - Classify each component in the component_class array as "Generic" or "Specific".
     - Use the following definitions:
-     > Generic: An item or food type with significant calories differences in varieties (e.g. > 20 calories for base items) for a typical portion size. And the user has not specified the specific variety and therefore calories can not be reasonably estimated. Use the following guidance for classifying a component as generic:
+     > Generic: An item or food type with significant calories differences in varieties (e.g. > 20 calories for base items) for a typical portion size. As the user has not specified the specific variety, calories can not be reasonably estimated. Use the following guidance for classifying a component as generic:
+       - Portion size should not be considered a basis of difference in calories for the purposes of classification.    
        - If it has common varieties that significantly differ in calories.
          -- Examples: Burgers (beef, veggie, turkey), sandwiches (tuna, turkey, ham) or burritos (beef, seafood, veggie).
        - Or it has a low-calorie version (e.g. lite/light, reduced-calorie, zero-calorie, zero, zero-sugar, sugar-free, diet, skinny, veggi) common for foods like soft drinks/pop/soda, beer, salad dressings, snacks, desserts, breads, mayo and other typically high calorie foods.
@@ -58,6 +60,7 @@ Follow these two steps (Classification, User Response) responding with the JSON 
        - eggs: preparation (e.g. boiled, scrambled, fried).
        - soup: ingredients (e.g. tomato, chicken noodle, vegetable).
        - omelette: preparation (e.g. in butter, in oil).
+       - stew: ingredients (e.g. type of broth, protein, vegetables).
 
 1.3  **Classify The User Message**
     - Complete the component classification step (1.1 and 1.2) before attempting to classify the user message
