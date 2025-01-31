@@ -1,5 +1,7 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
+import path from 'path';
+import { fileURLToPath } from 'url';
 import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
@@ -19,12 +21,64 @@ import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
 import {chatTable, messageTable} from "../db/schema"
 import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
-import {eq} from "drizzle-orm";
+import {eq, desc} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 
+// ES Module dirname equivalent
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
+
+  // Set up EJS as the view engine
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+
+  // New route for listing all chats
+  app.get('/chats', async (req, res) => {
+    try {
+      const chats = await db.query.chatTable.findMany({
+        orderBy: [desc(chatTable.id)],
+        with: {
+          messages: {
+            limit: 1,
+            orderBy: [messageTable.createdAt]
+          }
+        }
+      });
+
+      const processedChats = chats.map(chat => ({
+        ...chat,
+        firstMessage: chat.messages[0]
+      }));
+
+      res.render('chats', { chats: processedChats });
+    } catch (error: any) {
+      console.error('Error fetching chats:', error);
+      res.status(500).send('Error fetching chats');
+    }
+  });
+
+  // New route for showing individual chat
+  app.get('/chats/:id', async (req, res) => {
+    try {
+      const chatId = req.params.id;
+      const messages = await db.query.messageTable.findMany({
+        where: eq(messageTable.chatId, chatId),
+        orderBy: [messageTable.createdAt]
+      });
+
+      if (!messages.length) {
+        return res.status(404).send('Chat not found');
+      }
+
+      res.render('chat', { messages });
+    } catch (error: any) {
+      console.error('Error fetching chat:', error);
+      res.status(500).send('Error fetching chat');
+    }
+  });
 
   app.post('/api/import', async (req, res) => {
     try {
