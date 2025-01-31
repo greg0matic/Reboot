@@ -42,15 +42,15 @@ export function registerRoutes(app: Express): Server {
         orderBy: [desc(chatTable.id)],
         with: {
           messages: {
-            orderBy: [messageTable.createdAt]
+            orderBy: [messageTable.createdAt],
+            where: eq(messageTable.role, 'user')  // Only get user messages
           }
         }
       });
 
       const processedChats = chats.map(chat => ({
         ...chat,
-        // Only find messages with role 'user' and take the first one
-        firstMessage: chat.messages.find(m => m.role === 'user')
+        firstMessage: chat.messages[0]  // Now messages only contains user messages
       }));
 
       res.render('chats', { chats: processedChats });
@@ -241,6 +241,7 @@ export function registerRoutes(app: Express): Server {
       });
     }
   });
+
 
 
 
