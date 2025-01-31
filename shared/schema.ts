@@ -17,12 +17,12 @@ const MealMetricsSchema = z.object({
     name: z.string()
         .describe("component name. Default value is empty"),
     portion_size: z.string()
-        .describe("Small, medium or large. Default value is '0'."),
+        .describe("Typical portion size. Default value is '0'."),
     measured_size: z.string()
         .describe("Volume and weight. Default value is '0'."),
     description: z.string()
         .describe("String providing details about the component. Default value is '0'"),
-    metrics: MealMetricsNumericalSchema
+    nutritional_metrics: MealMetricsNumericalSchema
 }).required();
 
 const MealClassificationItemSchema = z.object({
@@ -61,7 +61,7 @@ const MealNextQuestionSchema = z.object({
 const MealUserResponseSchema = z.object({
     confirmation_response: z.string()
         .describe("The confirmation message shown to the user."),
-    meal_metrics: MealMetricsSchema,
+    component_metrics: MealMetricsSchema,
     next_question_answers: MealNextQuestionSchema,
 });
 
