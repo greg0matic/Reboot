@@ -48,7 +48,7 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
 export function CoachMessage({message, handleOptionClick, isLoading}: CoachInterfaceProps) {
 
     const meal = message.user_response.component_metrics.nutritional_metrics;
-    const metrics = message.user_response.component_metrics.nutritional_metrics.metrics;
+    const metrics = message.user_response.component_metrics.nutritional_metrics;
 
     return (
         <div className="flex justify-start gap-2">
