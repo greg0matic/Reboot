@@ -49,6 +49,7 @@ export function registerRoutes(app: Express): Server {
 
       const processedChats = chats.map(chat => ({
         ...chat,
+        // Only find messages with role 'user' and take the first one
         firstMessage: chat.messages.find(m => m.role === 'user')
       }));
 
