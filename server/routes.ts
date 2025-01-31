@@ -42,7 +42,6 @@ export function registerRoutes(app: Express): Server {
         orderBy: [desc(chatTable.id)],
         with: {
           messages: {
-            limit: 1,
             orderBy: [messageTable.createdAt]
           }
         }
@@ -50,7 +49,7 @@ export function registerRoutes(app: Express): Server {
 
       const processedChats = chats.map(chat => ({
         ...chat,
-        firstMessage: chat.messages[0]
+        firstMessage: chat.messages.find(m => m.role === 'user')
       }));
 
       res.render('chats', { chats: processedChats });
@@ -241,6 +240,7 @@ export function registerRoutes(app: Express): Server {
       });
     }
   });
+
 
 
   app.post('/api/chat/new', contextMiddleware, async (req, res) => {
