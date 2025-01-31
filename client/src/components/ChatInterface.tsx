@@ -75,8 +75,8 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
 
         messages.forEach(message => {
             // Then process any bubbles
-            if (message.meal_component?.nutritional_metrics) {
-                const metrics = message.meal_component.nutritional_metrics;
+            if (message.user_response?.component_metrics?.nutritional_metrics) {
+                const metrics = message.user_response.component_metrics.nutritional_metrics;
                 totalCalories += Math.round(metrics.calories || 0);
                 totalFat += Math.round(metrics.fat_g || 0);
                 totalProtein += Math.round(metrics.protein_g || 0);
