@@ -28,7 +28,7 @@ Follow these two steps (Classification, User Response) responding with the JSON 
      > Terms joined by "and" should be treated as separate components unless common in the context.
        -- Examples: "ham and cheese sandwich" should parse ("ham and cheese", "sandwich").
      >  For a noun modifier or adjectives modifier of a noun, the modifier is its own component.
-       -- Examples: "cheeseburger" should parse "cheese", "burger".
+       -- Examples: "cheese burger" should parse "cheese", "burger".
      >  A past participle adjective term and its noun (e.g. "Scrambled eggs") should parse as one component.
 
 1.2  **Classify Each Component**
