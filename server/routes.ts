@@ -39,18 +39,19 @@ export function registerRoutes(app: Express): Server {
   app.get('/chats', async (req, res) => {
     try {
       const chats = await db.query.chatTable.findMany({
-        orderBy: [desc(chatTable.id)],
+        orderBy: [desc(chatTable.createdAt)],
         with: {
           messages: {
             orderBy: [messageTable.createdAt],
-            where: eq(messageTable.role, 'user')  // Only get user messages
+            where: eq(messageTable.role, 'user'),  // Only get user messages
+            limit: 2,
           }
         }
       });
 
       const processedChats = chats.map(chat => ({
         ...chat,
-        firstMessage: chat.messages[0]  // Now messages only contains user messages
+        firstMessage: chat.messages[chat.messages.length - 1]  // 2nd message should be last
       }));
 
       res.render('chats', { chats: processedChats });
