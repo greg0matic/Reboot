@@ -1,6 +1,14 @@
 import React from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
-import {NavLink} from "react-router-dom";
+import {NavLink, Route} from "react-router-dom";
+import Home from "@/pages/Home";
+import MyMealsPage from "@/pages/MyMealsPage";
+import TrackingPage from "@/pages/TrackingPage";
+import GoalsPage from "@/pages/GoalsPage";
+import NutritionPage from "@/pages/NutritionPage";
+import ExercisePage from "@/pages/ExercisePage";
+import DevelopersPage from "@/pages/DevelopersPage";
+import PlanPage from "@/pages/PlanPage";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -84,6 +92,16 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
               className="flex-1 w-full h-full object-contain"
             />
           </div>
+        </div>
+
+        <div className="text-blue-700 flex flex-col gap-3">
+          <a><NavLink to="/meals">Meals</NavLink></a>
+          <a><NavLink to="/plan">plan</NavLink></a>
+          <a><NavLink to="/tracking">tracking</NavLink></a>
+          <a><NavLink to="/goals">goals</NavLink></a>
+          <a><NavLink to="/nutrition">nutrition</NavLink></a>
+          <a><NavLink to="/exercise">exercise</NavLink></a>
+          <a><NavLink to="/developers">developers</NavLink></a>
         </div>
       </div>
     </div>
