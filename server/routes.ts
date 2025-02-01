@@ -39,18 +39,19 @@ export function registerRoutes(app: Express): Server {
   app.get('/chats', async (req, res) => {
     try {
       const chats = await db.query.chatTable.findMany({
-        orderBy: [desc(chatTable.id)],
+        orderBy: [desc(chatTable.createdAt)],
         with: {
           messages: {
             orderBy: [messageTable.createdAt],
-            where: eq(messageTable.role, 'user')  // Only get user messages
+            where: eq(messageTable.role, 'user'),  // Only get user messages
+            limit: 2,
           }
         }
       });
 
       const processedChats = chats.map(chat => ({
         ...chat,
-        firstMessage: chat.messages[0]  // Now messages only contains user messages
+        firstMessage: chat.messages[chat.messages.length - 1]  // 2nd message should be last
       }));
 
       res.render('chats', { chats: processedChats });
@@ -125,126 +126,6 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Chat endpoint with structured JSON response handling
-  app.post('/api/chat', contextMiddleware, async (req, res) => {
-    const { message } = req.body;
-    if (!message?.trim()) {
-      return res.status(400).send('Message is required');
-    }
-
-    // Ensure chat context exists
-    if (!req.session.chatContext) {
-      return res.status(400).send('Chat context not initialized');
-      throw new Error();
-    }
-
-    // Add user message to context
-    req.session.chatContext.messages.push({
-      role: 'user',
-      content: message || ''
-    });
-
-    let mealResponse : MealComponent;
-    try {
-      // Always send system instructions first
-      mealResponse = await chatMeal({
-        messages: req.session.chatContext.messages as Array<ChatCompletionMessageParam>,
-      });
-
-      // Add assistant response to context
-      console.log('OpenAI Response:', JSON.stringify(mealResponse, null, 2));
-    } catch (error: any) {
-      const errorMessage = error instanceof Error ? error.message : 'Internal server error';
-      console.error('Detailed chat error:', {
-        message: errorMessage,
-        stack: error instanceof Error ? error.stack : undefined,
-        timestamp: new Date().toISOString()
-      });
-      res.status(500).json({
-        error: errorMessage,
-        timestamp: new Date().toISOString()
-      });
-      return;
-    }
-
-    const assistantMessage : ChatCompletionMessageParam = {
-      role: 'assistant',
-      content: mealResponse.conversation_response
-    }
-    req.session.chatContext.messages.push(assistantMessage);
-
-    // Save session in background
-    req.session.save((err) => {
-      if (err) console.error('Session save error:', err);
-    });
-
-    return res.json(mealResponse);
-  });
-
-  // Update instructions endpoint with proper cache control
-  app.post('/api/chat/instructions', contextMiddleware, async (req, res) => {
-    try {
-      const { instructions } = req.body;
-      console.log('Received instructions:', instructions?.slice(0, 100) + '...');
-
-      if (!instructions?.trim()) {
-        console.error('Instructions missing or empty');
-        return res.status(400).json({ error: 'Instructions are required' });
-      }
-
-      // Ensure session exists
-      if (!req.session) {
-        console.error('Session not initialized');
-        throw new Error('Session not initialized');
-      }
-
-      // Clear existing context and reinitialize
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
-      }
-
-      // Clear existing context
-      clearContext(req.session.chatContext);
-
-      // Update with new instructions
-      updatePrompt(req.session.chatContext, instructions, req);
-      console.log('Instructions updated successfully');
-
-      // Set cache control headers
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-      res.setHeader('Expires', '0');
-      res.setHeader('Pragma', 'no-cache');
-
-      // Save the session
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) {
-            console.error('Session save error:', err);
-            reject(err);
-          } else {
-            resolve();
-          }
-        });
-      });
-
-      console.log('Session saved successfully');
-      return res.json({ success: true, message: 'Instructions updated successfully' });
-    } catch (error: any) {
-      console.error('Update instructions error:', error);
-      res.status(500).json({
-        error: error.message || 'Internal server error',
-        timestamp: new Date().toISOString()
-      });
-    }
-  });
-
-
-
-
   app.post('/api/chat/new', contextMiddleware, async (req, res) => {
     let body: NewChatRequest;
     try {
@@ -288,7 +169,8 @@ export function registerRoutes(app: Express): Server {
 
     // Load all messages in the chat.
     const messageRows = await db.query.messageTable.findMany({
-      where: eq(messageTable.chatId, body.chatId)
+      where: eq(messageTable.chatId, chatId),
+      orderBy: [messageTable.createdAt]
     });
 
     const newMessage = {

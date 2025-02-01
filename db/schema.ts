@@ -25,6 +25,7 @@ export const meals = pgTable('meals', {
 
 export const chatTable = pgTable('chat', {
   id: uuid('id').primaryKey().defaultRandom(),
+  createdAt: timestamp('created_at').defaultNow(),
 });
 
 export const messageTable = pgTable('message', {
