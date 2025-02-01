@@ -8,6 +8,7 @@ import {ChatPostRequest, MealResponse, NewChatRequest, NewChatResponse} from "..
 import {NavLink} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
 import {CoachMessage} from "@/components/CoachMessage";
+import {TypingIndicator} from "@/components/ui/TypingIndicator";
 
 export type Message = {
     role: 'user';
@@ -55,7 +56,9 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
             }
             setChatId(response.chatId);
             setMessages(prev => [...prev, response.meal]);
+            setIsLoading(false);
         }
+        setIsLoading(true);
         fetchData();
         return () => cancel = true;
     }, [chatId]);
@@ -233,6 +236,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                                              handleOptionClick={handleOptionClick}
                                              isLoading={isLoading}/>
                     })}
+                    {isLoading && TypingIndicator({className: ''})}
                     <div ref={messagesEndRef}/>
                 </div>
             </div>
