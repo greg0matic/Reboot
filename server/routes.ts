@@ -42,7 +42,7 @@ export function registerRoutes(app: Express): Server {
         orderBy: [desc(chatTable.createdAt)],
         with: {
           messages: {
-            orderBy: [messageTable.createdAt],
+            orderBy: [messageTable.messageIndex],
             where: eq(messageTable.role, 'user'),  // Only get user messages
             limit: 2,
           }
@@ -67,7 +67,7 @@ export function registerRoutes(app: Express): Server {
       const chatId = req.params.id;
       const messages = await db.query.messageTable.findMany({
         where: eq(messageTable.chatId, chatId),
-        orderBy: [messageTable.createdAt]
+        orderBy: [messageTable.messageIndex]
       });
 
       if (!messages.length) {
@@ -145,10 +145,13 @@ export function registerRoutes(app: Express): Server {
     const chatId=  chatRow[0].id;
 
     await db.insert(messageTable).values([{...initialMessage,
-      chatId: chatId}, {
+      chatId: chatId,
+      messageIndex: 0,
+    }, {
       content: JSON.stringify(chatResponse),
       role: 'assistant',
-      chatId: chatId
+      chatId: chatId,
+      messageIndex: 1,
     }]);
 
     res.json({
@@ -170,21 +173,30 @@ export function registerRoutes(app: Express): Server {
     // Load all messages in the chat.
     const messageRows = await db.query.messageTable.findMany({
       where: eq(messageTable.chatId, chatId),
-      orderBy: [messageTable.createdAt]
+      orderBy: [messageTable.messageIndex]
     });
 
     const newMessage = {
       role: 'user',
       content: body.message
     };
-    const messages = [...messageRows, newMessage];
+    const messages = [...messageRows.map(row => {
+      return {
+        role: row.role,
+        content: row.content,
+      };
+    }), newMessage];
     const chatResponse = await chatMeal({messages: messages});
 
+    const maxMessageIndex = Math.max(...messageRows.map(m => Number(m.messageIndex)));
     await db.insert(messageTable).values([{...newMessage,
-      chatId: chatId}, {
+      chatId: chatId,
+      messageIndex: maxMessageIndex + 1,
+    }, {
       content: JSON.stringify(chatResponse),
       role: 'assistant',
-      chatId: chatId
+      chatId: chatId,
+      messageIndex: maxMessageIndex + 2,
     }]);
 
     res.json({

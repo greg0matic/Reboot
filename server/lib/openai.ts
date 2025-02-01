@@ -102,38 +102,23 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
 
     const fullMessages = [developerMessage, ...messages];
 
-    try {
-        const completion = await openai.chat.completions.create({
-            model: MODEL_VERSION,
-            messages: fullMessages,
-            response_format: zodResponseFormat(MealComponentSchema, "meal_component"),
-            temperature: temperature(),
-        });
+    const completion = await openai.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: fullMessages,
+        response_format: zodResponseFormat(MealComponentSchema, "meal_component"),
+        temperature: temperature(),
+    });
 
-        // Log successful API call
-        addApiLog({
-            timestamp,
-            requestData: {
-                model: MODEL_VERSION,
-                messages: fullMessages
-            },
-            responseData: completion,
-            model: MODEL_VERSION
-        });
-
-        return MealComponentSchema.parse(JSON.parse(completion.choices[0].message.content));
-    } catch (error) {
-        // Log failed API call
-        addApiLog({
-            timestamp,
-            requestData: {
-                model: MODEL_VERSION,
-                messages: fullMessages
-            },
-            responseData: null,
+    // Log successful API call
+    addApiLog({
+        timestamp,
+        requestData: {
             model: MODEL_VERSION,
-            error: error instanceof Error ? error.message : 'Unknown error'
-        });
-        throw error;
-    }
+            messages: fullMessages
+        },
+        responseData: completion,
+        model: MODEL_VERSION
+    });
+
+    return MealComponentSchema.parse(JSON.parse(completion.choices[0].message.content));
 }
