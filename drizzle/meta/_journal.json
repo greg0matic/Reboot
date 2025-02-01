@@ -36,6 +36,13 @@
       "when": 1738315348448,
       "tag": "0004_striped_inertia",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1738415480584,
+      "tag": "0005_cultured_loki",
+      "breakpoints": true
     }
   ]
 }
