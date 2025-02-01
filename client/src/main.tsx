@@ -17,8 +17,8 @@ if (!rootElement) {
 }
 
 const root = createRoot(rootElement);
+  // <StrictMode>
 root.render(
-  <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
@@ -31,5 +31,5 @@ root.render(
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>
-  </StrictMode>
 );
+  // </StrictMode>

@@ -8,7 +8,7 @@ interface CoachInterfaceProps {
     isLoading: boolean;
 }
 
-function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick, isLoading) {
+function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick, isLoading: boolean) {
     return (
         <div className="flex flex-wrap justify-end gap-2 mt-2">
             {answers.map((answer, index) => {
@@ -47,7 +47,7 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
 
 export function CoachMessage({message, handleOptionClick, isLoading}: CoachInterfaceProps) {
 
-    const meal = message.user_response.component_metrics.nutritional_metrics;
+    const meal = message.user_response.component_metrics;
     const metrics = message.user_response.component_metrics.nutritional_metrics;
 
     return (
@@ -64,7 +64,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                     <div className="flex justify-between items-start">
                                         <h3 className="font-semibold text-gray-900">{meal.name}</h3>
                                         <span
-                                            className="text-xs text-gray-500">{meal.size}</span>
+                                            className="text-xs text-gray-500">{meal.portion_size}</span>
                                     </div>
                                 </div>
                             </div>
@@ -106,11 +106,6 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                     <div
                                         className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
                                         {message.user_response.next_question_answers.next_question}
-                                        {message.user_response.next_question_answers.explanation && (
-                                            <div className="text-xs text-gray-500 mt-1">
-                                                {message.user_response.next_question_answers.explanation}
-                                            </div>
-                                        )}
                                     </div>
                                 )}
                             </div>
