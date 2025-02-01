@@ -1,8 +1,8 @@
-
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { MessageCircle } from 'lucide-react';
+import { TypingIndicator } from '@/components/ui/TypingIndicator';
 
 interface Meal {
   id: number;
@@ -10,6 +10,7 @@ interface Meal {
   meal_type: string;
   date: string | null;
   calories?: number;
+  components?: string;
 }
 
 export default function MyMealsPage() {
@@ -71,15 +72,14 @@ export default function MyMealsPage() {
           {filteredMeals.map((meal) => {
             let totalCalories = 0;
             try {
-              // Handle both string and already parsed components
               const components = typeof meal.components === 'string' 
                 ? JSON.parse(meal.components) 
                 : meal.components;
-              totalCalories = components[0]?.metrics?.calories || 0;
+              totalCalories = components?.[0]?.metrics?.calories || 0;
             } catch (e) {
               console.error('Error parsing meal components:', e);
             }
-            
+
             return (
               <Card key={meal.id} className="p-4 bg-white">
                 <div className="flex justify-between items-start">
@@ -113,17 +113,17 @@ export default function MyMealsPage() {
                 }
               }}
             />
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
-              ) : (
+            {isLoading ? (
+              <TypingIndicator className="absolute left-4 -top-8" />
+            ) : (
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+              >
                 <MessageCircle className="h-5 w-5" />
-              )}
-            </button>
+              </button>
+            )}
           </div>
         </form>
       </div>
