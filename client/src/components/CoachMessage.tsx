@@ -98,7 +98,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
 
                 {message.user_response && (
                     <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
-                        <div className="text-sm text-blue-600 -mt-1">Coach</div>
+                        
                         <div className="space-y-2">
                             <div className="whitespace-pre-wrap text-gray-900">
                                 <div>{message.user_response.confirmation_response}</div>
