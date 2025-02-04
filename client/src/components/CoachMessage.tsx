@@ -58,7 +58,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                         metrics.fat_g > 0 ||
                         metrics.protein_g > 0 ||
                         metrics.carbs_g > 0) && (
-                        <div className="mt-2 bg-[#EBF3FB] rounded-2xl px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                        <div className="mt-2 bg-[#F0F5FB] rounded-2xl px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col gap-0.5">
                                     <div className="flex justify-between items-start">
