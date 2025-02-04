@@ -4,7 +4,7 @@ import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions"
 import {MealComponent, MealComponentSchema} from "../../shared/schema";
 
 // For conversation capabilities, use gpt-4-turbo-preview as it's optimized for chat
-export const MODEL_VERSION = "gpt-4o-2024-08-06";
+export const MODEL_VERSION = "gpt-4o";
 export const TIMEOUT = 30000; // 30 seconds
 
 interface APILog {
