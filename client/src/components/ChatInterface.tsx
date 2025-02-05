@@ -71,28 +71,32 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     });
 
     useEffect(() => {
-        let totalCalories = 0;
-        let totalFat = 0;
-        let totalProtein = 0;
-        let totalCarbs = 0;
+        const componentMetrics = new Map();
 
-        messages.forEach(message => {
-            // Then process any bubbles
-            if (message.user_response?.component_metrics?.nutritional_metrics) {
-                const metrics = message.user_response.component_metrics.nutritional_metrics;
-                totalCalories += Math.round(metrics.calories || 0);
-                totalFat += Math.round(metrics.fat_g || 0);
-                totalProtein += Math.round(metrics.protein_g || 0);
-                totalCarbs += Math.round(metrics.carbs_g || 0);
+        // Iterate through messages in reverse to get most recent components first
+        [...messages].reverse().forEach(message => {
+            if (message.user_response?.component_metrics) {
+                const metrics = message.user_response.component_metrics;
+                const name = metrics.name;
+
+                // Only add if we haven't seen this component name yet
+                if (name && !componentMetrics.has(name)) {
+                    componentMetrics.set(name, metrics.nutritional_metrics);
+                }
             }
         });
 
-        setMetrics({
-            calories: totalCalories,
-            fat: totalFat,
-            protein: totalProtein,
-            carbs: totalCarbs
-        });
+        // Sum up metrics from our unique components
+        const totals = Array.from(componentMetrics.values()).reduce((acc, metrics) => {
+            return {
+                calories: acc.calories + Math.round(metrics?.calories || 0),
+                fat: acc.fat + Math.round(metrics?.fat_g || 0),
+                protein: acc.protein + Math.round(metrics?.protein_g || 0),
+                carbs: acc.carbs + Math.round(metrics?.carbs_g || 0)
+            };
+        }, { calories: 0, fat: 0, protein: 0, carbs: 0 });
+
+        setMetrics(totals);
     }, [messages]);
 
     const scrollToBottom = () => {
