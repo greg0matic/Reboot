@@ -24,7 +24,7 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
         response_format: zodResponseFormat(MealComponentSchema, "meal_component"),
         temperature: temperature(),
     });
-    const elapsed = (process.hrtime.bigint() - start) / 1000000n;
+    const elapsed = Number(process.hrtime.bigint() - start) / 1000000;
 
     const parsedContent = JSON.parse(completion.choices[0].message.content);
 
@@ -33,7 +33,6 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
     for (const message of fullMessages) {
         console.log(`  ${message.role}: ${message.content.slice(0, 50)}${message.content.length < 50 ? '' : '...'}`)
     }
-    console.log(inspect(parsedContent, {depth: null, colors: true}));
-
+    console.log("Response:", parsedContent);
     return MealComponentSchema.parse(parsedContent);
 }

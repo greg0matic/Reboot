@@ -23,6 +23,7 @@ import {chatTable, messageTable} from "../db/schema"
 import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
 import {eq, desc} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
+import assert from "node:assert/strict";
 
 // ES Module dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
@@ -171,10 +172,17 @@ export function registerRoutes(app: Express): Server {
     const chatId = body.chatId;
 
     // Load all messages in the chat.
-    const messageRows = await db.query.messageTable.findMany({
+    let messageRows = await db.query.messageTable.findMany({
       where: eq(messageTable.chatId, chatId),
       orderBy: [messageTable.messageIndex]
     });
+    // This works because there are always some saved messages and the list is already sorted.
+    const maxMessageIndex = messageRows[messageRows.length - 1].messageIndex;
+
+    // For now, drop the 1st user message and the reply.
+    // This means the chat starts with the users 1st response. (e.g. the first bubble they click)
+    assert(messageRows[0].content.startsWith("You could help me plan"));
+    messageRows.splice(0, 2);  // remove 1st two items
 
     const newMessage = {
       role: 'user',
@@ -188,15 +196,14 @@ export function registerRoutes(app: Express): Server {
     }), newMessage];
     const chatResponse = await chatMeal({messages: messages});
 
-    const maxMessageIndex = Math.max(...messageRows.map(m => Number(m.messageIndex)));
     await db.insert(messageTable).values([{...newMessage,
       chatId: chatId,
-      messageIndex: maxMessageIndex + 1,
+      messageIndex: maxMessageIndex + 1n,
     }, {
       content: JSON.stringify(chatResponse),
       role: 'assistant',
       chatId: chatId,
-      messageIndex: maxMessageIndex + 2,
+      messageIndex: maxMessageIndex + 2n,
     }]);
 
     res.json({

@@ -1,8 +1,10 @@
 import express, { type Request, Response, NextFunction } from "express";
 import session from 'express-session';
 import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
+import { setupVite, serveStatic } from "./vite";
 import { createServer } from "http";
+
+const log = console.log;
 
 const app = express();
 app.use(express.json());
@@ -16,36 +18,6 @@ app.use(session({
     maxAge: 24 * 60 * 60 * 1000 // 24 hours
   }
 }));
-
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
-    }
-  });
-
-  next();
-});
 
 (async () => {
   try {
@@ -125,22 +97,6 @@ app.use((req, res, next) => {
     };
 
     await startServer(initialPort);
-
-    // Graceful shutdown handler
-    const cleanup = () => {
-      server.close(() => {
-        log('Server closed gracefully');
-        process.exit(0);
-      });
-    };
-
-    // Setup cleanup handlers
-    process.on('SIGINT', cleanup);
-    process.on('SIGTERM', cleanup);
-    process.on('uncaughtException', (err) => {
-      log(`Uncaught exception: ${err.message}`);
-      cleanup();
-    });
 
   } catch (error: any) {
     log(`Fatal error: ${error.message}`);
