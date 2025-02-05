@@ -6,7 +6,7 @@ import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
-import {exportLogsAsText, clearLogs, chatMeal} from "./lib/openai";
+import {chatMeal} from "./lib/openai";
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
