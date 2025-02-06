@@ -247,8 +247,9 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <form onSubmit={handleSubmit}>
-                    <div className="relative bg-white rounded-xl shadow-sm">
-            <textarea
+                    <div className="flex gap-4">
+              <div className="relative bg-white rounded-xl shadow-sm flex-grow">
+              <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Chat with your coach..."
@@ -275,6 +276,12 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                         </button>
                     </div>
                 </form>
+                <button
+                  className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors"
+                >
+                  Log
+                </button>
+              </div>
             </div>
         </div>
     );
