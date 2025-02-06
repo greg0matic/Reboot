@@ -59,6 +59,9 @@ Follow these two steps (Classification, User Response) responding with the JSON 
        - stew: ingredients (e.g. type of broth, protein, vegetables).
        - salad: ingredients (e.g. vegetables, cheese, dressing).
 
+     > Special Case: Following a question about a generic component, if the user indicates that they "don't know" then consider the generic component asked about as specific in this case. 
+       - Example: User is asked "What type of ingredients are in your soup?". If the user responds "I don't know", then treat "soup" as specific and estimate nutritional metrics for a common or average soup.
+
 1.3  **Classify The User Message**
     - Complete the component classification step (1.1 and 1.2) before attempting to classify the user message
     - For the purposes of message classification, only process the most recent user message. Do not reference or infer from prior messages in the conversation history, even if it appears relevant.
@@ -167,4 +170,3 @@ Follow these editing steps:
        -- Change both portion_size and measured_size for the item the user wants to edit. Note that they may only want to edit one part of a combined item component. Keep the size for the non-edited item the same.
        -- Remember to recompute the nutritional_metrics with for the new size.
        -- Using next_question_answers, ask the user if they have any other changes to their meal.
-
