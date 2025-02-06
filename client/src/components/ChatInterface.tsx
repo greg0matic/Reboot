@@ -251,7 +251,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
-                                placeholder="Chat with your coach..."
+                                placeholder="Chat..."
                                 className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
                                 rows={1}
                                 onKeyDown={(e) => {
