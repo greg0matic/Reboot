@@ -1,3 +1,4 @@
+
 import React, {useEffect, useRef, useState} from 'react';
 import {cn} from '@/lib/utils';
 import {NutritionMetrics} from '@/components/NutritionMetrics';
@@ -204,12 +205,10 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     };
 
     return (
-        <div
-            className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+        <div className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
             <div className="bg-blue-50 h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
                 <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-                    <NavLink
-                        to="/">
+                    <NavLink to="/">
                         <img
                             src={backButton}
                             alt="Back Button"
@@ -237,51 +236,48 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             );
                         }
                         return <CoachMessage key={i} message={message as MealResponse}
-                                             handleOptionClick={handleOptionClick}
-                                             isLoading={isLoading}/>
+                                           handleOptionClick={handleOptionClick}
+                                           isLoading={isLoading}/>
                     })}
-                    {isLoading && TypingIndicator({className: ''})}
+                    {isLoading && <TypingIndicator className=''/>}
                     <div ref={messagesEndRef}/>
                 </div>
             </div>
 
             <div className="p-4 mt-auto flex-shrink-0">
-                <form onSubmit={handleSubmit}>
-                    <div className="flex gap-4">
-              <div className="relative bg-white rounded-xl shadow-sm flex-grow">
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Chat with your coach..."
-                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
-                rows={1}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSubmit(e);
-                    }
-                }}
-            />
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
-                        >
-                            {isLoading ? (
-                                <div
-                                    className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
-                            ) : (
-                                <MessageCircle className="h-5 w-5"/>
-                            )}
-                        </button>
+                <div className="flex gap-4">
+                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
+                        <form onSubmit={handleSubmit}>
+                            <textarea
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                placeholder="Chat with your coach..."
+                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+                                rows={1}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault();
+                                        handleSubmit(e);
+                                    }
+                                }}
+                            />
+                            <button
+                                type="submit"
+                                disabled={isLoading}
+                                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+                            >
+                                {isLoading ? (
+                                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
+                                ) : (
+                                    <MessageCircle className="h-5 w-5"/>
+                                )}
+                            </button>
+                        </form>
                     </div>
-                </form>
-                <button
-                  className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors"
-                >
-                  Log
-                </button>
-              </div>
+                    <button className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors">
+                        Log
+                    </button>
+                </div>
             </div>
         </div>
     );
