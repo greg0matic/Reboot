@@ -25,7 +25,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           <img
             src="/logo_white_on_black.png"
             alt="Y Logo"
-            className="w-24 h-24 mx-auto mt-[30px]"
+            className="w-[72px] h-[72px] mx-auto mt-[30px]"
           />
           <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
         </div>
