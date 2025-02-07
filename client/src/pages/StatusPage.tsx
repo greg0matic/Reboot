@@ -23,7 +23,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         {/* Header */}
         <div className="text-center mb-8">
           <img
-            src="/attached_assets/logo_white_on_black.svg"
+            src="/attached_assets/logo_white_on_black.png"
             alt="Y Logo"
             className="w-24 h-24 mx-auto mt-[30px]"
           />
