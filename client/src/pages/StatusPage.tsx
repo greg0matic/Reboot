@@ -95,13 +95,13 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
 
         <div className="text-blue-700 flex flex-col gap-3 mt-8">
-          <a><NavLink to="/meals">Meals</NavLink></a>
-          <a><NavLink to="/plan">plan</NavLink></a>
-          <a><NavLink to="/tracking">tracking</NavLink></a>
-          <a><NavLink to="/goals">goals</NavLink></a>
-          <a><NavLink to="/nutrition">nutrition</NavLink></a>
-          <a><NavLink to="/exercise">exercise</NavLink></a>
-          <a><NavLink to="/developers">developers</NavLink></a>
+          <NavLink to="/meals">Meals</NavLink>
+          <NavLink to="/plan">plan</NavLink>
+          <NavLink to="/tracking">tracking</NavLink>
+          <NavLink to="/goals">goals</NavLink>
+          <NavLink to="/nutrition">nutrition</NavLink>
+          <NavLink to="/exercise">exercise</NavLink>
+          <NavLink to="/developers">developers</NavLink>
         </div>
       </div>
     </div>
