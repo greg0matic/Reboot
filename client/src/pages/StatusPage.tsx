@@ -49,13 +49,6 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
             <div className="text-[12pt] font-semibold">This Week</div>
             <div className="text-[48pt] font-bold text-center leading-none">75<span className="text-[30pt] font-normal">%</span></div>
             <div className="text-[12pt] mb-2 text-center">deficit tracking</div>
-            <div className="text-[12pt] flex flex-col gap-1">
-              <div>1 day over target</div>
-              <div>No surplus days</div>
-              <div>50% fewer snacks</div>
-              <div>No deserts</div>
-              <div>50% less carbs</div>
-            </div>
           </div>
 
           {/* Right Column Stats */}
