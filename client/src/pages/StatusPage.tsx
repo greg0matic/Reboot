@@ -22,16 +22,16 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
       <div className="px-4 pt-4">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-start">
+          <div className="relative flex justify-center">
             <img
               src="/menu_icon.png"
               alt="Menu"
-              className="w-8 h-8 mt-[6px]"
+              className="absolute left-0 w-8 h-8 mt-[6px]"
             />
             <img
               src="/logo_white_on_black.png"
               alt="Y Logo"
-              className="w-[72px] h-[72px] mx-auto mt-[6px]"
+              className="w-[72px] h-[72px] mt-[6px]"
             />
           </div>
           <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
