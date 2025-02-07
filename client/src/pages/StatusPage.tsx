@@ -21,12 +21,19 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
         {/* Header */}
-        <div className="text-center mb-8">
-          <img
-            src="/logo_white_on_black.png"
-            alt="Y Logo"
-            className="w-[72px] h-[72px] mx-auto mt-[6px]"
-          />
+        <div className="mb-8">
+          <div className="flex items-start">
+            <img
+              src="/menu_icon.png"
+              alt="Menu"
+              className="w-8 h-8 mt-[6px]"
+            />
+            <img
+              src="/logo_white_on_black.png"
+              alt="Y Logo"
+              className="w-[72px] h-[72px] mx-auto mt-[6px]"
+            />
+          </div>
           <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
         </div>
 
