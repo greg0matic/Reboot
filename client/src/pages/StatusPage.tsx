@@ -94,19 +94,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           </div>
         </div>
 
-        {/* Progress Section */}
-        <div className="flex flex-col flex-1">
-          <h2 className="text-[32px] my-8 text-black text-center">Watch the snacking!</h2>
-          <div className="flex-1 bg-white rounded-xl flex flex-col">
-            <img
-              src="src/assets/10 week graph mockup.png"
-              alt="10 week progress graph"
-              className="flex-1 w-full h-full object-contain"
-            />
-          </div>
-        </div>
-
-        <div className="text-blue-700 flex flex-col gap-3">
+        <div className="text-blue-700 flex flex-col gap-3 mt-8">
           <a><NavLink to="/meals">Meals</NavLink></a>
           <a><NavLink to="/plan">plan</NavLink></a>
           <a><NavLink to="/tracking">tracking</NavLink></a>
