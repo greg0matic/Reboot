@@ -31,12 +31,14 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
                         disabled={isLoading}
                         className={cn(
                             "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
-                            isHighestCalorie
-                                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
-                                : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+                            answer.option === "None"
+                                ? "bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300"
+                                : isHighestCalorie
+                                    ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                    : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
                         )}
                     >
-                        {answer.option} ({answer.calories})
+                        {answer.option === "None" ? answer.option : `${answer.option} (${answer.calories})`}
                     </button>
                 );
             })}
@@ -53,12 +55,8 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
     return (
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
-                {metrics &&
-                    (metrics.calories > 0 ||
-                        metrics.fat_g > 0 ||
-                        metrics.protein_g > 0 ||
-                        metrics.carbs_g > 0) && (
-                        <div className="mt-2 bg-blue-50 rounded-2xl px-4 py-2 shadow-sm w-full">
+                {metrics && meal.portion_size !== '0' && (
+                        <div className="mt-2 bg-[#E6EDF7] rounded-xl px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col gap-0.5">
                                     <div className="flex justify-between items-start">
@@ -97,8 +95,8 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                     )}
 
                 {message.user_response && (
-                    <div className="rounded-2xl px-4 py-2 shadow-sm mt-2 bg-white">
-                        <div className="text-sm text-blue-600 -mt-1">Coach</div>
+                    <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-white">
+                        
                         <div className="space-y-2">
                             <div className="whitespace-pre-wrap text-gray-900">
                                 <div>{message.user_response.confirmation_response}</div>

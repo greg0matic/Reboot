@@ -1,8 +1,7 @@
-import {useEffect, useRef, useState} from 'react';
+import {useRef, useState} from 'react';
 import type {Message} from '@/components/ChatInterface';
 import {ChatInterface} from '@/components/ChatInterface';
 import {useToast} from '@/hooks/use-toast';
-import {MealResponse} from "../../../shared/schema";
 import {useParams} from "react-router-dom";
 
 interface HomeProps {

@@ -6,7 +6,7 @@ import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
 import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
-import {exportLogsAsText, clearLogs, chatMeal} from "./lib/openai";
+import {chatMeal} from "./lib/openai";
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
@@ -23,6 +23,7 @@ import {chatTable, messageTable} from "../db/schema"
 import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
 import {eq, desc} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
+import assert from "node:assert/strict";
 
 // ES Module dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
@@ -42,7 +43,7 @@ export function registerRoutes(app: Express): Server {
         orderBy: [desc(chatTable.createdAt)],
         with: {
           messages: {
-            orderBy: [messageTable.createdAt],
+            orderBy: [messageTable.messageIndex],
             where: eq(messageTable.role, 'user'),  // Only get user messages
             limit: 2,
           }
@@ -67,7 +68,7 @@ export function registerRoutes(app: Express): Server {
       const chatId = req.params.id;
       const messages = await db.query.messageTable.findMany({
         where: eq(messageTable.chatId, chatId),
-        orderBy: [messageTable.createdAt]
+        orderBy: [messageTable.messageIndex]
       });
 
       if (!messages.length) {
@@ -145,10 +146,13 @@ export function registerRoutes(app: Express): Server {
     const chatId=  chatRow[0].id;
 
     await db.insert(messageTable).values([{...initialMessage,
-      chatId: chatId}, {
+      chatId: chatId,
+      messageIndex: 0,
+    }, {
       content: JSON.stringify(chatResponse),
       role: 'assistant',
-      chatId: chatId
+      chatId: chatId,
+      messageIndex: 1,
     }]);
 
     res.json({
@@ -168,23 +172,38 @@ export function registerRoutes(app: Express): Server {
     const chatId = body.chatId;
 
     // Load all messages in the chat.
-    const messageRows = await db.query.messageTable.findMany({
+    let messageRows = await db.query.messageTable.findMany({
       where: eq(messageTable.chatId, chatId),
-      orderBy: [messageTable.createdAt]
+      orderBy: [messageTable.messageIndex]
     });
+    // This works because there are always some saved messages and the list is already sorted.
+    const maxMessageIndex = messageRows[messageRows.length - 1].messageIndex;
+
+    // For now, drop the 1st user message and the reply.
+    // This means the chat starts with the users 1st response. (e.g. the first bubble they click)
+    assert(messageRows[0].content.startsWith("You could help me plan"));
+    messageRows.splice(0, 2);  // remove 1st two items
 
     const newMessage = {
       role: 'user',
       content: body.message
     };
-    const messages = [...messageRows, newMessage];
+    const messages = [...messageRows.map(row => {
+      return {
+        role: row.role,
+        content: row.content,
+      };
+    }), newMessage];
     const chatResponse = await chatMeal({messages: messages});
 
     await db.insert(messageTable).values([{...newMessage,
-      chatId: chatId}, {
+      chatId: chatId,
+      messageIndex: maxMessageIndex + 1n,
+    }, {
       content: JSON.stringify(chatResponse),
       role: 'assistant',
-      chatId: chatId
+      chatId: chatId,
+      messageIndex: maxMessageIndex + 2n,
     }]);
 
     res.json({

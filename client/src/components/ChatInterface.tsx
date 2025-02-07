@@ -1,3 +1,4 @@
+
 import React, {useEffect, useRef, useState} from 'react';
 import {cn} from '@/lib/utils';
 import {NutritionMetrics} from '@/components/NutritionMetrics';
@@ -8,6 +9,7 @@ import {ChatPostRequest, MealResponse, NewChatRequest, NewChatResponse} from "..
 import {NavLink} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
 import {CoachMessage} from "@/components/CoachMessage";
+import {TypingIndicator} from "@/components/ui/TypingIndicator";
 
 export type Message = {
     role: 'user';
@@ -55,7 +57,9 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
             }
             setChatId(response.chatId);
             setMessages(prev => [...prev, response.meal]);
+            setIsLoading(false);
         }
+        setIsLoading(true);
         fetchData();
         return () => cancel = true;
     }, [chatId]);
@@ -68,28 +72,32 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     });
 
     useEffect(() => {
-        let totalCalories = 0;
-        let totalFat = 0;
-        let totalProtein = 0;
-        let totalCarbs = 0;
+        const componentMetrics = new Map();
 
-        messages.forEach(message => {
-            // Then process any bubbles
-            if (message.user_response?.component_metrics?.nutritional_metrics) {
-                const metrics = message.user_response.component_metrics.nutritional_metrics;
-                totalCalories += Math.round(metrics.calories || 0);
-                totalFat += Math.round(metrics.fat_g || 0);
-                totalProtein += Math.round(metrics.protein_g || 0);
-                totalCarbs += Math.round(metrics.carbs_g || 0);
+        // Iterate through messages in reverse to get most recent components first
+        [...messages].reverse().forEach(message => {
+            if (message.user_response?.component_metrics) {
+                const metrics = message.user_response.component_metrics;
+                const name = metrics.name;
+
+                // Only add if we haven't seen this component name yet
+                if (name && !componentMetrics.has(name)) {
+                    componentMetrics.set(name, metrics.nutritional_metrics);
+                }
             }
         });
 
-        setMetrics({
-            calories: totalCalories,
-            fat: totalFat,
-            protein: totalProtein,
-            carbs: totalCarbs
-        });
+        // Sum up metrics from our unique components
+        const totals = Array.from(componentMetrics.values()).reduce((acc, metrics) => {
+            return {
+                calories: acc.calories + Math.round(metrics?.calories || 0),
+                fat: acc.fat + Math.round(metrics?.fat_g || 0),
+                protein: acc.protein + Math.round(metrics?.protein_g || 0),
+                carbs: acc.carbs + Math.round(metrics?.carbs_g || 0)
+            };
+        }, { calories: 0, fat: 0, protein: 0, carbs: 0 });
+
+        setMetrics(totals);
     }, [messages]);
 
     const scrollToBottom = () => {
@@ -182,7 +190,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             onClick={() => handleOptionClick(typeof answer === 'string' ? answer : answer.bubble_text)}
                             disabled={isLoading}
                             className={cn(
-                                "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
+                                "inline-flex px-4 py-2 rounded-md shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
                                 isHighestCalorie
                                     ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
                                     : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
@@ -197,12 +205,10 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     };
 
     return (
-        <div
-            className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+        <div className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
             <div className="bg-blue-50 h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
                 <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-                    <NavLink
-                        to="/">
+                    <NavLink to="/">
                         <img
                             src={backButton}
                             alt="Back Button"
@@ -230,43 +236,48 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             );
                         }
                         return <CoachMessage key={i} message={message as MealResponse}
-                                             handleOptionClick={handleOptionClick}
-                                             isLoading={isLoading}/>
+                                           handleOptionClick={handleOptionClick}
+                                           isLoading={isLoading}/>
                     })}
+                    {isLoading && <TypingIndicator className=''/>}
                     <div ref={messagesEndRef}/>
                 </div>
             </div>
 
             <div className="p-4 mt-auto flex-shrink-0">
-                <form onSubmit={handleSubmit}>
-                    <div className="relative bg-white rounded-xl shadow-sm">
-            <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Chat with your coach..."
-                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
-                rows={1}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSubmit(e);
-                    }
-                }}
-            />
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
-                        >
-                            {isLoading ? (
-                                <div
-                                    className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
-                            ) : (
-                                <MessageCircle className="h-5 w-5"/>
-                            )}
-                        </button>
+                <div className="flex gap-4">
+                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
+                        <form onSubmit={handleSubmit}>
+                            <textarea
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                placeholder="Chat..."
+                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+                                rows={1}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault();
+                                        handleSubmit(e);
+                                    }
+                                }}
+                            />
+                            <button
+                                type="submit"
+                                disabled={isLoading}
+                                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+                            >
+                                {isLoading ? (
+                                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
+                                ) : (
+                                    <MessageCircle className="h-5 w-5"/>
+                                )}
+                            </button>
+                        </form>
                     </div>
-                </form>
+                    <button className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors">
+                        Log
+                    </button>
+                </div>
             </div>
         </div>
     );

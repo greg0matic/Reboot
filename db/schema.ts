@@ -1,4 +1,4 @@
-import { pgTable, text, integer, timestamp, uuid } from "drizzle-orm/pg-core";
+import {pgTable, text, integer, timestamp, uuid, bigint, unique} from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 export const users = pgTable('users', {
@@ -34,6 +34,11 @@ export const messageTable = pgTable('message', {
   createdAt: timestamp('created_at').defaultNow(),
   content: text('content').notNull(),
   role: text('role').notNull(),
+  messageIndex: bigint("messageIndex", { mode: "bigint" }).notNull(),
+}, (table) => {
+  return {
+    uniqueChatMessage: unique("unique_message_index").on(table.chatId, table.messageIndex),
+  };
 });
 
 // Define relations
