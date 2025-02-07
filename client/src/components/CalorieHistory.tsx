@@ -251,11 +251,10 @@ export function CalorieHistory() {
         </div>
         <button 
           onClick={() => navigateWeek('next')}
-          className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-blue-200 border border-blue-400 shadow-sm transition-colors text-black"
-          style={{backgroundColor: '#DBEAFE !important', outline: '2px solid red'}}
+          className="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-100 hover:bg-blue-200 border border-blue-400 shadow-sm transition-colors text-black"
           aria-label="Next week"
         >
-          <ChevronRight className="h-4 w-4 text-gray-600" />
+          <ChevronRight className="h-4 w-4 text-black" />
         </button>
       </div>
       <div className="max-w-[200px] mx-auto bg-blue-100 rounded-lg p-3 text-center">
