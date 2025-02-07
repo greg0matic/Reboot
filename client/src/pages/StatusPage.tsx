@@ -45,7 +45,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         {/* Stats Grid */}
         <div className="flex gap-2 items-start">
           {/* This Week Card */}
-          <div className="flex-1 bg-blue-500 text-white px-4 pb-4 pt-2 rounded-xl">
+          <div className="flex-1 bg-blue-600 text-white px-4 pb-4 pt-2 rounded-xl">
             <div className="text-[12pt] font-semibold">This Week</div>
             <div className="text-[48pt] font-bold text-center leading-none">75<span className="text-[30pt] font-normal">%</span></div>
             <div className="text-[12pt] mb-2 text-center">deficit tracking</div>
