@@ -33,6 +33,11 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
               alt="Y Logo"
               className="w-[72px] h-[72px] mt-[6px]"
             />
+            <img
+              src="/notifications_icon.png"
+              alt="Notifications"
+              className="absolute right-0 w-8 h-8 mt-[6px]"
+            />
           </div>
           <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
         </div>
