@@ -47,8 +47,8 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
 
           {/* Next Week Card */}
           <div className="flex-1 bg-blue-100 text-black px-4 pb-4 pt-2 rounded-xl">
-            <div className="text-[48pt] font-bold text-center leading-none">80<span className="text-[30pt] font-normal">%</span></div>
-            <div className="text-[12pt] mb-2 text-center">deficit target</div>
+            <div className="text-[48pt] font-bold text-center leading-none">1.2<span className="text-[30pt] font-normal">lbs</span></div>
+            <div className="text-[12pt] mb-2 text-center">lost this week</div>
           </div>
         </div>
         </div>
