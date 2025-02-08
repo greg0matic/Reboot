@@ -19,7 +19,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
           : 'bg-black h-[48px]'
       }`}
     >
-      <div className="p-3 relative flex items-center justify-between">
+      <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
           {!isOpen && (
             <img 
