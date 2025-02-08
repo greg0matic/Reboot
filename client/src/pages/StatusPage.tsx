@@ -10,6 +10,7 @@ interface StatusPageProps {
 }
 
 export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack }: StatusPageProps) {
+  const [dinnerOpen, setDinnerOpen] = React.useState(false);
   return (
     <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
@@ -51,6 +52,22 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
             <div className="text-[12px] mb-1 text-center">lost this week</div>
           </div>
         </div>
+        </div>
+
+        {/* Dinner Card */}
+        <div 
+          onClick={() => setDinnerOpen(!dinnerOpen)}
+          className={`w-full rounded-xl transition-all duration-300 cursor-pointer ${
+            dinnerOpen 
+              ? 'bg-blue-100 h-[100px]' 
+              : 'bg-black h-[40px]'
+          }`}
+        >
+          <div className="p-3 flex justify-between items-center">
+            <span className={dinnerOpen ? 'text-black' : 'text-white'}>
+              Dinner
+            </span>
+          </div>
         </div>
 
         {/* Stats Cards */}
