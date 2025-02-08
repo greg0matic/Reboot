@@ -2,6 +2,7 @@
 import React from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route} from "react-router-dom";
+import { StatusCard } from '@/components/ui/StatusCard';
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
