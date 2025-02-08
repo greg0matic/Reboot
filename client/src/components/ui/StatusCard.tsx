@@ -25,8 +25,8 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
           {title}
         </span>
         <img 
-          src={isOpen ? '/open_icon.png' : '/close_icon.png'} 
-          alt={isOpen ? 'Open' : 'Close'} 
+          src={isOpen ? '/close_icon.png' : '/open_icon.png'} 
+          alt={isOpen ? 'Close' : 'Open'} 
           className="w-8 h-8"
         />
       </div>
