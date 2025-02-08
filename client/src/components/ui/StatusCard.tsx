@@ -20,14 +20,16 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
           : 'bg-black h-[40px]'
       }`}
     >
-      <div className="p-3 flex justify-between items-center">
-        <span className={isOpen ? 'text-black' : 'text-white'}>
-          {title}
-        </span>
+      <div className="p-3 relative">
+        <div className="flex justify-center">
+          <span className={isOpen ? 'text-black' : 'text-white'}>
+            {title}
+          </span>
+        </div>
         <img 
           src={isOpen ? '/close_icon.png' : '/open_icon.png'} 
           alt={isOpen ? 'Close' : 'Open'} 
-          className="w-8 h-8"
+          className="w-8 h-8 absolute top-3 right-3"
         />
       </div>
       {isOpen && (
