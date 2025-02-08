@@ -1,14 +1,7 @@
+
 import React from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route} from "react-router-dom";
-import Home from "@/pages/Home";
-import MyMealsPage from "@/pages/MyMealsPage";
-import TrackingPage from "@/pages/TrackingPage";
-import GoalsPage from "@/pages/GoalsPage";
-import NutritionPage from "@/pages/NutritionPage";
-import ExercisePage from "@/pages/ExercisePage";
-import DevelopersPage from "@/pages/DevelopersPage";
-import PlanPage from "@/pages/PlanPage";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -61,31 +54,30 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
 
         {/* Stats Cards */}
         <div className="flex justify-center gap-2">
-            <Dialog>
-              <DialogTrigger>
-                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
-                  Discuss a Meal
-                </div>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Select Meal Type</DialogTitle>
-                </DialogHeader>
-                <div className="flex flex-col gap-2">
-                  {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
-                      <NavLink
-                          key={mealType}
-                          to={`/meal/${mealType}`}>
-                          {mealType}
-                      </NavLink>
-                  ))}
-                </div>
-              </DialogContent>
-            </Dialog>
-            <div className="bg-black text-white p-3 rounded-lg w-[130px]">
-              <div>Inspiration</div>
-              <div className="text-sm">1 new, 2 unread</div>
-            </div>
+          <Dialog>
+            <DialogTrigger>
+              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+                Discuss a Meal
+              </div>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Select Meal Type</DialogTitle>
+              </DialogHeader>
+              <div className="flex flex-col gap-2">
+                {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
+                  <NavLink
+                    key={mealType}
+                    to={`/meal/${mealType}`}>
+                    {mealType}
+                  </NavLink>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
+          <div className="bg-black text-white p-3 rounded-lg w-[130px]">
+            <div>Inspiration</div>
+            <div className="text-sm">1 new, 2 unread</div>
           </div>
         </div>
 
