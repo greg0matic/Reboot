@@ -42,13 +42,13 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           {/* Current Week Card */}
           <div className="flex-1 bg-blue-100 text-black px-4 pb-4 pt-2 rounded-xl">
             <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[30px] font-normal">%</span></div>
-            <div className="text-[12pt] mb-1 text-center">deficit tracking</div>
+            <div className="text-[12pt] mb-0.5 text-center">deficit tracking</div>
           </div>
 
           {/* Next Week Card */}
           <div className="flex-1 bg-blue-100 text-black px-4 pb-4 pt-2 rounded-xl">
             <div className="text-[48px] font-bold text-center leading-none">1.2<span className="text-[30px] font-normal">lbs</span></div>
-            <div className="text-[12pt] mb-1 text-center">lost this week</div>
+            <div className="text-[12pt] mb-0.5 text-center">lost this week</div>
           </div>
         </div>
         </div>
