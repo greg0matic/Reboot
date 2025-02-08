@@ -32,7 +32,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
               className="absolute right-0 w-8 h-8 mt-[6px]"
             />
           </div>
-          <h2 className="text-[40px] text-black text-center mt-2">On a roll!</h2>
+          <h2 className="text-[40px] text-black text-center mt-2 font-normal">On a roll!</h2>
         </div>
 
         {/* Stats Section */}
