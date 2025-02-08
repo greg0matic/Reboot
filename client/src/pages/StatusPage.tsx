@@ -53,12 +53,6 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
 
           {/* Right Column Stats */}
           <div className="space-y-2 w-[130px]">
-            <div className="bg-blue-100 px-4 pb-4 pt-2 rounded-xl w-[130px]">
-              <div className="text-[12pt] font-semibold">Today</div>
-              <div className="text-[40pt] font-bold text-center leading-none">350</div>
-              <div className="text-sm text-center text-black">calories</div>
-              <div className="text-sm text-center text-black">available today</div>
-            </div>
             <Dialog>
               <DialogTrigger>
                 <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
