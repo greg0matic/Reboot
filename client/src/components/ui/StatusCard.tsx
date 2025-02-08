@@ -26,12 +26,10 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
         </span>
       </div>
       {isOpen && (
-        <div className="px-3 pb-3">
+        <div className="px-3 pb-3" onClick={(e) => e.stopPropagation()}>
           <Dialog>
-            <DialogTrigger>
-              <div 
-                onClick={(e) => e.stopPropagation()} 
-                className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+            <DialogTrigger asChild>
+              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
                 Discuss a Meal
               </div>
             </DialogTrigger>
@@ -43,7 +41,8 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
                 {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
                   <NavLink
                     key={mealType}
-                    to={`/meal/${mealType}`}>
+                    to={`/meal/${mealType}`}
+                    className="p-2 hover:bg-gray-100 rounded">
                     {mealType}
                   </NavLink>
                 ))}
