@@ -62,34 +62,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           onToggle={() => setDinnerOpen(!dinnerOpen)}
         />
 
-        {/* Stats Cards */}
-        <div className="flex justify-center gap-2">
-          <Dialog>
-            <DialogTrigger>
-              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
-                Discuss a Meal
-              </div>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Select Meal Type</DialogTitle>
-              </DialogHeader>
-              <div className="flex flex-col gap-2">
-                {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
-                  <NavLink
-                    key={mealType}
-                    to={`/meal/${mealType}`}>
-                    {mealType}
-                  </NavLink>
-                ))}
-              </div>
-            </DialogContent>
-          </Dialog>
-          <div className="bg-black text-white p-3 rounded-lg w-[130px]">
-            <div>Inspiration</div>
-            <div className="text-sm">1 new, 2 unread</div>
-          </div>
-        </div>
+        
 
         <div className="text-blue-700 flex flex-col gap-3 mt-8">
           <NavLink to="/meals">Meals</NavLink>

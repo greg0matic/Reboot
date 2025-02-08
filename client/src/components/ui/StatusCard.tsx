@@ -1,5 +1,7 @@
 
 import React from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { NavLink } from 'react-router-dom';
 
 interface StatusCardProps {
   title: string;
@@ -23,6 +25,31 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
           {title}
         </span>
       </div>
+      {isOpen && (
+        <div className="px-3 pb-3">
+          <Dialog>
+            <DialogTrigger>
+              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+                Discuss a Meal
+              </div>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Select Meal Type</DialogTitle>
+              </DialogHeader>
+              <div className="flex flex-col gap-2">
+                {['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'].map((mealType) => (
+                  <NavLink
+                    key={mealType}
+                    to={`/meal/${mealType}`}>
+                    {mealType}
+                  </NavLink>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
       {children}
     </div>
   );
