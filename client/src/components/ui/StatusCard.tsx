@@ -24,6 +24,11 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
         <span className={isOpen ? 'text-black' : 'text-white'}>
           {title}
         </span>
+        <img 
+          src={isOpen ? '/open_icon.png' : '/close_icon.png'} 
+          alt={isOpen ? 'Open' : 'Close'} 
+          className="w-8 h-8"
+        />
       </div>
       {isOpen && (
         <div className="px-3 pb-3" onClick={(e) => e.stopPropagation()}>
