@@ -36,7 +36,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
 
         {/* Stats Section */}
-        <div className="px-4">
+        <div>
           <div className="text-[16pt] font-semibold mb-2">This week</div>
           <div className="flex gap-2 mb-2">
           {/* Current Week Card */}
