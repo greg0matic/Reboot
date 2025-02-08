@@ -29,7 +29,9 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
         <div className="px-3 pb-3">
           <Dialog>
             <DialogTrigger>
-              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+              <div 
+                onClick={(e) => e.stopPropagation()} 
+                className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
                 Discuss a Meal
               </div>
             </DialogTrigger>
