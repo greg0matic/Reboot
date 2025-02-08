@@ -20,7 +20,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
           : 'bg-black h-[48px]'
       }`}
     >
-      <div className="p-3 relative">
+      <div className="p-3 relative flex items-center justify-between">
         <div className="flex items-center">
           {!isOpen && (
             <img 
@@ -36,7 +36,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
         <img 
           src={isOpen ? '/close_icon.png' : '/open_icon.png'} 
           alt={isOpen ? 'Close' : 'Open'} 
-          className="w-8 h-8 absolute top-3 right-3"
+          className="w-8 h-8"
         />
       </div>
       {isOpen && (
