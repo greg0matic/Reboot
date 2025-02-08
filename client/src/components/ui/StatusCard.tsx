@@ -17,7 +17,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       className={`w-full rounded-xl transition-all duration-300 cursor-pointer ${
         isOpen 
           ? 'bg-blue-100 h-[100px]' 
-          : 'bg-black h-[40px]'
+          : 'bg-black h-[48px]'
       }`}
     >
       <div className="p-3 relative">
