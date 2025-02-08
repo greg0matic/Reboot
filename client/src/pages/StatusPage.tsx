@@ -55,20 +55,11 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
 
         {/* Dinner Card */}
-        <div 
-          onClick={() => setDinnerOpen(!dinnerOpen)}
-          className={`w-full rounded-xl transition-all duration-300 cursor-pointer ${
-            dinnerOpen 
-              ? 'bg-blue-100 h-[100px]' 
-              : 'bg-black h-[40px]'
-          }`}
-        >
-          <div className="p-3 flex justify-between items-center">
-            <span className={dinnerOpen ? 'text-black' : 'text-white'}>
-              Dinner
-            </span>
-          </div>
-        </div>
+        <StatusCard 
+          title="Dinner"
+          isOpen={dinnerOpen}
+          onToggle={() => setDinnerOpen(!dinnerOpen)}
+        />
 
         {/* Stats Cards */}
         <div className="flex justify-center gap-2">
