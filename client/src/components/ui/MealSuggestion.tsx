@@ -10,8 +10,8 @@ export function MealSuggestion({ title, calories = 325 }: MealSuggestionProps) {
   return (
     <div className="mx-3 mt-1 h-[48px] bg-black rounded-lg flex items-center px-3">
       <div className="flex items-baseline mr-2 text-white">
-        <span className="text-[40px] leading-none">{calories}</span>
-        <span className="text-[24px] leading-none ml-1">cal</span>
+        <span className="text-[36px] leading-none">{calories}</span>
+        <span className="text-[18px] leading-none ml-1">cal</span>
       </div>
       <span className="text-white text-sm">{title}</span>
     </div>
