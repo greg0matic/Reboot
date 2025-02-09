@@ -55,12 +55,24 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
         </div>
 
-        {/* Dinner Card */}
-        <StatusCard 
-          title="Dinner"
-          isOpen={dinnerOpen}
-          onToggle={() => setDinnerOpen(!dinnerOpen)}
-        />
+        {/* Meal Cards */}
+        <div className="space-y-2">
+          <StatusCard 
+            title="Breakfast"
+            isOpen={dinnerOpen}
+            onToggle={() => setDinnerOpen(!dinnerOpen)}
+          />
+          <StatusCard 
+            title="Lunch"
+            isOpen={dinnerOpen}
+            onToggle={() => setDinnerOpen(!dinnerOpen)}
+          />
+          <StatusCard 
+            title="Dinner"
+            isOpen={dinnerOpen}
+            onToggle={() => setDinnerOpen(!dinnerOpen)}
+          />
+        </div>
 
       </div>
     </div>

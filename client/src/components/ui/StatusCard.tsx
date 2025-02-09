@@ -39,9 +39,27 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       </div>
       {isOpen && (
         <div onClick={(e) => e.stopPropagation()}>
-          <MealSuggestion title="Grilled chicken with rice and vegetables" calories={325} />
-          <MealSuggestion title="Greek salad with feta and olives" calories={220} />
-          <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
+          {title === 'Breakfast' && (
+            <>
+              <MealSuggestion title="Oatmeal with berries and honey" calories={240} />
+              <MealSuggestion title="Greek yogurt with granola" calories={180} />
+              <MealSuggestion title="Whole grain toast with avocado" calories={220} />
+            </>
+          )}
+          {title === 'Lunch' && (
+            <>
+              <MealSuggestion title="Turkey and avocado sandwich" calories={280} />
+              <MealSuggestion title="Tuna salad with mixed greens" calories={240} />
+              <MealSuggestion title="Vegetable soup with crackers" calories={190} />
+            </>
+          )}
+          {title === 'Dinner' && (
+            <>
+              <MealSuggestion title="Grilled chicken with rice and vegetables" calories={325} />
+              <MealSuggestion title="Greek salad with feta and olives" calories={220} />
+              <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
+            </>
+          )}
           <div className="px-3">
             <div className="flex justify-end">
               <NavLink to={`/meal/${title}`}>
