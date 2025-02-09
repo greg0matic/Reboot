@@ -279,7 +279,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             // TODO: Implement logging functionality
                             console.log('Log button clicked');
                         }}
-                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors"
+                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200"
                     >
                         Log
                     </button>
