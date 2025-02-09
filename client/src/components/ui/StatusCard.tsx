@@ -38,11 +38,13 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       </div>
       {isOpen && (
         <div className="px-3 pb-3" onClick={(e) => e.stopPropagation()}>
-          <NavLink to={`/meal/${title}`}>
-            <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
-              Discuss a Meal
-            </div>
-          </NavLink>
+          <div className="flex justify-end">
+            <NavLink to={`/meal/${title}`}>
+              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+                Create Meal
+              </div>
+            </NavLink>
+          </div>
         </div>
       )}
       {children}
