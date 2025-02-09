@@ -21,13 +21,11 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
     >
       <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
-          {!isOpen && (
-            <img 
-              src="/unchecked_icon.png"
-              alt="Unchecked"
-              className="w-8 h-8"
-            />
-          )}
+          <img 
+            src="/unchecked_icon.png"
+            alt="Unchecked"
+            className="w-8 h-8"
+          />
           <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
             {title}
           </span>
