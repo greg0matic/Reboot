@@ -62,17 +62,6 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           onToggle={() => setDinnerOpen(!dinnerOpen)}
         />
 
-        
-
-        <div className="text-blue-700 flex flex-col gap-3 mt-8">
-          <NavLink to="/meals">Meals</NavLink>
-          <NavLink to="/plan">plan</NavLink>
-          <NavLink to="/tracking">tracking</NavLink>
-          <NavLink to="/goals">goals</NavLink>
-          <NavLink to="/nutrition">nutrition</NavLink>
-          <NavLink to="/exercise">exercise</NavLink>
-          <NavLink to="/developers">developers</NavLink>
-        </div>
       </div>
     </div>
   );
