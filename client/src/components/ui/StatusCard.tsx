@@ -39,6 +39,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       </div>
       {isOpen && (
         <div onClick={(e) => e.stopPropagation()}>
+          <MealSuggestion title="Grilled chicken with rice and vegetables" />
           <div className="px-3">
             <div className="flex justify-end">
               <NavLink to={`/meal/${title}`}>
@@ -48,7 +49,6 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
               </NavLink>
             </div>
           </div>
-          <MealSuggestion title="Grilled chicken with rice and vegetables" />
         </div>
       )}
       {children}
