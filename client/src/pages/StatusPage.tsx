@@ -58,7 +58,9 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
 
         {/* Meal Cards */}
-        <div className="space-y-2">
+        <div className="mt-4">
+          <div className="text-[12px] font-semibold mb-1 text-left text-black">Today</div>
+          <div className="space-y-2">
           <StatusCard 
             title="Breakfast"
             isOpen={breakfastOpen}
@@ -74,6 +76,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
             isOpen={dinnerOpen}
             onToggle={() => setDinnerOpen(!dinnerOpen)}
           />
+          </div>
         </div>
 
       </div>
