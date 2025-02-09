@@ -11,6 +11,8 @@ interface StatusPageProps {
 }
 
 export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack }: StatusPageProps) {
+  const [breakfastOpen, setBreakfastOpen] = React.useState(false);
+  const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
   return (
     <div className="flex flex-col min-h-screen h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
@@ -59,13 +61,13 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         <div className="space-y-2">
           <StatusCard 
             title="Breakfast"
-            isOpen={dinnerOpen}
-            onToggle={() => setDinnerOpen(!dinnerOpen)}
+            isOpen={breakfastOpen}
+            onToggle={() => setBreakfastOpen(!breakfastOpen)}
           />
           <StatusCard 
             title="Lunch"
-            isOpen={dinnerOpen}
-            onToggle={() => setDinnerOpen(!dinnerOpen)}
+            isOpen={lunchOpen}
+            onToggle={() => setLunchOpen(!lunchOpen)}
           />
           <StatusCard 
             title="Dinner"
