@@ -40,7 +40,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
 
         {/* Stats Section */}
-        <div className="mt-4">
+        <div className="mt-2">
           <div className="text-[12px] font-semibold mb-1 text-left text-black">This Week</div>
           <div className="flex gap-2 mb-2">
           {/* Current Week Card */}
@@ -58,7 +58,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
         </div>
 
         {/* Meal Cards */}
-        <div className="mt-4">
+        <div className="mt-2">
           <div className="text-[12px] font-semibold mb-1 text-left text-black">Today</div>
           <div className="space-y-2">
           <StatusCard 
