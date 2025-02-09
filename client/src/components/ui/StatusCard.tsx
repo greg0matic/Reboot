@@ -43,7 +43,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
           <div className="px-3">
             <div className="flex justify-end">
               <NavLink to={`/meal/${title}`}>
-                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
+                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px] my-2">
                   Create Meal
                 </div>
               </NavLink>
