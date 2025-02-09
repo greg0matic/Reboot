@@ -274,7 +274,13 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             </button>
                         </form>
                     </div>
-                    <button className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors">
+                    <button 
+                        onClick={() => {
+                            // TODO: Implement logging functionality
+                            console.log('Log button clicked');
+                        }}
+                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors"
+                    >
                         Log
                     </button>
                 </div>
