@@ -16,7 +16,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       onClick={onToggle}
       className={`w-full rounded-xl transition-all duration-300 cursor-pointer ${
         isOpen 
-          ? 'bg-blue-100' 
+          ? 'bg-blue_component' 
           : 'bg-black h-[48px]'
       }`}
     >
