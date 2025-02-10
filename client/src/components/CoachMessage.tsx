@@ -56,7 +56,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
                 {metrics && meal.portion_size !== '0' && (
-                        <div className="mt-2 bg-blue_component rounded-xl px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                        <div className="mt-2 bg-blue_component rounded-none px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col gap-0.5">
                                     <div className="flex justify-between items-start">
