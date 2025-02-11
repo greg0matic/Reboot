@@ -14,11 +14,11 @@ import {
   NewChatRequestSchema,
   NewChatResponse,
   ChatPostRequest,
-  MealComponentSchema
+  MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
-import {chatTable, messageTable} from "../db/schema"
+import {chatTable, consumedTable, messageTable} from "../db/schema"
 import {eq, desc} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import assert from "node:assert/strict";
@@ -207,6 +207,26 @@ export function registerRoutes(app: Express): Server {
     res.json({
       chatId: chatId,
       meal: chatResponse
+    });
+  });
+
+  app.post('/api/chat/consume', async (req, res) => {
+    let body: ChatConsumeRequest;
+    try {
+      body = ChatConsumeRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
+    }
+    const chatId = body.chatId;
+    const userId = 1;
+    await db.insert(consumedTable).values({
+      chatId,
+      userId,
+    });
+
+    res.json({
+      chatId: chatId,
     });
   });
 

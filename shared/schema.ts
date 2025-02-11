@@ -94,3 +94,10 @@ export const ChatPostRequestSchema = z.object({
 })
 
 export type ChatPostRequest = z.infer<typeof ChatPostRequestSchema>;
+
+export const ChatConsumeRequestSchema = z.object({
+    chatId: z.string(),
+})
+
+export type ChatConsumeRequest = z.infer<typeof ChatConsumeRequestSchema>;
+

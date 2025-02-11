@@ -52,3 +52,10 @@ export const messageRelations = relations(messageTable, ({ one }) => ({
     references: [chatTable.id],
   })
 }));
+
+export const consumedTable = pgTable('consumed', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  chatId: uuid('chat_id').notNull().references(() => chatTable.id),
+  createdAt: timestamp('created_at').defaultNow(),
+  // userId: text('user_id').notNull().references(() => users.id),
+});
