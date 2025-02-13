@@ -14,12 +14,13 @@ import {
   NewChatRequestSchema,
   NewChatResponse,
   ChatPostRequest,
-  MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema
+  MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema,
+  MealMetricsNumerical, NutritionWeekResponse
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
 import {chatTable, consumedTable, messageTable} from "../db/schema"
-import {eq, desc} from "drizzle-orm";
+import {eq, desc, and, gte, lte} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import assert from "node:assert/strict";
 
@@ -230,20 +231,51 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  // Initialize nutrition tracking endpoints
-  app.get('/api/nutrition/status', (_req, res) => {
-    try {
-      res.json({
-        status: 'ready',
-        timestamp: new Date().toISOString()
-      });
-    } catch (error) {
-      res.status(500).json({
-        status: 'error',
-        message: 'Nutrition service status check failed',
-        timestamp: new Date().toISOString()
-      });
+  // Reporting
+  app.get('/api/nutrition/week', async (req, res) => {
+    const now = new Date();
+
+    // Calculate startTime (7 days ago in UTC)
+    const startTime = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() - 7,
+        0, 0, 0, 0
+    ));
+
+    const result = await db.select()
+        .from(consumedTable)
+        .where(and(
+            gte(consumedTable.createdAt, startTime),
+            lte(consumedTable.createdAt, now)
+        ))
+        .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
+        .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
+        .orderBy(messageTable.createdAt, messageTable.messageIndex)
+
+    let sum: MealMetricsNumerical = {
+      calories: 0,
+      fat_g: 0,
+      protein_g: 0,
+      carbs_g: 0,
+    };
+    for (const row of result) {
+      let content;
+      try {
+        content = MealComponentSchema.parse(JSON.parse(row.message.content));
+      } catch {
+        continue;
+      }
+      for (const prop in sum) {
+        sum[prop] += content.user_response.component_metrics.nutritional_metrics[prop];
+      }
     }
+    const response: NutritionWeekResponse = {
+      startTime: startTime,
+      endTime: now,
+      sum: sum,
+    };
+    res.json(response);
   });
 
   // Add new endpoint to export OpenAI API logs

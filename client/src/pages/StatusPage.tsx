@@ -1,8 +1,9 @@
 
-import React from 'react';
+import React, {useEffect} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
+import {NutritionWeekResponse} from "../../../shared/schema";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -14,6 +15,18 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
+  const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await fetch('/api/nutrition/week');
+      const response = await data.json() as NutritionWeekResponse;
+      setNutritionWeek(response);
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
       <div className="px-4 pt-4">
@@ -46,7 +59,11 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           {/* Current Week Card */}
           <div className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl">
             <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[28px] font-normal">%</span></div>
-            <div className="text-[12px] mb-1 text-center">deficit tracking</div>
+            <div className="text-[12px] mb-1 text-center">deficit tracking
+              {nutritionWeek && (
+                  <span> ({nutritionWeek.sum.calories} calories)</span>
+              )}
+            </div>
           </div>
 
           {/* Next Week Card */}
