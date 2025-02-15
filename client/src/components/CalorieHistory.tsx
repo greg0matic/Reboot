@@ -34,9 +34,14 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
     );
 
     const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
-      const components = JSON.parse(meal.components);
-      return sum + components.reduce((mealSum: number, comp: any) => 
-        mealSum + (comp.metrics?.calories || 0), 0);
+      try {
+        const components = JSON.parse(meal.components);
+        const calories = components.user_response?.component_metrics?.nutritional_metrics?.calories || 0;
+        return sum + calories;
+      } catch (e) {
+        console.error('Error parsing meal components:', e);
+        return sum;
+      }
     }, 0);
 
     return {
