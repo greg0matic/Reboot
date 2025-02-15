@@ -16,12 +16,15 @@ const getStartOfWeek = (date: Date): Date => {
   return new Date(date.setDate(date.getDate() - diff));
 };
 
+import axios from 'axios';
+
 const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 6);
 
-  const response = await api.get(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
-  const meals = response.data;
+  try {
+    const response = await axios.get(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
+    const meals = response.data;
 
   const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   return days.map((day, index) => {
