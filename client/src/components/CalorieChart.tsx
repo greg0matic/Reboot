@@ -39,24 +39,30 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            const dayTotals = weekData.dailyTotals?.[i] || {
-              calories: 0,
-              carbs_g: 0,
-              protein_g: 0,
-              fat_g: 0
-            };
+            const dayTotals = weekData.dailyTotals?.[i];
 
-            const totalCalories = dayTotals.calories;
-            const carbsCalories = dayTotals.carbs_g * 4;
-            const proteinCalories = dayTotals.protein_g * 4;
-            const fatCalories = dayTotals.fat_g * 9;
+            if (!dayTotals) {
+              return {
+                day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+                calories: 0,
+                carbsPercent: 0,
+                proteinPercent: 0,
+                fatPercent: 0
+              };
+            }
+
+            const totalCalories = dayTotals.calories || 0;
+            const carbsCalories = (dayTotals.carbs_g || 0) * 4;
+            const proteinCalories = (dayTotals.protein_g || 0) * 4;
+            const fatCalories = (dayTotals.fat_g || 0) * 9;
+            const totalMacroCalories = carbsCalories + proteinCalories + fatCalories;
 
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
               calories: totalCalories,
-              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
-              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
+              carbsPercent: totalMacroCalories ? Math.round((carbsCalories / totalMacroCalories) * 100) : 0,
+              proteinPercent: totalMacroCalories ? Math.round((proteinCalories / totalMacroCalories) * 100) : 0,
+              fatPercent: totalMacroCalories ? Math.round((fatCalories / totalMacroCalories) * 100) : 0
             };
           });
           setData(formattedData);
