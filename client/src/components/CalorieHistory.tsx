@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { MealMetricsNumerical } from '../../../shared/schema';
 
 interface CalorieData {
   day: string;
@@ -45,17 +46,14 @@ export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps)
           });
 
           const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
-            if (meal.components) {
-              try {
-                const components = JSON.parse(meal.components);
-                // Assuming a consistent structure within components
-                return sum + components.user_response.component_metrics.nutritional_metrics.calories;
-              } catch (parseError) {
-                console.error("Error parsing meal components:", parseError, meal);
-                return sum; // Skip if parsing fails
-              }
+            try {
+              const components = JSON.parse(meal.components);
+              const metrics = components?.user_response?.component_metrics?.nutritional_metrics as MealMetricsNumerical;
+              return sum + (metrics?.calories || 0);
+            } catch (parseError) {
+              console.error("Error parsing meal components:", parseError);
+              return sum;
             }
-            return sum;
           }, 0);
 
           return {
