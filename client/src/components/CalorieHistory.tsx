@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -20,6 +21,9 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
 
   try {
     const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
+    if (!response.ok) {
+      throw new Error('Failed to fetch meal data');
+    }
     const meals = await response.json();
 
     const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
@@ -34,14 +38,15 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
           const components = JSON.parse(meal.components);
           return sum + (components?.user_response?.component_metrics?.nutritional_metrics?.calories || 0);
         } catch (e) {
+          console.error('Error parsing meal components:', e);
           return sum;
         }
       }, 0);
 
       return {
         day,
-        calories: totalCalories,
-        target: 2000
+        calories: Math.round(totalCalories),
+        target: 2000 // You might want to make this configurable per user
       };
     });
   } catch (error) {
@@ -56,20 +61,20 @@ export function CalorieHistory() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = async () => {
-    try {
-      setIsLoading(true);
-      const weekData = await fetchWeekData(currentWeekStart);
-      setData(weekData);
-      setError(null);
-    } catch (err) {
-      setError('Failed to load calorie data');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setIsLoading(true);
+        const weekData = await fetchWeekData(currentWeekStart);
+        setData(weekData);
+        setError(null);
+      } catch (err) {
+        setError('Failed to load calorie data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  useState(() => {
     loadData();
   }, [currentWeekStart]);
 
