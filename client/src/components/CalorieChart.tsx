@@ -96,10 +96,13 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             data={macroData}
             cx="50%"
             cy="50%"
-            labelLine={false}
-            label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+            innerRadius={0}
             outerRadius={80}
+            fill="#8884d8"
+            paddingAngle={5}
             dataKey="value"
+            nameKey="name"
+            label={(entry) => `${entry.name}: ${entry.value}%`}
           >
             {macroData.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
