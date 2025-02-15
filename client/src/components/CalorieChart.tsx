@@ -124,6 +124,8 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                 label={({ value }) => `${value}%`}
                 labelLine={false}
                 fill="#fff"
+                stroke="#fff"
+                strokeWidth={2}
               >
                 {pieChartData.map((entry, index) => (
                   <Cell 
