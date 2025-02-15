@@ -58,7 +58,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
   return (
     <div className="w-full h-[200px] mt-4">
       <ChartContainer 
-        className="bg-white rounded-xl p-4"
+        className="bg-white rounded-xl py-4 pr-4"
         config={{
           calories: {
             theme: {
