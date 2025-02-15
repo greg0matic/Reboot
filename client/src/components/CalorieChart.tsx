@@ -49,11 +49,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
 
             const carbsCalories = dayMetrics.carbs_g * 4;
             const proteinCalories = dayMetrics.protein_g * 4;
-            const fatCalories = fat * 9;
-            
-            const carbsPercent = calories > 0 ? (carbsCalories / calories) * 100 : 0;
-            const proteinPercent = calories > 0 ? (proteinCalories / calories) * 100 : 0;
-            const fatPercent = calories > 0 ? (fatCalories / calories) * 100 : 0;
+            const fatCalories = dayMetrics.fat_g * 9;
             
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
