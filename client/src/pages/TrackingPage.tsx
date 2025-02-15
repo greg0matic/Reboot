@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalorieChart } from '@/components/CalorieChart';
 
 export default function TrackingPage() {
   const [currentWeekStart, setCurrentWeekStart] = useState(new Date());
@@ -41,6 +42,7 @@ export default function TrackingPage() {
           </button>
         </div>
       </div>
+    <CalorieChart startDate={currentWeekStart} />
     </div>
   );
 }

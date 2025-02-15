@@ -233,49 +233,87 @@ export function registerRoutes(app: Express): Server {
 
   // Reporting
   app.get('/api/nutrition/week', async (req, res) => {
-    const now = new Date();
+    try {
+      const startTime = new Date(req.query.startTime as string);
+      const endTime = new Date(req.query.endTime as string);
 
-    // Calculate startTime (7 days ago in UTC)
-    const startTime = new Date(Date.UTC(
-        now.getUTCFullYear(),
-        now.getUTCMonth(),
-        now.getUTCDate() - 7,
-        0, 0, 0, 0
-    ));
+      // Validate dates
+      if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
 
-    const result = await db.select()
+      const result = await db.select()
         .from(consumedTable)
         .where(and(
             gte(consumedTable.createdAt, startTime),
-            lte(consumedTable.createdAt, now)
+            lte(consumedTable.createdAt, endTime)
         ))
         .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
         .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
-        .orderBy(messageTable.createdAt, messageTable.messageIndex)
+        .orderBy(messageTable.createdAt, messageTable.messageIndex);
 
-    let sum: MealMetricsNumerical = {
+    const dailyMetricsByType: Record<string, MealMetricsNumerical[]> = {};
+    const dailyTotals: MealMetricsNumerical[] = Array(7).fill(null).map(() => ({
       calories: 0,
       fat_g: 0,
       protein_g: 0,
       carbs_g: 0,
-    };
-    for (const row of result) {
-      let content;
+    }));
+
+    result.forEach(row => {
       try {
-        content = MealComponentSchema.parse(JSON.parse(row.message.content));
-      } catch {
-        continue;
-      }
-      for (const prop in sum) {
-        sum[prop] += content.user_response.component_metrics.nutritional_metrics[prop];
-      }
-    }
+        const content = MealComponentSchema.parse(JSON.parse(row.message.content));
+        const dayIndex = Math.floor((row.consumed.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+        if (dayIndex >= 0 && dayIndex < 7) {
+          const metrics = content.user_response.component_metrics.nutritional_metrics;
+          const mealType = content.user_response.component_metrics.component_type || 'unknown';
+          
+          // Initialize arrays for meal type if not exists
+          if (!dailyMetricsByType[mealType]) {
+            dailyMetricsByType[mealType] = Array(7).fill(null).map(() => ({
+              calories: 0,
+              fat_g: 0,
+              protein_g: 0,
+              carbs_g: 0,
+            }));
+          }
+
+          // Add to meal type totals
+          for (const prop in metrics) {
+            dailyMetricsByType[mealType][dayIndex][prop] += metrics[prop];
+            dailyTotals[dayIndex][prop] += metrics[prop];
+          }
+        }
+      } catch {}
+    });
+
+    const sum = dailyTotals.reduce((acc, day) => ({
+      calories: acc.calories + day.calories,
+      fat_g: acc.fat_g + day.fat_g,
+      protein_g: acc.protein_g + day.protein_g,
+      carbs_g: acc.carbs_g + day.carbs_g
+    }), {
+      calories: 0,
+      fat_g: 0,
+      protein_g: 0,
+      carbs_g: 0
+    });
+
+    const dailyCalories = dailyTotals.map(day => day.calories);
+
     const response: NutritionWeekResponse = {
-      startTime: startTime,
-      endTime: now,
+      startTime: startTime.toISOString(),
+      endTime: endTime.toISOString(),
       sum: sum,
+      dailyCalories,
+      dailyMetricsByType,
+      dailyTotals
     };
     res.json(response);
+    } catch (error) {
+      console.error('Error in week API:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   });
 
   // Add new endpoint to export OpenAI API logs
