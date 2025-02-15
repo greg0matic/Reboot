@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 
 interface CalorieChartProps {
@@ -76,8 +76,48 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate]);
 
+  const pieChartData = data.length > 0 ? [{
+    carbsPercent: data[data.length - 1].carbsPercent,
+    proteinPercent: data[data.length - 1].proteinPercent,
+    fatPercent: data[data.length - 1].fatPercent,
+  }] : [];
+
   return (
     <div className="flex flex-col gap-4">
+      <div className="w-full h-[200px]">
+        <ChartContainer 
+          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          config={{
+            macros: {
+              theme: {
+                light: "#0EA5E9",
+                dark: "#38BDF8"
+              }
+            }
+          }}
+        >
+          <ResponsiveContainer>
+            <PieChart>
+              <Pie
+                data={pieChartData}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={80}
+                dataKey="value"
+                nameKey="name"
+                paddingAngle={2}
+              >
+                <Cell key="carbs" fill="var(--color-carbsPercent)" value={pieChartData[0]?.carbsPercent} name="Carbs" />
+                <Cell key="protein" fill="var(--color-proteinPercent)" value={pieChartData[0]?.proteinPercent} name="Protein" />
+                <Cell key="fat" fill="var(--color-fatPercent)" value={pieChartData[0]?.fatPercent} name="Fat" />
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </ChartContainer>
+      </div>
       <div className="w-full h-[200px]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
