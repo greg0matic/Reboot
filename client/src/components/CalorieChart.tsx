@@ -77,10 +77,22 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
   }, [startDate]);
 
   const pieChartData = data.length > 0 ? [
-    { name: 'Carbs', value: data[data.length - 1].carbsPercent },
-    { name: 'Protein', value: data[data.length - 1].proteinPercent },
-    { name: 'Fat', value: data[data.length - 1].fatPercent }
-  ] : [];
+    { 
+      name: 'Carbs', 
+      value: data.reduce((sum, day) => sum + day.carbs * 4, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    },
+    { 
+      name: 'Protein', 
+      value: data.reduce((sum, day) => sum + day.protein * 4, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    },
+    { 
+      name: 'Fat', 
+      value: data.reduce((sum, day) => sum + day.fat * 9, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    }
+  ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
 
   return (
     <div className="flex flex-col gap-4">
