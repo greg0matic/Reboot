@@ -17,8 +17,15 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
 
   useEffect(() => {
     const fetchWeekData = async () => {
-      const startTime = startDate.toISOString();
-      const endTime = new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      // Ensure start date is at beginning of day
+      const start = new Date(startDate);
+      start.setHours(0, 0, 0, 0);
+      const startTime = start.toISOString();
+      
+      // Calculate end date as 7 days later
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      const endTime = end.toISOString();
       
       const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
       if (response.ok) {
