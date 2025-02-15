@@ -1,7 +1,6 @@
-
 import { db } from '../../db';
 import { meals } from '../../db/schema';
-import { and, gte, lte } from 'drizzle-orm';
+import { and, gte, lte, eq } from 'drizzle-orm';
 
 export const mealsService = {
   async createMeal(name: string, mealType: string, date: Date, type: string, components: any) {
@@ -34,4 +33,14 @@ export const mealsService = {
       .where(eq(meals.meal_type, mealType))
       .orderBy(meals.created_at);
   }
+};
+
+const getMealsByDateRange = async (startDate: string, endDate: string) => {
+  const meals = await db.select().from(meals).where(
+    and(
+      gte(meals.date, startDate),
+      lte(meals.date, endDate)
+    )
+  );
+  return meals;
 };
