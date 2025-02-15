@@ -131,6 +131,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                       fill="white"
                       textAnchor={x > cx ? "start" : "end"}
                       dominantBaseline="central"
+                      fontSize="16"
                     >
                       {`${(percent * 100).toFixed(0)}%`}
                     </text>
