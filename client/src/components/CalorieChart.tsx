@@ -39,22 +39,20 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            const dayTotals = weekData.dailyTotals?.[i];
+            
+            // Get all daily totals regardless of meal type
+            const dayTotals = weekData.dailyTotals?.[i] || {
+              calories: 0,
+              carbs_g: 0,
+              protein_g: 0,
+              fat_g: 0
+            };
 
-            if (!dayTotals) {
-              return {
-                day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-                calories: 0,
-                carbsPercent: 0,
-                proteinPercent: 0,
-                fatPercent: 0
-              };
-            }
-
-            const totalCalories = dayTotals.calories || 0;
+            // Calculate total calories and macros
             const carbsCalories = (dayTotals.carbs_g || 0) * 4;
             const proteinCalories = (dayTotals.protein_g || 0) * 4;
             const fatCalories = (dayTotals.fat_g || 0) * 9;
+            const totalCalories = dayTotals.calories || carbsCalories + proteinCalories + fatCalories;
             const totalMacroCalories = carbsCalories + proteinCalories + fatCalories;
 
             return {
