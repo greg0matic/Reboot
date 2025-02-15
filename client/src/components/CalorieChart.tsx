@@ -125,12 +125,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
-            <YAxis width={50} /> {/* Removed domain={[0, 100]} */}
+            <YAxis width={50} domain={[0, 100]} />
             <ChartTooltip />
             <Bar 
-              dataKey="carbs" 
+              dataKey="carbsPercent" 
               fill="var(--color-carbsPercent)"
-              name="Carbs (g)"
+              name="Carbs (%)"
             />
           </BarChart>
         </ChartContainer>
@@ -153,12 +153,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
-            <YAxis width={50} /> {/* Removed domain={[0, 100]} */}
+            <YAxis width={50} domain={[0, 100]} />
             <ChartTooltip />
             <Bar 
-              dataKey="protein" 
+              dataKey="proteinPercent" 
               fill="var(--color-proteinPercent)"
-              name="Protein (g)"
+              name="Protein (%)"
             />
           </BarChart>
         </ChartContainer>
@@ -181,12 +181,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
-            <YAxis width={50} /> {/* Removed domain={[0, 100]} */}
+            <YAxis width={50} domain={[0, 100]} />
             <ChartTooltip />
             <Bar 
-              dataKey="fat" 
+              dataKey="fatPercent" 
               fill="var(--color-fatPercent)"
-              name="Fat (g)"
+              name="Fat (%)"
             />
           </BarChart>
         </ChartContainer>
