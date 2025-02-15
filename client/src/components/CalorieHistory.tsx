@@ -18,13 +18,19 @@ const getStartOfWeek = (date: Date): Date => {
 const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 6);
+  endDate.setHours(23, 59, 59, 999); // Set to end of day
 
   try {
+    startDate.setHours(0, 0, 0, 0); // Set to start of day
     const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
     if (!response.ok) {
+      console.error('Server response:', await response.text());
       throw new Error('Failed to fetch meal data');
     }
     const meals = await response.json();
+    if (!Array.isArray(meals)) {
+      throw new Error('Invalid meal data format');
+    }
 
     const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
     return days.map((day, index) => {
