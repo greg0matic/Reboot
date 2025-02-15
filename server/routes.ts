@@ -233,21 +233,14 @@ export function registerRoutes(app: Express): Server {
 
   // Reporting
   app.get('/api/nutrition/week', async (req, res) => {
-    const now = new Date();
-
-    // Calculate startTime (7 days ago in UTC)
-    const startTime = new Date(Date.UTC(
-        now.getUTCFullYear(),
-        now.getUTCMonth(),
-        now.getUTCDate() - 7,
-        0, 0, 0, 0
-    ));
+    const startTime = new Date(req.query.startTime as string);
+    const endTime = new Date(req.query.endTime as string);
 
     const result = await db.select()
         .from(consumedTable)
         .where(and(
             gte(consumedTable.createdAt, startTime),
-            lte(consumedTable.createdAt, now)
+            lte(consumedTable.createdAt, endTime)
         ))
         .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
         .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
@@ -270,10 +263,22 @@ export function registerRoutes(app: Express): Server {
         sum[prop] += content.user_response.component_metrics.nutritional_metrics[prop];
       }
     }
+    const dailyCalories = Array(7).fill(0);
+    result.forEach(row => {
+      try {
+        const content = MealComponentSchema.parse(JSON.parse(row.message.content));
+        const dayIndex = Math.floor((row.consumed.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+        if (dayIndex >= 0 && dayIndex < 7) {
+          dailyCalories[dayIndex] += content.user_response.component_metrics.nutritional_metrics.calories;
+        }
+      } catch {}
+    });
+
     const response: NutritionWeekResponse = {
-      startTime: startTime,
-      endTime: now,
+      startTime: startTime.toISOString(),
+      endTime: endTime.toISOString(),
       sum: sum,
+      dailyCalories
     };
     res.json(response);
   });
