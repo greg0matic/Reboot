@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 
 interface CalorieChartProps {
@@ -74,8 +74,58 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate]);
 
+  const COLORS = ['#22C55E', '#EC4899', '#EAB308'];
+  
+  const renderMacrosPieChart = (data: ChartData[]) => {
+    if (!data.length) return null;
+    const latestDay = data[data.length - 1];
+    const macroData = [
+      { name: 'Carbs', value: latestDay.carbsPercent },
+      { name: 'Protein', value: latestDay.proteinPercent },
+      { name: 'Fat', value: latestDay.fatPercent }
+    ];
+    
+    return (
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={macroData}
+            cx="50%"
+            cy="50%"
+            labelLine={false}
+            label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+            outerRadius={80}
+            dataKey="value"
+          >
+            {macroData.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            ))}
+          </Pie>
+          <Tooltip />
+        </PieChart>
+      </ResponsiveContainer>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="w-full h-[200px]">
+          <ChartContainer 
+            className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+            config={{
+              macros: {
+                theme: {
+                  light: "#000000",
+                  dark: "#FFFFFF"
+                }
+              }
+            }}
+          >
+            {renderMacrosPieChart(data)}
+          </ChartContainer>
+        </div>
+      </div>
       <div className="w-full h-[200px]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
