@@ -20,8 +20,8 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 6);
 
-  const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
-  const meals = await response.json();
+  const response = await api.get(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
+  const meals = response.data;
 
   const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   return days.map((day, index) => {
