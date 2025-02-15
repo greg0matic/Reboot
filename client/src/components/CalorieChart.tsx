@@ -76,11 +76,23 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate]);
 
-  const pieChartData = data.length > 0 ? [{
-    carbsPercent: data[data.length - 1].carbsPercent,
-    proteinPercent: data[data.length - 1].proteinPercent,
-    fatPercent: data[data.length - 1].fatPercent,
-  }] : [];
+  const pieChartData = data.length > 0 ? [
+    { 
+      name: 'Carbs', 
+      value: data.reduce((sum, day) => sum + day.carbs * 4, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    },
+    { 
+      name: 'Protein', 
+      value: data.reduce((sum, day) => sum + day.protein * 4, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    },
+    { 
+      name: 'Fat', 
+      value: data.reduce((sum, day) => sum + day.fat * 9, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    }
+  ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -100,20 +112,44 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             <PieChart>
               <Pie
                 data={pieChartData}
-                cx="50%"
+                cx="45%"
                 cy="50%"
-                innerRadius={60}
                 outerRadius={80}
                 dataKey="value"
-                nameKey="name"
-                paddingAngle={2}
+                labelLine={false}
+                label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                  const RADIAN = Math.PI / 180;
+                  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                  return (
+                    <text
+                      x={x}
+                      y={y}
+                      fill="white"
+                      textAnchor={x > cx ? "start" : "end"}
+                      dominantBaseline="central"
+                      fontSize="16"
+                    >
+                      {`${(percent * 100).toFixed(0)}%`}
+                    </text>
+                  );
+                }}
               >
-                <Cell key="carbs" fill="var(--color-carbsPercent)" value={pieChartData[0]?.carbsPercent} name="Carbs" />
-                <Cell key="protein" fill="var(--color-proteinPercent)" value={pieChartData[0]?.proteinPercent} name="Protein" />
-                <Cell key="fat" fill="var(--color-fatPercent)" value={pieChartData[0]?.fatPercent} name="Fat" />
+                {pieChartData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`}
+                    fill={
+                      index === 0 ? '#22C55E' :  // Green for carbs
+                      index === 1 ? '#EC4899' :  // Pink for protein
+                      '#EAB308'                  // Gold for fat
+                    }
+                  />
+                ))}
               </Pie>
               <Tooltip />
-              <Legend />
+              <Legend layout="vertical" align="right" verticalAlign="middle" />
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
