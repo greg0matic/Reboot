@@ -1,4 +1,3 @@
-
 import React, {useEffect} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route} from "react-router-dom";
@@ -60,7 +59,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           <div className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl">
             <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[28px] font-normal">%</span></div>
             <div className="text-[12px] mb-1 text-center">deficit tracking
-              {nutritionWeek && (
+              {nutritionWeek?.sum && (
                   <span> ({nutritionWeek.sum.calories} calories)</span>
               )}
             </div>
