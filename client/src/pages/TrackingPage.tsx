@@ -1,16 +1,8 @@
-
-import { CalorieHistory } from '@/components/CalorieHistory';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-const getStartOfWeek = (date: Date): Date => {
-  const day = date.getDay();
-  const diff = (day + 1) % 7;
-  return new Date(date.setDate(date.getDate() - diff));
-};
-
 export default function TrackingPage() {
-  const [currentWeekStart, setCurrentWeekStart] = useState(getStartOfWeek(new Date()));
+  const [currentWeekStart, setCurrentWeekStart] = useState(new Date());
 
   const navigateWeek = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentWeekStart);
@@ -49,10 +41,6 @@ export default function TrackingPage() {
           </button>
         </div>
       </div>
-      <CalorieHistory 
-        startDate={currentWeekStart} 
-        onWeekChange={navigateWeek}
-      />
     </div>
   );
 }
