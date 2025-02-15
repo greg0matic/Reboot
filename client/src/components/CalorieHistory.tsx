@@ -61,8 +61,12 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
   }
 };
 
-export function CalorieHistory() {
-  const [currentWeekStart, setCurrentWeekStart] = useState(getStartOfWeek(new Date()));
+interface CalorieHistoryProps {
+  startDate: Date;
+}
+
+export function CalorieHistory({ startDate }: CalorieHistoryProps) {
+  const [currentWeekStart] = useState(startDate);
   const [data, setData] = useState<CalorieData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -111,25 +115,7 @@ export function CalorieHistory() {
         </ResponsiveContainer>
       </div>
 
-      <div className="flex justify-between items-center">
-        <button 
-          onClick={() => navigateWeek('prev')}
-          className="p-2 rounded-lg hover:bg-gray-100"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <span className="font-medium">
-          {currentWeekStart.toLocaleDateString()} - {
-            new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000).toLocaleDateString()
-          }
-        </span>
-        <button 
-          onClick={() => navigateWeek('next')}
-          className="p-2 rounded-lg hover:bg-gray-100"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
-      </div>
+      
     </div>
   );
 }
