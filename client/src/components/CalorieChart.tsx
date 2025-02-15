@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
@@ -28,12 +27,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         }
         start.setHours(0, 0, 0, 0);
         const startTime = start.toISOString();
-        
+
         const end = new Date(start);
         end.setDate(end.getDate() + 7);
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
-      
+
         const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
         if (response.ok) {
           const weekData = await response.json();
@@ -48,16 +47,17 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
               fat_g: 0
             };
 
+            const totalCalories = dayTotals.calories || 0;
             const carbsCalories = dayTotals.carbs_g * 4;
             const proteinCalories = dayTotals.protein_g * 4;
             const fatCalories = dayTotals.fat_g * 9;
-            
+
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-              calories: calories,
-              carbsPercent: Math.round(carbsCalories / (calories || 1) * 100),
-              proteinPercent: Math.round(proteinCalories / (calories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (calories || 1) * 100)
+              calories: totalCalories,
+              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
+              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
+              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
             };
           });
           setData(formattedData);
