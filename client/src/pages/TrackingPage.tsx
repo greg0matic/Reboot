@@ -43,7 +43,10 @@ export default function TrackingPage() {
           </button>
         </div>
       </div>
-      <CalorieHistory startDate={currentWeekStart} />
+      <CalorieHistory 
+        startDate={currentWeekStart} 
+        onWeekChange={navigateWeek}
+      />
     </div>
   );
 }

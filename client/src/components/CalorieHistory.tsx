@@ -63,9 +63,10 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
 
 interface CalorieHistoryProps {
   startDate: Date;
+  onWeekChange: (direction: 'prev' | 'next') => void;
 }
 
-export function CalorieHistory({ startDate }: CalorieHistoryProps) {
+export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps) {
   const [currentWeekStart] = useState(startDate);
   const [data, setData] = useState<CalorieData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
