@@ -250,7 +250,7 @@ export function registerRoutes(app: Express): Server {
         ))
         .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
         .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
-        .orderBy(messageTable.createdAt, messageTable.messageIndex)
+        .orderBy(messageTable.createdAt, messageTable.messageIndex);
 
     let sum: MealMetricsNumerical = {
       calories: 0,
@@ -287,6 +287,10 @@ export function registerRoutes(app: Express): Server {
       dailyCalories
     };
     res.json(response);
+    } catch (error) {
+      console.error('Error in week API:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   });
 
   // Add new endpoint to export OpenAI API logs
