@@ -17,7 +17,7 @@ async function importData() {
         userId: '1', // Default user ID
         name: meal.name,
         mealType: meal.meal_type,
-        date: new Date(meal.date),
+        date: new Date(Date.parse(meal.date) || meal.date),
         type: meal.type,
         components: meal.components
       });
