@@ -78,6 +78,8 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
   
   const renderMacrosPieChart = (data: ChartData[]) => {
     if (!data?.length) return null;
+
+    // Calculate weekly totals for each macro
     const weekTotals = data.reduce((acc, day) => {
       acc.carbs += (day.carbsPercent || 0);
       acc.protein += (day.proteinPercent || 0);
@@ -85,46 +87,50 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
       return acc;
     }, { carbs: 0, protein: 0, fat: 0 });
 
-    const total = weekTotals.carbs + weekTotals.protein + weekTotals.fat;
-    if (total === 0) return null;
-
+    // Calculate averages
+    const dataLength = data.length || 1; // Prevent division by zero
     const macroData = [
-      { name: 'Carbs', value: Math.round(weekTotals.carbs / data.length) },
-      { name: 'Protein', value: Math.round(weekTotals.protein / data.length) },
-      { name: 'Fat', value: Math.round(weekTotals.fat / data.length) }
+      { name: 'Carbs', value: Math.round(weekTotals.carbs / dataLength) },
+      { name: 'Protein', value: Math.round(weekTotals.protein / dataLength) },
+      { name: 'Fat', value: Math.round(weekTotals.fat / dataLength) }
     ].filter(item => item.value > 0);
-    
-    if (macroData.length === 0) return null;
-    
-    const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }: any) => {
+
+    if (!macroData.length) return null;
+
+    const RADIAN = Math.PI / 180;
+    const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, value, name }: any) => {
       const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-      const x = cx + radius * Math.cos(-midAngle * Math.PI / 180);
-      const y = cy + radius * Math.sin(-midAngle * Math.PI / 180);
-      return percent > 0 ? (
+      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+      return (
         <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central">
-          {`${name} ${(percent * 100).toFixed(0)}%`}
+          {`${name} ${value}%`}
         </text>
-      ) : null;
+      );
     };
     
     return (
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
+        <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <Pie
             data={macroData}
             cx="50%"
             cy="50%"
             labelLine={false}
             label={renderCustomizedLabel}
-            outerRadius={80}
+            outerRadius={60}
             fill="#8884d8"
             dataKey="value"
           >
-            {macroData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-            ))}
+            {
+              macroData.map((entry, index) => (
+                <Cell 
+                  key={`cell-${index}`} 
+                  fill={COLORS[index % COLORS.length]}
+                />
+              ))
+            }
           </Pie>
-          <Tooltip />
         </PieChart>
       </ResponsiveContainer>
     );
