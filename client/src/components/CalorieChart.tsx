@@ -40,10 +40,10 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            const calories = weekData.dailyCalories?.[i] || 0;
-            const carbs = weekData.sum?.carbs_g || 0;
-            const protein = weekData.sum?.protein_g || 0;
-            const fat = weekData.sum?.fat_g || 0;
+            const calories = weekData.dailyMetrics?.[i]?.calories || 0;
+            const carbs = weekData.dailyMetrics?.[i]?.carbs_g || 0;
+            const protein = weekData.dailyMetrics?.[i]?.protein_g || 0;
+            const fat = weekData.dailyMetrics?.[i]?.fat_g || 0;
             
             const carbsCalories = carbs * 4;
             const proteinCalories = protein * 4;
