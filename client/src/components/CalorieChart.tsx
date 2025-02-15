@@ -76,11 +76,11 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate]);
 
-  const pieChartData = data.length > 0 ? [{
-    carbsPercent: data[data.length - 1].carbsPercent,
-    proteinPercent: data[data.length - 1].proteinPercent,
-    fatPercent: data[data.length - 1].fatPercent,
-  }] : [];
+  const pieChartData = data.length > 0 ? [
+    { name: 'Carbs', value: data[data.length - 1].carbsPercent },
+    { name: 'Protein', value: data[data.length - 1].proteinPercent },
+    { name: 'Fat', value: data[data.length - 1].fatPercent }
+  ] : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,12 +105,18 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                 innerRadius={60}
                 outerRadius={80}
                 dataKey="value"
-                nameKey="name"
                 paddingAngle={2}
               >
-                <Cell key="carbs" fill="var(--color-carbsPercent)" value={pieChartData[0]?.carbsPercent} name="Carbs" />
-                <Cell key="protein" fill="var(--color-proteinPercent)" value={pieChartData[0]?.proteinPercent} name="Protein" />
-                <Cell key="fat" fill="var(--color-fatPercent)" value={pieChartData[0]?.fatPercent} name="Fat" />
+                {pieChartData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`}
+                    fill={
+                      index === 0 ? 'var(--color-carbsPercent)' :
+                      index === 1 ? 'var(--color-proteinPercent)' :
+                      'var(--color-fatPercent)'
+                    }
+                  />
+                ))}
               </Pie>
               <Tooltip />
               <Legend />
