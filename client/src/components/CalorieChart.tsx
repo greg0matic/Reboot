@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 
 interface CalorieChartProps {
@@ -9,6 +9,9 @@ interface CalorieChartProps {
 interface ChartData {
   day: string;
   calories: number;
+  carbs: number;
+  protein: number;
+  fat: number;
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
@@ -39,8 +42,6 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            
-            // Get all daily totals regardless of meal type
             const dayTotals = weekData.dailyTotals?.[i] || {
               calories: 0,
               carbs_g: 0,
@@ -48,19 +49,20 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
               fat_g: 0
             };
 
-            // Calculate total calories and macros
-            const carbsCalories = (dayTotals.carbs_g || 0) * 4;
-            const proteinCalories = (dayTotals.protein_g || 0) * 4;
-            const fatCalories = (dayTotals.fat_g || 0) * 9;
-            const totalCalories = dayTotals.calories || carbsCalories + proteinCalories + fatCalories;
-            const totalMacroCalories = carbsCalories + proteinCalories + fatCalories;
+            const totalCalories = dayTotals.calories;
+            const carbsCalories = dayTotals.carbs_g * 4;
+            const proteinCalories = dayTotals.protein_g * 4;
+            const fatCalories = dayTotals.fat_g * 9;
 
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
               calories: totalCalories,
-              carbsPercent: totalMacroCalories ? Math.round((carbsCalories / totalMacroCalories) * 100) : 0,
-              proteinPercent: totalMacroCalories ? Math.round((proteinCalories / totalMacroCalories) * 100) : 0,
-              fatPercent: totalMacroCalories ? Math.round((fatCalories / totalMacroCalories) * 100) : 0
+              carbs: dayTotals.carbs_g,
+              protein: dayTotals.protein_g,
+              fat: dayTotals.fat_g,
+              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
+              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
+              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
             };
           });
           setData(formattedData);
@@ -74,58 +76,8 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate]);
 
-  const COLORS = ['#22C55E', '#EC4899', '#EAB308'];
-  
-  const renderMacrosPieChart = (data: ChartData[]) => {
-    if (!data.length) return null;
-    const latestDay = data[data.length - 1];
-    const macroData = [
-      { name: 'Carbs', value: latestDay.carbsPercent },
-      { name: 'Protein', value: latestDay.proteinPercent },
-      { name: 'Fat', value: latestDay.fatPercent }
-    ];
-    
-    return (
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie
-            data={macroData}
-            cx="50%"
-            cy="50%"
-            labelLine={false}
-            label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-            outerRadius={80}
-            dataKey="value"
-          >
-            {macroData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-            ))}
-          </Pie>
-          <Tooltip />
-        </PieChart>
-      </ResponsiveContainer>
-    );
-  };
-
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="w-full h-[200px]">
-          <ChartContainer 
-            className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
-            config={{
-              macros: {
-                theme: {
-                  light: "#000000",
-                  dark: "#FFFFFF"
-                }
-              }
-            }}
-          >
-            {renderMacrosPieChart(data)}
-          </ChartContainer>
-        </div>
-      </div>
       <div className="w-full h-[200px]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
@@ -160,7 +112,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
-            carbsPercent: {
+            carbs: {
               theme: {
                 light: "#22C55E",
                 dark: "#4ADE80"
@@ -173,12 +125,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
+            <YAxis width={50} /> {/* Removed domain={[0, 100]} */}
             <ChartTooltip />
             <Bar 
-              dataKey="carbsPercent" 
+              dataKey="carbs" 
               fill="var(--color-carbsPercent)"
-              name="Carbs %"
+              name="Carbs (g)"
             />
           </BarChart>
         </ChartContainer>
@@ -188,7 +140,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
-            proteinPercent: {
+            protein: {
               theme: {
                 light: "#EC4899",
                 dark: "#F472B6"
@@ -201,12 +153,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
+            <YAxis width={50} /> {/* Removed domain={[0, 100]} */}
             <ChartTooltip />
             <Bar 
-              dataKey="proteinPercent" 
+              dataKey="protein" 
               fill="var(--color-proteinPercent)"
-              name="Protein %"
+              name="Protein (g)"
             />
           </BarChart>
         </ChartContainer>
@@ -216,7 +168,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
-            fatPercent: {
+            fat: {
               theme: {
                 light: "#EAB308",
                 dark: "#FACC15"
@@ -229,12 +181,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
+            <YAxis width={50} /> {/* Removed domain={[0, 100]} */}
             <ChartTooltip />
             <Bar 
-              dataKey="fatPercent" 
+              dataKey="fat" 
               fill="var(--color-fatPercent)"
-              name="Fat %"
+              name="Fat (g)"
             />
           </BarChart>
         </ChartContainer>
