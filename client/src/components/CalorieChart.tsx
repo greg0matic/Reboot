@@ -115,9 +115,15 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                 cx="45%"
                 cy="50%"
                 outerRadius={80}
+                style={{
+                  fontSize: '14px',
+                  fill: '#ffffff'
+                }}
                 dataKey="value"
                 paddingAngle={2}
-                label
+                label={({ value }) => `${value}%`}
+                labelLine={false}
+                fill="#fff"
               >
                 {pieChartData.map((entry, index) => (
                   <Cell 
