@@ -17,15 +17,21 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
 
   useEffect(() => {
     const fetchWeekData = async () => {
-      // Ensure start date is at beginning of day
-      const start = new Date(startDate);
-      start.setHours(0, 0, 0, 0);
-      const startTime = start.toISOString();
-      
-      // Calculate end date as 7 days later
-      const end = new Date(start);
-      end.setDate(end.getDate() + 7);
-      const endTime = end.toISOString();
+      try {
+        // Ensure valid date and set to beginning of day
+        const start = new Date(startDate);
+        if (isNaN(start.getTime())) {
+          console.error('Invalid start date');
+          return;
+        }
+        start.setHours(0, 0, 0, 0);
+        const startTime = start.toISOString();
+        
+        // Calculate end date as 7 days later
+        const end = new Date(start);
+        end.setDate(end.getDate() + 7);
+        end.setHours(23, 59, 59, 999);
+        const endTime = end.toISOString();
       
       const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
       if (response.ok) {

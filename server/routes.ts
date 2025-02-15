@@ -233,10 +233,16 @@ export function registerRoutes(app: Express): Server {
 
   // Reporting
   app.get('/api/nutrition/week', async (req, res) => {
-    const startTime = new Date(req.query.startTime as string);
-    const endTime = new Date(req.query.endTime as string);
+    try {
+      const startTime = new Date(req.query.startTime as string);
+      const endTime = new Date(req.query.endTime as string);
 
-    const result = await db.select()
+      // Validate dates
+      if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
+      const result = await db.select()
         .from(consumedTable)
         .where(and(
             gte(consumedTable.createdAt, startTime),
