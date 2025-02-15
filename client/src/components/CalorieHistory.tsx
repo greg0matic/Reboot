@@ -46,9 +46,14 @@ export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps)
 
           const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
             if (meal.components) {
-              const components = typeof meal.components === 'string' ? 
-                JSON.parse(meal.components) : meal.components;
-              return sum + components.user_response.component_metrics.nutritional_metrics.calories;
+              try {
+                const components = JSON.parse(meal.components);
+                // Assuming a consistent structure within components
+                return sum + components.user_response.component_metrics.nutritional_metrics.calories;
+              } catch (parseError) {
+                console.error("Error parsing meal components:", parseError, meal);
+                return sum; // Skip if parsing fails
+              }
             }
             return sum;
           }, 0);
