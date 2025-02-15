@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -9,65 +8,14 @@ interface CalorieData {
   target: number;
 }
 
-const getStartOfWeek = (date: Date): Date => {
-  const day = date.getDay();
-  const diff = (day + 1) % 7;
-  return new Date(date.setDate(date.getDate() - diff));
-};
-
-const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
-  const endDate = new Date(startDate);
-  endDate.setDate(endDate.getDate() + 6);
-  endDate.setHours(23, 59, 59, 999); // Set to end of day
-
-  try {
-    startDate.setHours(0, 0, 0, 0); // Set to start of day
-    const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
-    if (!response.ok) {
-      console.error('Server response:', await response.text());
-      throw new Error('Failed to fetch meal data');
-    }
-    const meals = await response.json();
-    if (!Array.isArray(meals)) {
-      throw new Error('Invalid meal data format');
-    }
-
-    const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-    return days.map((day, index) => {
-      const date = new Date(startDate);
-      date.setDate(date.getDate() + index);
-      const dateStr = date.toISOString().split('T')[0];
-
-      const dayMeals = meals.filter((meal: any) => meal.date?.startsWith(dateStr));
-      const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
-        try {
-          const components = JSON.parse(meal.components);
-          return sum + (components?.user_response?.component_metrics?.nutritional_metrics?.calories || 0);
-        } catch (e) {
-          console.error('Error parsing meal components:', e);
-          return sum;
-        }
-      }, 0);
-
-      return {
-        day,
-        calories: Math.round(totalCalories),
-        target: 2000 // You might want to make this configurable per user
-      };
-    });
-  } catch (error) {
-    console.error('Error fetching meal data:', error);
-    throw error;
-  }
-};
-
 interface CalorieHistoryProps {
   startDate: Date;
   onWeekChange: (direction: 'prev' | 'next') => void;
 }
 
+const DEFAULT_TARGET = 2000;
+
 export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps) {
-  const [currentWeekStart] = useState(startDate);
   const [data, setData] = useState<CalorieData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,27 +24,52 @@ export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps)
     const loadData = async () => {
       try {
         setIsLoading(true);
-        const weekData = await fetchWeekData(currentWeekStart);
+        const endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + 6);
+
+        const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch meal data');
+        }
+
+        const meals = await response.json();
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const weekData = days.map((day, index) => {
+          const date = new Date(startDate);
+          date.setDate(date.getDate() + index);
+          const dateStr = date.toISOString().split('T')[0];
+
+          const dayMeals = meals.filter((meal: any) => {
+            const mealDate = new Date(meal.date);
+            return mealDate.toISOString().split('T')[0] === dateStr;
+          });
+
+          const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
+            return sum + (meal.calories || 0);
+          }, 0);
+
+          return {
+            day,
+            calories: Math.round(totalCalories),
+            target: DEFAULT_TARGET
+          };
+        });
+
         setData(weekData);
         setError(null);
       } catch (err) {
-        setError('Failed to load calorie data. Please try again.');
+        setError('Failed to load calorie data');
+        console.error('Error loading data:', err);
       } finally {
         setIsLoading(false);
       }
     };
 
     loadData();
-  }, [currentWeekStart]);
-
-  const navigateWeek = (direction: 'prev' | 'next') => {
-    const newDate = new Date(currentWeekStart);
-    newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
-    setCurrentWeekStart(newDate);
-  };
+  }, [startDate]);
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64">Loading...</div>;
+    return <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>;
   }
 
   if (error) {
@@ -104,8 +77,8 @@ export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps)
   }
 
   return (
-    <div className="bg-white rounded-lg p-4 shadow-sm">
-      <div className="h-64 mb-4">
+    <div className="bg-white rounded-lg p-4 shadow-sm mt-4 flex-grow">
+      <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <XAxis dataKey="day" />
@@ -115,8 +88,6 @@ export function CalorieHistory({ startDate, onWeekChange }: CalorieHistoryProps)
           </BarChart>
         </ResponsiveContainer>
       </div>
-
-      
     </div>
   );
 }
