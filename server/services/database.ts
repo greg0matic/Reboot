@@ -1,37 +1,37 @@
+
 import { db } from '../../db';
+import { meals } from '../../db/schema';
+import { and, gte, lte } from 'drizzle-orm';
 
 export const mealsService = {
   async createMeal(name: string, mealType: string, date: Date, type: string, components: any) {
     const componentsJson = Array.isArray(components) ? JSON.stringify(components) : components;
-    console.log('Creating meal:', { name, mealType, date, type, componentsJson });
-
-    const result = await db.query(
-      'INSERT INTO meals (name, meal_type, date, type, components) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-      [name, mealType, date.toISOString(), type, componentsJson]
-    );
-
-    return result.rows[0].id;
+    const result = await db.insert(meals).values({
+      name,
+      meal_type: mealType,
+      date,
+      type,
+      components: componentsJson,
+      user_id: 1 // Default user id
+    }).returning();
+    return result[0].id;
   },
 
   async getMeals(startDate?: Date, endDate?: Date) {
-    let query = 'SELECT * FROM meals';
-    const params = [];
-    
     if (startDate && endDate) {
-      query += ' WHERE date >= $1 AND date <= $2';
-      params.push(startDate.toISOString(), endDate.toISOString());
+      return await db.select().from(meals)
+        .where(and(
+          gte(meals.date, startDate),
+          lte(meals.date, endDate)
+        ))
+        .orderBy(meals.date);
     }
-    
-    query += ' ORDER BY date DESC';
-    const result = await db.query(query, params);
-    return result.rows;
+    return await db.select().from(meals).orderBy(meals.date);
   },
 
   async getMealsByType(mealType: string) {
-    const result = await db.query(
-      'SELECT * FROM meals WHERE meal_type = $1 ORDER BY created_at DESC',
-      [mealType]
-    );
-    return result.rows;
+    return await db.select().from(meals)
+      .where(eq(meals.meal_type, mealType))
+      .orderBy(meals.created_at);
   }
 };
