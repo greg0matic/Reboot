@@ -40,13 +40,15 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            const calories = weekData.dailyMetrics?.[i]?.calories || 0;
-            const carbs = weekData.dailyMetrics?.[i]?.carbs_g || 0;
-            const protein = weekData.dailyMetrics?.[i]?.protein_g || 0;
-            const fat = weekData.dailyMetrics?.[i]?.fat_g || 0;
-            
-            const carbsCalories = carbs * 4;
-            const proteinCalories = protein * 4;
+            const dayMetrics = weekData.dailyTotals?.[i] || {
+              calories: 0,
+              carbs_g: 0,
+              protein_g: 0,
+              fat_g: 0
+            };
+
+            const carbsCalories = dayMetrics.carbs_g * 4;
+            const proteinCalories = dayMetrics.protein_g * 4;
             const fatCalories = fat * 9;
             
             const carbsPercent = calories > 0 ? (carbsCalories / calories) * 100 : 0;
@@ -55,10 +57,10 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-              calories: calories,
-              carbsPercent: Math.round(carbsPercent),
-              proteinPercent: Math.round(proteinPercent),
-              fatPercent: Math.round(fatPercent)
+              calories: dayMetrics.calories,
+              carbsPercent: Math.round(carbsCalories / (dayMetrics.calories || 1) * 100),
+              proteinPercent: Math.round(proteinCalories / (dayMetrics.calories || 1) * 100),
+              fatPercent: Math.round((dayMetrics.fat_g * 9) / (dayMetrics.calories || 1) * 100)
             };
           });
           setData(formattedData);
