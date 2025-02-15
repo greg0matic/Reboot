@@ -40,23 +40,24 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            const dayMetrics = weekData.dailyTotals?.[i] || {
+            const calories = weekData.dailyCalories?.[i] || 0;
+            const dayTotals = weekData.dailyTotals?.[i] || {
               calories: 0,
               carbs_g: 0,
               protein_g: 0,
               fat_g: 0
             };
 
-            const carbsCalories = dayMetrics.carbs_g * 4;
-            const proteinCalories = dayMetrics.protein_g * 4;
-            const fatCalories = dayMetrics.fat_g * 9;
+            const carbsCalories = dayTotals.carbs_g * 4;
+            const proteinCalories = dayTotals.protein_g * 4;
+            const fatCalories = dayTotals.fat_g * 9;
             
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-              calories: dayMetrics.calories,
-              carbsPercent: Math.round(carbsCalories / (dayMetrics.calories || 1) * 100),
-              proteinPercent: Math.round(proteinCalories / (dayMetrics.calories || 1) * 100),
-              fatPercent: Math.round((dayMetrics.fat_g * 9) / (dayMetrics.calories || 1) * 100)
+              calories: calories,
+              carbsPercent: Math.round(carbsCalories / (calories || 1) * 100),
+              proteinPercent: Math.round(proteinCalories / (calories || 1) * 100),
+              fatPercent: Math.round(fatCalories / (calories || 1) * 100)
             };
           });
           setData(formattedData);
