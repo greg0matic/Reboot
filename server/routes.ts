@@ -305,7 +305,9 @@ export function registerRoutes(app: Express): Server {
       startTime: startTime.toISOString(),
       endTime: endTime.toISOString(),
       sum: sum,
-      dailyCalories
+      dailyCalories,
+      dailyMetricsByType,
+      dailyTotals
     };
     res.json(response);
     } catch (error) {
