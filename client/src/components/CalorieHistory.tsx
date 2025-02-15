@@ -54,6 +54,10 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
       target: 1000
     };
   });
+  } catch (error) {
+    console.error('Error fetching meal data:', error);
+    throw error;
+  }
 };
 
 export function CalorieHistory() {
