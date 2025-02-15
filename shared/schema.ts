@@ -109,5 +109,7 @@ export type NutritionWeekResponse = {
     sum: MealMetricsNumerical,
     startTime: string,
     endTime: string,
-    dailyCalories: number[]
+    dailyCalories: number[],
+    dailyMetricsByType?: Record<string, MealMetricsNumerical[]>,
+    dailyTotals?: MealMetricsNumerical[]
 }
