@@ -33,8 +33,8 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
       
-      const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
-      if (response.ok) {
+        const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+        if (response.ok) {
         const weekData = await response.json();
         const formattedData = Array.from({ length: 7 }, (_, i) => {
           const date = new Date(startDate);
@@ -46,7 +46,11 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         });
         setData(formattedData);
       }
-    };
+    } catch (error) {
+      console.error('Error fetching week data:', error);
+      setData([]);
+    }
+  };
 
     fetchWeekData();
   }, [startDate]);
