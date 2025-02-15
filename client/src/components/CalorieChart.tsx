@@ -116,6 +116,8 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                 cy="50%"
                 outerRadius={80}
                 dataKey="value"
+                startAngle={90}
+                endAngle={450}
                 labelLine={false}
                 label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
                   const RADIAN = Math.PI / 180;
