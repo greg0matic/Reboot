@@ -5,19 +5,12 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: async ({ queryKey }) => {
-        const res = await api(queryKey[0] as string, {
-          credentials: "include",
-        });
-
-        if (!res.ok) {
-          if (res.status >= 500) {
-            throw new Error(`${res.status}: ${res.statusText}`);
-          }
-
-          throw new Error(`${res.status}: ${await res.text()}`);
+        try {
+          const res = await api.get(queryKey[0] as string);
+          return res.data;
+        } catch (error: any) {
+          throw new Error(error.response?.data?.message || 'Failed to fetch data');
         }
-
-        return res.json();
       },
       refetchInterval: false,
       refetchOnWindowFocus: false,
