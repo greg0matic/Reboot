@@ -39,7 +39,6 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            const calories = weekData.dailyCalories?.[i] || 0;
             const dayTotals = weekData.dailyTotals?.[i] || {
               calories: 0,
               carbs_g: 0,
@@ -47,7 +46,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
               fat_g: 0
             };
 
-            const totalCalories = dayTotals.calories || 0;
+            const totalCalories = dayTotals.calories;
             const carbsCalories = dayTotals.carbs_g * 4;
             const proteinCalories = dayTotals.protein_g * 4;
             const fatCalories = dayTotals.fat_g * 9;
