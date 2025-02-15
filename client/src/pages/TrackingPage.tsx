@@ -21,9 +21,9 @@ export default function TrackingPage() {
 
   return (
     <div className="flex flex-col h-full bg-[#F5F5F5] p-4">
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col gap-4">
         <h1 className="text-2xl font-bold">Calorie Tracking</h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between">
           <button 
             onClick={() => navigateWeek('prev')}
             className="p-2 rounded-lg hover:bg-gray-200"
