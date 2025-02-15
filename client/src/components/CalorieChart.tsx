@@ -39,7 +39,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
-            
+
             // Get all daily totals regardless of meal type
             const dayTotals = weekData.dailyTotals?.[i] || {
               calories: 0,
@@ -75,7 +75,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
   }, [startDate]);
 
   const COLORS = ['#22C55E', '#EC4899', '#EAB308'];
-  
+
   const renderMacrosPieChart = (data: ChartData[]) => {
     if (!data?.length) return null;
     const weekTotals = data.reduce((acc, day) => {
@@ -95,9 +95,9 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
       { name: 'Protein', value: Math.round(weekTotals.protein / data.length), type: 'macro' },
       { name: 'Fat', value: Math.round(weekTotals.fat / data.length), type: 'macro' }
     ].filter(item => item.value > 0);
-    
+
     if (macroData.length === 0) return null;
-    
+
     const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }: any) => {
       const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
       const x = cx + radius * Math.cos(-midAngle * Math.PI / 180);
@@ -108,7 +108,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </text>
       ) : null;
     };
-    
+
     return (
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
@@ -126,7 +126,6 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
             ))}
           </Pie>
-          <Tooltip />
         </PieChart>
       </ResponsiveContainer>
     );
