@@ -1,72 +1,49 @@
 
-import { useState } from 'react';
 import { CalorieHistory } from '@/components/CalorieHistory';
-import { Input } from '@/components/ui/input';
-import { MessageCircle } from 'lucide-react';
 
-// Sample data - you'll want to fetch this from your API
-const sampleData = [
-  { day: 'Mon', date: '2024-01-01', calories: 2100, target: 2000 },
-  { day: 'Tue', date: '2024-01-02', calories: 1800, target: 2000 },
-  { day: 'Wed', date: '2024-01-03', calories: 2300, target: 2000 },
-  { day: 'Thu', date: '2024-01-04', calories: 1950, target: 2000 },
-  { day: 'Fri', date: '2024-01-05', calories: 2200, target: 2000 },
-];
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+const getStartOfWeek = (date: Date): Date => {
+  const day = date.getDay();
+  const diff = (day + 1) % 7;
+  return new Date(date.setDate(date.getDate() - diff));
+};
 
 export default function TrackingPage() {
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [currentWeekStart, setCurrentWeekStart] = useState(getStartOfWeek(new Date()));
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
-    setIsLoading(true);
-    try {
-      // Handle message sending logic here
-      setInput('');
-    } catch (error) {
-      console.error('Error sending message:', error);
-    } finally {
-      setIsLoading(false);
-    }
+  const navigateWeek = (direction: 'prev' | 'next') => {
+    const newDate = new Date(currentWeekStart);
+    newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
+    setCurrentWeekStart(newDate);
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-      <div className="flex-1 overflow-y-auto p-4">
-        <CalorieHistory data={sampleData} />
+    <div className="flex flex-col h-full bg-[#F5F5F5] p-4">
+      <div className="flex flex-col gap-4 mb-4">
+        <h1 className="text-2xl font-bold">Calorie Tracking</h1>
+        <div className="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+          <button 
+            onClick={() => navigateWeek('prev')}
+            className="p-2 rounded-lg hover:bg-gray-200"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <span className="font-medium">
+            {currentWeekStart.toLocaleDateString()} - {
+              new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000).toLocaleDateString()
+            }
+          </span>
+          <button 
+            onClick={() => navigateWeek('next')}
+            className="p-2 rounded-lg hover:bg-gray-200"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
       </div>
-
-      <div className="p-4 border-t border-gray-200">
-        <form onSubmit={handleSubmit}>
-          <div className="relative">
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Chat with your coach..."
-              className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
-              rows={1}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSubmit(e);
-                }
-              }}
-            />
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
-              ) : (
-                <MessageCircle className="h-5 w-5" />
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
+      <CalorieHistory startDate={currentWeekStart} />
     </div>
   );
 }
