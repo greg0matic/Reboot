@@ -112,11 +112,12 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             <PieChart>
               <Pie
                 data={pieChartData}
-                cx="50%"
+                cx="45%"
                 cy="50%"
                 outerRadius={80}
                 dataKey="value"
                 paddingAngle={2}
+                label
               >
                 {pieChartData.map((entry, index) => (
                   <Cell 
@@ -130,7 +131,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                 ))}
               </Pie>
               <Tooltip />
-              <Legend />
+              <Legend layout="vertical" align="right" verticalAlign="middle" />
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
