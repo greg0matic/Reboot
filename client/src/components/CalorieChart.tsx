@@ -11,6 +11,8 @@ interface ChartData {
   day: string;
   calories: number;
   carbsPercent: number;
+  proteinPercent: number;
+  fatPercent: number;
 }
 
 export function CalorieChart({ startDate }: CalorieChartProps) {
@@ -40,13 +42,23 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
             date.setDate(date.getDate() + i);
             const calories = weekData.dailyCalories?.[i] || 0;
             const carbs = weekData.sum?.carbs_g || 0;
-            const carbsCalories = carbs * 4; // 4 calories per gram of carbs
+            const protein = weekData.sum?.protein_g || 0;
+            const fat = weekData.sum?.fat_g || 0;
+            
+            const carbsCalories = carbs * 4;
+            const proteinCalories = protein * 4;
+            const fatCalories = fat * 9;
+            
             const carbsPercent = calories > 0 ? (carbsCalories / calories) * 100 : 0;
+            const proteinPercent = calories > 0 ? (proteinCalories / calories) * 100 : 0;
+            const fatPercent = calories > 0 ? (fatCalories / calories) * 100 : 0;
             
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
               calories: calories,
-              carbsPercent: Math.round(carbsPercent)
+              carbsPercent: Math.round(carbsPercent),
+              proteinPercent: Math.round(proteinPercent),
+              fatPercent: Math.round(fatPercent)
             };
           });
           setData(formattedData);
@@ -115,6 +127,62 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
               dataKey="carbsPercent" 
               fill="var(--color-carbsPercent)"
               name="Carbs %"
+            />
+          </BarChart>
+        </ChartContainer>
+      </div>
+
+      <div className="w-full h-[200px]">
+        <ChartContainer 
+          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          config={{
+            proteinPercent: {
+              theme: {
+                light: "#EC4899",
+                dark: "#F472B6"
+              }
+            }
+          }}
+        >
+          <BarChart
+            data={data}
+            margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
+          >
+            <XAxis dataKey="day" />
+            <YAxis width={50} domain={[0, 100]} />
+            <ChartTooltip />
+            <Bar 
+              dataKey="proteinPercent" 
+              fill="var(--color-proteinPercent)"
+              name="Protein %"
+            />
+          </BarChart>
+        </ChartContainer>
+      </div>
+
+      <div className="w-full h-[200px]">
+        <ChartContainer 
+          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          config={{
+            fatPercent: {
+              theme: {
+                light: "#EAB308",
+                dark: "#FACC15"
+              }
+            }
+          }}
+        >
+          <BarChart
+            data={data}
+            margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
+          >
+            <XAxis dataKey="day" />
+            <YAxis width={50} domain={[0, 100]} />
+            <ChartTooltip />
+            <Bar 
+              dataKey="fatPercent" 
+              fill="var(--color-fatPercent)"
+              name="Fat %"
             />
           </BarChart>
         </ChartContainer>
