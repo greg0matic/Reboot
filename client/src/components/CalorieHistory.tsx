@@ -20,8 +20,8 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 6);
 
-  const response = await fetch(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
-  const meals = await response.json();
+  const response = await api.get(`/api/meals?start=${startDate.toISOString()}&end=${endDate.toISOString()}`);
+  const meals = response.data;
 
   const days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   return days.map((day, index) => {
@@ -34,9 +34,14 @@ const fetchWeekData = async (startDate: Date): Promise<CalorieData[]> => {
     );
 
     const totalCalories = dayMeals.reduce((sum: number, meal: any) => {
-      const components = JSON.parse(meal.components);
-      return sum + components.reduce((mealSum: number, comp: any) => 
-        mealSum + (comp.metrics?.calories || 0), 0);
+      try {
+        const components = JSON.parse(meal.components);
+        const calories = components.user_response?.component_metrics?.nutritional_metrics?.calories || 0;
+        return sum + calories;
+      } catch (e) {
+        console.error('Error parsing meal components:', e);
+        return sum;
+      }
     }, 0);
 
     return {

@@ -1,10 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
+import axios from 'axios';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: async ({ queryKey }) => {
-        const res = await fetch(queryKey[0] as string, {
+        const res = await api(queryKey[0] as string, {
           credentials: "include",
         });
 
@@ -27,4 +28,8 @@ export const queryClient = new QueryClient({
       retry: false,
     }
   },
+});
+
+export const api = axios.create({
+  baseURL: 'http://0.0.0.0:5000'
 });
