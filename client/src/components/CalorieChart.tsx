@@ -122,9 +122,9 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   <Cell 
                     key={`cell-${index}`}
                     fill={
-                      index === 0 ? 'var(--color-carbsPercent)' :
-                      index === 1 ? 'var(--color-proteinPercent)' :
-                      'var(--color-fatPercent)'
+                      index === 0 ? '#22C55E' :  // Green for carbs
+                      index === 1 ? '#EC4899' :  // Pink for protein
+                      '#EAB308'                  // Gold for fat
                     }
                   />
                 ))}
