@@ -73,7 +73,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
         >
           <XAxis dataKey="day" />
-          <YAxis />
+          <YAxis width={40} />
           <ChartTooltip />
           <Line 
             type="monotone" 
