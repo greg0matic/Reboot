@@ -78,13 +78,20 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
   
   const renderMacrosPieChart = (data: ChartData[]) => {
     if (!data?.length) return null;
-    const latestDay = data[data.length - 1];
-    if (!latestDay) return null;
-    
+    const weekTotals = data.reduce((acc, day) => {
+      acc.carbs += (day.carbsPercent || 0);
+      acc.protein += (day.proteinPercent || 0);
+      acc.fat += (day.fatPercent || 0);
+      return acc;
+    }, { carbs: 0, protein: 0, fat: 0 });
+
+    const total = weekTotals.carbs + weekTotals.protein + weekTotals.fat;
+    if (total === 0) return null;
+
     const macroData = [
-      { name: 'Carbs', value: latestDay.carbsPercent || 0 },
-      { name: 'Protein', value: latestDay.proteinPercent || 0 },
-      { name: 'Fat', value: latestDay.fatPercent || 0 }
+      { name: 'Carbs', value: Math.round(weekTotals.carbs / data.length) },
+      { name: 'Protein', value: Math.round(weekTotals.protein / data.length) },
+      { name: 'Fat', value: Math.round(weekTotals.fat / data.length) }
     ].filter(item => item.value > 0);
     
     if (macroData.length === 0) return null;
