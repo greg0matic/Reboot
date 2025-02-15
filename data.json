@@ -1,24 +1,46 @@
 
 [
   {
-    "name": "Sample Meal",
+    "name": "Test Meal",
     "meal_type": "lunch",
     "date": "2024-02-14T12:00:00.000Z",
     "type": "eaten",
-    "components": [
-      {
-        "name": "Chicken Breast",
-        "description": "6 oz grilled",
-        "metrics": {
-          "calories": 185,
-          "fat_g": 4,
-          "protein_g": 35,
-          "carbs_g": 0
+    "components": {
+      "classifications": {
+        "component_class": [
+          {
+            "component_name": "Test Component",
+            "classification": "specific",
+            "reasoning": "Test reasoning"
+          }
+        ],
+        "message_class": "specific"
+      },
+      "user_response": {
+        "confirmation_response": "Test confirmation",
+        "component_metrics": {
+          "component_type": "base items",
+          "name": "Test Component",
+          "portion_size": "1 serving",
+          "measured_size": "100g",
+          "description": "Test description",
+          "nutritional_metrics": {
+            "calories": 200,
+            "fat_g": 5,
+            "protein_g": 30,
+            "carbs_g": 10
+          }
         },
-        "context": {
-          "meal_type": "lunch"
+        "next_question_answers": {
+          "next_question": "Test question?",
+          "bubble_answers": [
+            {
+              "option": "Test option",
+              "calories": 200
+            }
+          ]
         }
       }
-    ]
+    }
   }
 ]

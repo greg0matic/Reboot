@@ -1,7 +1,7 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { NavLink } from 'react-router-dom';
+import { MealSuggestion } from './MealSuggestion';
 
 interface StatusCardProps {
   title: string;
@@ -16,22 +16,59 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       onClick={onToggle}
       className={`w-full rounded-xl transition-all duration-300 cursor-pointer ${
         isOpen 
-          ? 'bg-blue-100 h-[100px]' 
-          : 'bg-black h-[40px]'
+          ? 'bg-blue_component' 
+          : 'bg-black h-[48px]'
       }`}
     >
-      <div className="p-3 flex justify-between items-center">
-        <span className={isOpen ? 'text-black' : 'text-white'}>
-          {title}
-        </span>
+      <div className="px-3 relative flex items-center justify-between h-[48px]">
+        <div className="flex items-center">
+          <img 
+            src={isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png"}
+            alt="Unchecked"
+            className="w-8 h-8"
+          />
+          <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
+            {title}
+          </span>
+        </div>
+        <img 
+          src={isOpen ? '/close_icon.png' : '/open_icon.png'} 
+          alt={isOpen ? 'Close' : 'Open'} 
+          className="w-8 h-8"
+        />
       </div>
       {isOpen && (
-        <div className="px-3 pb-3" onClick={(e) => e.stopPropagation()}>
-          <NavLink to={`/meal/${title}`}>
-            <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px]">
-              Discuss a Meal
+        <div onClick={(e) => e.stopPropagation()}>
+          {title === 'Breakfast' && (
+            <>
+              <MealSuggestion title="Oatmeal with berries and honey" calories={240} />
+              <MealSuggestion title="Greek yogurt with granola" calories={180} />
+              <MealSuggestion title="Whole grain toast with avocado" calories={220} />
+            </>
+          )}
+          {title === 'Lunch' && (
+            <>
+              <MealSuggestion title="Turkey and avocado sandwich" calories={280} />
+              <MealSuggestion title="Tuna salad with mixed greens" calories={240} />
+              <MealSuggestion title="Vegetable soup with crackers" calories={190} />
+            </>
+          )}
+          {title === 'Dinner' && (
+            <>
+              <MealSuggestion title="Grilled chicken with rice and vegetables" calories={325} />
+              <MealSuggestion title="Greek salad with feta and olives" calories={220} />
+              <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
+            </>
+          )}
+          <div className="px-3">
+            <div className="flex justify-end">
+              <NavLink to={`/meal/${title}`}>
+                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px] my-2">
+                  Create Meal
+                </div>
+              </NavLink>
             </div>
-          </NavLink>
+          </div>
         </div>
       )}
       {children}

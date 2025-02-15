@@ -56,7 +56,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
                 {metrics && meal.portion_size !== '0' && (
-                        <div className="mt-2 bg-[#E6EDF7] rounded-xl px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                        <div className="mt-2 bg-blue_component rounded-none px-4 py-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col gap-0.5">
                                     <div className="flex justify-between items-start">
@@ -67,24 +67,24 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                 </div>
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center">
-                                <div className="bg-white/80 rounded-lg p-2">
+                                <div className="bg-white rounded-lg p-2">
                                     <div
                                         className="font-semibold text-gray-900">{Math.round(metrics.calories)}</div>
                                     <div className="text-xs text-gray-500">cal</div>
                                 </div>
-                                <div className="bg-white/80 rounded-lg p-2">
+                                <div className="bg-white rounded-lg p-2">
                                     <div
                                         className="font-semibold text-gray-900">{Math.round(metrics.fat_g)}g
                                     </div>
                                     <div className="text-xs text-gray-500">fat</div>
                                 </div>
-                                <div className="bg-white/80 rounded-lg p-2">
+                                <div className="bg-white rounded-lg p-2">
                                     <div
                                         className="font-semibold text-gray-900">{Math.round(metrics.protein_g)}g
                                     </div>
                                     <div className="text-xs text-gray-500">protein</div>
                                 </div>
-                                <div className="bg-white/80 rounded-lg p-2">
+                                <div className="bg-white rounded-lg p-2">
                                     <div
                                         className="font-semibold text-gray-900">{Math.round(metrics.carbs_g)}g
                                     </div>

@@ -2,7 +2,10 @@ import express, { type Request, Response, NextFunction } from "express";
 import session from 'express-session';
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic } from "./vite";
-import { createServer } from "http";
+import {inspect} from 'util';
+
+// Configure console logger to fully expand objects.
+inspect.defaultOptions.depth = null;
 
 const log = console.log;
 

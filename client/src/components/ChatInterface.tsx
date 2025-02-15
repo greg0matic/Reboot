@@ -5,8 +5,14 @@ import {NutritionMetrics} from '@/components/NutritionMetrics';
 import {MessageCircle} from 'lucide-react';
 import {useToast} from '@/hooks/use-toast';
 import backButton from '../assets/noun-back-button-2916775.png';
-import {ChatPostRequest, MealResponse, NewChatRequest, NewChatResponse} from "../../../shared/schema";
-import {NavLink} from "react-router-dom";
+import {
+    ChatConsumeRequest,
+    ChatPostRequest,
+    MealResponse,
+    NewChatRequest,
+    NewChatResponse
+} from "../../../shared/schema";
+import {NavLink, useNavigate} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
 import {CoachMessage} from "@/components/CoachMessage";
 import {TypingIndicator} from "@/components/ui/TypingIndicator";
@@ -36,6 +42,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const {toast} = useToast();
     const [chatId, setChatId] = useState('');
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (chatId) {
@@ -163,6 +170,20 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
         }
     };
 
+    const handleLogClick = async () => {
+        if (isLoading) return;
+        setIsLoading(true);
+        let req: ChatConsumeRequest = {
+            chatId: chatId,
+        };
+        await fetch('/api/chat/consume', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(req),
+        });
+        navigate("/");
+    };
+
     const renderOptionBubbles = (message: Message) => {
         const answers = message.bubble_answers;
         if (!answers.length) return null;
@@ -206,7 +227,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
 
     return (
         <div className="flex flex-col h-[100vh] bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
-            <div className="bg-blue-50 h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
+            <div className="bg-blue_component h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
                 <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
                     <NavLink to="/">
                         <img
@@ -274,7 +295,10 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             </button>
                         </form>
                     </div>
-                    <button className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 transition-colors">
+                    <button 
+                        onClick={handleLogClick}
+                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200"
+                    >
                         Log
                     </button>
                 </div>

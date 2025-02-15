@@ -5,7 +5,6 @@ import { fileURLToPath } from 'url';
 import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
-import { contextMiddleware, updatePrompt, clearContext } from "./middleware/contextMiddleware";
 import {chatMeal} from "./lib/openai";
 import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
@@ -15,13 +14,13 @@ import {
   NewChatRequestSchema,
   NewChatResponse,
   ChatPostRequest,
-  MealComponentSchema
+  MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema,
+  MealMetricsNumerical, NutritionWeekResponse
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
-import {chatTable, messageTable} from "../db/schema"
-import {text, timestamp, uuid} from "drizzle-orm/pg-core/index";
-import {eq, desc} from "drizzle-orm";
+import {chatTable, consumedTable, messageTable} from "../db/schema"
+import {eq, desc, and, gte, lte} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import assert from "node:assert/strict";
 
@@ -127,7 +126,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post('/api/chat/new', contextMiddleware, async (req, res) => {
+  app.post('/api/chat/new', async (req, res) => {
     let body: NewChatRequest;
     try {
       body = NewChatRequestSchema.parse(req.body);
@@ -161,7 +160,7 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  app.post('/api/chat/post', contextMiddleware, async (req, res) => {
+  app.post('/api/chat/post', async (req, res) => {
     let body: ChatPostRequest;
     try {
       body = ChatPostRequestSchema.parse(req.body);
@@ -212,57 +211,71 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  // Reset chat endpoint with cache control
-  app.post('/api/chat/reset', contextMiddleware, async (req, res) => {
+  app.post('/api/chat/consume', async (req, res) => {
+    let body: ChatConsumeRequest;
     try {
-      if (!req.session.chatContext) {
-        req.session.chatContext = {
-          messages: [],
-          prompts: [],
-          hasInitialPrompt: false
-        };
-      }
-
-      clearContext(req.session.chatContext);
-
-      // Save the session
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
-
-      // Set cache control headers
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-      res.setHeader('Expires', '0');
-      res.setHeader('Pragma', 'no-cache');
-
-      return res.json({ success: true });
-    } catch (error: any) {
-      console.error('Reset chat error:', error);
-      res.status(500).json({ 
-        error: error.message || 'Internal server error',
-        timestamp: new Date().toISOString()
-      });
+      body = ChatConsumeRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
     }
+    const chatId = body.chatId;
+    const userId = 1;
+    await db.insert(consumedTable).values({
+      chatId,
+      userId,
+    });
+
+    res.json({
+      chatId: chatId,
+    });
   });
 
+  // Reporting
+  app.get('/api/nutrition/week', async (req, res) => {
+    const now = new Date();
 
-  // Initialize nutrition tracking endpoints
-  app.get('/api/nutrition/status', (_req, res) => {
-    try {
-      res.json({
-        status: 'ready',
-        timestamp: new Date().toISOString()
-      });
-    } catch (error) {
-      res.status(500).json({
-        status: 'error',
-        message: 'Nutrition service status check failed',
-        timestamp: new Date().toISOString()
-      });
+    // Calculate startTime (7 days ago in UTC)
+    const startTime = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() - 7,
+        0, 0, 0, 0
+    ));
+
+    const result = await db.select()
+        .from(consumedTable)
+        .where(and(
+            gte(consumedTable.createdAt, startTime),
+            lte(consumedTable.createdAt, now)
+        ))
+        .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
+        .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
+        .orderBy(messageTable.createdAt, messageTable.messageIndex)
+
+    let sum: MealMetricsNumerical = {
+      calories: 0,
+      fat_g: 0,
+      protein_g: 0,
+      carbs_g: 0,
+    };
+    for (const row of result) {
+      let content;
+      try {
+        content = MealComponentSchema.parse(JSON.parse(row.message.content));
+      } catch {
+        continue;
+      }
+      for (const prop in sum) {
+        sum[prop] += content.user_response.component_metrics.nutritional_metrics[prop];
+      }
     }
+    const response: NutritionWeekResponse = {
+      startTime: startTime,
+      endTime: now,
+      sum: sum,
+    };
+    res.json(response);
   });
 
   // Add new endpoint to export OpenAI API logs

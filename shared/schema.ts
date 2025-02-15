@@ -10,6 +10,7 @@ const MealMetricsNumericalSchema = z.object({
     carbs_g: z.number()
         .describe("Number of grams of carbohydrates. Defaults to 0 if missing."),
 });
+export type MealMetricsNumerical = z.infer<typeof MealMetricsNumericalSchema>;
 
 const MealMetricsSchema = z.object({
     component_type: z.string()
@@ -94,3 +95,18 @@ export const ChatPostRequestSchema = z.object({
 })
 
 export type ChatPostRequest = z.infer<typeof ChatPostRequestSchema>;
+
+export const ChatConsumeRequestSchema = z.object({
+    chatId: z.string(),
+})
+
+export type ChatConsumeRequest = z.infer<typeof ChatConsumeRequestSchema>;
+
+
+//
+
+export type NutritionWeekResponse = {
+    sum: MealMetricsNumerical,
+    startTime: string,
+    endTime: string,
+}
