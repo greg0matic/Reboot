@@ -13,8 +13,17 @@ export const mealsService = {
     return result.rows[0].id;
   },
 
-  async getMeals() {
-    const result = await db.query('SELECT * FROM meals ORDER BY created_at DESC');
+  async getMeals(startDate?: Date, endDate?: Date) {
+    let query = 'SELECT * FROM meals';
+    const params = [];
+    
+    if (startDate && endDate) {
+      query += ' WHERE date >= $1 AND date <= $2';
+      params.push(startDate.toISOString(), endDate.toISOString());
+    }
+    
+    query += ' ORDER BY date DESC';
+    const result = await db.query(query, params);
     return result.rows;
   },
 

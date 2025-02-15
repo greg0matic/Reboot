@@ -340,7 +340,9 @@ export function registerRoutes(app: Express): Server {
 
   app.get('/api/meals', async (req, res) => {
     try {
-      const meals = await mealsService.getMeals();
+      const start = req.query.start ? new Date(req.query.start as string) : undefined;
+      const end = req.query.end ? new Date(req.query.end as string) : undefined;
+      const meals = await mealsService.getMeals(start, end);
       res.json(meals);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
