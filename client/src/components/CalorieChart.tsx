@@ -77,13 +77,17 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
   const COLORS = ['#22C55E', '#EC4899', '#EAB308'];
   
   const renderMacrosPieChart = (data: ChartData[]) => {
-    if (!data.length) return null;
+    if (!data?.length) return null;
     const latestDay = data[data.length - 1];
+    if (!latestDay) return null;
+    
     const macroData = [
-      { name: 'Carbs', value: latestDay.carbsPercent },
-      { name: 'Protein', value: latestDay.proteinPercent },
-      { name: 'Fat', value: latestDay.fatPercent }
-    ];
+      { name: 'Carbs', value: latestDay.carbsPercent || 0 },
+      { name: 'Protein', value: latestDay.proteinPercent || 0 },
+      { name: 'Fat', value: latestDay.fatPercent || 0 }
+    ].filter(item => item.value > 0);
+    
+    if (macroData.length === 0) return null;
     
     return (
       <ResponsiveContainer width="100%" height="100%">
