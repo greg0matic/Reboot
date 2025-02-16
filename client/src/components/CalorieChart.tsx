@@ -99,7 +99,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
       <div className="w-full h-[200px] flex">
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-1"
+            className="bg-white rounded-lg p-0.5"
             config={{
               macros: {
                 theme: {
@@ -162,7 +162,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </div>
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-1"
+            className="bg-white rounded-lg p-0.5"
             config={{
               macros: {
                 theme: {
