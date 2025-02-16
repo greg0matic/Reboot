@@ -115,14 +115,14 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="90%"
+                  outerRadius="120%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
                   labelLine={false}
                   label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
                   const RADIAN = Math.PI / 180;
-                  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                  const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
                   const x = cx + radius * Math.cos(-midAngle * RADIAN);
                   const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
@@ -178,14 +178,14 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="90%"
+                  outerRadius="60%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
                   labelLine={false}
                   label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
                     const RADIAN = Math.PI / 180;
-                    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                    const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
                     const x = cx + radius * Math.cos(-midAngle * RADIAN);
                     const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
