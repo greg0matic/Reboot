@@ -96,7 +96,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="w-full h-[200px] flex">
+      <div className="w-full h-[25vh] flex">
         <div className="w-1/2">
           <ChartContainer 
             className="bg-white rounded-lg p-0"
