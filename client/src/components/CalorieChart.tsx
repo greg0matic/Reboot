@@ -99,7 +99,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
       <div className="w-full h-[200px] flex">
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-0.5"
+            className="bg-white rounded-lg p-0"
             config={{
               macros: {
                 theme: {
@@ -155,14 +155,14 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                 ))}
               </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
         </div>
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-0.5"
+            className="bg-white rounded-lg p-0"
             config={{
               macros: {
                 theme: {
@@ -218,7 +218,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
