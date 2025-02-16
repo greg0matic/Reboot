@@ -99,7 +99,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
       <div className="w-full h-[200px] flex">
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg pt-2 pb-2 pr-2 pl-0"
+            className="bg-white rounded-lg p-1"
             config={{
               macros: {
                 theme: {
@@ -115,7 +115,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="80%"
+                  outerRadius="90%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
@@ -162,7 +162,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </div>
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg pt-2 pb-2 pr-2 pl-0"
+            className="bg-white rounded-lg p-1"
             config={{
               macros: {
                 theme: {
@@ -178,7 +178,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="80%"
+                  outerRadius="90%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
