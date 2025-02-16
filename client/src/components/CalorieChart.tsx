@@ -224,7 +224,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
           </ChartContainer>
         </div>
       </div>
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
@@ -254,7 +254,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
@@ -282,7 +282,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
@@ -310,7 +310,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
