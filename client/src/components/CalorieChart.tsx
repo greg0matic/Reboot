@@ -147,6 +147,8 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                       index === 1 ? '#EC4899' :  // Pink for protein
                       '#EAB308'                  // Gold for fat
                     }
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
                   />
                 ))}
               </Pie>
