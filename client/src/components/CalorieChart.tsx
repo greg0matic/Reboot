@@ -130,7 +130,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                       x={x}
                       y={y}
                       fill="white"
-                      textAnchor={x > cx ? "start" : "end"}
+                      textAnchor="middle"
                       dominantBaseline="central"
                       fontSize="16"
                     >
