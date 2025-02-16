@@ -115,7 +115,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="120%"
+                  outerRadius="100%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
@@ -178,7 +178,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="60%"
+                  outerRadius="50%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
