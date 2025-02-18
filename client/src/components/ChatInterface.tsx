@@ -292,11 +292,11 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                                 disabled={isLoading}
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
                             >
-                                {isLoading ? (
-                                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
-                                ) : (
-                                    <img src="/message_send.png" alt="Send" className="h-auto w-8"/>
-                                )}
+                                <img 
+                                    src="/message_send.png" 
+                                    alt="Send" 
+                                    className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
+                                />
                             </button>
                         </form>
                     </div>
