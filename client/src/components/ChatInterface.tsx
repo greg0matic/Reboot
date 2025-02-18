@@ -275,22 +275,11 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <div className="relative flex items-center">
-                                <button
-                                    type="submit"
-                                    disabled={isLoading}
-                                    className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
-                                >
-                                    <img 
-                                        src="/message_send.png" 
-                                        alt="Send" 
-                                        className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
-                                    />
-                                </button>
                                 <textarea
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="..."
-                                    className="w-full resize-none bg-black rounded-xl pl-14 pr-4 py-3 focus:outline-none border-0 text-white placeholder-white font-semibold"
+                                    className={`w-full resize-none bg-black rounded-xl py-3 focus:outline-none border-0 text-white placeholder-white font-semibold ${isLoading ? 'pl-14 pr-4' : 'pl-4 pr-12'}`}
                                     rows={1}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey) {
@@ -299,6 +288,17 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                                         }
                                     }}
                                 />
+                                <button
+                                    type="submit"
+                                    disabled={isLoading}
+                                    className={`absolute top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50 ${isLoading ? 'left-2' : 'right-2'}`}
+                                >
+                                    <img 
+                                        src="/message_send.png" 
+                                        alt="Send" 
+                                        className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
+                                    />
+                                </button>
                                 {isLoading && (
                                     <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white font-semibold animate-pulse">
                                         Thinking...
