@@ -274,30 +274,37 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                     </button>
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
-                            <textarea
-                                value={input}
-                                onChange={(e) => setInput(e.target.value)}
-                                placeholder="..."
-                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-white font-semibold"
-                                rows={1}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) {
-                                        e.preventDefault();
-                                        handleSubmit(e);
-                                    }
-                                }}
-                            />
-                            <button
-                                type="submit"
-                                disabled={isLoading}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
-                            >
-                                <img 
-                                    src="/message_send.png" 
-                                    alt="Send" 
-                                    className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
+                            <div className="relative flex items-center">
+                                <button
+                                    type="submit"
+                                    disabled={isLoading}
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
+                                >
+                                    <img 
+                                        src="/message_send.png" 
+                                        alt="Send" 
+                                        className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
+                                    />
+                                </button>
+                                <textarea
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder="..."
+                                    className="w-full resize-none bg-black rounded-xl pl-14 pr-4 py-3 focus:outline-none border-0 text-white placeholder-white font-semibold"
+                                    rows={1}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && !e.shiftKey) {
+                                            e.preventDefault();
+                                            handleSubmit(e);
+                                        }
+                                    }}
                                 />
-                            </button>
+                                {isLoading && (
+                                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white font-semibold animate-pulse">
+                                        Thinking...
+                                    </div>
+                                )}
+                            </div>
                         </form>
                     </div>
                 </div>
