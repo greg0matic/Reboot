@@ -265,10 +265,10 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
             </div>
 
             <div className="p-4 mt-auto flex-shrink-0">
-                <div className="flex gap-4">
+                <div className="flex gap-2">
                     <button 
                         onClick={handleLogClick}
-                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                        className="h-12 w-15 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
                     >
                         Log
                     </button>
