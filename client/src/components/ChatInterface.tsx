@@ -290,7 +290,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 <img 
                                     src="/message_send.png" 
