@@ -272,13 +272,13 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                     >
                         Log
                     </button>
-                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
+                    <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Chat..."
-                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-gray-400"
                                 rows={1}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
