@@ -96,30 +96,33 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="w-full h-[200px]">
-        <ChartContainer 
-          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
-          config={{
-            macros: {
-              theme: {
-                light: "#0EA5E9",
-                dark: "#38BDF8"
+      <div className="w-full h-[25vh] flex">
+        <div className="w-1/2">
+          <ChartContainer 
+            className="bg-white rounded-lg p-0"
+            config={{
+              macros: {
+                theme: {
+                  light: "#0EA5E9",
+                  dark: "#38BDF8"
+                }
               }
-            }
-          }}
-        >
-          <ResponsiveContainer>
-            <PieChart>
-              <Pie
-                data={pieChartData}
-                cx="45%"
-                cy="50%"
-                outerRadius={80}
-                dataKey="value"
-                labelLine={false}
-                label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+            }}
+          >
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie
+                  data={pieChartData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius="100%"
+                  dataKey="value"
+                  startAngle={90}
+                  endAngle={450}
+                  labelLine={false}
+                  label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
                   const RADIAN = Math.PI / 180;
-                  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                  const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
                   const x = cx + radius * Math.cos(-midAngle * RADIAN);
                   const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
@@ -128,9 +131,10 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                       x={x}
                       y={y}
                       fill="white"
-                      textAnchor={x > cx ? "start" : "end"}
+                      textAnchor="middle"
                       dominantBaseline="central"
                       fontSize="16"
+                      fontWeight="600"
                     >
                       {`${(percent * 100).toFixed(0)}%`}
                     </text>
@@ -145,16 +149,82 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                       index === 1 ? '#EC4899' :  // Pink for protein
                       '#EAB308'                  // Gold for fat
                     }
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
                   />
                 ))}
               </Pie>
-              <Tooltip />
-              <Legend layout="vertical" align="right" verticalAlign="middle" />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartContainer>
+                <Tooltip />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+        <div className="w-1/2">
+          <ChartContainer 
+            className="bg-white rounded-lg p-0"
+            config={{
+              macros: {
+                theme: {
+                  light: "#0EA5E9",
+                  dark: "#38BDF8"
+                }
+              }
+            }}
+          >
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie
+                  data={pieChartData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius="50%"
+                  dataKey="value"
+                  startAngle={90}
+                  endAngle={450}
+                  labelLine={false}
+                  label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                    const RADIAN = Math.PI / 180;
+                    const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
+                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                    return (
+                      <text
+                        x={x}
+                        y={y}
+                        fill="white"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="16"
+                        fontWeight="600"
+                      >
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                    );
+                  }}
+                >
+                  {pieChartData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`}
+                      fill={
+                        index === 0 ? '#22C55E' :
+                        index === 1 ? '#EC4899' :
+                        '#EAB308'
+                      }
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
       </div>
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
@@ -184,7 +254,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
@@ -212,7 +282,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{
@@ -240,7 +310,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[200px]">
+      <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
           config={{

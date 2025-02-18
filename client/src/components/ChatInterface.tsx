@@ -1,4 +1,3 @@
-
 import React, {useEffect, useRef, useState} from 'react';
 import {cn} from '@/lib/utils';
 import {NutritionMetrics} from '@/components/NutritionMetrics';
@@ -267,13 +266,19 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-4">
-                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
+                    <button 
+                        onClick={handleLogClick}
+                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200"
+                    >
+                        Log
+                    </button>
+                    <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Chat..."
-                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-gray-900 placeholder-gray-500"
+                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-gray-400"
                                 rows={1}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -295,12 +300,6 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             </button>
                         </form>
                     </div>
-                    <button 
-                        onClick={handleLogClick}
-                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200"
-                    >
-                        Log
-                    </button>
                 </div>
             </div>
         </div>
