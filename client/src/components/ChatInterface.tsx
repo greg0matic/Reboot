@@ -295,7 +295,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                                 {isLoading ? (
                                     <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
                                 ) : (
-                                    <MessageCircle className="h-5 w-5"/>
+                                    <img src="/message_send.png" alt="Send" className="h-auto w-8"/>
                                 )}
                             </button>
                         </form>
