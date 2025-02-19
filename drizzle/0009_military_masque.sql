@@ -1,0 +1,1 @@
+ALTER TABLE "consumed" RENAME COLUMN "sub" TO "user_id";

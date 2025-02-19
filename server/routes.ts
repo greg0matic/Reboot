@@ -240,11 +240,9 @@ export function registerRoutes(app: Express): Server {
       return;
     }
     const chatId = body.chatId;
-    const userId = 1;
     await db.insert(consumedTable).values({
       chatId,
-      userId,
-      sub: req.user.sub,
+      userId: req.user.sub,
     });
 
     res.json({
@@ -266,7 +264,7 @@ export function registerRoutes(app: Express): Server {
       const result = await db.select()
         .from(consumedTable)
         .where(and(
-            eq(consumedTable.sub, req.user.sub),
+            eq(consumedTable.userId, req.user.sub),
             gte(consumedTable.createdAt, startTime),
             lte(consumedTable.createdAt, endTime)
         ))
