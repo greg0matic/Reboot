@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
 
-export default function TrackingPage() {
+export default function TrackingPage({authFetch}) {
   const [currentWeekStart, setCurrentWeekStart] = useState(new Date());
 
   const navigateWeek = (direction: 'prev' | 'next') => {
@@ -42,7 +42,7 @@ export default function TrackingPage() {
           </button>
         </div>
       </div>
-    <CalorieChart startDate={currentWeekStart} />
+    <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
     </div>
   );
 }

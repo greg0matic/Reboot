@@ -4,6 +4,7 @@ import { ChartContainer, ChartTooltip } from './ui/chart';
 
 interface CalorieChartProps {
   startDate: Date;
+  authFetch: any;
 }
 
 interface ChartData {
@@ -17,7 +18,7 @@ interface ChartData {
   fatPercent: number;
 }
 
-export function CalorieChart({ startDate }: CalorieChartProps) {
+export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
 
-        const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+        const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
         if (response.ok) {
           const weekData = await response.json();
           const formattedData = Array.from({ length: 7 }, (_, i) => {

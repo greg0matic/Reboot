@@ -64,7 +64,7 @@ function AppRoutes() {
         <Route path="/" element={<StatusPage authFetch={authFetch}/>}/>
         <Route path="/meal/:mealType" element={<Home authFetch={authFetch}/>}/>
         <Route path="/meals" element={<MyMealsPage/>}/>
-        <Route path="/tracking" element={<TrackingPage/>}/>
+        <Route path="/tracking" element={<TrackingPage authFetch={authFetch}/>}/>
         <Route path="/goals" element={<GoalsPage/>}/>
         <Route path="/nutrition" element={<NutritionPage/>}/>
         <Route path="/exercise" element={<ExercisePage/>}/>
