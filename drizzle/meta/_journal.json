@@ -71,6 +71,13 @@
       "when": 1739978714791,
       "tag": "0009_military_masque",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1739983090143,
+      "tag": "0010_glamorous_firebrand",
+      "breakpoints": true
     }
   ]
 }

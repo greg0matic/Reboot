@@ -53,7 +53,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             mealType: mealType
         }
         const fetchData = async () => {
-            const resp = await fetch('/api/chat/new', {
+            const resp = await authFetch('/api/chat/new', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
@@ -126,7 +126,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             chatId: chatId,
             message: message
         };
-        const resp = await fetch('/api/chat/post', {
+        const resp = await authFetch('/api/chat/post', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(req),

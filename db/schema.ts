@@ -1,20 +1,9 @@
 import {pgTable, text, integer, timestamp, uuid, bigint, unique} from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
-export const users = pgTable('users', {
-  id: text('id').primaryKey(),
-  username: text('username').notNull().unique(),
-  email: text('email').notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
-  name: text('name'),
-  targetCalories: integer('target_calories'),
-  targetProtein: integer('target_protein'),
-  createdAt: timestamp('created_at').defaultNow()
-});
-
 export const meals = pgTable('meals', {
   id: uuid('id').primaryKey().defaultRandom(),
-  userId: text('user_id').notNull().references(() => users.id),
+  userId: text('user_id').notNull(),
   name: text('name').notNull(),
   mealType: text('meal_type').notNull(),
   date: timestamp('date').notNull(),
@@ -25,6 +14,7 @@ export const meals = pgTable('meals', {
 
 export const chatTable = pgTable('chat', {
   id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 });
 

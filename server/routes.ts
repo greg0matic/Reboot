@@ -146,7 +146,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post('/api/chat/new', async (req, res) => {
+  app.post('/api/chat/new', authenticateJWT, async (req, res) => {
     let body: NewChatRequest;
     try {
       body = NewChatRequestSchema.parse(req.body);
@@ -161,7 +161,9 @@ export function registerRoutes(app: Express): Server {
     };
     const chatResponse = await chatMeal({messages: [initialMessage]});
 
-    const chatRow = await db.insert(chatTable).values({}).returning();
+    const chatRow = await db.insert(chatTable).values({
+      userId: req.user.sub,
+    }).returning();
     const chatId=  chatRow[0].id;
 
     await db.insert(messageTable).values([{...initialMessage,
@@ -180,7 +182,7 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  app.post('/api/chat/post', async (req, res) => {
+  app.post('/api/chat/post', authenticateJWT, async (req, res) => {
     let body: ChatPostRequest;
     try {
       body = ChatPostRequestSchema.parse(req.body);
