@@ -18,9 +18,10 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
 
   useEffect(() => {
     const fetchData = async () => {
-      const startTime = new Date().toISOString();
-      const endTime = new Date().toISOString();
-      const data = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+      const startTime = new Date();
+      startTime.setDate(startTime.getDate() - 7);
+      const endTime = new Date();
+      const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
     };
