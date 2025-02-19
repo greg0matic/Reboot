@@ -57,6 +57,13 @@
       "when": 1739266907740,
       "tag": "0007_old_swarm",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1739974030722,
+      "tag": "0008_hard_tiger_shark",
+      "breakpoints": true
     }
   ]
 }

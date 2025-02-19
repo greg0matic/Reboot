@@ -23,10 +23,30 @@ import {chatTable, consumedTable, messageTable} from "../db/schema"
 import {eq, desc, and, gte, lte} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import assert from "node:assert/strict";
+import jwt from "jsonwebtoken";
 
 // ES Module dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const JWT_SECRET = 'z/0C2EmqTwiDhqbn+6+IEXVoyh/+AMO4MZuQfqQ0NfEWbMpbwK9q7L4a3XbnsxsmUrxONcqsvKl18U+T1WpD+Q==';
+
+function authenticateJWT(req, res, next) {
+  const authHeader = req.headers["authorization"];
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Unauthorized: No token provided" });
+  }
+
+  const token = authHeader.split(" ")[1]; // Extract token
+
+  const tok = jwt.decode(token);  // fixme: verify
+  if (!tok) {
+    return res.status(401).json({ message: "Unauthorized: decode failed" });
+  }
+  req.user = tok; // Store decoded token in request
+  next();
+}
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -211,7 +231,7 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  app.post('/api/chat/consume', async (req, res) => {
+  app.post('/api/chat/consume', authenticateJWT, async (req, res) => {
     let body: ChatConsumeRequest;
     try {
       body = ChatConsumeRequestSchema.parse(req.body);
@@ -224,6 +244,7 @@ export function registerRoutes(app: Express): Server {
     await db.insert(consumedTable).values({
       chatId,
       userId,
+      sub: req.user.sub,
     });
 
     res.json({
@@ -232,7 +253,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Reporting
-  app.get('/api/nutrition/week', async (req, res) => {
+  app.get('/api/nutrition/week', authenticateJWT, async (req, res) => {
     try {
       const startTime = new Date(req.query.startTime as string);
       const endTime = new Date(req.query.endTime as string);
@@ -245,6 +266,7 @@ export function registerRoutes(app: Express): Server {
       const result = await db.select()
         .from(consumedTable)
         .where(and(
+            eq(consumedTable.sub, req.user.sub),
             gte(consumedTable.createdAt, startTime),
             lte(consumedTable.createdAt, endTime)
         ))

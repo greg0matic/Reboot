@@ -25,6 +25,7 @@ type MessageOrResponse = Message | MealResponse;
 
 interface ChatInterfaceProps {
     mealType: string;
+    authFetch: any;
 }
 
 interface NutritionMetrics {
@@ -34,7 +35,7 @@ interface NutritionMetrics {
     carbs: number;
 }
 
-export function ChatInterface({mealType}: ChatInterfaceProps) {
+export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Array<MessageOrResponse>>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -175,7 +176,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
         let req: ChatConsumeRequest = {
             chatId: chatId,
         };
-        await fetch('/api/chat/consume', {
+        await authFetch('/api/chat/consume', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(req),

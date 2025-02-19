@@ -10,7 +10,7 @@ interface StatusPageProps {
   onBack?: () => void;
 }
 
-export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack }: StatusPageProps) {
+export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack, authFetch}: StatusPageProps) {
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
@@ -18,7 +18,9 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
 
   useEffect(() => {
     const fetchData = async () => {
-      const data = await fetch('/api/nutrition/week');
+      const startTime = new Date().toISOString();
+      const endTime = new Date().toISOString();
+      const data = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
     };
