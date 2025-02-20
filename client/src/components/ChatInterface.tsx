@@ -15,6 +15,9 @@ import {NavLink, useNavigate} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
 import {CoachMessage} from "@/components/CoachMessage";
 import {TypingIndicator} from "@/components/ui/TypingIndicator";
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
 
 export type Message = {
     role: 'user';
@@ -43,6 +46,8 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const {toast} = useToast();
     const [chatId, setChatId] = useState('');
     const navigate = useNavigate();
+    const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
     useEffect(() => {
         if (chatId) {
@@ -171,10 +176,15 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     };
 
     const handleLogClick = async () => {
+        setIsLogDialogOpen(true);
+    };
+
+    const handleLogSubmit = async () => {
         if (isLoading) return;
         setIsLoading(true);
         let req: ChatConsumeRequest = {
             chatId: chatId,
+            date: selectedDate ? selectedDate.toISOString().split('T')[0] : undefined //Added date to request
         };
         await authFetch('/api/chat/consume', {
             method: 'POST',
@@ -182,6 +192,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             body: JSON.stringify(req),
         });
         navigate("/");
+        setIsLogDialogOpen(false);
     };
 
     const renderOptionBubbles = (message: Message) => {
@@ -267,12 +278,25 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-2">
-                    <button 
-                        onClick={handleLogClick}
-                        className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
-                    >
-                        Log
-                    </button>
+                    <Dialog open={isLogDialogOpen} onOpenChange={setIsLogDialogOpen}>
+                        <DialogTrigger asChild>
+                            <button 
+                                className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                            >
+                                Log
+                            </button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Select Date</DialogTitle>
+                            </DialogHeader>
+                            <Calendar date={selectedDate} onDateChange={setSelectedDate}/>
+                            <div className="flex justify-end mt-4">
+                                <button onClick={setIsLogDialogOpen.bind(null, false)} className="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded mr-2">Cancel</button>
+                                <button onClick={handleLogSubmit} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Log</button>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
