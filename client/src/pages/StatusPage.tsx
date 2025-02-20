@@ -6,12 +6,11 @@ import {NutritionWeekResponse} from "../../../shared/schema";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
-  setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
   onBack?: () => void;
   authFetch: any; //Added to resolve type error, needs proper typing
 }
 
-export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack, authFetch}: StatusPageProps) {
+export default function StatusPage({ handleSendMessage, onBack, authFetch}: StatusPageProps) {
   const navigate = useNavigate();
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
@@ -62,7 +61,7 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           <div className="flex gap-2 mb-2">
           {/* Current Week Card */}
           <div 
-            onClick={() => setCurrentScreen('tracking')}
+            onClick={() => navigate('/tracking')}
             className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
           >
             <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[28px] font-normal">%</span></div>
