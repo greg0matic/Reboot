@@ -333,7 +333,10 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                                         className="rounded-md border"
                                     />
                                     <div className="flex justify-end mt-4">
-                                        <button onClick={handleLogSubmit} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                                        <button 
+                                            onClick={handleLogSubmit} 
+                                            className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
+                                        >
                                             Log for Selected Date
                                         </button>
                                     </div>
