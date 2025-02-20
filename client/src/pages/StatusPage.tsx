@@ -1,6 +1,6 @@
 import React, {useEffect} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
-import {NavLink, Route} from "react-router-dom";
+import {NavLink, Route, useNavigate} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
 import {NutritionWeekResponse} from "../../../shared/schema";
 
@@ -8,9 +8,11 @@ interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
   setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
   onBack?: () => void;
+  authFetch: any; //Added to resolve type error, needs proper typing
 }
 
 export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack, authFetch}: StatusPageProps) {
+  const navigate = useNavigate();
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
