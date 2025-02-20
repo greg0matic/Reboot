@@ -3,7 +3,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
 
 export default function TrackingPage({authFetch}) {
-  const [currentWeekStart, setCurrentWeekStart] = useState(new Date());
+  const [currentWeekStart, setCurrentWeekStart] = useState(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6);
+    return date;
+  });
 
   const navigateWeek = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentWeekStart);
