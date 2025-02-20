@@ -288,7 +288,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
-                                <DialogTitle>Log meal for:</DialogTitle>
+                                <DialogTitle>Select Date</DialogTitle>
                             </DialogHeader>
                             <div className="flex flex-col gap-3 py-4">
                                 <button 
