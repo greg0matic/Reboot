@@ -288,12 +288,56 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
-                                <DialogTitle>Select Date</DialogTitle>
+                                <DialogTitle>Log meal for:</DialogTitle>
                             </DialogHeader>
-                            <Calendar date={selectedDate} onDateChange={setSelectedDate}/>
-                            <div className="flex justify-end mt-4">
-                                <button onClick={setIsLogDialogOpen.bind(null, false)} className="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded mr-2">Cancel</button>
-                                <button onClick={handleLogSubmit} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Log</button>
+                            <div className="flex flex-col gap-3 py-4">
+                                <button 
+                                    onClick={() => {
+                                        setSelectedDate(new Date());
+                                        handleLogSubmit();
+                                    }} 
+                                    className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded"
+                                >
+                                    Today
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        const yesterday = new Date();
+                                        yesterday.setDate(yesterday.getDate() - 1);
+                                        setSelectedDate(yesterday);
+                                        handleLogSubmit();
+                                    }} 
+                                    className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded"
+                                >
+                                    Yesterday
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        const dialogContent = document.querySelector('[role="dialog"]');
+                                        if (dialogContent) {
+                                            const calendar = dialogContent.querySelector('.custom-date');
+                                            if (calendar) {
+                                                calendar.classList.toggle('hidden');
+                                            }
+                                        }
+                                    }} 
+                                    className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded"
+                                >
+                                    Custom Date
+                                </button>
+                                <div className="custom-date hidden">
+                                    <Calendar 
+                                        mode="single"
+                                        selected={selectedDate}
+                                        onSelect={setSelectedDate}
+                                        className="rounded-md border"
+                                    />
+                                    <div className="flex justify-end mt-4">
+                                        <button onClick={handleLogSubmit} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                                            Log for Selected Date
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </DialogContent>
                     </Dialog>
