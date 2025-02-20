@@ -59,7 +59,10 @@ export default function StatusPage({ handleSendMessage, setCurrentScreen, onBack
           <div className="text-[12px] font-semibold mb-1 text-left text-black">This Week</div>
           <div className="flex gap-2 mb-2">
           {/* Current Week Card */}
-          <div className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl">
+          <div 
+            onClick={() => setCurrentScreen('tracking')}
+            className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
+          >
             <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[28px] font-normal">%</span></div>
             <div className="text-[12px] mb-1 text-center">deficit tracking
               {nutritionWeek?.sum && (
