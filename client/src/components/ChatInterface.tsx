@@ -296,7 +296,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                                         setSelectedDate(new Date());
                                         handleLogSubmit();
                                     }} 
-                                    className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded"
+                                    className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
                                 >
                                     Today
                                 </button>
@@ -307,7 +307,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                                         setSelectedDate(yesterday);
                                         handleLogSubmit();
                                     }} 
-                                    className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded"
+                                    className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
                                 >
                                     Yesterday
                                 </button>
