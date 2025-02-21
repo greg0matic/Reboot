@@ -132,14 +132,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 }
               }
             }}
-            config={{
-              macros: {
-                theme: {
-                  light: "#0EA5E9",
-                  dark: "#38BDF8"
-                }
-              }
-            }}
           >
             <ResponsiveContainer>
               <PieChart>
@@ -153,39 +145,39 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   endAngle={450}
                   labelLine={false}
                   label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
-                  const RADIAN = Math.PI / 180;
-                  const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
-                  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                    const RADIAN = Math.PI / 180;
+                    const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
+                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
-                  return (
-                    <text
-                      x={x}
-                      y={y}
-                      fill="white"
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontSize="16"
-                      fontWeight="600"
-                    >
-                      {`${(percent * 100).toFixed(0)}%`}
-                    </text>
-                  );
-                }}
-              >
-                {pieChartData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`}
-                    fill={
-                      index === 0 ? '#22C55E' :  // Green for carbs
-                      index === 1 ? '#EC4899' :  // Pink for protein
-                      '#EAB308'                  // Gold for fat
-                    }
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
-                  />
-                ))}
-              </Pie>
+                    return (
+                      <text
+                        x={x}
+                        y={y}
+                        fill="white"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="16"
+                        fontWeight="600"
+                      >
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                    );
+                  }}
+                >
+                  {pieChartData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`}
+                      fill={
+                        index === 0 ? '#22C55E' :  // Green for carbs
+                        index === 1 ? '#EC4899' :  // Pink for protein
+                        '#EAB308'                  // Gold for fat
+                      }
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                    />
+                  ))}
+                </Pie>
                 <Tooltip />
                 <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
               </PieChart>
@@ -235,37 +227,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     );
                   }}
                 >
-                  {pieChartData.map((entry, index) => (
-                    <Cell 
-                      key={`cell-${index}`}
-                      fill={
-                        index === 0 ? '#22C55E' :  // Green for carbs
-                        index === 1 ? '#EC4899' :  // Pink for protein
-                        '#EAB308'                  // Gold for fat
-                      }
-                      stroke="#FFFFFF"
-                      strokeWidth={2}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-        <div className="w-1/2">
-          <ChartContainer 
-            className="bg-white rounded-lg h-full pie-chart-container"
-            config={{
-              macros: {
-                theme: {
-                  light: "#0EA5E9",
-                  dark: "#38BDF8"
-                }
-              }
-            }}
-          >
                   {[
                     '#F97316', // Orange for breakfast
                     '#8B5CF6', // Purple for lunch  
