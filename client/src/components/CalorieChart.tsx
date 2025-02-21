@@ -225,25 +225,87 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       <div className="w-full h-[25vh]">
         <ChartContainer 
             className="bg-white rounded-xl"
-            config={{}}
+            config={{
+              calories: { color: '#0EA5E9' },
+              carbs: { color: '#22C55E' },
+              protein: { color: '#8B5CF6' },
+              fat: { color: '#F97316' }
+            }}
           >
-          <LineChart 
-            data={data}
-            margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
+            <ResponsiveContainer>
+              <LineChart 
+                data={data}
+                margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
+              >
+                <XAxis dataKey="day" />
+                <YAxis width={50} />
+                <Tooltip />
+                <Line 
+                  type="monotone" 
+                  dataKey="calories" 
+                  stroke="#0EA5E9"
+                  strokeWidth={2}
+                  dot={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+        <div className="grid grid-cols-3 gap-4 h-[25vh]">
+          <ChartContainer 
+            className="bg-white rounded-xl"
+            config={{
+              carbs: { color: '#22C55E' },
+              protein: { color: '#8B5CF6' },
+              fat: { color: '#F97316' }
+            }}
           >
-            <XAxis dataKey="day" />
-            <YAxis width={50} />
-            <Tooltip />
-            <Line 
-              type="monotone" 
-              dataKey="calories" 
-              stroke="#0EA5E9"
-              strokeWidth={2}
-              dot={false}
-            />
-          </LineChart>
-        </ChartContainer>
+            <ResponsiveContainer>
+              <BarChart data={data}>
+                <XAxis dataKey="day" />
+                <YAxis width={50} />
+                <Tooltip />
+                <Bar dataKey="carbs" fill="#22C55E" />
+                <Bar dataKey="protein" fill="#8B5CF6" />
+                <Bar dataKey="fat" fill="#F97316" />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+          <ChartContainer 
+            className="bg-white rounded-xl"
+            config={{
+              carbs: { color: '#22C55E' },
+              protein: { color: '#8B5CF6' },
+              fat: { color: '#F97316' }
+            }}
+          >
+            <ResponsiveContainer>
+              <BarChart data={data}>
+                <XAxis dataKey="day" />
+                <YAxis width={50} />
+                <Tooltip />
+                <Bar dataKey="carbsPercent" fill="#22C55E" />
+                <Bar dataKey="proteinPercent" fill="#8B5CF6" />
+                <Bar dataKey="fatPercent" fill="#F97316" />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+          <ChartContainer 
+            className="bg-white rounded-xl"
+            config={{
+              calories: { color: '#0EA5E9' }
+            }}
+          >
+            <ResponsiveContainer>
+              <BarChart data={data}>
+                <XAxis dataKey="day" />
+                <YAxis width={50} />
+                <Tooltip />
+                <Bar dataKey="calories" fill="#0EA5E9" />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
       </div>
-    </div>
   );
 }
