@@ -150,7 +150,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               </LineChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-between px-[70px] mt-2 h-[20%]">
+            <div className="flex justify-between px-[50px] mt-2 h-[20%]">
               {data.map((item, index) => (
                 <div 
                   key={index}
