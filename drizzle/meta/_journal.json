@@ -57,6 +57,34 @@
       "when": 1739266907740,
       "tag": "0007_old_swarm",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1739974030722,
+      "tag": "0008_hard_tiger_shark",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1739978714791,
+      "tag": "0009_military_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1739983090143,
+      "tag": "0010_glamorous_firebrand",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1740130068847,
+      "tag": "0011_worthless_jigsaw",
+      "breakpoints": true
     }
   ]
 }

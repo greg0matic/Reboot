@@ -7,7 +7,7 @@ import backButton from '../assets/noun-back-button-2916775.png';
 import {
     ChatConsumeRequest,
     ChatPostRequest,
-    MealResponse,
+    MealResponse, MealType,
     NewChatRequest,
     NewChatResponse
 } from "../../../shared/schema";
@@ -15,6 +15,9 @@ import {NavLink, useNavigate} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
 import {CoachMessage} from "@/components/CoachMessage";
 import {TypingIndicator} from "@/components/ui/TypingIndicator";
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
 
 export type Message = {
     role: 'user';
@@ -25,6 +28,7 @@ type MessageOrResponse = Message | MealResponse;
 
 interface ChatInterfaceProps {
     mealType: string;
+    authFetch: any;
 }
 
 interface NutritionMetrics {
@@ -34,7 +38,7 @@ interface NutritionMetrics {
     carbs: number;
 }
 
-export function ChatInterface({mealType}: ChatInterfaceProps) {
+export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Array<MessageOrResponse>>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -42,6 +46,13 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     const {toast} = useToast();
     const [chatId, setChatId] = useState('');
     const navigate = useNavigate();
+    const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const messagesRef = useRef(messages); // Added ref to access messages from handleLogSubmit
+
+    useEffect(() => {
+        messagesRef.current = messages; // Update ref whenever messages change
+    }, [messages]);
 
     useEffect(() => {
         if (chatId) {
@@ -52,7 +63,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
             mealType: mealType
         }
         const fetchData = async () => {
-            const resp = await fetch('/api/chat/new', {
+            const resp = await authFetch('/api/chat/new', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
@@ -125,7 +136,7 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
             chatId: chatId,
             message: message
         };
-        const resp = await fetch('/api/chat/post', {
+        const resp = await authFetch('/api/chat/post', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(req),
@@ -170,17 +181,39 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
     };
 
     const handleLogClick = async () => {
+        setIsLogDialogOpen(true);
+    };
+
+    const handleLogSubmit = async () => {
         if (isLoading) return;
         setIsLoading(true);
+        const selectedMealType = mealType.toLowerCase() === 'dinner' 
+            ? MealType.DINNER 
+            : mealType.toLowerCase() === 'lunch'
+            ? MealType.LUNCH 
+            : MealType.BREAKFAST;
+
+        // Create date object and set to 8:00 AM for breakfast, 12:00 PM for lunch, 6:00 PM for dinner
+        let date = selectedDate ? new Date(selectedDate) : new Date();
+        if (selectedDate) {
+            const hours = mealType === MealType.BREAKFAST ? 8 
+                       : mealType === MealType.LUNCH ? 12 
+                       : 18; // 6 PM for dinner
+            date.setHours(hours, 0, 0, 0);
+        }
+
         let req: ChatConsumeRequest = {
             chatId: chatId,
+            mealType: selectedMealType,
+            date: date,
         };
-        await fetch('/api/chat/consume', {
+        await authFetch('/api/chat/consume', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(req),
         });
         navigate("/");
+        setIsLogDialogOpen(false);
     };
 
     const renderOptionBubbles = (message: Message) => {
@@ -265,20 +298,82 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
             </div>
 
             <div className="p-4 mt-auto flex-shrink-0">
-                <div className="flex gap-4">
-                    <button 
-                        onClick={handleLogClick}
-                        className="h-12 w-20 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200"
-                    >
-                        Log
-                    </button>
+                <div className="flex gap-2">
+                    <Dialog open={isLogDialogOpen} onOpenChange={setIsLogDialogOpen}>
+                        <DialogTrigger asChild>
+                            <button 
+                                className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                            >
+                                Log
+                            </button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Select Date</DialogTitle>
+                            </DialogHeader>
+                            <div className="flex flex-col gap-3 py-4">
+                                <button 
+                                    onClick={() => {
+                                        setSelectedDate(new Date());
+                                        handleLogSubmit();
+                                    }} 
+                                    className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
+                                >
+                                    Today
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        setSelectedDate(new Date(Date.now() - 86400000));
+                                        handleLogSubmit();
+                                    }} 
+                                    className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
+                                >
+                                    Yesterday
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        const dialogContent = document.querySelector('[role="dialog"]');
+                                        if (dialogContent) {
+                                            const calendar = dialogContent.querySelector('.custom-date');
+                                            if (calendar) {
+                                                calendar.classList.toggle('hidden');
+                                            }
+                                        }
+                                    }} 
+                                    className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded"
+                                >
+                                    Custom Date
+                                </button>
+                                <div className="custom-date hidden">
+                                    <Calendar 
+                                        mode="single"
+                                        selected={selectedDate}
+                                        onSelect={setSelectedDate}
+                                        className="rounded-md border"
+                                    />
+                                    <div className="flex justify-end mt-4">
+                                        <button 
+                                            onClick={handleLogSubmit} 
+                                            className={`w-full font-bold py-3 px-4 rounded ${
+                                                selectedDate 
+                                                ? 'bg-black hover:bg-gray-900 text-white' 
+                                                : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                                            }`}
+                                        >
+                                            Log for Selected Date
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
-                                placeholder="Chat..."
-                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-gray-400"
+                                placeholder="..."
+                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-white font-semibold"
                                 rows={1}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -290,13 +385,13 @@ export function ChatInterface({mealType}: ChatInterfaceProps) {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="absolute right-2 bottom-2.5 p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-900 hover:text-gray-700 disabled:opacity-50"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
                             >
-                                {isLoading ? (
-                                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"/>
-                                ) : (
-                                    <img src="/message_send.png" alt="Send" className="h-auto w-8"/>
-                                )}
+                                <img 
+                                    src="/message_send.png" 
+                                    alt="Send" 
+                                    className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
+                                />
                             </button>
                         </form>
                     </div>

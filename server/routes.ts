@@ -15,7 +15,7 @@ import {
   NewChatResponse,
   ChatPostRequest,
   MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema,
-  MealMetricsNumerical, NutritionWeekResponse
+  MealMetricsNumerical, NutritionWeekResponse, MealType, MealComponent
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
@@ -23,10 +23,30 @@ import {chatTable, consumedTable, messageTable} from "../db/schema"
 import {eq, desc, and, gte, lte} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import assert from "node:assert/strict";
+import jwt from "jsonwebtoken";
 
 // ES Module dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const JWT_SECRET = 'z/0C2EmqTwiDhqbn+6+IEXVoyh/+AMO4MZuQfqQ0NfEWbMpbwK9q7L4a3XbnsxsmUrxONcqsvKl18U+T1WpD+Q==';
+
+function authenticateJWT(req, res, next) {
+  const authHeader = req.headers["authorization"];
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Unauthorized: No token provided" });
+  }
+
+  const token = authHeader.split(" ")[1]; // Extract token
+
+  const tok = jwt.decode(token);  // fixme: verify
+  if (!tok) {
+    return res.status(401).json({ message: "Unauthorized: decode failed" });
+  }
+  req.user = tok; // Store decoded token in request
+  next();
+}
 
 export function registerRoutes(app: Express): Server {
   app.use(express.json());
@@ -126,7 +146,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post('/api/chat/new', async (req, res) => {
+  app.post('/api/chat/new', authenticateJWT, async (req, res) => {
     let body: NewChatRequest;
     try {
       body = NewChatRequestSchema.parse(req.body);
@@ -141,7 +161,9 @@ export function registerRoutes(app: Express): Server {
     };
     const chatResponse = await chatMeal({messages: [initialMessage]});
 
-    const chatRow = await db.insert(chatTable).values({}).returning();
+    const chatRow = await db.insert(chatTable).values({
+      userId: req.user.sub,
+    }).returning();
     const chatId=  chatRow[0].id;
 
     await db.insert(messageTable).values([{...initialMessage,
@@ -160,7 +182,7 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  app.post('/api/chat/post', async (req, res) => {
+  app.post('/api/chat/post', authenticateJWT, async (req, res) => {
     let body: ChatPostRequest;
     try {
       body = ChatPostRequestSchema.parse(req.body);
@@ -211,7 +233,7 @@ export function registerRoutes(app: Express): Server {
     });
   });
 
-  app.post('/api/chat/consume', async (req, res) => {
+  app.post('/api/chat/consume', authenticateJWT, async (req, res) => {
     let body: ChatConsumeRequest;
     try {
       body = ChatConsumeRequestSchema.parse(req.body);
@@ -220,10 +242,48 @@ export function registerRoutes(app: Express): Server {
       return;
     }
     const chatId = body.chatId;
-    const userId = 1;
+
+    // Sum totals. To allow updating components we will query in descending order and only sum if the component name
+    // has not been seen before.
+    const sum = {
+      calories: 0,
+      fat_g: 0,
+      protein_g: 0,
+      carbs_g: 0,
+    };
+    const result = await db.select()
+        .from(messageTable)
+        .where(eq(messageTable.chatId, chatId))
+        .orderBy(desc(messageTable.messageIndex));
+    const seen = new Set<string>();
+
+    result.forEach(row => {
+      var mealComponent: MealComponent;
+      try {
+        mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
+      } catch {
+        return;
+      }
+      const componentName = mealComponent.user_response.component_metrics.name;
+      if (seen.has(componentName)) {
+        return;
+      }
+      seen.add(componentName);
+      const metrics = mealComponent.user_response.component_metrics.nutritional_metrics;
+      for (const prop in metrics) {
+        sum[prop] += metrics[prop];
+      }
+    });
+
     await db.insert(consumedTable).values({
       chatId,
-      userId,
+      userId: req.user.sub,
+      createdAt: body.date,
+
+      mealType: body.mealType,
+      mealName: "",
+
+      ...sum
     });
 
     res.json({
@@ -232,7 +292,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Reporting
-  app.get('/api/nutrition/week', async (req, res) => {
+  app.get('/api/nutrition/week', authenticateJWT, async (req, res) => {
     try {
       const startTime = new Date(req.query.startTime as string);
       const endTime = new Date(req.query.endTime as string);
@@ -245,12 +305,10 @@ export function registerRoutes(app: Express): Server {
       const result = await db.select()
         .from(consumedTable)
         .where(and(
+            eq(consumedTable.userId, req.user.sub),
             gte(consumedTable.createdAt, startTime),
             lte(consumedTable.createdAt, endTime)
-        ))
-        .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
-        .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
-        .orderBy(messageTable.createdAt, messageTable.messageIndex);
+        ));
 
     const dailyMetricsByType: Record<string, MealMetricsNumerical[]> = {};
     const dailyTotals: MealMetricsNumerical[] = Array(7).fill(null).map(() => ({
@@ -261,30 +319,32 @@ export function registerRoutes(app: Express): Server {
     }));
 
     result.forEach(row => {
-      try {
-        const content = MealComponentSchema.parse(JSON.parse(row.message.content));
-        const dayIndex = Math.floor((row.consumed.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
-        if (dayIndex >= 0 && dayIndex < 7) {
-          const metrics = content.user_response.component_metrics.nutritional_metrics;
-          const mealType = content.user_response.component_metrics.component_type || 'unknown';
-          
-          // Initialize arrays for meal type if not exists
-          if (!dailyMetricsByType[mealType]) {
-            dailyMetricsByType[mealType] = Array(7).fill(null).map(() => ({
-              calories: 0,
-              fat_g: 0,
-              protein_g: 0,
-              carbs_g: 0,
-            }));
-          }
+      const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+      if (dayIndex >= 0 && dayIndex < 7) {
+        const metrics = {
+          calories: row.calories,
+          fat_g: row.fat_g,
+          protein_g: row.protein_g,
+          carbs_g: row.carbs_g,
+        };
+        const mealType = row.mealType;
 
-          // Add to meal type totals
-          for (const prop in metrics) {
-            dailyMetricsByType[mealType][dayIndex][prop] += metrics[prop];
-            dailyTotals[dayIndex][prop] += metrics[prop];
-          }
+        // Initialize arrays for meal type if not exists
+        if (!dailyMetricsByType[mealType]) {
+          dailyMetricsByType[mealType] = Array(7).fill(null).map(() => ({
+            calories: 0,
+            fat_g: 0,
+            protein_g: 0,
+            carbs_g: 0,
+          }));
         }
-      } catch {}
+
+        // Add to meal type totals
+        for (const prop in metrics) {
+          dailyMetricsByType[mealType][dayIndex][prop] += metrics[prop];
+          dailyTotals[dayIndex][prop] += metrics[prop];
+        }
+      }
     });
 
     const sum = dailyTotals.reduce((acc, day) => ({

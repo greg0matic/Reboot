@@ -4,6 +4,7 @@ import { ChartContainer, ChartTooltip } from './ui/chart';
 
 interface CalorieChartProps {
   startDate: Date;
+  authFetch: any;
 }
 
 interface ChartData {
@@ -17,7 +18,7 @@ interface ChartData {
   fatPercent: number;
 }
 
-export function CalorieChart({ startDate }: CalorieChartProps) {
+export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
 
-        const response = await fetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+        const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
         if (response.ok) {
           const weekData = await response.json();
           const formattedData = Array.from({ length: 7 }, (_, i) => {
@@ -96,10 +97,10 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="w-full h-[25vh] flex">
+      <div className="w-[calc(100%-2rem)] mx-4 aspect-[3.5/1] flex gap-4 pl-0">
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-0"
+            className="bg-white rounded-lg h-full pie-chart-container"
             config={{
               macros: {
                 theme: {
@@ -162,7 +163,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
         </div>
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-0"
+            className="bg-white rounded-lg h-full pie-chart-container"
             config={{
               macros: {
                 theme: {
@@ -178,7 +179,7 @@ export function CalorieChart({ startDate }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="50%"
+                  outerRadius="100%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}

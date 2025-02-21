@@ -1,5 +1,11 @@
 import {z} from "zod";
 
+export enum MealType {
+    BREAKFAST = "breakfast",
+    LUNCH = "lunch",
+    DINNER = "dinner",
+}
+
 const MealMetricsNumericalSchema = z.object({
     calories: z.number()
         .describe("Number of calories. Defaults to 0 if missing."),
@@ -98,6 +104,8 @@ export type ChatPostRequest = z.infer<typeof ChatPostRequestSchema>;
 
 export const ChatConsumeRequestSchema = z.object({
     chatId: z.string(),
+    mealType: z.nativeEnum(MealType),
+    date: z.coerce.date(),
 })
 
 export type ChatConsumeRequest = z.infer<typeof ChatConsumeRequestSchema>;

@@ -9,9 +9,10 @@ interface HomeProps {
     setCurrentScreen: (screen: 'plan' | 'goals' | 'meal' | 'my_meals' | 'tracking' | 'nutrition' | 'exercise' | 'status' | 'developers') => void;
     messages: Message[];
     onSendMessage: (message: string) => Promise<void>;
+    authFetch: any;
 }
 
-export default function Home({currentScreen, setCurrentScreen, onSendMessage}: HomeProps) {
+export default function Home({currentScreen, setCurrentScreen, onSendMessage, authFetch}: HomeProps) {
     const { mealType } = useParams();
 
     const [mealName, setMealName] = useState<string>('');
@@ -19,6 +20,7 @@ export default function Home({currentScreen, setCurrentScreen, onSendMessage}: H
     const {toast} = useToast();
 
     return (
-        <ChatInterface mealType={mealType} onSendMessage={onSendMessage} setCurrentScreen={setCurrentScreen}/>
+        <ChatInterface mealType={mealType} onSendMessage={onSendMessage} setCurrentScreen={setCurrentScreen}
+                       authFetch={authFetch}/>
     );
 }
