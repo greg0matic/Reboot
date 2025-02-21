@@ -97,8 +97,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="w-[calc(100%-2rem)] ml-0 mr-0 aspect-[3.5/1] flex">
-        <div className="w-1/2 pr-2">
+      <div className="w-[calc(100%-2rem)] ml-0 mr-4 aspect-[3.5/1] flex">
+        <div className="w-1/2">
           <ChartContainer 
             className="bg-white rounded-lg h-full pie-chart-container"
             config={{
