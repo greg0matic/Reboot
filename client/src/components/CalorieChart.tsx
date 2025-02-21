@@ -113,134 +113,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="w-full aspect-[3.5/1] flex">
-        <div className="w-1/2">
-          <ChartContainer 
-            className="bg-white rounded-lg h-full pie-chart-container"
-            config={{
-              macros: {
-                theme: {
-                  light: "#0EA5E9",
-                  dark: "#38BDF8"
-                }
-              }
-            }}
-          >
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie
-                  data={pieMetricData}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius="100%"
-                  dataKey="value"
-                  startAngle={90}
-                  endAngle={450}
-                  labelLine={false}
-                  label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
-                  const RADIAN = Math.PI / 180;
-                  const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
-                  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                  const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-                  return (
-                    <text
-                      x={x}
-                      y={y}
-                      fill="white"
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontSize="16"
-                      fontWeight="600"
-                    >
-                      {`${(percent * 100).toFixed(0)}%`}
-                    </text>
-                  );
-                }}
-              >
-                {pieMetricData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`}
-                    fill={
-                      index === 0 ? '#22C55E' :  // Green for carbs
-                      index === 1 ? '#EC4899' :  // Pink for protein
-                      '#EAB308'                  // Gold for fat
-                    }
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
-                  />
-                ))}
-              </Pie>
-                <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-        <div className="w-1/2">
-          <ChartContainer 
-            className="bg-white rounded-lg h-full pie-chart-container"
-            config={{
-              macros: {
-                theme: {
-                  light: "#0EA5E9",
-                  dark: "#38BDF8"
-                }
-              }
-            }}
-          >
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie
-                  data={pieDailyData}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius="100%"
-                  dataKey="value"
-                  startAngle={90}
-                  endAngle={450}
-                  labelLine={false}
-                  label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
-                    const RADIAN = Math.PI / 180;
-                    const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
-                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-                    return (
-                      <text
-                        x={x}
-                        y={y}
-                        fill="white"
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fontSize="16"
-                        fontWeight="600"
-                      >
-                        {`${(percent * 100).toFixed(0)}%`}
-                      </text>
-                    );
-                  }}
-                >
-                  {pieDailyData.map((entry, index) => (
-                    <Cell 
-                      key={`cell-${index}`}
-                      fill={
-                        index === 0 ? '#22C55E' :
-                        index === 1 ? '#EC4899' :
-                        '#EAB308'
-                      }
-                      stroke="#FFFFFF"
-                      strokeWidth={2}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-      </div>
       <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl"
@@ -353,6 +225,135 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             />
           </BarChart>
         </ChartContainer>
+      </div>
+
+      <div className="w-full aspect-[3.5/1] flex">
+        <div className="w-1/2">
+          <ChartContainer 
+            className="bg-white rounded-lg h-full pie-chart-container"
+            config={{
+              macros: {
+                theme: {
+                  light: "#0EA5E9",
+                  dark: "#38BDF8"
+                }
+              }
+            }}
+          >
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie
+                  data={pieMetricData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius="100%"
+                  dataKey="value"
+                  startAngle={90}
+                  endAngle={450}
+                  labelLine={false}
+                  label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                  const RADIAN = Math.PI / 180;
+                  const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
+                  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                  return (
+                    <text
+                      x={x}
+                      y={y}
+                      fill="white"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize="16"
+                      fontWeight="600"
+                    >
+                      {`${(percent * 100).toFixed(0)}%`}
+                    </text>
+                  );
+                }}
+                >
+                  {pieMetricData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`}
+                      fill={
+                        index === 0 ? '#22C55E' :  // Green for carbs
+                        index === 1 ? '#EC4899' :  // Pink for protein
+                        '#EAB308'                  // Gold for fat
+                      }
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+        <div className="w-1/2">
+          <ChartContainer 
+            className="bg-white rounded-lg h-full pie-chart-container"
+            config={{
+              macros: {
+                theme: {
+                  light: "#0EA5E9",
+                  dark: "#38BDF8"
+                }
+              }
+            }}
+          >
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie
+                  data={pieDailyData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius="100%"
+                  dataKey="value"
+                  startAngle={90}
+                  endAngle={450}
+                  labelLine={false}
+                  label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                    const RADIAN = Math.PI / 180;
+                    const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
+                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                    return (
+                      <text
+                        x={x}
+                        y={y}
+                        fill="white"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="16"
+                        fontWeight="600"
+                      >
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                    );
+                  }}
+                >
+                  {pieDailyData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`}
+                      fill={
+                        index === 0 ? '#22C55E' :
+                        index === 1 ? '#EC4899' :
+                        '#EAB308'
+                      }
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
       </div>
     </div>
   );
