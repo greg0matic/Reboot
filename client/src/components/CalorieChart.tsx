@@ -136,7 +136,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               type="monotone" 
               dataKey="calories" 
               stroke="var(--color-calories)"
-              strokeWidth={2}
+              strokeWidth={4}
               dot={{
                 r: 10,
                 stroke: "var(--color-calories)",
