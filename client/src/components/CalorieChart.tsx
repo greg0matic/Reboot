@@ -16,6 +16,7 @@ interface ChartData {
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
+  mealTypeCalories?: { breakfast: number; lunch: number; dinner: number };
 }
 
 export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
@@ -63,7 +64,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               fat: dayTotals.fat_g,
               carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
               proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
+              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100),
+              mealTypeCalories: weekData.mealTypeCalories[i] // Assuming API response structure
             };
           });
           setData(formattedData);
@@ -94,6 +96,27 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
              data.reduce((sum, day) => sum + day.calories, 0) * 100 
     }
   ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
+
+  const mealTypePieChartData = data.length > 0 ? [
+    {
+      name: 'Breakfast',
+      value: Math.round(data.reduce((sum, day) => 
+        sum + (day.mealTypeCalories?.breakfast || 0), 0) / 
+        data.reduce((sum, day) => sum + day.calories, 0) * 100)
+    },
+    {
+      name: 'Lunch',
+      value: Math.round(data.reduce((sum, day) => 
+        sum + (day.mealTypeCalories?.lunch || 0), 0) / 
+        data.reduce((sum, day) => sum + day.calories, 0) * 100)
+    },
+    {
+      name: 'Dinner',
+      value: Math.round(data.reduce((sum, day) => 
+        sum + (day.mealTypeCalories?.dinner || 0), 0) / 
+        data.reduce((sum, day) => sum + day.calories, 0) * 100)
+    }
+  ] : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -176,7 +199,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <ResponsiveContainer>
               <PieChart>
                 <Pie
-                  data={pieChartData}
+                  data={mealTypePieChartData}
                   cx="50%"
                   cy="50%"
                   outerRadius="100%"
@@ -189,7 +212,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
                     const x = cx + radius * Math.cos(-midAngle * RADIAN);
                     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
                     return (
                       <text
                         x={x}
@@ -205,14 +227,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     );
                   }}
                 >
-                  {pieChartData.map((entry, index) => (
+                  {[
+                    '#F97316', // Orange for breakfast
+                    '#8B5CF6', // Purple for lunch  
+                    '#06B6D4'  // Cyan for dinner
+                  ].map((color, index) => (
                     <Cell 
                       key={`cell-${index}`}
-                      fill={
-                        index === 0 ? '#22C55E' :
-                        index === 1 ? '#EC4899' :
-                        '#EAB308'
-                      }
+                      fill={color}
                       stroke="#FFFFFF"
                       strokeWidth={2}
                     />
