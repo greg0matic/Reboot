@@ -95,7 +95,20 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     }
   ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
 
-  const pieDailyData = data.length > 0 ? data.map(item => ({name: item.day, value: item.calories})) : [];
+  const pieDailyData = data.length > 0 ? [
+    { 
+      name: 'Breakfast', 
+      value: data.reduce((sum, day) => sum + (day.mealType === 'breakfast' ? day.calories : 0), 0)
+    },
+    { 
+      name: 'Lunch', 
+      value: data.reduce((sum, day) => sum + (day.mealType === 'lunch' ? day.calories : 0), 0)
+    },
+    { 
+      name: 'Dinner', 
+      value: data.reduce((sum, day) => sum + (day.mealType === 'dinner' ? day.calories : 0), 0)
+    }
+  ] : [];
 
 
   return (
