@@ -97,7 +97,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="w-full aspect-[3.5/1] flex">
+      <div className="w-full px-4 aspect-[3.5/1] flex">
         <div className="w-1/2">
           <ChartContainer 
             className="bg-white rounded-lg h-full pie-chart-container"
@@ -156,7 +156,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 ))}
               </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 24 }} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
@@ -219,7 +219,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 24 }} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
