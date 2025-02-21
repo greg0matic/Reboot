@@ -16,7 +16,6 @@ interface ChartData {
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
-  dailyMetricsByType?: Record<string, {calories: number}>;
 }
 
 export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
@@ -64,8 +63,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               fat: dayTotals.fat_g,
               carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
               proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100),
-              dailyMetricsByType: weekData.dailyMetricsByType?.[i]
+              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
             };
           });
           setData(formattedData);
@@ -99,21 +97,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   const pieMealTypeData = data.length > 0 ? 
     Object.entries(
-      data.reduce((acc, day) => {
-        if (day.dailyMetricsByType) {
-          Object.entries(day.dailyMetricsByType).forEach(([type, metrics]) => {
-            if (metrics && typeof metrics.calories === 'number') {
-              acc[type] = (acc[type] || 0) + metrics.calories;
-            }
-          });
-        }
+      data.reduce((acc, item) => {
+        acc[item.mealType] = (acc[item.mealType] || 0) + 1;
         return acc;
       }, {} as Record<string, number>)
-    )
-    .filter(([_, value]) => value > 0)
-    .map(([name, value]) => ({
-      name: name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(),
-      value: Math.round(value)
+    ).map(([name, value]) => ({
+      name: name.charAt(0).toUpperCase() + name.slice(1),
+      value 
     })) : [];
 
 
@@ -231,11 +221,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     <Cell 
                       key={`cell-${index}`}
                       fill={
-                        index === 0 ? '#3B82F6' :  // Blue
-                        index === 1 ? '#10B981' :  // Green
-                        index === 2 ? '#F59E0B' :  // Orange
-                        index === 3 ? '#6366F1' :  // Indigo
-                        '#8B5CF6'                  // Purple (default)
+                        index === 0 ? '#22C55E' :
+                        index === 1 ? '#EC4899' :
+                        '#EAB308'
                       }
                       stroke="#FFFFFF"
                       strokeWidth={2}
