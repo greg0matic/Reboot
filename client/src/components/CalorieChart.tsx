@@ -205,18 +205,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   {mealTypePieChartData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`}
-                      fill={[
-                        '#F97316', // Orange for breakfast
-                        '#8B5CF6', // Purple for lunch
-                        '#06B6D4'  // Cyan for dinner
-                      ][index]}
+                      fill={
+                        index === 0 ? '#F97316' :  // Orange for breakfast
+                        index === 1 ? '#8B5CF6' :  // Purple for lunch
+                        '#22C55E'                  // Green for dinner
+                      }
                       stroke="#FFFFFF"
                       strokeWidth={2}
                     />
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
