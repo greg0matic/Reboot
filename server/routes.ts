@@ -15,7 +15,7 @@ import {
   NewChatResponse,
   ChatPostRequest,
   MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema,
-  MealMetricsNumerical, NutritionWeekResponse
+  MealMetricsNumerical, NutritionWeekResponse, MealType
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
@@ -245,6 +245,14 @@ export function registerRoutes(app: Express): Server {
     await db.insert(consumedTable).values({
       chatId,
       userId: req.user.sub,
+
+      mealType: MealType.BREAKFAST,
+      mealName: "",
+
+      calories: 0,
+      fat_g: 0,
+      protein_g: 0,
+      carbs_g: 0
     });
 
     res.json({

@@ -1,5 +1,6 @@
 import {pgTable, text, real, timestamp, uuid, bigint, unique, pgEnum} from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
+import {MealType} from "../shared/schema";
 
 export const meals = pgTable('meals', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -42,12 +43,6 @@ export const messageRelations = relations(messageTable, ({ one }) => ({
     references: [chatTable.id],
   })
 }));
-
-export enum MealType {
-  BREAKFAST = "breakfast",
-  LUNCH = "lunch",
-  DINNER = "dinner",
-}
 
 function enumToPgEnum<T extends Record<string, any>>(
     myEnum: T,

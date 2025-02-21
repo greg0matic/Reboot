@@ -1,5 +1,11 @@
 import {z} from "zod";
 
+export enum MealType {
+    BREAKFAST = "breakfast",
+    LUNCH = "lunch",
+    DINNER = "dinner",
+}
+
 const MealMetricsNumericalSchema = z.object({
     calories: z.number()
         .describe("Number of calories. Defaults to 0 if missing."),
