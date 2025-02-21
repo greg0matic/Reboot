@@ -156,7 +156,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 ))}
               </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 24 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
@@ -219,7 +219,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 24 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
