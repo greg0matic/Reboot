@@ -336,7 +336,11 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                                     <div className="flex justify-end mt-4">
                                         <button 
                                             onClick={handleLogSubmit} 
-                                            className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
+                                            className={`w-full font-bold py-3 px-4 rounded ${
+                                                selectedDate 
+                                                ? 'bg-black hover:bg-gray-900 text-white' 
+                                                : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                                            }`}
                                         >
                                             Log for Selected Date
                                         </button>
