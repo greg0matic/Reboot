@@ -137,7 +137,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               dataKey="calories" 
               stroke="var(--color-calories)"
               strokeWidth={2}
-              dot={false}
+              dot={{
+                r: 10,
+                stroke: "var(--color-calories)",
+                strokeWidth: 4,
+                fill: "white"
+              }}
             />
           </LineChart>
         </ChartContainer>
