@@ -326,9 +326,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
                                 </button>
                                 <button 
                                     onClick={() => {
-                                        const yesterday = new Date();
-                                        yesterday.setDate(yesterday.getDate() - 1);
-                                        setSelectedDate(yesterday);
+                                        setSelectedDate(new Date(Date.now() - 86400000));
                                         handleLogSubmit();
                                     }} 
                                     className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
