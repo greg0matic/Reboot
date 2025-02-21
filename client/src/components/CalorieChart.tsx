@@ -227,7 +227,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       </div>
       <div className="w-full h-[25vh]">
         <ChartContainer 
-          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          className="bg-white rounded-xl"
           config={{
             calories: {
               theme: {
@@ -257,7 +257,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       <div className="w-full h-[25vh]">
         <ChartContainer 
-          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          className="bg-white rounded-xl"
           config={{
             carbs: {
               theme: {
@@ -285,7 +285,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       <div className="w-full h-[25vh]">
         <ChartContainer 
-          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          className="bg-white rounded-xl"
           config={{
             protein: {
               theme: {
@@ -313,7 +313,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       <div className="w-full h-[25vh]">
         <ChartContainer 
-          className="bg-white rounded-xl pt-4 pb-4 pr-4 pl-0"
+          className="bg-white rounded-xl"
           config={{
             fat: {
               theme: {
