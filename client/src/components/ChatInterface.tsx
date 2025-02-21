@@ -188,18 +188,26 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
         if (isLoading) return;
         setIsLoading(true);
         const messages = messagesRef.current;
-        const lastAssistantMessage = messages.findLast(m => m.role === 'assistant')?.content;
-        const mealData = lastAssistantMessage ? JSON.parse(lastAssistantMessage) : null;
-        const mealType = (mealData?.user_response?.component_metrics?.name || '').toLowerCase().includes('dinner') 
+        // Get the first user message to determine meal type
+        const firstUserMessage = messages.find(m => m.role === 'user')?.content;
+        const mealType = firstUserMessage?.toLowerCase().includes('dinner') 
             ? MealType.DINNER 
-            : (mealData?.user_response?.component_metrics?.name || '').toLowerCase().includes('lunch')
-            ? MealType.LUNCH
+            : firstUserMessage?.toLowerCase().includes('lunch')
+            ? MealType.LUNCH 
             : MealType.BREAKFAST;
+
+        // Ensure selected date is respected
+        let date = selectedDate ? new Date(selectedDate) : new Date();
+        // If no time is set, use current time
+        if (selectedDate && date.getHours() === 0) {
+            const now = new Date();
+            date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+        }
 
         let req: ChatConsumeRequest = {
             chatId: chatId,
             mealType: mealType,
-            date: selectedDate || new Date(),
+            date: date,
         };
         await authFetch('/api/chat/consume', {
             method: 'POST',
