@@ -196,12 +196,11 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             ? MealType.LUNCH 
             : MealType.BREAKFAST;
 
-        // Ensure selected date is respected
+        // Ensure selected date is respected and preserved
         let date = selectedDate ? new Date(selectedDate) : new Date();
-        // If no time is set, use current time
-        if (selectedDate && date.getHours() === 0) {
-            const now = new Date();
-            date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+        // Keep the date as-is without modifying the time
+        if (selectedDate) {
+            date = new Date(selectedDate);
         }
 
         let req: ChatConsumeRequest = {
