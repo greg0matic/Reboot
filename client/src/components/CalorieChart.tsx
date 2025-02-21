@@ -112,7 +112,10 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     <div className="flex flex-col gap-4">
       <div className="w-full aspect-[3.5/1] flex">
         <div className="w-1/2">
-          <ChartContainer className="bg-white rounded-lg h-full pie-chart-container">
+          <ChartContainer 
+            className="bg-white rounded-lg h-full pie-chart-container"
+            config={{}}
+          >
             <ResponsiveContainer>
               <PieChart>
                 <Pie
@@ -164,7 +167,10 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </ChartContainer>
         </div>
         <div className="w-1/2">
-          <ChartContainer className="bg-white rounded-lg h-full pie-chart-container">
+          <ChartContainer 
+            className="bg-white rounded-lg h-full pie-chart-container"
+            config={{}}
+          >
             <ResponsiveContainer>
               <PieChart>
                 <Pie
@@ -217,7 +223,10 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
       <div className="w-full h-[25vh]">
-        <ChartContainer className="bg-white rounded-xl">
+        <ChartContainer 
+            className="bg-white rounded-xl"
+            config={{}}
+          >
           <LineChart 
             data={data}
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
