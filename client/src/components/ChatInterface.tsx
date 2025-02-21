@@ -187,8 +187,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const handleLogSubmit = async () => {
         if (isLoading) return;
         setIsLoading(true);
-        // Use the mealType prop passed to the component
-        const mealType = mealType.toLowerCase() === 'dinner' 
+        const selectedMealType = mealType.toLowerCase() === 'dinner' 
             ? MealType.DINNER 
             : mealType.toLowerCase() === 'lunch'
             ? MealType.LUNCH 
@@ -205,7 +204,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
 
         let req: ChatConsumeRequest = {
             chatId: chatId,
-            mealType: mealType,
+            mealType: selectedMealType,
             date: date,
         };
         await authFetch('/api/chat/consume', {
