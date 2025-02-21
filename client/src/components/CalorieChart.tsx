@@ -125,8 +125,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <div className="flex flex-col">
-            <div className="h-[22vh]">
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
               <LineChart 
                 data={data}
                 margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
