@@ -100,7 +100,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       <div className="w-full aspect-[3/1] flex gap-4">
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-0 h-full"
+            className="bg-white rounded-lg p-2 h-full pie-chart-container"
             config={{
               macros: {
                 theme: {
@@ -163,7 +163,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
         <div className="w-1/2">
           <ChartContainer 
-            className="bg-white rounded-lg p-0 h-full"
+            className="bg-white rounded-lg p-2 h-full pie-chart-container"
             config={{
               macros: {
                 theme: {

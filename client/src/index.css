@@ -29,6 +29,13 @@
 
   h1 {
     @apply text-2xl font-bold; 
+
+.pie-chart-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
   }
 
   h2 {
