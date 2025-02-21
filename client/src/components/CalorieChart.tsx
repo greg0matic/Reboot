@@ -100,13 +100,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const pieMealTypeData = data.length > 0 ? 
     Object.entries(
       data.reduce((acc, day) => {
-        // Use meal type data from database response
-        Object.entries(day.dailyMetricsByType || {}).forEach(([type, metrics]) => {
-          acc[type] = (acc[type] || 0) + metrics.calories;
-        });
+        if (day.dailyMetricsByType) {
+          Object.entries(day.dailyMetricsByType).forEach(([type, metrics]) => {
+            if (metrics && typeof metrics.calories === 'number') {
+              acc[type] = (acc[type] || 0) + metrics.calories;
+            }
+          });
+        }
         return acc;
       }, {} as Record<string, number>)
-    ).map(([name, value]) => ({
+    )
+    .filter(([_, value]) => value > 0)
+    .map(([name, value]) => ({
       name: name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(),
       value: Math.round(value)
     })) : [];
@@ -226,9 +231,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     <Cell 
                       key={`cell-${index}`}
                       fill={
-                        index === 0 ? '#22C55E' :
-                        index === 1 ? '#EC4899' :
-                        '#EAB308'
+                        index === 0 ? '#3B82F6' :  // Blue
+                        index === 1 ? '#10B981' :  // Green
+                        index === 2 ? '#F59E0B' :  // Orange
+                        index === 3 ? '#6366F1' :  // Indigo
+                        '#8B5CF6'                  // Purple (default)
                       }
                       stroke="#FFFFFF"
                       strokeWidth={2}
