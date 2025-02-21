@@ -48,6 +48,11 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const messagesRef = useRef(messages); // Added ref to access messages from handleLogSubmit
+
+    useEffect(() => {
+        messagesRef.current = messages; // Update ref whenever messages change
+    }, [messages]);
 
     useEffect(() => {
         if (chatId) {
@@ -182,9 +187,18 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const handleLogSubmit = async () => {
         if (isLoading) return;
         setIsLoading(true);
+        const messages = messagesRef.current;
+        const lastAssistantMessage = messages.findLast(m => m.role === 'assistant')?.content;
+        const mealData = lastAssistantMessage ? JSON.parse(lastAssistantMessage) : null;
+        const mealType = (mealData?.user_response?.component_metrics?.name || '').toLowerCase().includes('dinner') 
+            ? MealType.DINNER 
+            : (mealData?.user_response?.component_metrics?.name || '').toLowerCase().includes('lunch')
+            ? MealType.LUNCH
+            : MealType.BREAKFAST;
+
         let req: ChatConsumeRequest = {
             chatId: chatId,
-            mealType: MealType.BREAKFAST,
+            mealType: mealType,
             date: selectedDate || new Date(),
         };
         await authFetch('/api/chat/consume', {
