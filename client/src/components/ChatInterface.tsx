@@ -187,12 +187,10 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const handleLogSubmit = async () => {
         if (isLoading) return;
         setIsLoading(true);
-        const messages = messagesRef.current;
-        // Get the first user message to determine meal type
-        const firstUserMessage = messages.find(m => m.role === 'user')?.content;
-        const mealType = firstUserMessage?.toLowerCase().includes('dinner') 
+        // Use the mealType prop passed to the component
+        const mealType = mealType.toLowerCase() === 'dinner' 
             ? MealType.DINNER 
-            : firstUserMessage?.toLowerCase().includes('lunch')
+            : mealType.toLowerCase() === 'lunch'
             ? MealType.LUNCH 
             : MealType.BREAKFAST;
 
