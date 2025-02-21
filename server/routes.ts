@@ -307,10 +307,7 @@ export function registerRoutes(app: Express): Server {
             eq(consumedTable.userId, req.user.sub),
             gte(consumedTable.createdAt, startTime),
             lte(consumedTable.createdAt, endTime)
-        ))
-        .innerJoin(chatTable, eq(consumedTable.chatId, chatTable.id))
-        .innerJoin(messageTable, eq(chatTable.id, messageTable.chatId))
-        .orderBy(messageTable.createdAt, messageTable.messageIndex);
+        ));
 
     const dailyMetricsByType: Record<string, MealMetricsNumerical[]> = {};
     const dailyTotals: MealMetricsNumerical[] = Array(7).fill(null).map(() => ({
@@ -321,30 +318,32 @@ export function registerRoutes(app: Express): Server {
     }));
 
     result.forEach(row => {
-      try {
-        const content = MealComponentSchema.parse(JSON.parse(row.message.content));
-        const dayIndex = Math.floor((row.consumed.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
-        if (dayIndex >= 0 && dayIndex < 7) {
-          const metrics = content.user_response.component_metrics.nutritional_metrics;
-          const mealType = content.user_response.component_metrics.component_type || 'unknown';
-          
-          // Initialize arrays for meal type if not exists
-          if (!dailyMetricsByType[mealType]) {
-            dailyMetricsByType[mealType] = Array(7).fill(null).map(() => ({
-              calories: 0,
-              fat_g: 0,
-              protein_g: 0,
-              carbs_g: 0,
-            }));
-          }
+      const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+      if (dayIndex >= 0 && dayIndex < 7) {
+        const metrics = {
+          calories: row.calories,
+          fat_g: row.fat_g,
+          protein_g: row.protein_g,
+          carbs_g: row.carbs_g,
+        };
+        const mealType = row.mealType;
 
-          // Add to meal type totals
-          for (const prop in metrics) {
-            dailyMetricsByType[mealType][dayIndex][prop] += metrics[prop];
-            dailyTotals[dayIndex][prop] += metrics[prop];
-          }
+        // Initialize arrays for meal type if not exists
+        if (!dailyMetricsByType[mealType]) {
+          dailyMetricsByType[mealType] = Array(7).fill(null).map(() => ({
+            calories: 0,
+            fat_g: 0,
+            protein_g: 0,
+            carbs_g: 0,
+          }));
         }
-      } catch {}
+
+        // Add to meal type totals
+        for (const prop in metrics) {
+          dailyMetricsByType[mealType][dayIndex][prop] += metrics[prop];
+          dailyTotals[dayIndex][prop] += metrics[prop];
+        }
+      }
     });
 
     const sum = dailyTotals.reduce((acc, day) => ({
