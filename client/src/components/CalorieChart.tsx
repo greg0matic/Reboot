@@ -95,7 +95,16 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     }
   ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
 
-  const pieDailyData = data.length > 0 ? data.map(item => ({name: item.day, value: item.calories})) : [];
+  const pieMealTypeData = data.length > 0 ? 
+    Object.entries(
+      data.reduce((acc, item) => {
+        acc[item.mealType] = (acc[item.mealType] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>)
+    ).map(([name, value]) => ({
+      name: name.charAt(0).toUpperCase() + name.slice(1),
+      value 
+    })) : [];
 
 
   return (
@@ -179,7 +188,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <ResponsiveContainer>
               <PieChart>
                 <Pie
-                  data={pieDailyData}
+                  data={pieMealTypeData}
                   cx="50%"
                   cy="50%"
                   outerRadius="100%"
@@ -208,7 +217,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     );
                   }}
                 >
-                  {pieDailyData.map((entry, index) => (
+                  {pieMealTypeData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`}
                       fill={
