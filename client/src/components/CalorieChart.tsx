@@ -132,6 +132,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 }
               }
             }}
+            config={{
+              macros: {
+                theme: {
+                  light: "#0EA5E9",
+                  dark: "#38BDF8"
+                }
+              }
+            }}
           >
             <ResponsiveContainer>
               <PieChart>
@@ -227,6 +235,37 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     );
                   }}
                 >
+                  {pieChartData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`}
+                      fill={
+                        index === 0 ? '#22C55E' :  // Green for carbs
+                        index === 1 ? '#EC4899' :  // Pink for protein
+                        '#EAB308'                  // Gold for fat
+                      }
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+        <div className="w-1/2">
+          <ChartContainer 
+            className="bg-white rounded-lg h-full pie-chart-container"
+            config={{
+              macros: {
+                theme: {
+                  light: "#0EA5E9",
+                  dark: "#38BDF8"
+                }
+              }
+            }}
+          >
                   {[
                     '#F97316', // Orange for breakfast
                     '#8B5CF6', // Purple for lunch  
