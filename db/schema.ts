@@ -1,4 +1,4 @@
-import {pgTable, text, integer, timestamp, uuid, bigint, unique} from "drizzle-orm/pg-core";
+import {pgTable, text, real, timestamp, uuid, bigint, unique, pgEnum} from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 export const meals = pgTable('meals', {
@@ -43,9 +43,31 @@ export const messageRelations = relations(messageTable, ({ one }) => ({
   })
 }));
 
-export const consumedTable = pgTable('consumed', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  chatId: uuid('chat_id').notNull().references(() => chatTable.id),
-  createdAt: timestamp('created_at').defaultNow(),
-  userId: uuid('user_id').notNull(),
-});
+export enum MealType {
+  BREAKFAST = "breakfast",
+  LUNCH = "lunch",
+  DINNER = "dinner",
+}
+
+function enumToPgEnum<T extends Record<string, any>>(
+    myEnum: T,
+): [T[keyof T], ...T[keyof T][]] {
+  return Object.values(myEnum).map((value: any) => `${value}`) as any
+}
+
+const mealTypeEnum = pgEnum("mealType", enumToPgEnum(MealType));
+
+// export const consumedTable = pgTable('consumed', {
+//   id: uuid('id').primaryKey().defaultRandom(),
+//   chatId: uuid('chat_id').notNull().references(() => chatTable.id),
+//   createdAt: timestamp('created_at').defaultNow(),
+//   userId: uuid('user_id').notNull(),
+//
+//   mealType: mealTypeEnum("meal_type").notNull(),
+//   mealName: text("meal_name").notNull(),
+//
+//   calories: real('calories').notNull(),
+//   fat_g: real('fat_g').notNull(),
+//   protein_g: real('protein_g').notNull(),
+//   carbs_g: real('carbs_g').notNull(),
+// });
