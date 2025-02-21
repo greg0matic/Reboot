@@ -55,19 +55,20 @@ function enumToPgEnum<T extends Record<string, any>>(
   return Object.values(myEnum).map((value: any) => `${value}`) as any
 }
 
-const mealTypeEnum = pgEnum("mealType", enumToPgEnum(MealType));
+// must be exported for drizzle schema
+export const mealTypeEnum = pgEnum("mealType", enumToPgEnum(MealType));
 
-// export const consumedTable = pgTable('consumed', {
-//   id: uuid('id').primaryKey().defaultRandom(),
-//   chatId: uuid('chat_id').notNull().references(() => chatTable.id),
-//   createdAt: timestamp('created_at').defaultNow(),
-//   userId: uuid('user_id').notNull(),
-//
-//   mealType: mealTypeEnum("meal_type").notNull(),
-//   mealName: text("meal_name").notNull(),
-//
-//   calories: real('calories').notNull(),
-//   fat_g: real('fat_g').notNull(),
-//   protein_g: real('protein_g').notNull(),
-//   carbs_g: real('carbs_g').notNull(),
-// });
+export const consumedTable = pgTable('consumed', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  chatId: uuid('chat_id').notNull().references(() => chatTable.id),
+  createdAt: timestamp('created_at').defaultNow(),
+  userId: uuid('user_id').notNull(),
+
+  mealType: mealTypeEnum("meal_type").notNull(),
+  mealName: text("meal_name").notNull(),
+
+  calories: real('calories').notNull(),
+  fat_g: real('fat_g').notNull(),
+  protein_g: real('protein_g').notNull(),
+  carbs_g: real('carbs_g').notNull(),
+});
