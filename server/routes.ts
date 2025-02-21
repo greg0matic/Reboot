@@ -15,7 +15,7 @@ import {
   NewChatResponse,
   ChatPostRequest,
   MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema,
-  MealMetricsNumerical, NutritionWeekResponse, MealType
+  MealMetricsNumerical, NutritionWeekResponse, MealType, MealComponent
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
@@ -242,6 +242,39 @@ export function registerRoutes(app: Express): Server {
       return;
     }
     const chatId = body.chatId;
+
+    // Sum totals. To allow updating components we will query in descending order and only sum if the component name
+    // has not been seen before.
+    const sum = {
+      calories: 0,
+      fat_g: 0,
+      protein_g: 0,
+      carbs_g: 0,
+    };
+    const result = await db.select()
+        .from(messageTable)
+        .where(eq(messageTable.chatId, chatId))
+        .orderBy(desc(messageTable.messageIndex));
+    const seen = new Set<string>();
+
+    result.forEach(row => {
+      var mealComponent: MealComponent;
+      try {
+        mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
+      } catch {
+        return;
+      }
+      const componentName = mealComponent.user_response.component_metrics.name;
+      if (seen.has(componentName)) {
+        return;
+      }
+      seen.add(componentName);
+      const metrics = mealComponent.user_response.component_metrics.nutritional_metrics;
+      for (const prop in metrics) {
+        sum[prop] += metrics[prop];
+      }
+    });
+
     await db.insert(consumedTable).values({
       chatId,
       userId: req.user.sub,
@@ -249,10 +282,7 @@ export function registerRoutes(app: Express): Server {
       mealType: MealType.BREAKFAST,
       mealName: "",
 
-      calories: 0,
-      fat_g: 0,
-      protein_g: 0,
-      carbs_g: 0
+      ...sum
     });
 
     res.json({
