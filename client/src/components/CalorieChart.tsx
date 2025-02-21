@@ -125,28 +125,30 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <div className="relative">
-            <LineChart 
-              data={data}
-              margin={{ left: 0, right: 20, top: 5, bottom: 40 }}
-            >
-              <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
-              <YAxis width={50} />
-              <ChartTooltip />
-              <Line 
-                type="monotone" 
-                dataKey="calories" 
-                stroke="var(--color-calories)"
-                strokeWidth={4}
-                dot={{
-                  r: 10,
-                  stroke: "var(--color-calories)",
-                  strokeWidth: 4,
-                  fill: "white"
-                }}
-              />
-            </LineChart>
-            <div className="absolute bottom-0 left-[50px] right-[20px] flex justify-between px-[20px]">
+          <div className="flex flex-col">
+            <div className="h-[22vh]">
+              <LineChart 
+                data={data}
+                margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+              >
+                <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
+                <YAxis width={50} />
+                <ChartTooltip />
+                <Line 
+                  type="monotone" 
+                  dataKey="calories" 
+                  stroke="var(--color-calories)"
+                  strokeWidth={4}
+                  dot={{
+                    r: 10,
+                    stroke: "var(--color-calories)",
+                    strokeWidth: 4,
+                    fill: "white"
+                  }}
+                />
+              </LineChart>
+            </div>
+            <div className="flex justify-between px-[70px] mt-2">
               {data.map((item, index) => (
                 <div 
                   key={index}
