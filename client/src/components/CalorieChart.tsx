@@ -77,7 +77,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate]);
 
-  const pieChartData = data.length > 0 ? [
+  const pieMetricData = data.length > 0 ? [
     { 
       name: 'Carbs', 
       value: data.reduce((sum, day) => sum + day.carbs * 4, 0) / 
@@ -94,6 +94,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
              data.reduce((sum, day) => sum + day.calories, 0) * 100 
     }
   ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
+
+  const pieDailyData = data.length > 0 ? data.map(item => ({name: item.day, value: item.calories})) : [];
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -113,7 +116,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <ResponsiveContainer>
               <PieChart>
                 <Pie
-                  data={pieChartData}
+                  data={pieMetricData}
                   cx="50%"
                   cy="50%"
                   outerRadius="100%"
@@ -142,7 +145,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   );
                 }}
               >
-                {pieChartData.map((entry, index) => (
+                {pieMetricData.map((entry, index) => (
                   <Cell 
                     key={`cell-${index}`}
                     fill={
@@ -176,7 +179,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <ResponsiveContainer>
               <PieChart>
                 <Pie
-                  data={pieChartData}
+                  data={pieDailyData}
                   cx="50%"
                   cy="50%"
                   outerRadius="100%"
@@ -205,7 +208,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     );
                   }}
                 >
-                  {pieChartData.map((entry, index) => (
+                  {pieDailyData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`}
                       fill={
