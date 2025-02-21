@@ -127,9 +127,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         >
           <LineChart 
             data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            margin={{ left: 20, right: 20, top: 5, bottom: 5 }}
           >
-            <XAxis dataKey="day" padding={{ left: 30, right: 30 }} />
+            <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
             <YAxis width={50} />
             <ChartTooltip />
             <Line 
@@ -162,9 +162,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         >
           <BarChart
             data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            margin={{ left: 20, right: 20, top: 5, bottom: 5 }}
           >
-            <XAxis dataKey="day" />
+            <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
             <YAxis width={50} domain={[0, 100]} />
             <ChartTooltip />
             <Bar 
@@ -190,9 +190,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         >
           <BarChart
             data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            margin={{ left: 20, right: 20, top: 5, bottom: 5 }}
           >
-            <XAxis dataKey="day" />
+            <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
             <YAxis width={50} domain={[0, 100]} />
             <ChartTooltip />
             <Bar 
@@ -218,9 +218,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         >
           <BarChart
             data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            margin={{ left: 20, right: 20, top: 5, bottom: 5 }}
           >
-            <XAxis dataKey="day" />
+            <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
             <YAxis width={50} domain={[0, 100]} />
             <ChartTooltip />
             <Bar 
