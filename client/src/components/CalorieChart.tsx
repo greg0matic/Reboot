@@ -179,7 +179,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   data={pieChartData}
                   cx="50%"
                   cy="50%"
-                  outerRadius="50%"
+                  outerRadius="100%"
                   dataKey="value"
                   startAngle={90}
                   endAngle={450}
