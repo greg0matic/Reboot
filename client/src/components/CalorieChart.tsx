@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
-import { ChartContainer, ChartTooltip } from './ui/chart';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, PieChart, Pie, Cell, Legend } from 'recharts';
+import { ChartContainer } from './ui/chart';
 
 interface CalorieChartProps {
   startDate: Date;
@@ -48,36 +48,26 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               calories: 0,
               carbs_g: 0,
               protein_g: 0,
-              fat_g: 0
+              fat_g: 0,
+              mealTypeCalories: { breakfast: 0, lunch: 0, dinner: 0 }
             };
-
-            const totalCalories = dayTotals.calories;
-            const carbsCalories = dayTotals.carbs_g * 4;
-            const proteinCalories = dayTotals.protein_g * 4;
-            const fatCalories = dayTotals.fat_g * 9;
-
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-              calories: totalCalories,
-              carbs: dayTotals.carbs_g,
-              protein: dayTotals.protein_g,
-              fat: dayTotals.fat_g,
-              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
-              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100),
-              mealTypeCalories: weekData.mealTypeCalories[i] // Assuming API response structure
+              calories: Math.round(dayTotals.calories),
+              carbs: Math.round(dayTotals.carbs_g),
+              protein: Math.round(dayTotals.protein_g),
+              fat: Math.round(dayTotals.fat_g),
+              mealTypeCalories: dayTotals.mealTypeCalories
             };
           });
           setData(formattedData);
         }
       } catch (error) {
         console.error('Error fetching week data:', error);
-        setData([]);
       }
     };
-
     fetchWeekData();
-  }, [startDate]);
+  }, [startDate, authFetch]);
 
   const pieChartData = data.length > 0 ? [
     { 
@@ -122,17 +112,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     <div className="flex flex-col gap-4">
       <div className="w-full aspect-[3.5/1] flex">
         <div className="w-1/2">
-          <ChartContainer 
-            className="bg-white rounded-lg h-full pie-chart-container"
-            config={{
-              macros: {
-                theme: {
-                  light: "#0EA5E9",
-                  dark: "#38BDF8"
-                }
-              }
-            }}
-          >
+          <ChartContainer className="bg-white rounded-lg h-full pie-chart-container">
             <ResponsiveContainer>
               <PieChart>
                 <Pie
@@ -149,7 +129,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
                     const x = cx + radius * Math.cos(-midAngle * RADIAN);
                     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
                     return (
                       <text
                         x={x}
@@ -185,17 +164,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </ChartContainer>
         </div>
         <div className="w-1/2">
-          <ChartContainer 
-            className="bg-white rounded-lg h-full pie-chart-container"
-            config={{
-              macros: {
-                theme: {
-                  light: "#0EA5E9",
-                  dark: "#38BDF8"
-                }
-              }
-            }}
-          >
+          <ChartContainer className="bg-white rounded-lg h-full pie-chart-container">
             <ResponsiveContainer>
               <PieChart>
                 <Pie
@@ -227,14 +196,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     );
                   }}
                 >
-                  {[
-                    '#F97316', // Orange for breakfast
-                    '#8B5CF6', // Purple for lunch  
-                    '#06B6D4'  // Cyan for dinner
-                  ].map((color, index) => (
+                  {mealTypePieChartData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`}
-                      fill={color}
+                      fill={[
+                        '#F97316', // Orange for breakfast
+                        '#8B5CF6', // Purple for lunch
+                        '#06B6D4'  // Cyan for dinner
+                      ][index]}
                       stroke="#FFFFFF"
                       strokeWidth={2}
                     />
@@ -248,116 +217,22 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
       <div className="w-full h-[25vh]">
-        <ChartContainer 
-          className="bg-white rounded-xl"
-          config={{
-            calories: {
-              theme: {
-                light: "#0EA5E9",
-                dark: "#38BDF8"
-              }
-            }
-          }}
-        >
+        <ChartContainer className="bg-white rounded-xl">
           <LineChart 
             data={data}
             margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
           >
             <XAxis dataKey="day" />
             <YAxis width={50} />
-            <ChartTooltip />
+            <Tooltip />
             <Line 
               type="monotone" 
               dataKey="calories" 
-              stroke="var(--color-calories)"
+              stroke="#0EA5E9"
               strokeWidth={2}
               dot={false}
             />
           </LineChart>
-        </ChartContainer>
-      </div>
-
-      <div className="w-full h-[25vh]">
-        <ChartContainer 
-          className="bg-white rounded-xl"
-          config={{
-            carbs: {
-              theme: {
-                light: "#22C55E",
-                dark: "#4ADE80"
-              }
-            }
-          }}
-        >
-          <BarChart
-            data={data}
-            margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
-          >
-            <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
-            <ChartTooltip />
-            <Bar 
-              dataKey="carbsPercent" 
-              fill="var(--color-carbsPercent)"
-              name="Carbs (%)"
-            />
-          </BarChart>
-        </ChartContainer>
-      </div>
-
-      <div className="w-full h-[25vh]">
-        <ChartContainer 
-          className="bg-white rounded-xl"
-          config={{
-            protein: {
-              theme: {
-                light: "#EC4899",
-                dark: "#F472B6"
-              }
-            }
-          }}
-        >
-          <BarChart
-            data={data}
-            margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
-          >
-            <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
-            <ChartTooltip />
-            <Bar 
-              dataKey="proteinPercent" 
-              fill="var(--color-proteinPercent)"
-              name="Protein (%)"
-            />
-          </BarChart>
-        </ChartContainer>
-      </div>
-
-      <div className="w-full h-[25vh]">
-        <ChartContainer 
-          className="bg-white rounded-xl"
-          config={{
-            fat: {
-              theme: {
-                light: "#EAB308",
-                dark: "#FACC15"
-              }
-            }
-          }}
-        >
-          <BarChart
-            data={data}
-            margin={{ left: 0, right: 0, top: 5, bottom: 5 }}
-          >
-            <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
-            <ChartTooltip />
-            <Bar 
-              dataKey="fatPercent" 
-              fill="var(--color-fatPercent)"
-              name="Fat (%)"
-            />
-          </BarChart>
         </ChartContainer>
       </div>
     </div>
