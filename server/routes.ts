@@ -278,8 +278,9 @@ export function registerRoutes(app: Express): Server {
     await db.insert(consumedTable).values({
       chatId,
       userId: req.user.sub,
+      createdAt: body.date,
 
-      mealType: MealType.BREAKFAST,
+      mealType: body.mealType,
       mealName: "",
 
       ...sum

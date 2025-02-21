@@ -7,7 +7,7 @@ import backButton from '../assets/noun-back-button-2916775.png';
 import {
     ChatConsumeRequest,
     ChatPostRequest,
-    MealResponse,
+    MealResponse, MealType,
     NewChatRequest,
     NewChatResponse
 } from "../../../shared/schema";
@@ -184,7 +184,8 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
         setIsLoading(true);
         let req: ChatConsumeRequest = {
             chatId: chatId,
-            date: selectedDate ? selectedDate.toISOString().split('T')[0] : undefined //Added date to request
+            mealType: MealType.BREAKFAST,
+            date: selectedDate || new Date(),
         };
         await authFetch('/api/chat/consume', {
             method: 'POST',
