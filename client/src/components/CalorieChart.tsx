@@ -1,0 +1,3 @@
+export function CalorieChart() {
+  // Your CalorieChart component code here...
+}
