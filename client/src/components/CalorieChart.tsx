@@ -127,6 +127,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         >
           <div className="flex flex-col h-full">
             <div className="flex-1">
+              <ResponsiveContainer>
               <LineChart 
                 data={data}
                 margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
@@ -147,8 +148,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   }}
                 />
               </LineChart>
+              </ResponsiveContainer>
             </div>
-            <div className="flex justify-between px-[70px] mt-2">
+            <div className="flex justify-between px-[70px] mt-2 h-[20%]">
               {data.map((item, index) => (
                 <div 
                   key={index}
