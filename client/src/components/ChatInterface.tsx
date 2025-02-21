@@ -196,11 +196,13 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             ? MealType.LUNCH 
             : MealType.BREAKFAST;
 
-        // Ensure selected date is respected and preserved
+        // Create date object and set to 8:00 AM for breakfast, 12:00 PM for lunch, 6:00 PM for dinner
         let date = selectedDate ? new Date(selectedDate) : new Date();
-        // Keep the date as-is without modifying the time
         if (selectedDate) {
-            date = new Date(selectedDate);
+            const hours = mealType === MealType.BREAKFAST ? 8 
+                       : mealType === MealType.LUNCH ? 12 
+                       : 18; // 6 PM for dinner
+            date.setHours(hours, 0, 0, 0);
         }
 
         let req: ChatConsumeRequest = {
