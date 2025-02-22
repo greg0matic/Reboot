@@ -130,9 +130,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer>
               <LineChart 
                 data={data}
-                margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+                margin={{ left: '2%', right: '2%', top: 5, bottom: 5 }}
               >
-                <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
+                <XAxis dataKey="day" padding={{ left: '8%', right: '8%' }} />
                 <YAxis width={50} />
                 <ChartTooltip />
                 <Line 
