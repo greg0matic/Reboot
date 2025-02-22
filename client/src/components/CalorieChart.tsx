@@ -20,6 +20,20 @@ interface ChartData {
 
 export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth);
+      }
+    };
+    
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   useEffect(() => {
     const fetchWeekData = async () => {
@@ -112,7 +126,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" ref={containerRef}>
       <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl"
@@ -150,7 +164,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               </LineChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-between px-[50px] mt-2 h-[20%]">
+            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.08}px`, marginTop: '0.5rem', height: '20%' }}>
               {data.map((item, index) => (
                 <div 
                   key={index}
