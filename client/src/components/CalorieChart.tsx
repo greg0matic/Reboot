@@ -342,11 +342,10 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 layout="vertical" 
                 align="center" 
                 verticalAlign="middle"
-                iconSize={12}
-                iconPadding={15}
+                iconSize={20}
                 wrapperStyle={{ 
                   right: 20,
-                  fontSize: '16px',
+                  fontSize: '20px',
                   fontWeight: 500
                 }} 
               />
