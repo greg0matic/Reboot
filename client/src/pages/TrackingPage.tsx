@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
+import backButton from '@/assets/back-button.svg'; // Assumed import path. Adjust as needed.
 
 export default function TrackingPage({authFetch}) {
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
@@ -15,11 +16,27 @@ export default function TrackingPage({authFetch}) {
     setCurrentWeekStart(newDate);
   };
 
-  return (
-    <div className="flex flex-col min-h-screen bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4 gap-1">
-      <div className="flex flex-col gap-4 shrink-0">
+  const navigate = (path: string) => {
+    // Implement your navigation logic here.  This example uses window.location, but you might use a router instead.
+    window.location.href = path;
+  };
 
-        <div className="flex items-center justify-between gap-1 rounded-lg p-1">
+
+  return (
+    <div className="flex flex-col min-h-screen bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4 gap-4">
+      <div className="flex flex-col gap-4 shrink-0">
+        <div className="flex items-center gap-4 mb-2">
+          <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
+            <img
+              src={backButton}
+              alt="Back Button"
+              className="h-10 w-10 object-contain cursor-pointer"
+              onClick={() => navigate('/')}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 bg-white rounded-lg p-4 shadow-sm">
           <button 
             onClick={() => navigateWeek('prev')}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
