@@ -146,7 +146,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 data={data}
                 margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
-                <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'black' }} />} stroke="black" />
+                <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} />
                 <ChartTooltip />
                 <Line 
@@ -198,7 +198,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 data={data}
                 margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
               >
-                <XAxis dataKey="day" tick={<text style={{ fill: 'black' }} />} stroke="black" />
+                <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} domain={[0, 100]} />
                 <ChartTooltip />
                 <Bar 
@@ -231,7 +231,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 data={data}
                 margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
               >
-                <XAxis dataKey="day" tick={<text style={{ fill: 'black' }} />} stroke="black" />
+                <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} domain={[0, 100]} />
                 <ChartTooltip />
                 <Bar 
@@ -264,7 +264,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 data={data}
                 margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
               >
-                <XAxis dataKey="day" tick={<text style={{ fill: 'black' }} />} stroke="black" />
+                <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} domain={[0, 100]} />
                 <ChartTooltip />
                 <Bar 
