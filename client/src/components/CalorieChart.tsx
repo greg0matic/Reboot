@@ -183,7 +183,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[12.5vh]">
+      <div className="w-full flex-1">
         <ChartContainer 
           className="bg-white rounded-xl w-full h-full"
           config={{
@@ -217,7 +217,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[12.5vh]">
+      <div className="w-full flex-1">
         <ChartContainer 
           className="bg-white rounded-xl w-full h-full"
           config={{
@@ -251,7 +251,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[12.5vh]">
+      <div className="w-full flex-1">
         <ChartContainer 
           className="bg-white rounded-xl w-full h-full"
           config={{
