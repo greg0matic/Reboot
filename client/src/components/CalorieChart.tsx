@@ -178,8 +178,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full flex-1 flex flex-col gap-1">
-        <div className="w-full h-[20%]">
+      <div className="w-full flex-1 flex flex-col gap-1" style={{height: '45vh'}}>
+        <div className="w-full" style={{height: '11vh'}}>
           <ChartContainer 
             className="bg-white rounded-xl w-full h-full"
             config={{
@@ -196,7 +196,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
+                margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
               >
                 <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} domain={[0, 100]} />
@@ -212,7 +212,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </div>
           </ChartContainer>
         </div>
-        <div className="w-full h-[20%]">
+        <div className="w-full" style={{height: '12vh'}}>
           <ChartContainer 
             className="bg-white rounded-xl w-full h-full"
             config={{
@@ -229,7 +229,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
+                margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
               >
                 <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} domain={[0, 100]} />
@@ -245,7 +245,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </div>
           </ChartContainer>
         </div>
-        <div className="w-full h-[20%]">
+        <div className="w-full" style={{height: '12vh'}}>
           <ChartContainer 
             className="bg-white rounded-xl w-full h-full"
             config={{
@@ -262,7 +262,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
+                margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
               >
                 <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} domain={[0, 100]} />
@@ -280,7 +280,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="w-full aspect-[3.5/1] flex">
+      <div className="w-full aspect-[3.5/1] flex" >
         <div className="w-1/2">
           <ChartContainer 
             className="bg-white rounded-lg h-full pie-chart-container"
