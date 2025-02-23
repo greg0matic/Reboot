@@ -17,7 +17,7 @@ export default function TrackingPage({authFetch}) {
 
   return (
     <div className="flex flex-col h-full bg-[#F5F5F5] p-4 gap-4">
-      <div className="flex flex-col gap-4 flex-none">
+      <div className="flex flex-col gap-4 shrink-0">
         <h1 className="text-2xl font-bold text-black">Calorie Tracking</h1>
         <div className="flex items-center justify-between bg-white rounded-lg p-4 shadow-sm">
           <button 
