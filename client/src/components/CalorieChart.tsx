@@ -126,8 +126,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
 
   return (
-    <div className="flex flex-col gap-1" ref={containerRef}>
-      <div className="w-full h-[25vh]">
+    <div className="flex flex-col h-full gap-1" ref={containerRef}>
+      <div className="w-full h-[25vh] shrink-0">
         <ChartContainer 
           className="bg-white rounded-xl"
           config={{
@@ -178,7 +178,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full flex-1 bg-gray-100"> {/* Added container */}
+      <div className="w-full flex-1 bg-gray-100 flex flex-col justify-between"> {/* Added container */}
         <div className="w-full h-[12.5vh]">
           <ChartContainer 
             className="bg-white rounded-xl w-full h-full"
