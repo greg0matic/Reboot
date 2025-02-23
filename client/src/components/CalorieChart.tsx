@@ -126,8 +126,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   ] : [];
 
   return (
-    <div className="flex flex-col gap-4" ref={containerRef}>
-      <div className="w-full h-[25vh]">
+    <div className="flex flex-col gap-4 h-full" ref={containerRef}>
+      <div className="w-full h-[25vh] shrink-0">
         <ChartContainer 
           className="bg-white rounded-xl"
           config={{
@@ -287,7 +287,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="w-full aspect-[3.5/1] flex">
+      <div className="w-full aspect-[3.5/1] flex shrink-0">
         <div className="w-1/2">
           <ChartContainer 
             className="bg-white rounded-lg h-full pie-chart-container"
