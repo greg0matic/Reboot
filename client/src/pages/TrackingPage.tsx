@@ -36,7 +36,7 @@ export default function TrackingPage({authFetch}) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 bg-white rounded-lg p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-lg p-4">
           <button 
             onClick={() => navigateWeek('prev')}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
