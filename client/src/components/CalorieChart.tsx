@@ -189,12 +189,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             className="bg-white rounded-xl w-full h-full"
             config={{
               carbs: {
-              theme: {
-                light: "#22C55E",
-                dark: "#4ADE80"
+                theme: {
+                  light: "#22C55E",
+                  dark: "#4ADE80"
+                }
               }
-            }
-          }}
+            }}
         >
           <div className="flex flex-col h-full">
             <div className="flex-1">
