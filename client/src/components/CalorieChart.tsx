@@ -29,7 +29,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         setContainerWidth(containerRef.current.offsetWidth);
       }
     };
-    
+
     updateWidth();
     window.addEventListener('resize', updateWidth);
     return () => window.removeEventListener('resize', updateWidth);
@@ -191,6 +191,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           }}
         >
           <BarChart
+            width={500}
+            height={100}
             data={data}
             margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
           >
@@ -219,6 +221,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           }}
         >
           <BarChart
+            width={500}
+            height={100}
             data={data}
             margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
           >
@@ -247,6 +251,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           }}
         >
           <BarChart
+            width={500}
+            height={100}
             data={data}
             margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
           >
