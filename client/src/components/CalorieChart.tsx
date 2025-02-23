@@ -338,7 +338,16 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 ))}
               </Pie>
               <Tooltip />
-              <Legend layout="vertical" align="center" verticalAlign="middle" wrapperStyle={{ right: 20 }} />
+              <Legend 
+                layout="vertical" 
+                align="center" 
+                verticalAlign="middle" 
+                wrapperStyle={{ 
+                  right: 20,
+                  fontSize: '16px',
+                  fontWeight: 500
+                }} 
+              />
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
