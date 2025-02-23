@@ -190,7 +190,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
               margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
@@ -204,7 +206,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 name="Carbs (%)"
               />
             </BarChart>
-          </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </ChartContainer>
       </div>
 
@@ -220,7 +224,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
               margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
@@ -234,7 +240,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 name="Protein (%)"
               />
             </BarChart>
-          </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </ChartContainer>
       </div>
 
@@ -250,7 +258,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
               margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
@@ -264,7 +274,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 name="Fat (%)"
               />
             </BarChart>
-          </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </ChartContainer>
       </div>
 
