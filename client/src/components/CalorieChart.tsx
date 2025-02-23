@@ -183,11 +183,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full flex-1">
-        <ChartContainer 
-          className="bg-white rounded-xl w-full h-full"
-          config={{
-            carbs: {
+      <div className="flex flex-col gap-4 flex-1">
+        <div className="w-full flex-1">
+          <ChartContainer 
+            className="bg-white rounded-xl w-full h-full"
+            config={{
+              carbs: {
               theme: {
                 light: "#22C55E",
                 dark: "#4ADE80"
