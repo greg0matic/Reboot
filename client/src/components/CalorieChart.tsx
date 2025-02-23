@@ -144,7 +144,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer>
               <LineChart 
                 data={data}
-                margin={{ left: 5, right: 10, top: 5, bottom: 5 }}
+                margin={{ left: -7, right: 10, top: 5, bottom: 5 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} />
                 <YAxis width={50} />
@@ -195,7 +195,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+              margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
             >
               <XAxis dataKey="day" />
               <YAxis width={50} domain={[0, 100]} />
@@ -229,7 +229,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+              margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
             >
               <XAxis dataKey="day" />
               <YAxis width={50} domain={[0, 100]} />
@@ -263,7 +263,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+              margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
             >
               <XAxis dataKey="day" />
               <YAxis width={50} domain={[0, 100]} />
