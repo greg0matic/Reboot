@@ -22,9 +22,10 @@ export default function TrackingPage({authFetch}) {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4 gap-4">
+    <div className="flex flex-col min-h-screen bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4 gap-0">
       <div className="flex flex-col gap-4 shrink-0">
-        <div className="flex items-center bg-white rounded-lg shadow-sm">
+        <div className="flex items-center rounded-lg mr-4">
+        
           <div className="h-10 w-10 flex items-center justify-center">
             <img
               src={backButton}
@@ -33,7 +34,7 @@ export default function TrackingPage({authFetch}) {
               onClick={() => navigate('/')}
             />
           </div>
-          <div className="flex-1 flex items-center justify-center gap-3 p-4">
+          <div className="flex-1 flex items-center justify-center gap-3 p-2">
             <button 
               onClick={() => navigateWeek('prev')}
               className="p-2 hover:bg-gray-100 rounded-full transition-colors"
