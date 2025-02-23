@@ -343,11 +343,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 align="center" 
                 verticalAlign="middle"
                 itemsSpacing={24}
-                wrapperStyle={{ 
-                  right: 20,
-                  fontSize: '16px',
-                  fontWeight: 500
-                }} 
+                wrapperStyle={{ right: 20 }}
+                itemStyle={{ fontSize: '16px', fontWeight: 500 }}
               />
             </PieChart>
           </ResponsiveContainer>
