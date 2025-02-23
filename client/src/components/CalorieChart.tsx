@@ -342,7 +342,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 layout="vertical" 
                 align="center" 
                 verticalAlign="middle"
-                itemsSpacing={12}
+                itemsSpacing={24}
                 wrapperStyle={{ 
                   right: 20,
                   fontSize: '16px',
