@@ -282,7 +282,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       <div className="w-full" style={{height: '25vh'}}>
         <ChartContainer 
-          className="bg-white rounded-lg h-[85%] pie-chart-container"
+          className="bg-white rounded-lg h-[95%] pie-chart-container"
           config={{
             macros: {
               theme: {
@@ -296,16 +296,16 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <PieChart>
               <Pie
                 data={pieMetricData}
-                cx="50%"
+                cx="30%"
                 cy="50%"
-                outerRadius="100%"
+                outerRadius="90%"
                 dataKey="value"
                 startAngle={90}
                 endAngle={450}
                 labelLine={false}
                 label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
                 const RADIAN = Math.PI / 180;
-                const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
+                const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
                 const x = cx + radius * Math.cos(-midAngle * RADIAN);
                 const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
@@ -316,7 +316,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     fill="white"
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="16"
+                    fontSize="20"
                     fontWeight="600"
                   >
                     {`${(percent * 100).toFixed(0)}%`}
@@ -338,7 +338,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 ))}
               </Pie>
               <Tooltip />
-              <Legend layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ right: 0 }} />
+              <Legend layout="vertical" align="center" verticalAlign="middle" wrapperStyle={{ right: 20 }} />
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
