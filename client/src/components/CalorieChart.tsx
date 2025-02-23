@@ -144,12 +144,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer>
               <LineChart 
                 data={data}
-                margin={{ left: -7, right: 10, top: 5, bottom: 5 }}
+                margin={{ left: -7, right: 10, top: 20, bottom: -10 }}
               >
                 <XAxis 
                   dataKey="day" 
                   padding={{ left: 20, right: 20 }} 
-                  tick={{ fill: 'white' }}
+                   tick={<text style={{ fill: 'white' }} />}
                   stroke="white"
                 />
                 <YAxis width={50} />
@@ -202,7 +202,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               data={data}
               margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
             >
-              <XAxis dataKey="day" />
+              <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
               <YAxis width={50} domain={[0, 100]} />
               <ChartTooltip />
               <Bar 
@@ -236,7 +236,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               data={data}
               margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
             >
-              <XAxis dataKey="day" />
+              <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
               <YAxis width={50} domain={[0, 100]} />
               <ChartTooltip />
               <Bar 
@@ -270,7 +270,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               data={data}
               margin={{ left: -10, right: 10, top: 5, bottom: 5 }}
             >
-              <XAxis dataKey="day" />
+              <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
               <YAxis width={50} domain={[0, 100]} />
               <ChartTooltip />
               <Bar 
