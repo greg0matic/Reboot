@@ -341,7 +341,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <Legend 
                 layout="vertical" 
                 align="center" 
-                verticalAlign="middle" 
+                verticalAlign="middle"
+                itemsSpacing={12}
                 wrapperStyle={{ 
                   right: 20,
                   fontSize: '16px',
