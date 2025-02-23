@@ -126,7 +126,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
 
   return (
-    <div className="flex flex-col gap-4" ref={containerRef}>
+    <div className="flex flex-col gap-1" ref={containerRef}>
       <div className="w-full h-[25vh]">
         <ChartContainer 
           className="bg-white rounded-xl"
@@ -144,7 +144,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <ResponsiveContainer>
               <LineChart 
                 data={data}
-                margin={{ left: -7, right: 10, top: 15, bottom: -15 }}
+                margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis width={50} />
@@ -164,7 +164,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               </LineChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0.5rem', height: '20%' }}>
+            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0rem', height: '20%' }}>
               {data.map((item, index) => (
                 <div 
                   key={index}
