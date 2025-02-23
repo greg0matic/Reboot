@@ -280,9 +280,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="w-full"style={{height: '25vh'}}>
+      <div className="w-full" style={{height: '25vh'}}>
         <ChartContainer 
-          className="bg-white rounded-lg h-full pie-chart-container"
+          className="bg-white rounded-lg h-[85%] pie-chart-container"
           config={{
             macros: {
               theme: {
