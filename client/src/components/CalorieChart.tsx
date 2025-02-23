@@ -29,7 +29,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         setContainerWidth(containerRef.current.offsetWidth);
       }
     };
-    
+
     updateWidth();
     window.addEventListener('resize', updateWidth);
     return () => window.removeEventListener('resize', updateWidth);
@@ -190,19 +190,21 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <BarChart
-            data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
-          >
-            <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
-            <ChartTooltip />
-            <Bar 
-              dataKey="carbsPercent" 
-              fill="var(--color-carbsPercent)"
-              name="Carbs (%)"
-            />
-          </BarChart>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            >
+              <XAxis dataKey="day" />
+              <YAxis width={50} domain={[0, 100]} />
+              <ChartTooltip />
+              <Bar 
+                dataKey="carbsPercent" 
+                fill="var(--color-carbsPercent)"
+                name="Carbs (%)"
+              />
+            </BarChart>
+          </ResponsiveContainer>
         </ChartContainer>
       </div>
 
@@ -218,19 +220,21 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <BarChart
-            data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
-          >
-            <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
-            <ChartTooltip />
-            <Bar 
-              dataKey="proteinPercent" 
-              fill="var(--color-proteinPercent)"
-              name="Protein (%)"
-            />
-          </BarChart>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            >
+              <XAxis dataKey="day" />
+              <YAxis width={50} domain={[0, 100]} />
+              <ChartTooltip />
+              <Bar 
+                dataKey="proteinPercent" 
+                fill="var(--color-proteinPercent)"
+                name="Protein (%)"
+              />
+            </BarChart>
+          </ResponsiveContainer>
         </ChartContainer>
       </div>
 
@@ -246,19 +250,21 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <BarChart
-            data={data}
-            margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
-          >
-            <XAxis dataKey="day" />
-            <YAxis width={50} domain={[0, 100]} />
-            <ChartTooltip />
-            <Bar 
-              dataKey="fatPercent" 
-              fill="var(--color-fatPercent)"
-              name="Fat (%)"
-            />
-          </BarChart>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              margin={{ left: 0, right: 20, top: 5, bottom: 5 }}
+            >
+              <XAxis dataKey="day" />
+              <YAxis width={50} domain={[0, 100]} />
+              <ChartTooltip />
+              <Bar 
+                dataKey="fatPercent" 
+                fill="var(--color-fatPercent)"
+                name="Fat (%)"
+              />
+            </BarChart>
+          </ResponsiveContainer>
         </ChartContainer>
       </div>
 
