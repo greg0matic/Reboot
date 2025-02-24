@@ -203,7 +203,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <ChartTooltip />
                 <Bar 
                   dataKey="carbsPercent" 
-                  fill="var(--color-carbsPercent)"
+                  fill="#A4A4A4"
                   name="Carbs (%)"
                 />
               </BarChart>
@@ -236,7 +236,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <ChartTooltip />
                 <Bar 
                   dataKey="proteinPercent" 
-                  fill="var(--color-proteinPercent)"
+                  fill="#22C55E"
                   name="Protein (%)"
                 />
               </BarChart>
@@ -269,7 +269,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <ChartTooltip />
                 <Bar 
                   dataKey="fatPercent" 
-                  fill="var(--color-fatPercent)"
+                  fill="#F3AE99"
                   name="Fat (%)"
                 />
               </BarChart>
@@ -328,12 +328,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   <Cell 
                     key={`cell-${index}`}
                     fill={
-                      index === 0 ? '#22C55E' :  // Green for carbs
-                      index === 1 ? '#EC4899' :  // Pink for protein
-                      '#EAB308'                  // Gold for fat
+                      index === 0 ? '#A4A4A4' :  // Grey for carbs
+                      index === 1 ? '#22C55E' :  // Green for protein
+                      '#F3AE99'                  // Brown for fat
                     }
                     stroke="#FFFFFF"
-                    strokeWidth={2}
+                    strokeWidth={4}
                   />
                 ))}
               </Pie>
@@ -342,10 +342,10 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 layout="vertical" 
                 align="center" 
                 verticalAlign="middle"
-                iconSize={20}
+                iconSize={18}
                 wrapperStyle={{ 
                   right: 20,
-                  fontSize: '20px',
+                  fontSize: '18px',
                   fontWeight: 500
                 }} 
               />
