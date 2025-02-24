@@ -34,7 +34,15 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
         })
       });
 
+      if (!chatResp.ok) {
+        const errorData = await chatResp.json();
+        throw new Error(`Failed to create chat: ${errorData.message || chatResp.statusText}`);
+      }
+
       const { chatId } = await chatResp.json();
+      if (!chatId) {
+        throw new Error('No chat ID received from server');
+      }
 
       // Log the skipped meal
       const consumeResponse = await fetch('/api/chat/consume', {
