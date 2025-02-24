@@ -46,7 +46,10 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       onToggle();
     } catch (error) {
       console.error('Error skipping meal:', error);
-      alert('Failed to skip meal. Check console for details.');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Response status:', error.response?.status);
+      console.error('Response data:', error.response?.data);
+      alert(`Failed to skip meal: ${errorMessage}`);
     }
   };
 
