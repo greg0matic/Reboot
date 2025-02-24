@@ -121,21 +121,21 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               isOpen={breakfastOpen}
               onToggle={() => setBreakfastOpen(!breakfastOpen)}
               authFetch={authFetch}
-              isChecked={consumedMeals.breakfast}
+              checked={consumedMeals.breakfast}
             />
             <StatusCard 
               title="Lunch"
               isOpen={lunchOpen}
               onToggle={() => setLunchOpen(!lunchOpen)}
               authFetch={authFetch}
-              isChecked={consumedMeals.lunch}
+              checked={consumedMeals.lunch}
             />
             <StatusCard 
               title="Dinner"
               isOpen={dinnerOpen}
               onToggle={() => setDinnerOpen(!dinnerOpen)}
               authFetch={authFetch}
-              isChecked={consumedMeals.dinner}
+              checked={consumedMeals.dinner}
             />
           </div>
         </div>
