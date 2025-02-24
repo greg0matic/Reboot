@@ -13,10 +13,35 @@ interface StatusCardProps {
 export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProps) {
   const [isChecked, setIsChecked] = React.useState(false);
 
-  const handleSkipMeal = (e: React.MouseEvent) => {
+  const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsChecked(true);
-    onToggle();
+    
+    try {
+      // Create a chat for the skipped meal
+      const chatResp = await fetch('/api/chat/new', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mealType: title.toLowerCase() })
+      });
+      const { chatId } = await chatResp.json();
+
+      // Log the skipped meal
+      await fetch('/api/chat/consume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chatId,
+          mealType: title.toLowerCase(),
+          mealName: "skipped",
+          date: new Date()
+        })
+      });
+
+      setIsChecked(true);
+      onToggle();
+    } catch (error) {
+      console.error('Error skipping meal:', error);
+    }
   };
 
   return (
