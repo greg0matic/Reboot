@@ -1,10 +1,10 @@
-import {useEffect, useState} from "react";
-import {createRoot} from "react-dom/client";
-import {BrowserRouter, Route, Routes, useNavigate, useLocation} from "react-router-dom";
-import {QueryClientProvider} from "@tanstack/react-query";
-import {queryClient} from "./lib/queryClient";
-import {Toaster} from "@/components/ui/toaster";
-import {ErrorBoundary} from "@/components/ErrorBoundary";
+import React from 'react';
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
+import { Toaster } from "@/components/ui/toaster";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "./index.css";
 import Home from "@/pages/Home";
 import StatusPage from "@/pages/StatusPage";
@@ -15,18 +15,17 @@ import NutritionPage from "@/pages/NutritionPage";
 import ExercisePage from "@/pages/ExercisePage";
 import DevelopersPage from "@/pages/DevelopersPage";
 import PlanPage from "@/pages/PlanPage";
-import {createClient} from '@supabase/supabase-js'
-import {Auth} from '@supabase/auth-ui-react'
-import {ThemeSupa} from '@supabase/auth-ui-shared'
+import { createClient } from '@supabase/supabase-js';
+import { Auth } from '@supabase/auth-ui-react';
+import { ThemeSupa } from '@supabase/auth-ui-shared';
+import {useEffect, useState} from "react";
+import {useNavigate, useLocation} from "react-router-dom";
 
 const supabaseUrl = 'https://liihzcjloeyojdzhyfjw.supabase.co';
 const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaWh6Y2psb2V5b2pkemh5Zmp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzk5NzI5NzYsImV4cCI6MjA1NTU0ODk3Nn0._ezMJS1sfWemMGwu4SEzRxSnS2ZPHIHKcUwxnhqcYiY';
-const supabase = createClient(supabaseUrl, supabaseAnonKey,
-    {
-        auth: {
-            debug: false
-        }
-    });
+const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: { debug: false }
+});
 let initialSession = null;
 
 function AppRoutes() {
@@ -34,7 +33,6 @@ function AppRoutes() {
     const { hash, pathname, search } = useLocation();
     const [session, setSession] = useState(initialSession);
 
-    // From docs
     useEffect(() => {
         const {
             data: {subscription},
@@ -60,7 +58,8 @@ function AppRoutes() {
         return response;
     }
 
-    return (<Routes>
+  return (
+    <Routes>
         <Route path="/" element={<StatusPage authFetch={authFetch}/>}/>
         <Route path="/meal/:mealType" element={<Home authFetch={authFetch}/>}/>
         <Route path="/meals" element={<MyMealsPage/>}/>
@@ -70,46 +69,30 @@ function AppRoutes() {
         <Route path="/exercise" element={<ExercisePage/>}/>
         <Route path="/developers" element={<DevelopersPage/>}/>
         <Route path="/plan" element={<PlanPage/>}/>
-        <Route path="/auth" element={<Auth supabaseClient={supabase} appearance={{theme: ThemeSupa}}/>}/>
+        <Route path="/auth" element={<Auth supabaseClient={supabase} appearance={{ theme: ThemeSupa }} />} />
         <Route path="/meal/Snacks/Dessert" element={<Home authFetch={authFetch} />} />
     </Routes>
   );
 }
 
 function App() {
-    return (<ErrorBoundary>
+  return (
+    <React.StrictMode>
+      <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
-                <AppRoutes></AppRoutes>
-                <Toaster/>
-            </BrowserRouter>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+          <Toaster />
         </QueryClientProvider>
-    </ErrorBoundary>)
+      </ErrorBoundary>
+    </React.StrictMode>
+  );
 }
 
-async function run() {
-    await supabase.auth.initialize();
-
-    const supaSession = await supabase.auth.getSession();
-    initialSession = supaSession.data?.session;
-
-    // Find root element
-    const rootElement = document.getElementById("root");
-    if (!rootElement) {
-        throw new Error("Failed to find root element");
-    }
-
-    if (!rootElement.innerHTML) { // Check if rootElement is empty
-        const root = createRoot(rootElement);
-        root.render(<React.StrictMode>
-            <QueryClientProvider client={queryClient}>
-                <BrowserRouter>
-                    <App/>
-                </BrowserRouter>
-            </QueryClientProvider>
-        </React.StrictMode>);
-    }
-
+const rootElement = document.getElementById("root");
+if (rootElement) {
+  createRoot(rootElement).render(<App />);
+} else {
+  throw new Error("Failed to find root element");
 }
-
-run();
