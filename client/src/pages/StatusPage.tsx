@@ -64,7 +64,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             onClick={() => navigate('/tracking')}
             className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
           >
-            <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[28px] font-normal">%</span></div>
+            <div className="text-[48px] font-bold text-center leading-none">{Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7)}<span className="text-[28px] font-normal">cal</span></div>
             <div className="text-[12px] mb-1 text-center">deficit tracking
               {nutritionWeek?.dailyCalories && (
                   <span> ({Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7)} calories/day)</span>
