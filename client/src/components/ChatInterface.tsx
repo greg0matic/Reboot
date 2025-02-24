@@ -194,13 +194,17 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             : MealType.BREAKFAST;
 
         // Create date object and set to 8:00 AM for breakfast, 12:00 PM for lunch, 6:00 PM for dinner
-        let date = selectedDate ? new Date(selectedDate) : new Date();
-        if (selectedDate) {
-            const hours = mealType === MealType.BREAKFAST ? 8 
-                       : mealType === MealType.LUNCH ? 12 
-                       : 18; // 6 PM for dinner
-            date.setHours(hours, 0, 0, 0);
-        }
+        let date = new Date();
+        const baseDate = selectedDate ? new Date(selectedDate) : new Date();
+        const hours = mealType === MealType.BREAKFAST ? 8 
+                   : mealType === MealType.LUNCH ? 12 
+                   : 18; // 6 PM for dinner
+        
+        // Keep the selected date but set meal-specific time
+        date.setFullYear(baseDate.getFullYear());
+        date.setMonth(baseDate.getMonth());
+        date.setDate(baseDate.getDate());
+        date.setHours(hours, 0, 0, 0);
 
         let req: ChatConsumeRequest = {
             chatId: chatId,
