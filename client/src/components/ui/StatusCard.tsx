@@ -26,21 +26,27 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       const { chatId } = await chatResp.json();
 
       // Log the skipped meal
-      await fetch('/api/chat/consume', {
+      const consumeResponse = await fetch('/api/chat/consume', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chatId,
           mealType: title.toLowerCase(),
           mealName: "skipped",
-          date: new Date()
+          date: new Date().toISOString()
         })
       });
+
+      if (!consumeResponse.ok) {
+        const errorData = await consumeResponse.json();
+        throw new Error(`Failed to log skipped meal: ${errorData.error || consumeResponse.statusText}`);
+      }
 
       setIsChecked(true);
       onToggle();
     } catch (error) {
       console.error('Error skipping meal:', error);
+      alert('Failed to skip meal. Check console for details.');
     }
   };
 
