@@ -17,6 +17,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
+  const [snacksOpen, setSnacksOpen] = React.useState(false);
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
 
@@ -144,6 +145,13 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setDinnerOpen(!dinnerOpen)}
               authFetch={authFetch}
               checked={consumedMeals.dinner}
+            />
+            <StatusCard 
+              title="Snacks/Dessert"
+              isOpen={snacksOpen}
+              onToggle={() => setSnacksOpen(!snacksOpen)}
+              authFetch={authFetch}
+              checked={consumedMeals.snacks}
             />
           </div>
         </div>
