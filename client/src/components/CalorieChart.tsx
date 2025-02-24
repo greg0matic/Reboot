@@ -132,7 +132,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="bg-[#0EA5E9] backdrop-blur-sm rounded-lg px-3 py-2 text-white font-medium">
             Day
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
+          <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
             Week
           </div>
         </div>
@@ -140,7 +140,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="bg-[#0EA5E9] backdrop-blur-sm rounded-lg px-3 py-2 text-white font-medium">
             Calories
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
+          <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
             Weight
           </div>
         </div>
