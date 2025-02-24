@@ -99,7 +99,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setBreakfastOpen(!breakfastOpen)}
               authFetch={authFetch}
               checked={consumedMeals.breakfast}
-              calories={yesterdayMetrics?.breakfast} {/* Use yesterdayMetrics */}
+              calories={yesterdayMetrics?.breakfast} /* Use yesterdayMetrics */
             />
             <StatusCard 
               title="Lunch"
