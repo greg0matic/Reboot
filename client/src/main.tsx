@@ -98,8 +98,17 @@ async function run() {
         throw new Error("Failed to find root element");
     }
 
-    const root = createRoot(rootElement);
-    root.render(App());
+    if (!rootElement.innerHTML) { // Check if rootElement is empty
+        const root = createRoot(rootElement);
+        root.render(<React.StrictMode>
+            <QueryClientProvider client={queryClient}>
+                <BrowserRouter>
+                    <App/>
+                </BrowserRouter>
+            </QueryClientProvider>
+        </React.StrictMode>);
+    }
+
 }
 
 run();
