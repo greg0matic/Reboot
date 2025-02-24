@@ -36,20 +36,26 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
   useEffect(() => {
     const fetchConsumedMeals = async () => {
-      const startTime = new Date();
-      startTime.setHours(0, 0, 0, 0);
-      const endTime = new Date();
-      endTime.setHours(23, 59, 59, 999);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      // Adjust for UTC-4 timezone
+      today.setHours(today.getHours() + 4); 
+
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() -1);
+      yesterday.setHours(0,0,0,0);
+      yesterday.setHours(yesterday.getHours() + 4);
+
 
       try {
-        const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
+        const response = await authFetch(`/api/nutrition/consumed?date=${yesterday.toISOString()}`); // Changed API endpoint
         const data = await response.json();
 
         const consumed: {[key: string]: boolean} = {};
-        if (data.dailyMetricsByType) {
-          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
-          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
-          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
+        if (data) {
+          consumed.breakfast = !!data.breakfast;
+          consumed.lunch = !!data.lunch;
+          consumed.dinner = !!data.dinner;
         }
         setConsumedMeals(consumed);
       } catch (error) {
