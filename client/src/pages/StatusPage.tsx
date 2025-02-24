@@ -42,7 +42,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       yesterday.setHours(0, 0, 0, 0);
 
       try {
-        const response = await authFetch(`/api/nutrition/consumed?date=${yesterday.toISOString()}`); 
+        const response = await authFetch(`/api/nutrition/week?startTime=${yesterday.toISOString()}&endTime=${today.toISOString()}`);
         const data = await response.json();
 
         const consumed: {[key: string]: boolean} = {};
