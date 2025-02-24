@@ -31,7 +31,7 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
           <img 
-            src={isChecked ? "/checked_icon.png" : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
+            src={isChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
             alt={isChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
