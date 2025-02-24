@@ -134,21 +134,23 @@ export function StatusCard({ title, isOpen, onToggle, children, authFetch, check
               <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
             </>
           )}
-          <div className="px-3">
-            <div className="flex justify-between gap-2">
-              <button 
-                onClick={handleSkipMeal}
-                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
-              >
-                Skip Meal
-              </button>
-              <NavLink to={`/meal/${title}`} className="flex-1">
-                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
-                  Create Meal
-                </div>
-              </NavLink>
+          {(title === 'Breakfast' || title === 'Lunch' || title === 'Dinner') && (
+            <div className="px-3">
+              <div className="flex justify-between gap-2">
+                <button 
+                  onClick={handleSkipMeal}
+                  className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
+                >
+                  Skip Meal
+                </button>
+                <NavLink to={`/meal/${title}`} className="flex-1">
+                  <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+                    Create Meal
+                  </div>
+                </NavLink>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
       {children}
