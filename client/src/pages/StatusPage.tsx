@@ -66,8 +66,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           >
             <div className="text-[48px] font-bold text-center leading-none">75<span className="text-[28px] font-normal">%</span></div>
             <div className="text-[12px] mb-1 text-center">deficit tracking
-              {nutritionWeek?.sum && (
-                  <span> ({nutritionWeek.sum.calories} calories)</span>
+              {nutritionWeek?.dailyCalories && (
+                  <span> ({Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7)} calories/day)</span>
               )}
             </div>
           </div>
