@@ -57,7 +57,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
         {/* Stats Section */}
         <div className="mt-2">
-          <div className="text-[12px] font-semibold mb-1 text-left text-black">This Week</div>
+          <div className="text-[12px] font-semibold mb-1 text-left text-black">Last 7 Days</div>
           <div className="flex gap-2 mb-2">
           {/* Current Week Card */}
           <div 
@@ -68,10 +68,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               {nutritionWeek?.dailyCalories ? Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) : 0}
               <span className="text-[28px] font-normal">cal</span>
             </div>
-            <div className="text-[12px] mb-1 text-center">deficit tracking
-              {nutritionWeek?.dailyCalories && (
-                  <span> ({Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7)} calories/day)</span>
-              )}
+            <div className="text-[12px] mb-1 text-center">daily average
             </div>
           </div>
 
