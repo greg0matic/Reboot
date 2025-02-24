@@ -51,6 +51,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         setConsumedMeals(consumed);
       } catch (error) {
         console.error('Error fetching consumed meals:', error);
+        setConsumedMeals({
+          breakfast: false,
+          lunch: false,
+          dinner: false
+        });
       }
     };
 
