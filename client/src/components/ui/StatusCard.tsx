@@ -15,20 +15,34 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    
+
     try {
-      // Create a chat for the skipped meal
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
+
+      // Create a new chat
       const chatResp = await fetch('/api/chat/new', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealType: title.toLowerCase() })
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          mealType: title.toLowerCase()
+        })
       });
+
       const { chatId } = await chatResp.json();
 
       // Log the skipped meal
       const consumeResponse = await fetch('/api/chat/consume', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           chatId,
           mealType: title.toLowerCase(),
