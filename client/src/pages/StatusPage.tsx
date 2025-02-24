@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route, useNavigate} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
@@ -17,8 +17,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
-  const [weekData, setWeekData] = useState<NutritionWeekResponse | null>(null);
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -28,34 +26,27 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
-      setWeekData(response); // Update weekData with fetched data
     };
 
     fetchData();
-  }, [authFetch]);
+  }, []);
 
   useEffect(() => {
     const fetchConsumedMeals = async () => {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      // Adjust for UTC-4 timezone
-      today.setHours(today.getHours() + 4); 
-
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() -1);
-      yesterday.setHours(0,0,0,0);
-      yesterday.setHours(yesterday.getHours() + 4);
-
+      const startTime = new Date();
+      startTime.setHours(0, 0, 0, 0);
+      const endTime = new Date();
+      endTime.setHours(23, 59, 59, 999);
 
       try {
-        const response = await authFetch(`/api/nutrition/consumed?date=${yesterday.toISOString()}`); // Changed API endpoint
+        const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
         const data = await response.json();
 
         const consumed: {[key: string]: boolean} = {};
-        if (data) {
-          consumed.breakfast = !!data.breakfast;
-          consumed.lunch = !!data.lunch;
-          consumed.dinner = !!data.dinner;
+        if (data.dailyMetricsByType) {
+          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
+          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
+          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
         }
         setConsumedMeals(consumed);
       } catch (error) {
@@ -126,7 +117,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setBreakfastOpen(!breakfastOpen)}
               authFetch={authFetch}
               checked={consumedMeals.breakfast}
-              calories={weekData?.todayMetrics?.breakfast}
             />
             <StatusCard 
               title="Lunch"
@@ -134,7 +124,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setLunchOpen(!lunchOpen)}
               authFetch={authFetch}
               checked={consumedMeals.lunch}
-              calories={weekData?.todayMetrics?.lunch}
             />
             <StatusCard 
               title="Dinner"
@@ -142,7 +131,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setDinnerOpen(!dinnerOpen)}
               authFetch={authFetch}
               checked={consumedMeals.dinner}
-              calories={weekData?.todayMetrics?.dinner}
             />
           </div>
         </div>

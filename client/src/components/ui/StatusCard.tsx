@@ -10,7 +10,6 @@ interface StatusCardProps {
   children?: React.ReactNode;
   authFetch: (url: string, options: any) => Promise<Response>;
   isChecked?: boolean;
-  calories?: number; // Added calories prop
 }
 
 // Assumed authFetch function (needs to be defined elsewhere in your project)
@@ -26,7 +25,7 @@ async function authFetch(url: string, options: RequestInit = {}) {
 }
 
 
-export function StatusCard({ title, isOpen, onToggle, children, authFetch, checked = false, calories }: StatusCardProps) {
+export function StatusCard({ title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
 
   React.useEffect(() => {
@@ -97,11 +96,6 @@ export function StatusCard({ title, isOpen, onToggle, children, authFetch, check
     >
       <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
-          {calories && ( // Conditionally render calories
-            <span className={`text-base font-semibold mr-2 ${isOpen ? 'text-black' : 'text-white'}`}>
-              {Math.round(calories)} cal
-            </span>
-          )}
           <img 
             src={isLocallyChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
             alt={isLocallyChecked ? "Checked" : "Unchecked"}
