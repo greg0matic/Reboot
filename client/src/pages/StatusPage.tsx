@@ -1,8 +1,10 @@
-import React, {useEffect} from 'react';
-import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
-import {NavLink, Route, useNavigate} from "react-router-dom";
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { StatusCard } from '@/components/ui/StatusCard';
-import {NutritionWeekResponse} from "../../../shared/schema";
+import { WeightCard } from '@/components/ui/WeightCard';
+import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
+import {NavLink, Route} from "react-router-dom";
+import { NutritionWeekResponse} from "../../../shared/schema";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -15,6 +17,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
+  const [weightOpen, setWeightOpen] = React.useState(false); // Added weightOpen state
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
 
@@ -132,6 +135,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={consumedMeals.dinner}
             />
+            <WeightCard 
+              title="Weight" 
+              isOpen={weightOpen} 
+              onToggle={() => setWeightOpen(!weightOpen)} 
+              authFetch={authFetch} 
+            /> {/* Added WeightCard */}
           </div>
         </div>
 
