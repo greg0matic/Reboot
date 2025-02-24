@@ -11,6 +11,14 @@ interface StatusCardProps {
 }
 
 export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProps) {
+  const [isChecked, setIsChecked] = React.useState(false);
+
+  const handleSkipMeal = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsChecked(true);
+    onToggle();
+  };
+
   return (
     <div 
       onClick={onToggle}
@@ -23,8 +31,8 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
           <img 
-            src={isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png"}
-            alt="Unchecked"
+            src={isChecked ? "/checked_icon.png" : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
+            alt={isChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
           <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
@@ -61,7 +69,13 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
             </>
           )}
           <div className="px-3">
-            <div className="flex justify-end">
+            <div className="flex justify-between">
+              <div 
+                onClick={handleSkipMeal}
+                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-[130px] my-2"
+              >
+                Skip Meal
+              </div>
               <NavLink to={`/meal/${title}`}>
                 <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px] my-2">
                   Create Meal

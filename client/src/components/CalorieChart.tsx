@@ -129,23 +129,23 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-0">
         <div className="flex gap-2">
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
+          <div className="bg-[#0EA5E9] backdrop-blur-sm rounded-lg px-3 py-2 text-white font-medium">
             Day
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
+          <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
             Week
           </div>
         </div>
         <div className="flex gap-2">
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
+          <div className="bg-[#0EA5E9] backdrop-blur-sm rounded-lg px-3 py-2 text-white font-medium">
             Calories
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
+          <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
             Weight
           </div>
         </div>
       </div>
-      <div className="w-full h-[25vh] shrink-0">
+      <div className="w-full h-[24vh] shrink-0">
         <ChartContainer 
           className="bg-white rounded-xl"
           config={{
