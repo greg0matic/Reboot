@@ -60,7 +60,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   }, [authFetch]);
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <div className="p-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm">
+        <h1 className="text-2xl font-bold text-gray-900">Today's Meals</h1>
+        <p className="text-sm text-gray-500 mt-1">Track your meals and stay on top of your nutrition goals</p>
+      </div>
       <div className="flex-1 overflow-y-auto p-4">
         <div className="space-y-4">
           <StatusCard
