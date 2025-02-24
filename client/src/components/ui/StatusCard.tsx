@@ -8,6 +8,7 @@ interface StatusCardProps {
   isOpen: boolean;
   onToggle: () => void;
   children?: React.ReactNode;
+  authFetch: (url: string, options: any) => Promise<Response>;
 }
 
 // Assumed authFetch function (needs to be defined elsewhere in your project)
@@ -23,7 +24,7 @@ async function authFetch(url: string, options: RequestInit = {}) {
 }
 
 
-export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProps) {
+export function StatusCard({ title, isOpen, onToggle, children, authFetch }: StatusCardProps) {
   const [isChecked, setIsChecked] = React.useState(false);
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
