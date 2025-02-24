@@ -71,6 +71,7 @@ function AppRoutes() {
         <Route path="/developers" element={<DevelopersPage/>}/>
         <Route path="/plan" element={<PlanPage/>}/>
         <Route path="/auth" element={<Auth supabaseClient={supabase} appearance={{theme: ThemeSupa}}/>}/>
+        <Route path="/meal/Snacks/Dessert" element={<Home authFetch={authFetch} />} /> {/* Added route */}
     </Routes>);
 }
 
