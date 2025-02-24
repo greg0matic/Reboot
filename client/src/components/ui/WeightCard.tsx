@@ -21,7 +21,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
 
   const handleLogWeight = (e: React.MouseEvent) => {
     e.stopPropagation();
-    alert('Weight tracking coming soon!');
+    setIsChecked(true);
     onToggle();
   };
 
