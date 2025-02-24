@@ -361,29 +361,13 @@ export function registerRoutes(app: Express): Server {
 
     const dailyCalories = dailyTotals.map(day => day.calories);
 
-    // Calculate today's totals
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    const todayMetrics = result.filter(row => {
-      const rowDate = new Date(row.createdAt);
-      rowDate.setHours(0,0,0,0);
-      return rowDate.getTime() === today.getTime();
-    }).reduce((acc, row) => {
-      if (!acc[row.mealType]) {
-        acc[row.mealType] = 0;
-      }
-      acc[row.mealType] += row.calories;
-      return acc;
-    }, {} as Record<string, number>);
-
     const response: NutritionWeekResponse = {
-      startTime: startTime.toISOString(), 
+      startTime: startTime.toISOString(),
       endTime: endTime.toISOString(),
       sum: sum,
       dailyCalories,
       dailyMetricsByType,
-      dailyTotals,
-      todayMetrics
+      dailyTotals
     };
     res.json(response);
     } catch (error) {
