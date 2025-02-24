@@ -44,9 +44,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
         const consumed: {[key: string]: boolean} = {};
         if (data.dailyMetricsByType) {
-          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0]?.calories;
-          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0]?.calories;
-          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0]?.calories;
+          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
+          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
+          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
         }
         setConsumedMeals(consumed);
       } catch (error) {
