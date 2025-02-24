@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route, useNavigate} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
@@ -17,6 +17,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
+  const [weekData, setWeekData] = useState<NutritionWeekResponse | null>(null);
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -26,10 +28,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
+      setWeekData(response); // Update weekData with fetched data
     };
 
     fetchData();
-  }, []);
+  }, [authFetch]);
 
   useEffect(() => {
     const fetchConsumedMeals = async () => {
