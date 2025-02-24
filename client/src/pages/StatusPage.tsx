@@ -115,7 +115,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setDinnerOpen(!dinnerOpen)}
               authFetch={authFetch}
               checked={consumedMeals.dinner}
-              calories={yesterdayMetrics?.dinner} {/* Use yesterdayMetrics */}
+              calories={yesterdayMetrics?.dinner} /* Use yesterdayMetrics */
             />
           </div>
         </div>
