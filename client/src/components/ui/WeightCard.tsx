@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Card } from './card';
 import { Button } from './button';
 import { Input } from './input';
-import { ChevronDown, ChevronUp, Circle } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 interface WeightCardProps {
   isOpen: boolean;
@@ -37,15 +37,12 @@ export function WeightCard({ isOpen, onToggle, authFetch }: WeightCardProps) {
   };
 
   return (
-    <Card className="relative overflow-hidden h-[48px]">
+    <Card className="relative overflow-hidden">
       <div
-        className="flex items-center justify-between p-3 cursor-pointer h-full"
+        className="flex items-center justify-between p-4 cursor-pointer"
         onClick={onToggle}
       >
-        <div className="flex items-center gap-2">
-          <Circle className="h-5 w-5 text-gray-400" />
-          <h3 className="text-[14px] font-semibold">Weight</h3>
-        </div>
+        <h3 className="text-lg font-semibold">Weight</h3>
         {isOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
       </div>
       
