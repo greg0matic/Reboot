@@ -10,6 +10,19 @@ interface StatusCardProps {
   children?: React.ReactNode;
 }
 
+// Assumed authFetch function (needs to be defined elsewhere in your project)
+async function authFetch(url: string, options: RequestInit = {}) {
+  const token = localStorage.getItem('token');
+  if (token) {
+    options.headers = {
+      ...options.headers,
+      'Authorization': `Bearer ${token}`
+    };
+  }
+  return fetch(url, options);
+}
+
+
 export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProps) {
   const [isChecked, setIsChecked] = React.useState(false);
 
@@ -17,17 +30,11 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
     e.stopPropagation();
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
-
       // Create a new chat
-      const chatResp = await fetch('/api/chat/new', {
+      const chatResp = await authFetch('/api/chat/new', {
         method: 'POST',
         headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           mealType: title.toLowerCase()
@@ -45,11 +52,10 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       }
 
       // Log the skipped meal
-      const consumeResponse = await fetch('/api/chat/consume', {
+      const consumeResponse = await authFetch('/api/chat/consume', {
         method: 'POST',
         headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           chatId,
@@ -69,8 +75,6 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
     } catch (error) {
       console.error('Error skipping meal:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error('Response status:', error.response?.status);
-      console.error('Response data:', error.response?.data);
       alert(`Failed to skip meal: ${errorMessage}`);
     }
   };
