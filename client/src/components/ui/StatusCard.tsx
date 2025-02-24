@@ -9,6 +9,7 @@ interface StatusCardProps {
   onToggle: () => void;
   children?: React.ReactNode;
   authFetch: (url: string, options: any) => Promise<Response>;
+  isChecked?: boolean;
 }
 
 // Assumed authFetch function (needs to be defined elsewhere in your project)
@@ -24,8 +25,8 @@ async function authFetch(url: string, options: RequestInit = {}) {
 }
 
 
-export function StatusCard({ title, isOpen, onToggle, children, authFetch }: StatusCardProps) {
-  const [isChecked, setIsChecked] = React.useState(false);
+export function StatusCard({ title, isOpen, onToggle, children, authFetch, isChecked = false }: StatusCardProps) {
+  const [isLocallyChecked, setIsChecked] = React.useState(isChecked); // Use a local state to manage changes
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -92,8 +93,8 @@ export function StatusCard({ title, isOpen, onToggle, children, authFetch }: Sta
       <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
           <img 
-            src={isChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
-            alt={isChecked ? "Checked" : "Unchecked"}
+            src={isLocallyChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
+            alt={isLocallyChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
           <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
