@@ -199,7 +199,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
         const hours = mealType === MealType.BREAKFAST ? 8 
                    : mealType === MealType.LUNCH ? 12 
                    : 20; // 8 PM for dinner
-        
+
         // Create a new date at midnight of the selected day
         let date = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
         // Add the meal-specific hours
