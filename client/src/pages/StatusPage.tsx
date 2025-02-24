@@ -2,6 +2,7 @@ import React, {useEffect} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route, useNavigate} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
+import { WeightCard } from '@/components/ui/WeightCard';
 import {NutritionWeekResponse} from "../../../shared/schema";
 
 interface StatusPageProps {
@@ -12,6 +13,7 @@ interface StatusPageProps {
 
 export default function StatusPage({ handleSendMessage, onBack, authFetch}: StatusPageProps) {
   const navigate = useNavigate();
+  const [weightOpen, setWeightOpen] = React.useState(false);
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
@@ -116,6 +118,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         <div className="mt-2">
           <div className="text-[12px] font-semibold mb-1 text-left text-black">Today</div>
           <div className="space-y-2">
+            <WeightCard
+              isOpen={weightOpen}
+              onToggle={() => setWeightOpen(!weightOpen)}
+              authFetch={authFetch}
+              checked={false}
+            />
             <StatusCard 
               title="Breakfast"
               isOpen={breakfastOpen}
