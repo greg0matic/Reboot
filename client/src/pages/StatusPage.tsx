@@ -46,13 +46,20 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         const data = await response.json();
 
         const consumed: {[key: string]: boolean} = {};
-        if (data) {
-          consumed.breakfast = !!data.breakfast;
-          consumed.lunch = !!data.lunch;
-          consumed.dinner = !!data.dinner;
+        const metrics: {[key: string]: number} = {};
+        
+        if (data?.dailyMetricsByType) {
+          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
+          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
+          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
+
+          metrics.breakfast = data.dailyMetricsByType.breakfast?.[0]?.calories || 0;
+          metrics.lunch = data.dailyMetricsByType.lunch?.[0]?.calories || 0;
+          metrics.dinner = data.dailyMetricsByType.dinner?.[0]?.calories || 0;
         }
+        
         setConsumedMeals(consumed);
-        setYesterdayMetrics(data);
+        setYesterdayMetrics(metrics);
       } catch (error) {
         console.error('Error fetching consumed meals:', error);
       }
