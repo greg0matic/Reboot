@@ -134,7 +134,7 @@ export function StatusCard({ title, isOpen, onToggle, children, authFetch, check
               <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
             </>
           )}
-          {(title === 'Breakfast' || title === 'Lunch' || title === 'Dinner') && (
+          {(title === 'Breakfast' || title === 'Lunch' || title === 'Dinner' || title === 'Snacks/Dessert')&& (
             <div className="px-3">
               <div className="flex justify-between gap-2">
                 <button 
