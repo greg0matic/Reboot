@@ -2,6 +2,7 @@ import React, {useEffect} from 'react';
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import {NavLink, Route, useNavigate} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
+import { WeightCard } from '@/components/ui/WeightCard';
 import {NutritionWeekResponse} from "../../../shared/schema";
 
 interface StatusPageProps {
@@ -12,10 +13,13 @@ interface StatusPageProps {
 
 export default function StatusPage({ handleSendMessage, onBack, authFetch}: StatusPageProps) {
   const navigate = useNavigate();
+  const [weightOpen, setWeightOpen] = React.useState(false);
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
+  const [snacksOpen, setSnacksOpen] = React.useState(false);
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
+  const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -29,6 +33,37 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
     fetchData();
   }, []);
+
+  useEffect(() => {
+    const fetchConsumedMeals = async () => {
+      const startTime = new Date();
+      startTime.setHours(0, 0, 0, 0);
+      const endTime = new Date();
+      endTime.setHours(23, 59, 59, 999);
+
+      try {
+        const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
+        const data = await response.json();
+
+        const consumed: {[key: string]: boolean} = {};
+        if (data.dailyMetricsByType) {
+          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
+          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
+          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
+        }
+        setConsumedMeals(consumed);
+      } catch (error) {
+        console.error('Error fetching consumed meals:', error);
+        setConsumedMeals({
+          breakfast: false,
+          lunch: false,
+          dinner: false
+        });
+      }
+    };
+
+    fetchConsumedMeals();
+  }, [authFetch]);
 
   return (
     <div className="flex flex-col min-h-screen h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
@@ -84,21 +119,40 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         <div className="mt-2">
           <div className="text-[12px] font-semibold mb-1 text-left text-black">Today</div>
           <div className="space-y-2">
-          <StatusCard 
-            title="Breakfast"
-            isOpen={breakfastOpen}
-            onToggle={() => setBreakfastOpen(!breakfastOpen)}
-          />
-          <StatusCard 
-            title="Lunch"
-            isOpen={lunchOpen}
-            onToggle={() => setLunchOpen(!lunchOpen)}
-          />
-          <StatusCard 
-            title="Dinner"
-            isOpen={dinnerOpen}
-            onToggle={() => setDinnerOpen(!dinnerOpen)}
-          />
+            <WeightCard
+              isOpen={weightOpen}
+              onToggle={() => setWeightOpen(!weightOpen)}
+              authFetch={authFetch}
+              checked={false}
+            />
+            <StatusCard 
+              title="Breakfast"
+              isOpen={breakfastOpen}
+              onToggle={() => setBreakfastOpen(!breakfastOpen)}
+              authFetch={authFetch}
+              checked={consumedMeals.breakfast}
+            />
+            <StatusCard 
+              title="Lunch"
+              isOpen={lunchOpen}
+              onToggle={() => setLunchOpen(!lunchOpen)}
+              authFetch={authFetch}
+              checked={consumedMeals.lunch}
+            />
+            <StatusCard 
+              title="Dinner"
+              isOpen={dinnerOpen}
+              onToggle={() => setDinnerOpen(!dinnerOpen)}
+              authFetch={authFetch}
+              checked={consumedMeals.dinner}
+            />
+            <StatusCard 
+              title="Snacks/Dessert"
+              isOpen={snacksOpen}
+              onToggle={() => setSnacksOpen(!snacksOpen)}
+              authFetch={authFetch}
+              checked={consumedMeals.snacks}
+            />
           </div>
         </div>
 

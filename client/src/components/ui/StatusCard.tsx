@@ -8,15 +8,81 @@ interface StatusCardProps {
   isOpen: boolean;
   onToggle: () => void;
   children?: React.ReactNode;
+  authFetch: (url: string, options: any) => Promise<Response>;
+  isChecked?: boolean;
 }
 
-export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProps) {
-  const [isChecked, setIsChecked] = React.useState(false);
+// Assumed authFetch function (needs to be defined elsewhere in your project)
+async function authFetch(url: string, options: RequestInit = {}) {
+  const token = localStorage.getItem('token');
+  if (token) {
+    options.headers = {
+      ...options.headers,
+      'Authorization': `Bearer ${token}`
+    };
+  }
+  return fetch(url, options);
+}
 
-  const handleSkipMeal = (e: React.MouseEvent) => {
+
+export function StatusCard({ title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
+  const [isLocallyChecked, setIsChecked] = React.useState(checked);
+
+  React.useEffect(() => {
+    setIsChecked(checked);
+  }, [checked]);
+
+  const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsChecked(true);
-    onToggle();
+
+    try {
+      // Create a new chat
+      const chatResp = await authFetch('/api/chat/new', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          mealType: title.toLowerCase()
+        })
+      });
+
+      if (!chatResp.ok) {
+        const errorData = await chatResp.json();
+        throw new Error(`Failed to create chat: ${errorData.message || chatResp.statusText}`);
+      }
+
+      const { chatId } = await chatResp.json();
+      if (!chatId) {
+        throw new Error('No chat ID received from server');
+      }
+
+      // Log the skipped meal
+      const consumeResponse = await authFetch('/api/chat/consume', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          chatId,
+          mealType: title.toLowerCase(),
+          mealName: "skipped",
+          date: new Date().toISOString()
+        })
+      });
+
+      if (!consumeResponse.ok) {
+        const errorData = await consumeResponse.json();
+        throw new Error(`Failed to log skipped meal: ${errorData.error || consumeResponse.statusText}`);
+      }
+
+      setIsChecked(true);
+      onToggle();
+    } catch (error) {
+      console.error('Error skipping meal:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      alert(`Failed to skip meal: ${errorMessage}`);
+    }
   };
 
   return (
@@ -31,8 +97,8 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
       <div className="px-3 relative flex items-center justify-between h-[48px]">
         <div className="flex items-center">
           <img 
-            src={isChecked ? "/checked_icon.png" : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
-            alt={isChecked ? "Checked" : "Unchecked"}
+            src={isLocallyChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
+            alt={isLocallyChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
           <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
@@ -68,21 +134,23 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
               <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
             </>
           )}
-          <div className="px-3">
-            <div className="flex justify-between">
-              <div 
-                onClick={handleSkipMeal}
-                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-[130px] my-2"
-              >
-                Skip Meal
+          {(title === 'Breakfast' || title === 'Lunch' || title === 'Dinner' || title === 'Snacks/Dessert')&& (
+            <div className="px-3">
+              <div className="flex justify-between gap-2">
+                <button 
+                  onClick={handleSkipMeal}
+                  className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
+                >
+                  Skip Meal
+                </button>
+                <NavLink to={`/meal/${title}`} className="flex-1">
+                  <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+                    Create Meal
+                  </div>
+                </NavLink>
               </div>
-              <NavLink to={`/meal/${title}`}>
-                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px] my-2">
-                  Create Meal
-                </div>
-              </NavLink>
             </div>
-          </div>
+          )}
         </div>
       )}
       {children}
