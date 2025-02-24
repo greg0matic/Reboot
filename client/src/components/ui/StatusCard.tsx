@@ -94,15 +94,15 @@ export function StatusCard({ title, isOpen, onToggle, children }: StatusCardProp
             </>
           )}
           <div className="px-3">
-            <div className="flex justify-between">
-              <div 
+            <div className="flex justify-between gap-2">
+              <button 
                 onClick={handleSkipMeal}
-                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-[130px] my-2"
+                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
               >
                 Skip Meal
-              </div>
-              <NavLink to={`/meal/${title}`}>
-                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-[130px] my-2">
+              </button>
+              <NavLink to={`/meal/${title}`} className="flex-1">
+                <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
                   Create Meal
                 </div>
               </NavLink>
