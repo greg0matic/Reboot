@@ -26,7 +26,11 @@ async function authFetch(url: string, options: RequestInit = {}) {
 
 
 export function StatusCard({ title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
-  const [isLocallyChecked, setIsChecked] = React.useState(checked); // Use a local state to manage changes
+  const [isLocallyChecked, setIsChecked] = React.useState(checked);
+
+  React.useEffect(() => {
+    setIsChecked(checked);
+  }, [checked]);
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
