@@ -1,65 +1,94 @@
 import React, {useEffect, useState} from 'react';
-import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
-import {NavLink, Route, useNavigate} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import { StatusCard } from '@/components/ui/StatusCard';
 import {NutritionWeekResponse} from "../../../shared/schema";
-import { useAuth } from '../hooks/useAuth';
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
   onBack?: () => void;
-  authFetch: any; 
+  authFetch: any;
 }
 
 export default function StatusPage({ handleSendMessage, onBack, authFetch}: StatusPageProps) {
-  const { authFetch: authFetchFromUseAuth } = useAuth(); //Using useAuth hook for authFetch
-  const [consumedMeals, setConsumedMeals] = useState<{[key: string]: boolean}>({});
-  const [yesterdayMetrics, setYesterdayMetrics] = useState<{[key: string]: number}>({});
+  const navigate = useNavigate();
+  const [breakfastOpen, setBreakfastOpen] = React.useState(false);
+  const [lunchOpen, setLunchOpen] = React.useState(false);
+  const [dinnerOpen, setDinnerOpen] = React.useState(false);
+  const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
+  const [metrics, setMetrics] = useState<{[key: string]: number}>({});
 
   useEffect(() => {
     const fetchConsumedMeals = async () => {
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      yesterday.setHours(0, 0, 0, 0);
+
       try {
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
+        const response = await authFetch(`/api/nutrition/week?startTime=${yesterday.toISOString()}&endTime=${today.toISOString()}`);
+        const data = await response.json();
 
-        const response = await authFetchFromUseAuth(`/api/nutrition/week?startTime=${yesterday.toISOString()}&endTime=${today.toISOString()}`);
-        const data: NutritionWeekResponse = await response.json();
+        const consumed: {[key: string]: boolean} = {
+          breakfast: false,
+          lunch: false,
+          dinner: false
+        };
 
-        const consumed: {[key: string]: boolean} = {};
-        const metrics: {[key: string]: number} = {};
+        const metrics: {[key: string]: number} = {
+          breakfast: 0,
+          lunch: 0,
+          dinner: 0
+        };
 
         if (data?.dailyMetricsByType) {
-          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
-          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
-          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
-
-          metrics.breakfast = data.dailyMetricsByType.breakfast?.[0]?.calories || 0;
-          metrics.lunch = data.dailyMetricsByType.lunch?.[0]?.calories || 0;
-          metrics.dinner = data.dailyMetricsByType.dinner?.[0]?.calories || 0;
+          Object.entries(data.dailyMetricsByType).forEach(([type, entries]: [string, any]) => {
+            if (entries && entries.length > 0) {
+              consumed[type] = true;
+              metrics[type] = entries[0]?.calories || 0;
+            }
+          });
         }
 
         setConsumedMeals(consumed);
-        setYesterdayMetrics(metrics);
+        setMetrics(metrics);
       } catch (error) {
         console.error('Error fetching consumed meals:', error);
       }
     };
 
     fetchConsumedMeals();
-  }, [authFetchFromUseAuth]);
+  }, [authFetch]);
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">Status</h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {Object.entries(consumedMeals).map(([meal, isConsumed]) => (
-          <div key={meal} className="bg-white p-4 rounded-lg shadow">
-            <h2 className="text-lg font-semibold capitalize">{meal}</h2>
-            <p>{isConsumed ? 'Consumed' : 'Not consumed'}</p>
-            <p>{yesterdayMetrics[meal]} calories</p>
-          </div>
-        ))}
+    <div className="flex flex-col h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+      <div className="p-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm">
+        <h1 className="text-2xl font-bold text-gray-900">Today's Meals</h1>
+        <p className="text-sm text-gray-500 mt-1">Track your meals and stay on top of your nutrition goals</p>
+      </div>
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-4">
+          <StatusCard
+            title="Breakfast"
+            onToggle={() => setBreakfastOpen(!breakfastOpen)}
+            authFetch={authFetch}
+            checked={consumedMeals.breakfast}
+            calories={metrics.breakfast}
+          />
+          <StatusCard
+            title="Lunch"
+            onToggle={() => setLunchOpen(!lunchOpen)}
+            authFetch={authFetch}
+            checked={consumedMeals.lunch}
+            calories={metrics.lunch}
+          />
+          <StatusCard
+            title="Dinner"
+            onToggle={() => setDinnerOpen(!dinnerOpen)}
+            authFetch={authFetch}
+            checked={consumedMeals.dinner}
+            calories={metrics.dinner}
+          />
+        </div>
       </div>
     </div>
   );
