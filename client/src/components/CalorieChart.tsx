@@ -127,8 +127,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
-      <div className="flex justify-between mb-0">
-        <div className="flex gap-2">
+      <div className="flex justify-between mb-2">
+        <div className="flex gap-1">
           <div className="bg-blue_component backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium">
             Day
           </div>
@@ -136,7 +136,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             Week
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           <div className="bg-blue_component backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium">
             Calories
           </div>
@@ -145,9 +145,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
         </div>
       </div>
-      <div className="w-full h-[24vh] shrink-0">
+      <div className="w-full h-[28vh] shrink-0">
         <ChartContainer 
-          className="bg-white rounded-xl"
+          className="bg-white rounded-xl w-full h-full"
           config={{
             calories: {
               theme: {
@@ -187,7 +187,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               </LineChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0rem', height: '20%' }}>
+            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0rem', height: '14%' }}>
               {data.map((item, index) => (
                 <div 
                   key={index}
@@ -201,7 +201,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[18vh] shrink-0"> {/* Changed height to match calorie chart */}
+      <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
         <ChartContainer 
           className="bg-white rounded-xl w-full h-full"
           config={{
