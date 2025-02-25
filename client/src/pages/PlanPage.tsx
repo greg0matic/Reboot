@@ -48,7 +48,7 @@ export default function PlanPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F2F6FC] [background-image:radial-gradient(#E2E7F3_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+    <div className="flex flex-col h-full bg-white">
       <div className="flex px-4 pt-4">
         <Card className="p-4 pl-4 pr-2 bg-transparent border-0 shadow-none whitespace-nowrap flex-none">
           <div className="text-4xl font-bold text-black">40</div>

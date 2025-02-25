@@ -74,16 +74,18 @@ function AppRoutes() {
     </Routes>);
 }
 
-function App() {
-    return (<ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
-                <AppRoutes></AppRoutes>
-                <Toaster/>
-            </BrowserRouter>
-        </QueryClientProvider>
-    </ErrorBoundary>)
-}
+const App: React.FC = () => {
+  return (
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AppRoutes />
+          <Toaster />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
+};
 
 async function run() {
     await supabase.auth.initialize();

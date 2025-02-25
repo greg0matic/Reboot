@@ -66,7 +66,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   }, [authFetch]);
 
   return (
-    <div className="flex flex-col min-h-screen h-full bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px]">
+    <div className="flex flex-col min-h-screen h-full bg-white">
       <div className="px-4 pt-4">
         {/* Header */}
         <div className="mb-4">

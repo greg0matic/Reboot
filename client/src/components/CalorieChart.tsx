@@ -129,7 +129,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-0">
         <div className="flex gap-2">
-          <div className="bg-[#0EA5E9] backdrop-blur-sm rounded-lg px-3 py-2 text-white font-medium">
+          <div className="bg-blue_component backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium">
             Day
           </div>
           <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
@@ -137,7 +137,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
         </div>
         <div className="flex gap-2">
-          <div className="bg-[#0EA5E9] backdrop-blur-sm rounded-lg px-3 py-2 text-white font-medium">
+          <div className="bg-blue_component backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium">
             Calories
           </div>
           <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
@@ -165,16 +165,21 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                <YAxis width={50} />
+                <YAxis 
+                  width={50} 
+                  axisLine={{ stroke: 'white' }}
+                  tickLine={{ stroke: 'white' }}
+                  ticks={[0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000]}
+                />
                 <ChartTooltip />
                 <Line 
                   type="monotone" 
                   dataKey="calories" 
-                  stroke="#0EA5E9"
+                  stroke="#E5E7EB"
                   strokeWidth={4}
                   dot={{
                     r: 10,
-                    stroke: "#0EA5E9",
+                    stroke: "#0F9ED5",
                     strokeWidth: 4,
                     fill: "white"
                   }}
@@ -196,106 +201,63 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full flex-1 flex flex-col gap-1" style={{height: '36vh'}}>
-        <div className="w-full" style={{height: '12vh'}}>
-          <ChartContainer 
-            className="bg-white rounded-xl w-full h-full"
-            config={{
-              carbs: {
-                theme: {
-                  light: "#22C55E",
-                  dark: "#4ADE80"
-                }
+      <div className="w-full h-[18vh] shrink-0"> {/* Changed height to match calorie chart */}
+        <ChartContainer 
+          className="bg-white rounded-xl w-full h-full"
+          config={{
+            macros: {
+              theme: {
+                light: "#0EA5E9",
+                dark: "#38BDF8"
               }
-            }}
-          >
-            <div className="flex flex-col h-full">
-              <div className="flex-1">
-                <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data}
-                margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
-              >
-                <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                <YAxis width={50} domain={[0, 100]} />
-                <ChartTooltip />
-                <Bar 
-                  dataKey="carbsPercent" 
-                  fill="#A4A4A4"
-                  name="Carbs (%)"
-                />
-              </BarChart>
-                </ResponsiveContainer>
-              </div>
+            }
+          }}
+        >
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={data}
+                  margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
+                >
+                  <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                  <YAxis 
+                    width={50} 
+                    domain={[0, 'auto']}
+                    axisLine={{ stroke: 'white' }}
+                    tickLine={{ stroke: 'white' }}
+                  />
+                  <ChartTooltip />
+                  <Legend />
+                  <Line 
+                    type="monotone"
+                    dataKey="carbsPercent"
+                    stroke="#A4A4A4"
+                    name="Carbs (%)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                  <Line 
+                    type="monotone"
+                    dataKey="proteinPercent"
+                    stroke="#22C55E"
+                    name="Protein (%)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                  <Line 
+                    type="monotone"
+                    dataKey="fatPercent"
+                    stroke="#F3AE99"
+                    name="Fat (%)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
-          </ChartContainer>
-        </div>
-        <div className="w-full" style={{height: '12vh'}}>
-          <ChartContainer 
-            className="bg-white rounded-xl w-full h-full"
-            config={{
-              protein: {
-                theme: {
-                  light: "#EC4899",
-                  dark: "#F472B6"
-                }
-              }
-            }}
-          >
-            <div className="flex flex-col h-full">
-              <div className="flex-1">
-                <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data}
-                margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
-              >
-                <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                <YAxis width={50} domain={[0, 100]} />
-                <ChartTooltip />
-                <Bar 
-                  dataKey="proteinPercent" 
-                  fill="#22C55E"
-                  name="Protein (%)"
-                />
-              </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </ChartContainer>
-        </div>
-        <div className="w-full" style={{height: '12vh'}}>
-          <ChartContainer 
-            className="bg-white rounded-xl w-full h-full"
-            config={{
-              fat: {
-                theme: {
-                  light: "#EAB308",
-                  dark: "#FACC15"
-                }
-              }
-            }}
-          >
-            <div className="flex flex-col h-full">
-              <div className="flex-1">
-                <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data}
-                margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
-              >
-                <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                <YAxis width={50} domain={[0, 100]} />
-                <ChartTooltip />
-                <Bar 
-                  dataKey="fatPercent" 
-                  fill="#F3AE99"
-                  name="Fat (%)"
-                />
-              </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </ChartContainer>
-        </div>
+          </div>
+        </ChartContainer>
       </div>
 
       <div className="w-full" style={{height: '25vh'}}>
