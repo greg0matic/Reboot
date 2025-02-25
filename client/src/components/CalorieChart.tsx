@@ -165,7 +165,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                <YAxis width={50} />
+                <YAxis 
+                  width={50} 
+                  axisLine={{ stroke: 'white' }}
+                  tickLine={{ stroke: 'white' }}
+                />
                 <ChartTooltip />
                 <Line 
                   type="monotone" 
