@@ -224,6 +224,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   <YAxis 
                     width={50} 
                     domain={[0, 'auto']}
+                    axisLine={{ stroke: 'white' }}
+                    tickLine={{ stroke: 'white' }}
                   />
                   <ChartTooltip />
                   <Legend />
