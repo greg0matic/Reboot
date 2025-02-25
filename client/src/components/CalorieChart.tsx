@@ -232,7 +232,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   <Line 
                     type="monotone"
                     dataKey="carbsPercent"
-                    stroke="#A4A4A4"
+                    stroke="#E5E7EB"
                     name="Carbs (%)"
                     strokeWidth={4}
                     dot={{
@@ -245,7 +245,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   <Line 
                     type="monotone"
                     dataKey="proteinPercent"
-                    stroke="#22C55E"
+                    stroke="#E5E7EB"
                     name="Protein (%)"
                     strokeWidth={4}
                     dot={{
@@ -258,7 +258,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   <Line 
                     type="monotone"
                     dataKey="fatPercent"
-                    stroke="#F3AE99"
+                    stroke="#E5E7EB"
                     name="Fat (%)"
                     strokeWidth={4}
                     dot={{
