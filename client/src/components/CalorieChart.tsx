@@ -169,6 +169,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   width={50} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
+                  ticks={[0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000]}
                 />
                 <ChartTooltip />
                 <Line 
