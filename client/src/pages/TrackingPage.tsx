@@ -49,11 +49,6 @@ export default function TrackingPage({authFetch}) {
               <ChevronLeft className="h-6 w-6 text-gray-600" />
             </button>
             <div className="flex items-center gap-2">
-              <ScalingArrow 
-                value={5} 
-                color={5 > 0 ? '#22c55e' : '#ef4444'} 
-                direction={5 > 0 ? 'up' : 'down'}
-              />
               <span className="font-medium text-gray-700 text-[20px]">
               {currentWeekStart.toLocaleDateString('en-US', { 
                 month: 'short', 

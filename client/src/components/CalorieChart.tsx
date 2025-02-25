@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
+import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
 
 interface CalorieChartProps {
   startDate: Date;
@@ -347,6 +348,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
+        <ScalingArrow /> {/* Added ScalingArrow component */}
       </div>
     </div>
   );
