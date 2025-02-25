@@ -170,11 +170,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <Line 
                   type="monotone" 
                   dataKey="calories" 
-                  stroke="#AECEEC"
+                  stroke="#E5E7EB"
                   strokeWidth={4}
                   dot={{
                     r: 10,
-                    stroke: "#AECEEC",
+                    stroke: "#0F9ED5",
                     strokeWidth: 4,
                     fill: "white"
                   }}
