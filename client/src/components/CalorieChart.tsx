@@ -51,6 +51,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         start.setDate(start.getDate() - 6); // 7 days before yesterday
         start.setHours(0, 0, 0, 0);
         const startTime = start.toISOString();
+        end.setHours(23, 59, 59, 999);
+        const endTime = end.toISOString();
 
         const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
         if (response.ok) {
