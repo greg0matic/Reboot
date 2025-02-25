@@ -50,8 +50,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         end.setDate(end.getDate() + 7);
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
-        end.setHours(23, 59, 59, 999);
-        const endTime = end.toISOString();
 
         const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
         if (response.ok) {
