@@ -7,7 +7,7 @@ import backButton from '@/assets/noun-back-button-2916775.png';
 export default function TrackingPage({authFetch}) {
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const date = new Date();
-    date.setDate(date.getDate() - 6);
+    date.setDate(date.getDate() - 7);  //track 7 days up to and including yeserday
     return date;
   });
 
