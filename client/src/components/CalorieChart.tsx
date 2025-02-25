@@ -234,24 +234,39 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     dataKey="carbsPercent"
                     stroke="#A4A4A4"
                     name="Carbs (%)"
-                    strokeWidth={2}
-                    dot={false}
+                    strokeWidth={4}
+                    dot={{
+                      r: 4,
+                      stroke: "#A4A4A4",
+                      strokeWidth: 4,
+                      fill: "#A4A4A4"
+                    }}
                   />
                   <Line 
                     type="monotone"
                     dataKey="proteinPercent"
                     stroke="#22C55E"
                     name="Protein (%)"
-                    strokeWidth={2}
-                    dot={false}
+                    strokeWidth={4}
+                    dot={{
+                      r: 4,
+                      stroke: "#22C55E",
+                      strokeWidth: 4,
+                      fill: "#22C55E"
+                    }}
                   />
                   <Line 
                     type="monotone"
                     dataKey="fatPercent"
                     stroke="#F3AE99"
                     name="Fat (%)"
-                    strokeWidth={2}
-                    dot={false}
+                    strokeWidth={4}
+                    dot={{
+                      r: 4,
+                      stroke: "#F3AE99",
+                      strokeWidth: 4,
+                      fill: "#F3AE99"
+                    }}
                   />
                 </LineChart>
               </ResponsiveContainer>
