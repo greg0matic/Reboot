@@ -11,6 +11,11 @@ export default function TrackingPage({authFetch}) {
     return date;
   });
 
+  const containerStyle = {
+    backgroundColor: 'white',
+    minHeight: '100vh'
+  };
+
   const navigateWeek = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentWeekStart);
     newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
@@ -22,6 +27,7 @@ export default function TrackingPage({authFetch}) {
   };
 
   return (
+    <div style={containerStyle}>
     <div className="flex flex-col min-h-screen bg-[#F5F5F5] [background-image:radial-gradient(#E0E0E0_1.5px,transparent_1.5px)] [background-size:16px_16px] p-4 gap-0">
       <div className="flex flex-col gap-4 shrink-0">
         <div className="flex items-center rounded-lg mr-4">
@@ -64,5 +70,6 @@ export default function TrackingPage({authFetch}) {
       </div>
       <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
     </div>
-  );
+  </div>
+    );
 }
