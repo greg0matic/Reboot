@@ -38,16 +38,19 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   useEffect(() => {
     const fetchWeekData = async () => {
       try {
-        const start = new Date(startDate);
-        if (isNaN(start.getTime())) {
-          console.error('Invalid start date');
+        const end = new Date(startDate);
+        end.setDate(end.getDate() - 1); // yesterday
+        if (isNaN(end.getTime())) {
+          console.error('Invalid end date');
           return;
         }
+        end.setHours(23, 59, 59, 999);
+        const endTime = end.toISOString();
+
+        const start = new Date(end);
+        start.setDate(start.getDate() - 6); // 7 days before yesterday
         start.setHours(0, 0, 0, 0);
         const startTime = start.toISOString();
-
-        const end = new Date(start);
-        end.setDate(end.getDate() + 7);
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
 
