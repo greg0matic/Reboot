@@ -220,7 +220,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   data={data}
                   margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
                 >
-                  <XAxis dataKey="day" tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                  <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                   <YAxis 
                     width={50} 
                     domain={[0, 'auto']}
