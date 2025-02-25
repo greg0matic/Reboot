@@ -23,10 +23,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
   useEffect(() => {
     const fetchData = async () => {
+      const startTime = new Date();
+      startTime.setDate(startTime.getDate() - 7);
       const endTime = new Date();
-      endTime.setDate(endTime.getDate() - 1); // yesterday
-      const startTime = new Date(endTime);
-      startTime.setDate(startTime.getDate() - 6); // 7 days before yesterday
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
