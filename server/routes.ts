@@ -341,6 +341,14 @@ export function registerRoutes(app: Express): void {
                 ))
                 .orderBy(weighTable.createdAt);
 
+            console.log('Weight query results:', {
+                userId: req.user.sub,
+                startTime: startTime,
+                endTime: endTime,
+                weightCount: weights.length,
+                weights: weights
+            });
+
             const dailyWeights = Array(7).fill(null);
             weights.forEach(row => {
                 const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
