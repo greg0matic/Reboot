@@ -21,7 +21,7 @@ interface ChartData {
   fatPercent: number;
 }
 
-export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
+export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
