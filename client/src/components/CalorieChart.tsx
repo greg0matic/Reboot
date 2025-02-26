@@ -58,6 +58,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         if (response.ok) {
           const weekData = await response.json();
           const formattedData = Array.from({ length: 7 }, (_, i) => {
+            const weight = weekData.dailyWeights?.[i] || null;
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
             const dayTotals = weekData.dailyTotals?.[i] || {
@@ -164,7 +165,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             <div className="flex-1">
               <ResponsiveContainer>
               <ComposedChart 
-                data={data.map((d, i) => ({...d, weight: nutritionWeek?.dailyWeights[i] || null}))}
+                data={data}
                 margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
