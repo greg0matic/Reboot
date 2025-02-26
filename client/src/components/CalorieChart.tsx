@@ -358,15 +358,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
-        <div className="flex justify-center items-center mt-4">
-          <ScalingArrow 
-            value={5} 
-            maxHeight={60}
-            minHeight={20}
-            color="#22c55e"
-            direction="up"
-          />
-        </div>
       </div>
     </div>
   );
