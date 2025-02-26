@@ -71,7 +71,7 @@ export default function TrackingPage({authFetch}) {
           </div>
         </div>
       </div>
-      <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
+      <CalorieChart startDate={currentWeekStart} authFetch={authFetch} nutritionWeek={nutritionWeek}/>
     </div>
   </div>
     );
