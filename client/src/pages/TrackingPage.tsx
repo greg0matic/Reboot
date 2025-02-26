@@ -1,11 +1,13 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
 import { ScalingArrow } from '@/components/ScalingArrow';
 import backButton from '@/assets/noun-back-button-2916775.png';
+import { NutritionWeekResponse } from '../../../shared/schema';
 
 export default function TrackingPage({authFetch}) {
+  const [nutritionWeek, setNutritionWeek] = useState<NutritionWeekResponse>();
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() - 7);  //track 7 days up to and including yeserday
@@ -26,6 +28,19 @@ export default function TrackingPage({authFetch}) {
   const navigate = (path: string) => {
     window.location.href = path;
   };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await authFetch(`/api/nutrition/week?startTime=${currentWeekStart.toISOString()}&endTime=${new Date(currentWeekStart.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()}`);
+        const response = await data.json() as NutritionWeekResponse;
+        setNutritionWeek(response);
+      } catch (error) {
+        console.error('Error fetching nutrition data:', error);
+      }
+    };
+    fetchData();
+  }, [currentWeekStart]);
 
   return (
     <div style={containerStyle}>
