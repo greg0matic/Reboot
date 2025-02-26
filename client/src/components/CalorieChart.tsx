@@ -162,7 +162,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <div className="flex-1">
               <ResponsiveContainer>
               <ComposedChart 
-                data={data.map(d => ({...d, baseline: 1000}))}
+                data={data.map((d, i) => ({...d, weight: nutritionWeek?.dailyWeights[i] || null}))}
                 margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
@@ -177,7 +177,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   })()}
                 />
                 <ChartTooltip />
-                <Bar dataKey="baseline" fill="#D9E9F7" />
+                <Bar dataKey="weight" fill="#D9E9F7" />
                 <Line 
                   type="monotone" 
                   dataKey="calories" 
