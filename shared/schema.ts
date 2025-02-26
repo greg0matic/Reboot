@@ -1,10 +1,14 @@
 import {z} from "zod";
+import {mealTypeEnum} from "../db/schema";
 
 export enum MealType {
     BREAKFAST = "breakfast",
     LUNCH = "lunch",
     DINNER = "dinner",
+    SNACKDESSERT = "snackdessert",
 }
+
+export const MealTypeSchema = z.nativeEnum(MealType);
 
 const MealMetricsNumericalSchema = z.object({
     calories: z.number()
@@ -104,7 +108,7 @@ export type ChatPostRequest = z.infer<typeof ChatPostRequestSchema>;
 
 export const ChatConsumeRequestSchema = z.object({
     chatId: z.string(),
-    mealType: z.nativeEnum(MealType),
+    mealType: MealTypeSchema,
     date: z.coerce.date(),
 })
 
@@ -121,3 +125,14 @@ export type NutritionWeekResponse = {
     dailyMetricsByType?: Record<string, MealMetricsNumerical[]>,
     dailyTotals?: MealMetricsNumerical[]
 }
+
+///
+
+
+export const WeighRequestSchema = z.object({
+    weight_kg: z.number(),
+    date: z.coerce.date(),
+})
+
+export type WeighRequest = z.infer<typeof WeighRequestSchema>;
+

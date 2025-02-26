@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
+import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
 
 interface CalorieChartProps {
   startDate: Date;
@@ -166,10 +167,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis 
-                  width={50} 
+                  width={51} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
-                  ticks={[0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000]}
+                  ticks={(() => {
+                    const maxCalories = Math.max(...data.map(d => d.calories));
+                    const roundedMax = Math.ceil(maxCalories / 500) * 500;
+                    return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
+                  })()}
                 />
                 <ChartTooltip />
                 <Line 
@@ -222,13 +227,19 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 >
                   <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                   <YAxis 
-                    width={50} 
-                    domain={[0, 'auto']}
+                    width={56} 
                     axisLine={{ stroke: 'white' }}
                     tickLine={{ stroke: 'white' }}
+                    ticks={(() => {
+                      const maxPercent = Math.max(
+                        ...data.map(d => Math.max(d.carbsPercent, d.proteinPercent, d.fatPercent))
+                      );
+                      const roundedMax = Math.ceil(maxPercent / 15) * 15;
+                      return Array.from({ length: roundedMax / 15 + 1 }, (_, i) => i * 15);
+                    })()}
                   />
                   <ChartTooltip />
-                  <Legend />
+
                   <Line 
                     type="monotone"
                     dataKey="carbsPercent"
@@ -347,6 +358,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
+        <div className="flex justify-center items-center mt-4">
+          <ScalingArrow 
+            value={5} 
+            maxHeight={60}
+            minHeight={20}
+            color="#22c55e"
+            direction="up"
+          />
+        </div>
       </div>
     </div>
   );

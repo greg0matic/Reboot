@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {createRoot} from "react-dom/client";
-import {BrowserRouter, Route, Routes, useNavigate, useLocation} from "react-router-dom";
+import {HashRouter, Route, Routes, useNavigate, useLocation} from "react-router-dom";
 import {QueryClientProvider} from "@tanstack/react-query";
 import {queryClient} from "./lib/queryClient";
 import {Toaster} from "@/components/ui/toaster";
@@ -61,7 +61,7 @@ function AppRoutes() {
     }
 
     return (<Routes>
-        <Route path="/" element={<StatusPage authFetch={authFetch}/>}/>
+        <Route index element={<StatusPage authFetch={authFetch}/>}/>
         <Route path="/meal/:mealType" element={<Home authFetch={authFetch}/>}/>
         <Route path="/meals" element={<MyMealsPage/>}/>
         <Route path="/tracking" element={<TrackingPage authFetch={authFetch}/>}/>
@@ -74,14 +74,15 @@ function AppRoutes() {
     </Routes>);
 }
 
+// Hash routing is required in cordova
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        <HashRouter>
           <AppRoutes />
           <Toaster />
-        </BrowserRouter>
+        </HashRouter>
       </QueryClientProvider>
     </ErrorBoundary>
   );

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
+import { ScalingArrow } from '@/components/ScalingArrow';
 import backButton from '@/assets/noun-back-button-2916775.png';
 
 export default function TrackingPage({authFetch}) {
@@ -47,7 +48,8 @@ export default function TrackingPage({authFetch}) {
             >
               <ChevronLeft className="h-6 w-6 text-gray-600" />
             </button>
-            <span className="font-medium text-gray-700 text-[20px]">
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-gray-700 text-[20px]">
               {currentWeekStart.toLocaleDateString('en-US', { 
                 month: 'short', 
                 day: 'numeric' 
@@ -58,7 +60,8 @@ export default function TrackingPage({authFetch}) {
                     day: 'numeric' 
                   })
               }
-            </span>
+              </span>
+            </div>
             <button 
               onClick={() => navigateWeek('next')}
               className="p-2 hover:bg-gray-100 rounded-full transition-colors"
