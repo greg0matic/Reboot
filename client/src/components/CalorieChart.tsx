@@ -57,7 +57,6 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
         if (response.ok) {
           const weekData = await response.json();
-          console.log('Weight data:', weekData.dailyWeights);
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const weight = weekData.dailyWeights?.[i] || null;
             const date = new Date(startDate);
