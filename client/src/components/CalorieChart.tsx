@@ -170,7 +170,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   width={50} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
-                  ticks={[0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000]}
+                  ticks={(() => {
+                    const maxCalories = Math.max(...data.map(d => d.calories));
+                    const roundedMax = Math.ceil(maxCalories / 500) * 500;
+                    return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
+                  })()}
                 />
                 <ChartTooltip />
                 <Line 
