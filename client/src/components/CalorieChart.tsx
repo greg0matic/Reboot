@@ -167,7 +167,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis 
-                  width={50} 
+                  width={51} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
                   ticks={(() => {
@@ -227,8 +227,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 >
                   <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                   <YAxis 
-                    width={50} 
-                    domain={[0, 100]}
+                    width={56} 
                     axisLine={{ stroke: 'white' }}
                     tickLine={{ stroke: 'white' }}
                     ticks={(() => {
@@ -240,7 +239,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     })()}
                   />
                   <ChartTooltip />
-                  <Legend />
+
                   <Line 
                     type="monotone"
                     dataKey="carbsPercent"
