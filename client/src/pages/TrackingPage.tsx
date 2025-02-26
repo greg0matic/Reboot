@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
@@ -47,7 +46,7 @@ export default function TrackingPage({authFetch}) {
     <div className="flex flex-col min-h-screen p-4 gap-0">
       <div className="flex flex-col gap-4 shrink-0">
         <div className="flex items-center rounded-lg mr-4">
-        
+
           <div className="h-10 w-10 flex items-center justify-center">
             <img
               src={backButton}
