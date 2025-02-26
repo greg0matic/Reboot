@@ -1,12 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
-import { ScalingArrow } from '@/components/ScalingArrow';
 import backButton from '@/assets/noun-back-button-2916775.png';
-import { NutritionWeekResponse } from '../../../shared/schema';
 
 export default function TrackingPage({authFetch}) {
-  const [nutritionWeek, setNutritionWeek] = useState<NutritionWeekResponse>();
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() - 7);  //track 7 days up to and including yeserday
@@ -28,25 +25,11 @@ export default function TrackingPage({authFetch}) {
     window.location.href = path;
   };
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await authFetch(`/api/nutrition/week?startTime=${currentWeekStart.toISOString()}&endTime=${new Date(currentWeekStart.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()}`);
-        const response = await data.json() as NutritionWeekResponse;
-        setNutritionWeek(response);
-      } catch (error) {
-        console.error('Error fetching nutrition data:', error);
-      }
-    };
-    fetchData();
-  }, [currentWeekStart]);
-
   return (
     <div style={containerStyle}>
     <div className="flex flex-col min-h-screen p-4 gap-0">
       <div className="flex flex-col gap-4 shrink-0">
         <div className="flex items-center rounded-lg mr-4">
-
           <div className="h-10 w-10 flex items-center justify-center">
             <img
               src={backButton}
@@ -85,8 +68,8 @@ export default function TrackingPage({authFetch}) {
           </div>
         </div>
       </div>
-      <CalorieChart startDate={currentWeekStart} authFetch={authFetch} nutritionWeek={nutritionWeek}/>
+      <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
     </div>
   </div>
-    );
+  );
 }
