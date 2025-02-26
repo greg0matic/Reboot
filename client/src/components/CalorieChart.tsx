@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { NutritionWeekResponse } from '../../../shared/schema';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
@@ -6,6 +7,7 @@ import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
 interface CalorieChartProps {
   startDate: Date;
   authFetch: any;
+  nutritionWeek?: NutritionWeekResponse;
 }
 
 interface ChartData {
