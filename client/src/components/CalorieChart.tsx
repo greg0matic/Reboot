@@ -79,6 +79,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               carbs: dayTotals.carbs_g,
               protein: dayTotals.protein_g,
               fat: dayTotals.fat_g,
+              weight: weight,
               carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
               proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
               fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
