@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
 
@@ -17,6 +17,7 @@ interface ChartData {
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
+  weight: number; // Added weight property
 }
 
 export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
@@ -52,9 +53,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
 
-        const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
-        if (response.ok) {
-          const weekData = await response.json();
+        const nutritionResponse = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+        const weightResponse = await authFetch(`/api/weight/week?startTime=${startTime}&endTime=${endTime}`); // Fetch weight data
+
+        if (nutritionResponse.ok && weightResponse.ok) {
+          const weekData = await nutritionResponse.json();
+          const weightData = await weightResponse.json(); // Parse weight data
+
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
@@ -64,6 +69,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               protein_g: 0,
               fat_g: 0
             };
+            const weight = weightData.weights?.[i] || 0; // Get weight for the day
 
             const totalCalories = dayTotals.calories;
             const carbsCalories = dayTotals.carbs_g * 4;
@@ -78,7 +84,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               fat: dayTotals.fat_g,
               carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
               proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
+              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100),
+              weight: weight // Add weight to the object
             };
           });
           setData(formattedData);
@@ -161,35 +168,36 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="flex flex-col h-full">
             <div className="flex-1">
               <ResponsiveContainer>
-              <LineChart 
-                data={data}
-                margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
-              >
-                <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                <YAxis 
-                  width={51} 
-                  axisLine={{ stroke: 'white' }}
-                  tickLine={{ stroke: 'white' }}
-                  ticks={(() => {
-                    const maxCalories = Math.max(...data.map(d => d.calories));
-                    const roundedMax = Math.ceil(maxCalories / 500) * 500;
-                    return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
-                  })()}
-                />
-                <ChartTooltip />
-                <Line 
-                  type="monotone" 
-                  dataKey="calories" 
-                  stroke="#E5E7EB"
-                  strokeWidth={4}
-                  dot={{
-                    r: 10,
-                    stroke: "#0F9ED5",
-                    strokeWidth: 4,
-                    fill: "white"
-                  }}
-                />
-              </LineChart>
+                <ComposedChart 
+                  data={data}
+                  margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
+                >
+                  <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                  <YAxis 
+                    width={51} 
+                    axisLine={{ stroke: 'white' }}
+                    tickLine={{ stroke: 'white' }}
+                    ticks={(() => {
+                      const maxCalories = Math.max(...data.map(d => d.calories));
+                      const roundedMax = Math.ceil(maxCalories / 500) * 500;
+                      return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
+                    })()}
+                  />
+                  <ChartTooltip />
+                  <Line 
+                    type="monotone" 
+                    dataKey="calories" 
+                    stroke="#0F9ED5"
+                    strokeWidth={4}
+                    dot={{
+                      r: 10,
+                      stroke: "#0F9ED5",
+                      strokeWidth: 4,
+                      fill: "white"
+                    }}
+                  />
+                  <Bar dataKey="weight" fill="#fff" barSize={20}  /> {/* Added Bar chart for weight */}
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
             <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0rem', height: '14%' }}>

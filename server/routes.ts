@@ -347,6 +347,35 @@ export function registerRoutes(app: Express): void {
     });
 
     // Weight
+    app.get('/api/weigh/week', authenticateJWT, async (req, res) => {
+        try {
+            const startTime = new Date(req.query.startTime as string);
+            const endTime = new Date(req.query.endTime as string);
+            
+            const weights = await db.select()
+                .from(weighTable)
+                .where(and(
+                    gte(weighTable.createdAt, startTime),
+                    lte(weighTable.createdAt, endTime),
+                    eq(weighTable.userId, req.user.sub)
+                ))
+                .orderBy(weighTable.createdAt);
+
+            const dailyWeights = Array(7).fill(0);
+            weights.forEach(weight => {
+                const dayIndex = Math.floor((weight.createdAt.getTime() - startTime.getTime()) / (24 * 60 * 60 * 1000));
+                if (dayIndex >= 0 && dayIndex < 7) {
+                    dailyWeights[dayIndex] = weight.weight_kg;
+                }
+            });
+
+            res.json({ dailyWeights });
+        } catch (error) {
+            console.error('Error in week weights API:', error);
+            res.status(500).json({error: 'Internal server error'});
+        }
+    });
+
     app.post('/api/weigh/new', authenticateJWT, async (req, res) => {
         let body: WeighRequest;
         try {
