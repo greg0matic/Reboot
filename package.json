@@ -4,7 +4,6 @@
   "type": "module",
   "main": "dist_gcf/gcf.js",
   "scripts": {
-    "vite": "npx vite",
     "dev": "tsx server/index.ts",
     "build": "sh scripts/build.sh",
     "build:android": "vite build --minify false --outDir ../cordova/www && cd cordova && ANDROID_HOME=/home/adam/dev/tools/Android/sdk PATH=$PATH:/home/adam/.gradle/wrapper/dists/gradle-8.10-bin/deqhafrv1ntovfmgh0nh3npr9/gradle-8.10/bin npx cordova build android",
