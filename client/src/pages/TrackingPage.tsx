@@ -9,7 +9,7 @@ export default function TrackingPage({authFetch}) {
   const [nutritionWeek, setNutritionWeek] = useState<NutritionWeekResponse>();
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const date = new Date();
-    date.setDate(date.getDate() - 8);  // Start 8 days ago to include 7 days up to yesterday
+    date.setDate(date.getDate() - 7);  //track 7 days up to and including yeserday
     return date;
   });
 
@@ -31,14 +31,7 @@ export default function TrackingPage({authFetch}) {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const endTime = new Date(currentWeekStart);
-        endTime.setDate(endTime.getDate() + 6); // yesterday
-        endTime.setHours(23, 59, 59, 999);
-
-        const startTime = new Date(currentWeekStart);
-        startTime.setHours(0, 0, 0, 0);
-
-        const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
+        const data = await authFetch(`/api/nutrition/week?startTime=${currentWeekStart.toISOString()}&endTime=${new Date(currentWeekStart.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()}`);
         const response = await data.json() as NutritionWeekResponse;
         setNutritionWeek(response);
       } catch (error) {
