@@ -228,9 +228,16 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                   <YAxis 
                     width={50} 
-                    domain={[0, 'auto']}
+                    domain={[0, 100]}
                     axisLine={{ stroke: 'white' }}
                     tickLine={{ stroke: 'white' }}
+                    ticks={(() => {
+                      const maxPercent = Math.max(
+                        ...data.map(d => Math.max(d.carbsPercent, d.proteinPercent, d.fatPercent))
+                      );
+                      const roundedMax = Math.ceil(maxPercent / 15) * 15;
+                      return Array.from({ length: roundedMax / 15 + 1 }, (_, i) => i * 15);
+                    })()}
                   />
                   <ChartTooltip />
                   <Legend />
