@@ -56,3 +56,10 @@ export const consumedTable = pgTable('consumed', {
   protein_g: real('protein_g').notNull(),
   carbs_g: real('carbs_g').notNull(),
 }).enableRLS();
+
+export const weighTable = pgTable('weigh', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+  weight_kg: real('weight_kg').notNull(),
+}).enableRLS();

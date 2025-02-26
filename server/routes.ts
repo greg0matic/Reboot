@@ -14,11 +14,11 @@ import {
   NewChatResponse,
   ChatPostRequest,
   MealComponentSchema, ChatConsumeRequest, ChatConsumeRequestSchema,
-  MealMetricsNumerical, NutritionWeekResponse, MealType, MealComponent
+  MealMetricsNumerical, NutritionWeekResponse, MealType, MealComponent, WeighRequest, WeighRequestSchema
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
-import {chatTable, consumedTable, messageTable} from "../db/schema"
+import {chatTable, consumedTable, messageTable, weighTable} from "../db/schema"
 import {eq, desc, and, gte, lte} from "drizzle-orm";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import assert from "node:assert/strict";
@@ -356,6 +356,24 @@ export function registerRoutes(app: Express): Server {
       console.error('Error in week API:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
+  });
+
+  // Weight
+  app.post('/api/weigh/new', authenticateJWT, async (req, res) => {
+    let body: WeighRequest;
+    try {
+      body = WeighRequestSchema.parse(req.body);
+    } catch (error) {
+      res.status(400);
+      return;
+    }
+    const weighRow = await db.insert(weighTable).values({
+      userId: req.user.sub,
+      createdAt: body.date,
+      weight_kg: body.weight_kg,
+    }).returning();
+
+    res.json({'ok': true});
   });
 
   // Add new endpoint to export OpenAI API logs

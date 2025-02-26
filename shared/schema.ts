@@ -125,3 +125,14 @@ export type NutritionWeekResponse = {
     dailyMetricsByType?: Record<string, MealMetricsNumerical[]>,
     dailyTotals?: MealMetricsNumerical[]
 }
+
+///
+
+
+export const WeighRequestSchema = z.object({
+    weight_kg: z.number(),
+    date: z.coerce.date(),
+})
+
+export type WeighRequest = z.infer<typeof WeighRequestSchema>;
+

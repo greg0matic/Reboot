@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import {NewChatResponse, WeighRequest} from "../../../../shared/schema";
 
 interface WeightCardProps {
   isOpen: boolean;
@@ -19,7 +20,18 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
 
   const unit = isMetric ? 'kg' : 'lbs';
 
-  const handleLogWeight = (e: React.MouseEvent) => {
+  const handleLogWeight = async (e: React.MouseEvent) => {
+    let req: WeighRequest = {
+      weight_kg: Number(weight),
+      date: new Date(),
+    };
+    const resp = await authFetch('/api/weigh/new', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(req),
+    });
+    const response = await resp.json();
+
     e.stopPropagation();
     setIsChecked(true);
     onToggle();
