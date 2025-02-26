@@ -13,7 +13,7 @@ export function temperature() {
 }
 
 export function systemPrompt() {
-    const filepath = resolve(__dirname, "system_prompt.txt");
+    const filepath = resolve(__dirname, "system.prompt.txt");
     return readFileSync(filepath, 'utf8');
 }
 

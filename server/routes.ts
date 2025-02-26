@@ -33,7 +33,7 @@ const {Pool} = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function registerRoutes(app: Express): Server {
+export function registerRoutes(app: Express): void {
     app.use(express.json());
 
     // Set up EJS as the view engine
@@ -416,7 +416,4 @@ export function registerRoutes(app: Express): Server {
     app.get('/api/zod', async (req, res) => {
         res.json(zodToJsonSchema(MealComponentSchema));
     });
-
-    const httpServer = createServer(app);
-    return httpServer;
 }

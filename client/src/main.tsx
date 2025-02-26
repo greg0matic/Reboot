@@ -48,12 +48,17 @@ function AppRoutes() {
         return () => subscription.unsubscribe()
     }, [])
 
+    const isCordova = window.location.host === 'localhost' && window.location.port === '';
     async function authFetch(url: string, options: any) {
         const opts = options || {};
         const headers = opts.headers || {};
         headers['Authorization'] = `Bearer ${session?.access_token}`;
         opts.headers = headers;
-        const response = await fetch(url, opts);
+        let base = '';
+        if (isCordova) {
+            base = "https://us-central1-memo-io1.cloudfunctions.net/al";
+        }
+        const response = await fetch(`${base}${url}`, opts);
         if (response.status === 401) {
             navigate("/auth");
         }
