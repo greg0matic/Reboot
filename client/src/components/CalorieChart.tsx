@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
 
@@ -161,8 +161,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="flex flex-col h-full">
             <div className="flex-1">
               <ResponsiveContainer>
-              <LineChart 
-                data={data}
+              <ComposedChart 
+                data={data.map(d => ({...d, baseline: 1000}))}
                 margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
@@ -177,6 +177,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   })()}
                 />
                 <ChartTooltip />
+                <Bar dataKey="baseline" fill="#D9E9F7" />
                 <Line 
                   type="monotone" 
                   dataKey="calories" 
@@ -189,7 +190,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                     fill: "white"
                   }}
                 />
-              </LineChart>
+              </ComposedChart>
               </ResponsiveContainer>
             </div>
             <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0rem', height: '14%' }}>
