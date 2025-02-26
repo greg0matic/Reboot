@@ -21,8 +21,10 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
   const unit = isMetric ? 'kg' : 'lbs';
 
   const handleLogWeight = async (e: React.MouseEvent) => {
+    const weightNum = Number(weight);
+    let weightInKg = isMetric ? weightNum : weightNum * 0.45359237; // Convert lbs to kg if needed
     let req: WeighRequest = {
-      weight_kg: Number(weight),
+      weight_kg: weightInKg,
       date: new Date(),
     };
     const resp = await authFetch('/api/weigh/new', {
