@@ -1,15 +1,16 @@
 import React from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { NavLink } from 'react-router-dom';
 import { MealSuggestion } from './MealSuggestion';
+import {MealType} from "../../../../shared/schema";
 
 interface StatusCardProps {
+  mealType: MealType;
   title: string;
   isOpen: boolean;
   onToggle: () => void;
   children?: React.ReactNode;
   authFetch: (url: string, options: any) => Promise<Response>;
-  isChecked?: boolean;
+  checked?: boolean;
 }
 
 // Assumed authFetch function (needs to be defined elsewhere in your project)
@@ -25,7 +26,7 @@ async function authFetch(url: string, options: RequestInit = {}) {
 }
 
 
-export function StatusCard({ title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
+export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
 
   React.useEffect(() => {
@@ -143,7 +144,7 @@ export function StatusCard({ title, isOpen, onToggle, children, authFetch, check
                 >
                   Skip Meal
                 </button>
-                <NavLink to={`/meal/${title}`} className="flex-1">
+                <NavLink to={`/meal/${mealType}`} className="flex-1">
                   <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
                     Create Meal
                   </div>

@@ -2,22 +2,11 @@ import {pgTable, text, real, timestamp, uuid, bigint, unique, pgEnum} from "driz
 import { relations } from "drizzle-orm";
 import {MealType} from "../shared/schema";
 
-export const meals = pgTable('meals', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: text('user_id').notNull(),
-  name: text('name').notNull(),
-  mealType: text('meal_type').notNull(),
-  date: timestamp('date').notNull(),
-  type: text('type').notNull(),
-  components: text('components').notNull(),
-  createdAt: timestamp('created_at').defaultNow()
-});
-
 export const chatTable = pgTable('chat', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const messageTable = pgTable('message', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -30,7 +19,7 @@ export const messageTable = pgTable('message', {
   return {
     uniqueChatMessage: unique("unique_message_index").on(table.chatId, table.messageIndex),
   };
-});
+}).enableRLS();
 
 // Define relations
 export const chatRelations = relations(chatTable, ({ many }) => ({
@@ -66,4 +55,4 @@ export const consumedTable = pgTable('consumed', {
   fat_g: real('fat_g').notNull(),
   protein_g: real('protein_g').notNull(),
   carbs_g: real('carbs_g').notNull(),
-});
+}).enableRLS();

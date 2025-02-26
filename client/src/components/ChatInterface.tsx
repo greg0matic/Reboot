@@ -27,7 +27,7 @@ export type Message = {
 type MessageOrResponse = Message | MealResponse;
 
 interface ChatInterfaceProps {
-    mealType: string;
+    mealType: MealType;
     authFetch: any;
 }
 
@@ -43,7 +43,6 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
-    const {toast} = useToast();
     const [chatId, setChatId] = useState('');
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
@@ -187,11 +186,6 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
     const handleLogSubmit = async () => {
         if (isLoading) return;
         setIsLoading(true);
-        const selectedMealType = mealType.toLowerCase() === 'dinner' 
-            ? MealType.DINNER 
-            : mealType.toLowerCase() === 'lunch'
-            ? MealType.LUNCH 
-            : MealType.BREAKFAST;
 
         // Create date object using local time
         const now = new Date();
@@ -207,7 +201,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
 
         let req: ChatConsumeRequest = {
             chatId: chatId,
-            mealType: selectedMealType,
+            mealType: mealType,
             date: date,
         };
         await authFetch('/api/chat/consume', {

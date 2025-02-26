@@ -6,7 +6,6 @@ import pg from 'pg';
 const { Pool } = pg;
 import { unsplash } from './lib/unsplash';
 import {chatMeal} from "./lib/openai";
-import { mealsService } from './services/database';
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
   ChatPostRequestSchema,
@@ -101,23 +100,6 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post('/api/import', async (req, res) => {
-    try {
-      const meals = Array.isArray(req.body) ? req.body : [req.body];
-      for (const meal of meals) {
-        await mealsService.createMeal(
-          meal.name,
-          meal.meal_type,
-          new Date(meal.date),
-          meal.type,
-          JSON.stringify(meal.components)
-        );
-      }
-      res.json({ success: true });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
   // Health check endpoint with PostgreSQL status
   app.get('/api/health', async (_req, res) => {
     try {
@@ -423,40 +405,6 @@ export function registerRoutes(app: Express): Server {
     });
 
     next(err);
-  });
-
-  // Meals endpoints
-  app.post('/api/meals', async (req, res) => {
-    try {
-      const { name, meal_type, date, type, components } = req.body;
-      const id = await mealsService.createMeal(name, meal_type, new Date(date), type, components);
-      res.json({ id, name, meal_type, date, type });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  app.get('/api/meals', async (req, res) => {
-    try {
-      const start = req.query.start ? new Date(req.query.start as string) : undefined;
-      const end = req.query.end ? new Date(req.query.end as string) : undefined;
-      const meals = await mealsService.getMeals(start, end);
-      res.json(meals);
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  app.get('/api/meal-image/:query', async (req, res) => {
-    try {
-      const result = await unsplash.search.getPhotos({
-        query: req.params.query + ' food meal',
-        perPage: 1,
-      });
-      res.json({ url: result.response?.results[0]?.urls.regular || '' });
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to fetch image' });
-    }
   });
 
   app.get('/api/zod', async (req, res) => {

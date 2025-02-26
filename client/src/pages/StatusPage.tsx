@@ -1,9 +1,8 @@
 import React, {useEffect} from 'react';
-import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
-import {NavLink, Route, useNavigate} from "react-router-dom";
-import { StatusCard } from '@/components/ui/StatusCard';
-import { WeightCard } from '@/components/ui/WeightCard';
-import {NutritionWeekResponse} from "../../../shared/schema";
+import {useNavigate} from "react-router-dom";
+import {StatusCard} from '@/components/ui/StatusCard';
+import {WeightCard} from '@/components/ui/WeightCard';
+import {MealType, NutritionWeekResponse} from "../../../shared/schema";
 
 interface StatusPageProps {
   handleSendMessage: (message: string, showUserMessage?: boolean) => Promise<void>;
@@ -125,28 +124,32 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={false}
             />
-            <StatusCard 
+            <StatusCard
+                mealType={MealType.BREAKFAST}
               title="Breakfast"
               isOpen={breakfastOpen}
               onToggle={() => setBreakfastOpen(!breakfastOpen)}
               authFetch={authFetch}
               checked={consumedMeals.breakfast}
             />
-            <StatusCard 
+            <StatusCard
+                mealType={MealType.LUNCH}
               title="Lunch"
               isOpen={lunchOpen}
               onToggle={() => setLunchOpen(!lunchOpen)}
               authFetch={authFetch}
               checked={consumedMeals.lunch}
             />
-            <StatusCard 
+            <StatusCard
+                mealType={MealType.DINNER}
               title="Dinner"
               isOpen={dinnerOpen}
               onToggle={() => setDinnerOpen(!dinnerOpen)}
               authFetch={authFetch}
               checked={consumedMeals.dinner}
             />
-            <StatusCard 
+            <StatusCard
+                mealType={MealType.SNACKDESSERT}
               title="Snacks/Dessert"
               isOpen={snacksOpen}
               onToggle={() => setSnacksOpen(!snacksOpen)}
