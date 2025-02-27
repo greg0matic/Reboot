@@ -233,7 +233,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                     position="top" 
                     fill="#555" 
                     fontSize={12}
-                    formatter={(value) => formatWeight(value, isMetric) + (value ? ` ${weightUnit}` : '')}
+                    formatter={(value) => formatWeight(value, isMetric)}
                   />
                 </Bar>
                 <Line 
