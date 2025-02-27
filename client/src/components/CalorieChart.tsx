@@ -167,11 +167,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               <ResponsiveContainer>
               <ComposedChart 
                 data={data}
-                margin={{ left: -7, right: 10, top: 15, bottom: -10 }}
+                margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
               >
-                <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 <YAxis 
-                  width={51} 
+                  width={55} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
                   ticks={(() => {
@@ -197,7 +197,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               </ComposedChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.04}px 0 ${containerWidth * 0.13}px`, marginTop: '0rem', height: '14%' }}>
+            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
               {data.map((item, index) => (
                 <div 
                   key={index}
@@ -228,9 +228,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={data}
-                  margin={{ left: -10, right: 10, top: 15, bottom: -15 }}
+                  margin={{ left: -10, right: 15, top: 15, bottom: -15 }}
                 >
-                  <XAxis dataKey="day" padding={{ left: 20, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                  <XAxis dataKey="day" padding={{ left: 25, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                   <YAxis 
                     width={56} 
                     axisLine={{ stroke: 'white' }}
