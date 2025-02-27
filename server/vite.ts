@@ -14,6 +14,7 @@ export async function setupVite(app: Express, server: Server) {
     configFile: false,
     server: {
       middlewareMode: true,
+      allowedHosts: true,
       hmr: {
         server,
         protocol: 'wss',
@@ -21,14 +22,6 @@ export async function setupVite(app: Express, server: Server) {
         path: '/_hmr',
       },
     },
-    appType: "custom",
-    optimizeDeps: {
-      force: false,
-      entries: [
-        'client/src/**/*.{ts,tsx}',
-      ],
-      include: ['react', 'react-dom']
-    }
   });
 
   app.use(vite.middlewares);

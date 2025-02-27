@@ -123,7 +123,8 @@ export type NutritionWeekResponse = {
     endTime: string,
     dailyCalories: number[],
     dailyMetricsByType?: Record<string, MealMetricsNumerical[]>,
-    dailyTotals?: MealMetricsNumerical[]
+    dailyTotals?: MealMetricsNumerical[],
+    dailyWeights: (number | null)[]
 }
 
 ///
@@ -135,4 +136,3 @@ export const WeighRequestSchema = z.object({
 })
 
 export type WeighRequest = z.infer<typeof WeighRequestSchema>;
-

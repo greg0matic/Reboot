@@ -33,7 +33,7 @@ const {Pool} = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function registerRoutes(app: Express): Server {
+export function registerRoutes(app: Express): void {
     app.use(express.json());
 
     // Set up EJS as the view engine
@@ -331,13 +331,40 @@ export function registerRoutes(app: Express): Server {
 
             const dailyCalories = dailyTotals.map(day => day.calories);
 
+            // Get weight data for the week
+            const weights = await db.select()
+                .from(weighTable)
+                .where(and(
+                    eq(weighTable.userId, req.user.sub),
+                    gte(weighTable.createdAt, startTime),
+                    lte(weighTable.createdAt, endTime)
+                ))
+                .orderBy(weighTable.createdAt);
+
+            console.log('Weight query results:', {
+                userId: req.user.sub,
+                startTime: startTime,
+                endTime: endTime,
+                weightCount: weights.length,
+                weights: weights
+            });
+
+            const dailyWeights = Array(7).fill(null);
+            weights.forEach(row => {
+                const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+                if (dayIndex >= 0 && dayIndex < 7) {
+                    dailyWeights[dayIndex] = row.weight_kg;
+                }
+            });
+
             const response: NutritionWeekResponse = {
                 startTime: startTime.toISOString(),
                 endTime: endTime.toISOString(),
                 sum: sum,
                 dailyCalories,
                 dailyMetricsByType,
-                dailyTotals
+                dailyTotals,
+                dailyWeights
             };
             res.json(response);
         } catch (error) {
@@ -416,7 +443,4 @@ export function registerRoutes(app: Express): Server {
     app.get('/api/zod', async (req, res) => {
         res.json(zodToJsonSchema(MealComponentSchema));
     });
-
-    const httpServer = createServer(app);
-    return httpServer;
 }

@@ -23,7 +23,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   useEffect(() => {
     const fetchData = async () => {
       const startTime = new Date();
-      startTime.setDate(startTime.getDate() - 7);  //track 7 days up to and including yeserday
+      startTime.setDate(startTime.getDate() - 7);  // track 7 days up to and including yesterday
       const endTime = new Date();
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
@@ -31,7 +31,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     fetchData();
-  }, []);
+  }, [authFetch]); // Add authFetch as dependency
 
   useEffect(() => {
     const fetchConsumedMeals = async () => {
