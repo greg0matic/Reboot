@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx --trace-deprecation  server/index.ts",
     "build": "sh scripts/build.sh",
-    "build:android": "vite build --minify false --outDir ../cordova/www && cd cordova && ANDROID_HOME=/home/adam/dev/tools/Android/sdk PATH=$PATH:/home/adam/.gradle/wrapper/dists/gradle-8.10-bin/deqhafrv1ntovfmgh0nh3npr9/gradle-8.10/bin npx cordova build android",
+    "build:android": "sh scripts/build_android.sh",
     "start": "NODE_ENV=production node dist/index.js",
     "check": "tsc",
     "dev_db:generate": "drizzle-kit generate --config=drizzle-dev.config.ts",
