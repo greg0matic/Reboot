@@ -14,6 +14,7 @@ export async function setupVite(app: Express, server: Server) {
     configFile: false,
     server: {
       middlewareMode: true,
+      allowedHosts: true,
       hmr: {
         server,
         protocol: 'wss',
