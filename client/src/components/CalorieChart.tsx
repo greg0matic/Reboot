@@ -170,7 +170,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                 margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                {/* Main Y-axis for calories */}
                 <YAxis 
+                  yAxisId="calories"
                   width={55} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
@@ -180,9 +182,18 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                     return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
                   })()}
                 />
+                {/* Hidden right Y-axis for weight */}
+                <YAxis 
+                  yAxisId="weight"
+                  orientation="right"
+                  width={0}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
                 <ChartTooltip />
-                <Bar dataKey="weight" fill="#D9E9F7" />
+                <Bar yAxisId="weight" dataKey="weight" fill="#D9E9F7" />
                 <Line 
+                  yAxisId="calories"
                   type="monotone" 
                   dataKey="calories" 
                   stroke="#E5E7EB"
