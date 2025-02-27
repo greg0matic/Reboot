@@ -1,8 +1,36 @@
 import { useState, useEffect, useRef } from 'react';
 import { NutritionWeekResponse } from '../../../shared/schema';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart, LabelList } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
+
+// Helper function to detect if user is in a metric region
+const useMetricSystem = (): boolean => {
+  // List of countries that don't use the metric system
+  const nonMetricCountries = ['US', 'LR', 'MM']; // USA, Liberia, Myanmar
+  
+  try {
+    // Get user's region from browser
+    const userLocale = navigator.language;
+    const userRegion = new Intl.Locale(userLocale).region;
+    return !nonMetricCountries.includes(userRegion || '');
+  } catch (error) {
+    // Default to metric if we can't determine
+    console.error('Error determining region:', error);
+    return true;
+  }
+};
+
+// Helper functions for weight conversion and formatting
+const kgToLbs = (kg: number): number => kg * 2.20462;
+const formatWeight = (weight: number | null, isMetric: boolean): string => {
+  if (weight === null) return '';
+  if (isMetric) {
+    return weight.toFixed(2); // 2 decimal places for kg
+  } else {
+    return kgToLbs(weight).toFixed(1); // 1 decimal place for lbs
+  }
+};
 
 interface CalorieChartProps {
   startDate: Date;
@@ -25,6 +53,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isMetric = useMetricSystem(); // Determine if user is in a metric region
+  const weightUnit = isMetric ? 'kg' : 'lbs';
 
   useEffect(() => {
     const updateWidth = () => {
@@ -146,7 +176,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             Calories
           </div>
           <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
-            Weight
+            Weight ({weightUnit})
           </div>
         </div>
       </div>
@@ -170,7 +200,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                 margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
               >
                 <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                {/* Main Y-axis for calories */}
                 <YAxis 
+                  yAxisId="calories"
                   width={55} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
@@ -180,9 +212,32 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                     return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
                   })()}
                 />
+                {/* Hidden right Y-axis for weight */}
+                <YAxis 
+                  yAxisId="weight"
+                  orientation="right"
+                  width={0}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
                 <ChartTooltip />
-                <Bar dataKey="weight" fill="#D9E9F7" />
+                <Bar 
+                  yAxisId="weight" 
+                  dataKey="weight" 
+                  fill="#D9E9F7"
+                  // Convert kg to lbs for display if in non-metric region
+                  formatter={(value) => isMetric ? value : kgToLbs(value)}
+                >
+                  <LabelList 
+                    dataKey="weight" 
+                    position="top" 
+                    fill="#555" 
+                    fontSize={12}
+                    formatter={(value) => formatWeight(value, isMetric)}
+                  />
+                </Bar>
                 <Line 
+                  yAxisId="calories"
                   type="monotone" 
                   dataKey="calories" 
                   stroke="#E5E7EB"
