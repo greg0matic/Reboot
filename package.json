@@ -4,7 +4,7 @@
   "type": "module",
   "main": "dist_gcf/gcf.js",
   "scripts": {
-    "dev": "tsx server/index.ts",
+    "dev": "tsx --trace-deprecation  server/index.ts",
     "build": "sh scripts/build.sh",
     "build:android": "vite build --minify false --outDir ../cordova/www && cd cordova && ANDROID_HOME=/home/adam/dev/tools/Android/sdk PATH=$PATH:/home/adam/.gradle/wrapper/dists/gradle-8.10-bin/deqhafrv1ntovfmgh0nh3npr9/gradle-8.10/bin npx cordova build android",
     "start": "NODE_ENV=production node dist/index.js",
@@ -102,7 +102,8 @@
   "overrides": {
     "@supabase/supabase-js": {
       "@supabase/auth-js": "2.61.0"
-    }
+    },
+    "whatwg-url": "14.1.1"
   },
   "devDependencies": {
     "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
