@@ -163,14 +163,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
-        <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-small flex-1 text-left mx-1">
-          Calories
+        <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <span className="text-xs absolute top-1 left-2">Calories</span>
         </div>
-        <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 text-center mx-1">
-          Fat Burn
+        <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <span className="text-xs absolute top-1 left-2">Fat Burn</span>
         </div>
-        <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 text-center mx-1">
-          Weight ({weightUnit})
+        <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <span className="text-xs absolute top-1 left-2">Weight</span>
         </div>
       </div>
       <div className="w-full h-[28vh] shrink-0">
