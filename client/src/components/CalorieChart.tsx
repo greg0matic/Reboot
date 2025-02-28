@@ -68,9 +68,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
+  const [prevWeekData, setPrevWeekData] = useState<any[]>([]);
+
   useEffect(() => {
     const fetchWeekData = async () => {
       try {
+        // Current week data
         const start = new Date(startDate);
         if (isNaN(start.getTime())) {
           console.error('Invalid start date');
@@ -84,9 +87,29 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         end.setHours(23, 59, 59, 999);
         const endTime = end.toISOString();
 
+        // Previous week data
+        const prevStart = new Date(start);
+        prevStart.setDate(prevStart.getDate() - 7);
+        const prevStartTime = prevStart.toISOString();
+        
+        const prevEnd = new Date(prevStart);
+        prevEnd.setDate(prevEnd.getDate() + 7);
+        prevEnd.setHours(23, 59, 59, 999);
+        const prevEndTime = prevEnd.toISOString();
+
+        // Fetch current week data
         const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
-        if (response.ok) {
+        
+        // Fetch previous week data
+        const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevStartTime}&endTime=${prevEndTime}`);
+        
+        if (response.ok && prevResponse.ok) {
           const weekData = await response.json();
+          const prevWeekData = await prevResponse.json();
+          
+          // Store previous week data for metrics calculations
+          setPrevWeekData(prevWeekData.dailyTotals || []);
+          
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const weight = weekData.dailyWeights?.[i] || null;
             const date = new Date(startDate);
@@ -120,11 +143,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       } catch (error) {
         console.error('Error fetching week data:', error);
         setData([]);
+        setPrevWeekData([]);
       }
     };
 
     fetchWeekData();
-  }, [startDate]);
+  }, [startDate, authFetch]);
 
   const pieMetricData = data.length > 0 ? [
     { 
@@ -162,28 +186,52 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
   // Calculate metrics for this week and previous week
   const calculateWeeklyMetrics = () => {
-    if (data.length === 0) return { calories: 0, fatBurn: 1.2, weight: 0 };
+    if (data.length === 0) return { calories: 0, fatBurn: 0, weight: 0 };
     
     // Calculate average calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
     const avgThisWeek = thisWeekCalories.length > 0 ? 
       thisWeekCalories.reduce((sum, day) => sum + day.calories, 0) / thisWeekCalories.length : 0;
     
+    // Calculate average calories for previous week
+    const prevWeekCaloriesFiltered = prevWeekData.filter(day => day && day.calories > 0);
+    const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
+      prevWeekCaloriesFiltered.reduce((sum, day) => sum + day.calories, 0) / prevWeekCaloriesFiltered.length : 0;
+    
     // Get the calories for the first day logged in the database
-    // For now, we'll use a placeholder value
     const firstDayCalories = thisWeekCalories.length > 0 ? thisWeekCalories[0].calories : 2000;
     
-    // Calculate the daily average difference
-    const caloriesDiff = Math.round(avgThisWeek - firstDayCalories);
+    // Calculate the daily average difference (prev week - this week)
+    const caloriesDiff = Math.round(avgPrevWeek - avgThisWeek);
     
     // Calculate Fat Burn: (first day calories - average calories for this week) * 7 / 3500
     const fatBurn = ((firstDayCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     
     // For weight calculation - difference between yesterday and 9 days ago
-    // We would need to fetch this data from the server in a real implementation
-    // For now, let's simulate with placeholder values
-    const yesterdayWeight = 75.5; // placeholder value
-    const nineDaysAgoWeight = 76.8; // placeholder value
+    // Get weights from our data if available
+    let yesterdayWeight = null;
+    let nineDaysAgoWeight = null;
+    
+    // Try to get yesterday's weight (last day of current week)
+    for (let i = data.length - 1; i >= 0; i--) {
+      if (data[i].weight) {
+        yesterdayWeight = data[i].weight;
+        break;
+      }
+    }
+    
+    // Try to find the weight from 9 days ago (from previous week data)
+    for (let i = prevWeekData.length - 2; i >= 0; i--) {
+      if (prevWeekData[i] && prevWeekData[i].weight) {
+        nineDaysAgoWeight = prevWeekData[i].weight;
+        break;
+      }
+    }
+    
+    // Fallback to placeholder values if real data isn't available
+    if (yesterdayWeight === null) yesterdayWeight = 75.5;
+    if (nineDaysAgoWeight === null) nineDaysAgoWeight = 76.8;
+    
     // Reverse the calculation to show weight loss (positive when losing weight)
     const weightDiff = nineDaysAgoWeight - yesterdayWeight;
     
