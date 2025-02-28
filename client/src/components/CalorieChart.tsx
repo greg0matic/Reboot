@@ -259,11 +259,31 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       };
     }).filter(d => d.weight !== null);
 
+    // Format previous week weights with dates
+    const prevWeekDates = prevWeekData.map((day, i) => {
+      if (!day || !day.weight) return null;
+      const date = new Date(new Date(startDate).getTime() - (7 * 24 * 60 * 60 * 1000)); // One week before startDate
+      date.setDate(date.getDate() + i);
+      return {
+        day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+        date: date.toLocaleDateString(),
+        weight: day.weight
+      };
+    }).filter(Boolean);
+
     console.log("Weight values:", { 
-      yesterday: yesterdayWeight, 
-      nineDaysAgo: nineDaysAgoWeight,
+      yesterday: yesterdayWeight ? {
+        day: data.length > 0 ? data[data.length - 1].day : 'N/A',
+        date: new Date(startDate.getTime() + ((data.length - 1) * 24 * 60 * 60 * 1000)).toLocaleDateString(),
+        weight: yesterdayWeight
+      } : null, 
+      nineDaysAgo: nineDaysAgoWeight ? {
+        day: prevWeekData.length > 0 ? new Date(new Date(startDate).getTime() - (1 * 24 * 60 * 60 * 1000)).toLocaleDateString('en-US', { weekday: 'short' }) : 'N/A',
+        date: new Date(new Date(startDate).getTime() - (1 * 24 * 60 * 60 * 1000)).toLocaleDateString(),
+        weight: nineDaysAgoWeight
+      } : null,
       thisWeekWeights: thisWeekDates,
-      prevWeekWeights
+      prevWeekWeights: prevWeekDates
     });
 
     return { 
