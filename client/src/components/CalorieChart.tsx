@@ -248,10 +248,21 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     }
 
     // Log the actual weight values found for debugging
+    // Get dates for the logged weights
+    const thisWeekDates = data.map((d, i) => {
+      const date = new Date(startDate);
+      date.setDate(date.getDate() + i);
+      return {
+        day: d.day,
+        date: date.toLocaleDateString(),
+        weight: d.weight
+      };
+    }).filter(d => d.weight !== null);
+
     console.log("Weight values:", { 
       yesterday: yesterdayWeight, 
       nineDaysAgo: nineDaysAgoWeight,
-      thisWeekWeights: data.map(d => d.weight).filter(Boolean),
+      thisWeekWeights: thisWeekDates,
       prevWeekWeights
     });
 
