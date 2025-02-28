@@ -186,7 +186,13 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
   // Calculate metrics for this week and previous week
   const calculateWeeklyMetrics = () => {
-    if (data.length === 0) return { calories: 0, fatBurn: 0, weight: 0 };
+    if (data.length === 0) return { 
+      thisWeekAvg: 0, 
+      prevWeekAvg: 0, 
+      fatBurn: 0, 
+      yesterdayWeight: null, 
+      nineDaysAgoWeight: null 
+    };
     
     // Calculate average calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
@@ -201,18 +207,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     // Get the calories for the first day logged in the database
     const firstDayCalories = thisWeekCalories.length > 0 ? thisWeekCalories[0].calories : 2000;
     
-    // Calculate the daily average difference (prev week - this week)
-    const caloriesDiff = Math.round(avgPrevWeek - avgThisWeek);
-    
     // Calculate Fat Burn: (first day calories - average calories for this week) * 7 / 3500
     const fatBurn = ((firstDayCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     
-    // For weight calculation - difference between yesterday and 9 days ago
-    // Get weights from our data if available
+    // For weight calculation - find the most recent weights in both current and previous week
     let yesterdayWeight = null;
     let nineDaysAgoWeight = null;
     
-    // Try to get yesterday's weight (last day of current week)
+    // Try to get yesterday's weight (last day of current week with data)
     for (let i = data.length - 1; i >= 0; i--) {
       if (data[i].weight) {
         yesterdayWeight = data[i].weight;
@@ -220,22 +222,32 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       }
     }
     
-    // Try to find the weight from 9 days ago (from previous week data)
-    for (let i = prevWeekData.length - 2; i >= 0; i--) {
-      if (prevWeekData[i] && prevWeekData[i].weight) {
-        nineDaysAgoWeight = prevWeekData[i].weight;
-        break;
-      }
+    // Try to find the weight from previous week data
+    // Look through previous week data for weights
+    const prevWeekWeights = prevWeekData
+      .filter(day => day && day.weight)
+      .map(day => day.weight);
+    
+    if (prevWeekWeights.length > 0) {
+      // Get the last weight entry from the previous week
+      nineDaysAgoWeight = prevWeekWeights[prevWeekWeights.length - 1];
     }
     
-    // Fallback to placeholder values if real data isn't available
-    if (yesterdayWeight === null) yesterdayWeight = 75.5;
-    if (nineDaysAgoWeight === null) nineDaysAgoWeight = 76.8;
+    // Log the actual weight values found for debugging
+    console.log("Weight values:", { 
+      yesterday: yesterdayWeight, 
+      nineDaysAgo: nineDaysAgoWeight,
+      thisWeekWeights: data.map(d => d.weight).filter(Boolean),
+      prevWeekWeights
+    });
     
-    // Reverse the calculation to show weight loss (positive when losing weight)
-    const weightDiff = nineDaysAgoWeight - yesterdayWeight;
-    
-    return { calories: caloriesDiff, fatBurn, weight: weightDiff };
+    return { 
+      thisWeekAvg: avgThisWeek, 
+      prevWeekAvg: avgPrevWeek, 
+      fatBurn, 
+      yesterdayWeight, 
+      nineDaysAgoWeight 
+    };
   };
   
   const weeklyMetrics = calculateWeeklyMetrics();
@@ -245,8 +257,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       <div className="flex justify-between mb-1 w-full">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Calories</span>
-          <div className="text-[48px] font-bold text-center pt-4">
-            {(weeklyMetrics.calories < 0 ? '-' : '') + Math.abs(weeklyMetrics.calories)}
+          <div className="text-[34px] font-bold text-center pt-3">
+            {Math.round(weeklyMetrics.thisWeekAvg)}
+          </div>
+          <div className="text-[18px] text-center pb-1">
+            {Math.round(weeklyMetrics.prevWeekAvg)}
           </div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
@@ -257,9 +272,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Weight</span>
-          <div className="text-[48px] font-bold text-center pt-4">
-            {(weeklyMetrics.weight < 0 ? '-' : '') + 
-             (isMetric ? Math.abs(weeklyMetrics.weight).toFixed(1) : Math.abs(kgToLbs(weeklyMetrics.weight)).toFixed(1))}
+          <div className="text-[34px] font-bold text-center pt-3">
+            {formatWeight(weeklyMetrics.yesterdayWeight, isMetric)}
+          </div>
+          <div className="text-[18px] text-center pb-1">
+            {formatWeight(weeklyMetrics.nineDaysAgoWeight, isMetric)}
           </div>
         </div>
       </div>
