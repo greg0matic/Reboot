@@ -1,7 +1,7 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { NavLink } from 'react-router-dom';
 import { MealSuggestion } from './MealSuggestion';
-import {MealType} from "../../../../shared/schema";
+import {MealRequest, MealResponse, MealType, NewChatRequest, NewChatResponse} from "../../../../shared/schema";
 
 interface StatusCardProps {
   mealType: MealType;
@@ -28,10 +28,49 @@ async function authFetch(url: string, options: RequestInit = {}) {
 
 export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
+  const [isThinking, setIsThinking] = React.useState(false);
+  const [mealResponse, setMealResponse] = React.useState<MealResponse|null>();
 
   React.useEffect(() => {
     setIsChecked(checked);
   }, [checked]);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      setMealResponse(null);
+      setIsThinking(false);
+      return;
+    }
+    let cancel = false;
+    const req: MealRequest = {
+      mealType: mealType
+    }
+    const fetchData = async () => {
+      const resp = await authFetch('/api/meal/new', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(req),
+      });
+      const response = await resp.json() as MealResponse;
+      if (cancel) {
+        return;
+      }
+      setMealResponse(response);
+      setIsThinking(false);
+    }
+    setIsThinking(true);
+    fetchData();
+    return () => cancel = true;
+  }, [isOpen]);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+
+    setIsThinking(true);
+  }, [isOpen]);
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -112,49 +151,34 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           className="w-8 h-8"
         />
       </div>
-      {isOpen && (
-        <div onClick={(e) => e.stopPropagation()}>
-          {title === 'Breakfast' && (
-            <>
-              <MealSuggestion title="Oatmeal with berries and honey" calories={240} />
-              <MealSuggestion title="Greek yogurt with granola" calories={180} />
-              <MealSuggestion title="Whole grain toast with avocado" calories={220} />
-            </>
-          )}
-          {title === 'Lunch' && (
-            <>
-              <MealSuggestion title="Turkey and avocado sandwich" calories={280} />
-              <MealSuggestion title="Tuna salad with mixed greens" calories={240} />
-              <MealSuggestion title="Vegetable soup with crackers" calories={190} />
-            </>
-          )}
-          {title === 'Dinner' && (
-            <>
-              <MealSuggestion title="Grilled chicken with rice and vegetables" calories={325} />
-              <MealSuggestion title="Greek salad with feta and olives" calories={220} />
-              <MealSuggestion title="Quinoa bowl with roasted vegetables" calories={280} />
-            </>
-          )}
-          {(title === 'Breakfast' || title === 'Lunch' || title === 'Dinner' || title === 'Snacks/Dessert')&& (
-            <div className="px-3">
-              <div className="flex justify-between gap-2">
-                <button 
-                  onClick={handleSkipMeal}
-                  className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
-                >
-                  Skip Meal
-                </button>
-                <NavLink to={`/meal/${mealType}`} className="flex-1">
-                  <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
-                    Create Meal
-                  </div>
-                </NavLink>
-              </div>
-            </div>
-          )}
+
+      {isOpen && isThinking && "Thinking...."}
+
+      {isOpen && mealResponse && (
+        <div>
+          {mealResponse.meals.map((meal, index) => (
+              <MealSuggestion key={meal.name} title={meal.name} calories={meal.calories} />
+          ))}
         </div>
       )}
-      {children}
+
+      {isOpen && (
+        <div className="px-3">
+          <div className="flex justify-between gap-2">
+            <button
+              onClick={handleSkipMeal}
+              className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
+            >
+              Skip Meal
+            </button>
+            <NavLink to={`/meal/${mealType}`} className="flex-1">
+              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+                Create Meal
+              </div>
+            </NavLink>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

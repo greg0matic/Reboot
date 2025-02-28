@@ -3,7 +3,7 @@ import {createServer, type Server} from "http";
 import path from 'path';
 import {fileURLToPath} from 'url';
 import pg from 'pg';
-import {chatMeal} from "./lib/openai";
+import {chatMeal, chatMealSuggestion} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
@@ -12,7 +12,7 @@ import {
     ChatPostRequestSchema,
     MealComponent,
     MealComponentSchema,
-    MealMetricsNumerical,
+    MealMetricsNumerical, MealRequest, MealRequestSchema, MealResponse, MealType,
     NewChatRequest,
     NewChatRequestSchema,
     NutritionWeekResponse,
@@ -390,6 +390,21 @@ export function registerRoutes(app: Express): void {
 
         res.json({'ok': true});
     });
+
+    // Meal
+    app.post('/api/meal/new', authenticateJWT, async (req, res) => {
+        let body: MealRequest;
+        try {
+            body = MealRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+
+        let response = await chatMealSuggestion(body.mealType);
+        res.json(response);
+    });
+
 
     // Add new endpoint to export OpenAI API logs
     app.get('/api/logs/export', (_req, res) => {

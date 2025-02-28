@@ -15,12 +15,6 @@ export async function setupVite(app: Express, server: Server) {
     server: {
       middlewareMode: true,
       allowedHosts: true,
-      hmr: {
-        server,
-        protocol: 'wss',
-        clientPort: 443,
-        path: '/_hmr',
-      },
     },
   });
 

@@ -1,6 +1,7 @@
 import {readFileSync} from "fs";
 import {fileURLToPath} from "url";
 import {dirname, resolve} from "path";
+import ejs from 'ejs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -19,4 +20,12 @@ export function systemPrompt() {
 
 export function initialMealMessage(mealType: string) {
     return `You could help me plan ${mealType}. Respond with: What are you thinking about for ${mealType}? And present me with several options including some low-calorie options.`;
+}
+
+export function mealSuggestionSystemPrompt(mealType: string) {
+    const filepath = resolve(__dirname, "meal_suggestion_system.prompt.txt");
+    const template = readFileSync(filepath, 'utf8');
+    return ejs.render(template, {
+        mealType: mealType,
+    });
 }
