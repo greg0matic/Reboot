@@ -224,7 +224,16 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
     // Use the last day's weight data (yesterday)
     if (data.length > 0) {
-      yesterdayWeight = data[data.length - 1].weight;
+      const lastIndex = data.length - 1;
+      yesterdayWeight = data[lastIndex].weight;
+      
+      // Log yesterday's calories
+      console.log("Yesterday's details:", {
+        day: data[lastIndex].day, 
+        date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
+        calories: data[lastIndex].calories,
+        weight: yesterdayWeight
+      });
     }
 
     // Try to find the weight from previous week data
