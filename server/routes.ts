@@ -12,7 +12,7 @@ import {
     ChatPostRequestSchema,
     MealComponent,
     MealComponentSchema,
-    MealMetricsNumerical,
+    MealMetricsNumerical, MealRequest, MealRequestSchema, MealResponse, MealType,
     NewChatRequest,
     NewChatRequestSchema,
     NutritionWeekResponse,
@@ -390,6 +390,67 @@ export function registerRoutes(app: Express): void {
 
         res.json({'ok': true});
     });
+
+    // Meal
+    app.post('/api/meal/new', authenticateJWT, async (req, res) => {
+        let body: MealRequest;
+        try {
+            body = MealRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+
+        let meals = [{
+            name: "Oatmeal with berries and honey",
+            calories: 240
+        },{
+            name: "Greek yogurt with granola",
+            calories: 180
+        },{
+            name: "Whole grain toast with avocado",
+            calories: 220
+        }];
+        if (body.mealType == MealType.LUNCH) {
+            meals = [{
+                name: "Turkey and avocado sandwich",
+                calories: 280
+            }, {
+                name: "Tuna salad with mixed greens",
+                calories: 240
+            }, {
+                name: "Vegetable soup with crackers",
+                calories: 190
+            }];
+        }
+        if (body.mealType == MealType.DINNER) {
+            meals = [{
+                name: "Grilled chicken with rice and vegetables",
+                calories: 325
+            }, {
+                name: "Greek salad with feta and olives",
+                calories: 220
+            }, {
+                name: "Quinoa bowl with roasted vegetables",
+                calories: 280
+            }];
+        }
+        if (body.mealType == MealType.SNACKDESSERT) {
+            meals = [{
+                name: "A snack",
+                calories: 325
+            }, {
+                name: "A dessert",
+                calories: 220
+            }];
+        }
+
+        let response : MealResponse = {
+            meals: meals,
+        };
+        res.json(response);
+    });
+
 
     // Add new endpoint to export OpenAI API logs
     app.get('/api/logs/export', (_req, res) => {

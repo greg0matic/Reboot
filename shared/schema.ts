@@ -136,3 +136,23 @@ export const WeighRequestSchema = z.object({
 })
 
 export type WeighRequest = z.infer<typeof WeighRequestSchema>;
+
+///
+
+export const MealRequestSchema = z.object({
+    mealType: MealTypeSchema,
+})
+
+export type MealRequest = z.infer<typeof MealRequestSchema>;
+
+export const MealSuggestionSchema = z.object({
+    name: z.string(),
+    calories: z.number()
+        .describe("Number of calories"),
+});
+
+export const MealResponseSchema = z.object({
+    meals: z.array(MealSuggestionSchema),
+})
+
+export type MealResponse = z.infer<typeof MealResponseSchema>;
