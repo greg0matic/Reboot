@@ -22,9 +22,24 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
   useEffect(() => {
     const fetchData = async () => {
-      const startTime = new Date();
-      startTime.setDate(startTime.getDate() - 7);  // track 7 days up to and including yesterday
-      const endTime = new Date();
+      // Get yesterday's date as the end date for current week
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      yesterday.setHours(23, 59, 59, 999);
+      
+      // Current week data (8 days ago up to yesterday)
+      const endTime = yesterday;
+      
+      const startTime = new Date(endTime);
+      startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+      startTime.setHours(0, 0, 0, 0);
+      
+      console.log('Status Page Date Range:', {
+        start: startTime.toISOString(),
+        end: endTime.toISOString()
+      });
+      
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
