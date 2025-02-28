@@ -236,55 +236,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       });
     }
 
-    // Try to find the weight from previous week data
-    // Look through previous week data for weights
-    const prevWeekWeights = prevWeekData
-      .filter(day => day && day.weight)
-      .map(day => day.weight);
+  
 
-    if (prevWeekWeights.length > 0) {
-      // Get the last weight entry from the previous week
-      nineDaysAgoWeight = prevWeekWeights[prevWeekWeights.length - 1];
-    }
 
-    // Log the actual weight values found for debugging
-    // Get dates for the logged weights
-    const thisWeekDates = data.map((d, i) => {
-      const date = new Date(startDate);
-      date.setDate(date.getDate() + i);
-      return {
-        day: d.day,
-        date: date.toLocaleDateString(),
-        weight: d.weight
-      };
-    }).filter(d => d.weight !== null);
 
-    // Format previous week weights with dates
-    const prevWeekDates = prevWeekData.map((day, i) => {
-      if (!day || !day.weight) return null;
-      const date = new Date(new Date(startDate).getTime() - (7 * 24 * 60 * 60 * 1000)); // One week before startDate
-      date.setDate(date.getDate() + i);
-      return {
-        day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-        date: date.toLocaleDateString(),
-        weight: day.weight
-      };
-    }).filter(Boolean);
-
-    console.log("Weight values:", { 
-      yesterday: yesterdayWeight ? {
-        day: data.length > 0 ? data[data.length - 1].day : 'N/A',
-        date: new Date(startDate.getTime() + ((data.length - 1) * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-        weight: yesterdayWeight
-      } : null, 
-      nineDaysAgo: nineDaysAgoWeight ? {
-        day: prevWeekData.length > 0 ? new Date(new Date(startDate).getTime() - (1 * 24 * 60 * 60 * 1000)).toLocaleDateString('en-US', { weekday: 'short' }) : 'N/A',
-        date: new Date(new Date(startDate).getTime() - (1 * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-        weight: nineDaysAgoWeight
-      } : null,
-      thisWeekWeights: thisWeekDates,
-      prevWeekWeights: prevWeekDates
-    });
+    
 
     return { 
       thisWeekAvg: avgThisWeek, 
