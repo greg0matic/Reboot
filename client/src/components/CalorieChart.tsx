@@ -198,7 +198,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Calories</span>
           <div className="text-[48px] font-bold text-center pt-4">
-            {weeklyMetrics.calories}
+            {(weeklyMetrics.calories < 0 ? '-' : '') + Math.abs(weeklyMetrics.calories)}
           </div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
@@ -210,8 +210,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Weight</span>
           <div className="text-[48px] font-bold text-center pt-4">
-            {(weeklyMetrics.weight > 0 ? '+' : '') + 
-             (isMetric ? weeklyMetrics.weight.toFixed(1) : kgToLbs(weeklyMetrics.weight).toFixed(1))}
+            {(weeklyMetrics.weight < 0 ? '-' : '') + 
+             (isMetric ? Math.abs(weeklyMetrics.weight).toFixed(1) : Math.abs(kgToLbs(weeklyMetrics.weight)).toFixed(1))}
           </div>
         </div>
       </div>
