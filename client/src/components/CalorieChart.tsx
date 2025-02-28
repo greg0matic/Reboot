@@ -164,20 +164,20 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   const calculateWeeklyMetrics = () => {
     if (data.length === 0) return { calories: 0, fatBurn: 1.2, weight: 0 };
     
-    // Calculate average daily calories for this week
+    // Calculate total calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
-    const avgThisWeek = thisWeekCalories.length > 0 ? 
-      Math.round(thisWeekCalories.reduce((sum, day) => sum + day.calories, 0) / thisWeekCalories.length) : 0;
+    const totalThisWeek = thisWeekCalories.reduce((sum, day) => sum + day.calories, 0);
     
     // For previous week, we would need to fetch data
-    // As a placeholder, let's assume previous week had ~200 calories less per day
-    const avgPrevWeek = Math.max(0, avgThisWeek - 200);
+    // As a placeholder, let's assume previous week had ~1400 more calories in total
+    const totalPrevWeek = totalThisWeek + 1400;
     
     // Calculate the difference (could be positive or negative)
-    const caloriesDiff = avgThisWeek - avgPrevWeek;
+    const caloriesDiff = Math.round((totalPrevWeek - totalThisWeek) / 7); // Daily average difference
     
-    // For fat burn, we'll use a placeholder value of 1.2 lbs
-    const fatBurn = 1.2;
+    // Convert calorie difference to pounds of fat (3500 calories = 1 pound of fat)
+    // Using total calories for the week
+    const fatBurn = ((totalPrevWeek - totalThisWeek) / 3500).toFixed(1);
     
     // For weight calculation - difference between yesterday and 9 days ago
     // We would need to fetch this data from the server in a real implementation
@@ -204,7 +204,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Fat Burn</span>
           <div className="text-[48px] font-bold text-center pt-4">
-            {weeklyMetrics.fatBurn}
+            {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
