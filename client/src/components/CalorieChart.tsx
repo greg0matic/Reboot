@@ -164,20 +164,20 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   const calculateWeeklyMetrics = () => {
     if (data.length === 0) return { calories: 0, fatBurn: 1.2, weight: 0 };
     
-    // Calculate total calories for this week
+    // Calculate average calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
-    const totalThisWeek = thisWeekCalories.reduce((sum, day) => sum + day.calories, 0);
+    const avgThisWeek = thisWeekCalories.length > 0 ? 
+      thisWeekCalories.reduce((sum, day) => sum + day.calories, 0) / thisWeekCalories.length : 0;
     
-    // For previous week, we would need to fetch data
-    // As a placeholder, let's assume previous week had ~1400 more calories in total
-    const totalPrevWeek = totalThisWeek + 1400;
+    // Get the calories for the first day logged in the database
+    // For now, we'll use a placeholder value
+    const firstDayCalories = thisWeekCalories.length > 0 ? thisWeekCalories[0].calories : 2000;
     
-    // Calculate the difference (could be positive or negative)
-    const caloriesDiff = Math.round((totalPrevWeek - totalThisWeek) / 7); // Daily average difference
+    // Calculate the daily average difference
+    const caloriesDiff = Math.round(avgThisWeek - firstDayCalories);
     
-    // Convert calorie difference to pounds of fat (3500 calories = 1 pound of fat)
-    // Using total calories for the week
-    const fatBurn = ((totalPrevWeek - totalThisWeek) / 3500).toFixed(1);
+    // Calculate Fat Burn: (first day calories - average calories for this week) * 7 / 3500
+    const fatBurn = ((firstDayCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     
     // For weight calculation - difference between yesterday and 9 days ago
     // We would need to fetch this data from the server in a real implementation
