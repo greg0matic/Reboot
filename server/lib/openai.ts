@@ -1,9 +1,9 @@
 import OpenAI from "openai";
 import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {MealComponent, MealComponentSchema} from "../../shared/schema";
+import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, MealType} from "../../shared/schema";
 import {inspect} from "util"
-import {systemPrompt, temperature} from "./prompt";
+import {mealSuggestionSystemPrompt, systemPrompt, temperature} from "./prompt";
 
 export const MODEL_VERSION = "gpt-4o";  
 
@@ -35,4 +35,27 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
     }
     console.log("Response:", parsedContent);
     return MealComponentSchema.parse(parsedContent);
+}
+
+export async function chatMealSuggestion(mealType: MealType): Promise<MealResponse> {
+    const messages = [{
+        role: 'system',
+        content: mealSuggestionSystemPrompt(mealType)
+    }];
+
+    const start = process.hrtime.bigint();
+    const completion = await openai.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: messages,
+        response_format: zodResponseFormat(MealResponseSchema, "meal_suggestions"),
+        temperature: temperature(),
+    });
+    const elapsed = Number(process.hrtime.bigint() - start) / 1000000;
+
+    const parsedContent = JSON.parse(completion.choices[0].message.content);
+
+    // Debug log
+    console.log(`completions.create [${elapsed}ms]`)
+    console.log("Response:", parsedContent);
+    return MealResponseSchema.parse(parsedContent);
 }

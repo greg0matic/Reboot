@@ -3,7 +3,7 @@ import {createServer, type Server} from "http";
 import path from 'path';
 import {fileURLToPath} from 'url';
 import pg from 'pg';
-import {chatMeal} from "./lib/openai";
+import {chatMeal, chatMealSuggestion} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
@@ -401,53 +401,7 @@ export function registerRoutes(app: Express): void {
             return;
         }
 
-        let meals = [{
-            name: "Oatmeal with berries and honey",
-            calories: 240
-        },{
-            name: "Greek yogurt with granola",
-            calories: 180
-        },{
-            name: "Whole grain toast with avocado",
-            calories: 220
-        }];
-        if (body.mealType == MealType.LUNCH) {
-            meals = [{
-                name: "Turkey and avocado sandwich",
-                calories: 280
-            }, {
-                name: "Tuna salad with mixed greens",
-                calories: 240
-            }, {
-                name: "Vegetable soup with crackers",
-                calories: 190
-            }];
-        }
-        if (body.mealType == MealType.DINNER) {
-            meals = [{
-                name: "Grilled chicken with rice and vegetables",
-                calories: 325
-            }, {
-                name: "Greek salad with feta and olives",
-                calories: 220
-            }, {
-                name: "Quinoa bowl with roasted vegetables",
-                calories: 280
-            }];
-        }
-        if (body.mealType == MealType.SNACKDESSERT) {
-            meals = [{
-                name: "A snack",
-                calories: 325
-            }, {
-                name: "A dessert",
-                calories: 220
-            }];
-        }
-
-        let response : MealResponse = {
-            meals: meals,
-        };
+        let response = await chatMealSuggestion(body.mealType);
         res.json(response);
     });
 

@@ -29,7 +29,7 @@ async function authFetch(url: string, options: RequestInit = {}) {
 export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isThinking, setIsThinking] = React.useState(false);
-  const [mealResponse, setMealResponse] = React.useState<MealResponse>();
+  const [mealResponse, setMealResponse] = React.useState<MealResponse|null>();
 
   React.useEffect(() => {
     setIsChecked(checked);
@@ -37,6 +37,8 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
   React.useEffect(() => {
     if (!isOpen) {
+      setMealResponse(null);
+      setIsThinking(false);
       return;
     }
     let cancel = false;
@@ -155,26 +157,28 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
       {isOpen && mealResponse && (
         <div>
           {mealResponse.meals.map((meal, index) => (
-              <MealSuggestion title={meal.name} calories={meal.calories} />
+              <MealSuggestion key={meal.name} title={meal.name} calories={meal.calories} />
           ))}
-            <div className="px-3">
-              <div className="flex justify-between gap-2">
-                <button 
-                  onClick={handleSkipMeal}
-                  className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
-                >
-                  Skip Meal
-                </button>
-                <NavLink to={`/meal/${mealType}`} className="flex-1">
-                  <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
-                    Create Meal
-                  </div>
-                </NavLink>
-              </div>
-            </div>
         </div>
       )}
-      {children}
+
+      {isOpen && (
+        <div className="px-3">
+          <div className="flex justify-between gap-2">
+            <button
+              onClick={handleSkipMeal}
+              className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
+            >
+              Skip Meal
+            </button>
+            <NavLink to={`/meal/${mealType}`} className="flex-1">
+              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+                Create Meal
+              </div>
+            </NavLink>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
