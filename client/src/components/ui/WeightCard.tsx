@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import {NewChatResponse, WeighRequest} from "../../../../shared/schema";
+import { NewChatResponse, WeighRequest } from "../../../../shared/schema";
+
+import { Calendar } from '@/components/ui/calendar';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 interface WeightCardProps {
   isOpen: boolean;
@@ -17,26 +26,39 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
     // US, Liberia, and Myanmar use imperial. We'll just check for US for now
     return !region.includes('US');
   });
+  const [isDateDialogOpen, setIsDateDialogOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   const unit = isMetric ? 'kg' : 'lbs';
 
-  const handleLogWeight = async (e: React.MouseEvent) => {
+  const handleLogWeight = async (date: Date = new Date()) => {
+    if (!weight || isNaN(Number(weight))) {
+      alert("Please enter a valid weight");
+      return;
+    }
+    
     const weightNum = Number(weight);
     let weightInKg = isMetric ? weightNum : weightNum * 0.45359237; // Convert lbs to kg if needed
     let req: WeighRequest = {
       weight_kg: weightInKg,
-      date: new Date(),
+      date: date,
     };
-    const resp = await authFetch('/api/weigh/new', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(req),
-    });
-    const response = await resp.json();
-
-    e.stopPropagation();
-    setIsChecked(true);
-    onToggle();
+    
+    try {
+      const resp = await authFetch('/api/weigh/new', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(req),
+      });
+      const response = await resp.json();
+      
+      setIsChecked(true);
+      setIsDateDialogOpen(false);
+      onToggle();
+    } catch (error) {
+      console.error("Error logging weight:", error);
+      alert("Failed to log weight. Please try again.");
+    }
   };
 
   return (
@@ -74,12 +96,69 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
             placeholder={`Enter weight (${unit})`}
             className="w-full p-2 rounded-lg mb-2 border border-gray-200"
           />
-          <button 
-            onClick={handleLogWeight}
-            className="w-full bg-black hover:bg-gray-800 text-white p-2 rounded-lg"
-          >
-            Log
-          </button>
+          
+          <Dialog open={isDateDialogOpen} onOpenChange={setIsDateDialogOpen}>
+            <DialogTrigger asChild>
+              <button 
+                className="w-full bg-black hover:bg-gray-800 text-white p-2 rounded-lg"
+              >
+                Log Weight
+              </button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Select Date</DialogTitle>
+              </DialogHeader>
+              <div className="flex flex-col gap-3 py-4">
+                <button 
+                  onClick={() => handleLogWeight(new Date())} 
+                  className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
+                >
+                  Today
+                </button>
+                <button 
+                  onClick={() => handleLogWeight(new Date(Date.now() - 86400000))} 
+                  className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
+                >
+                  Yesterday
+                </button>
+                <button 
+                  onClick={() => {
+                    const dialogContent = document.querySelector('[role="dialog"]');
+                    if (dialogContent) {
+                      const calendar = dialogContent.querySelector('.custom-date');
+                      if (calendar) {
+                        calendar.classList.toggle('hidden');
+                      }
+                    }
+                  }} 
+                  className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded"
+                >
+                  Custom Date
+                </button>
+                <div className="custom-date hidden">
+                  <Calendar 
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    className="rounded-md border"
+                  />
+                  <div className="flex justify-end mt-4">
+                    <button 
+                      onClick={() => selectedDate && handleLogWeight(selectedDate)} 
+                      className={`w-full font-bold py-3 px-4 rounded ${
+                        selectedDate 
+                        ? 'bg-black hover:bg-gray-900 text-white' 
+                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                      }`}
+                    >
+                      Log for Selected Date
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
     </div>

@@ -162,22 +162,15 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
-      <div className="flex justify-between mb-2">
-        <div className="flex gap-1">
-          <div className="bg-blue_component backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium">
-            Day
-          </div>
-          <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
-            Week
-          </div>
+      <div className="flex justify-between mb-1 w-full">
+        <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-small flex-1 text-left mx-1">
+          Calories
         </div>
-        <div className="flex gap-1">
-          <div className="bg-blue_component backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium">
-            Calories
-          </div>
-          <div className="bg-gray-200 backdrop-blur-sm rounded-lg px-3 py-2 text-gray-700 font-medium">
-            Weight ({weightUnit})
-          </div>
+        <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 text-center mx-1">
+          Fat Burn
+        </div>
+        <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 text-center mx-1">
+          Weight ({weightUnit})
         </div>
       </div>
       <div className="w-full h-[28vh] shrink-0">
@@ -224,7 +217,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill="#D9E9F7"
+                  fill="#E1F0F4"
                   // Convert kg to lbs for display if in non-metric region
                   formatter={(value) => isMetric ? value : kgToLbs(value)}
                 >
