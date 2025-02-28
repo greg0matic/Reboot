@@ -73,29 +73,36 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   useEffect(() => {
     const fetchWeekData = async () => {
       try {
-        // Current week data
-        const start = new Date(startDate);
-        if (isNaN(start.getTime())) {
-          console.error('Invalid start date');
-          return;
-        }
+        // Get yesterday's date as the end date for current week
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        yesterday.setHours(23, 59, 59, 999);
+        
+        // Current week data (8 days ago up to yesterday)
+        const end = yesterday;
+        const endTime = end.toISOString();
+        
+        const start = new Date(end);
+        start.setDate(start.getDate() - 7); // 8 days ago from today = 7 days before yesterday
         start.setHours(0, 0, 0, 0);
         const startTime = start.toISOString();
 
-        const end = new Date(start);
-        end.setDate(end.getDate() + 7);
-        end.setHours(23, 59, 59, 999);
-        const endTime = end.toISOString();
-
-        // Previous week data
-        const prevStart = new Date(start);
-        prevStart.setDate(prevStart.getDate() - 7);
+        // Previous week data (the 7 days before current week)
+        const prevEnd = new Date(start);
+        prevEnd.setHours(23, 59, 59, 999);
+        prevEnd.setDate(prevEnd.getDate() - 1); // day before current week starts
+        const prevEndTime = prevEnd.toISOString();
+        
+        const prevStart = new Date(prevEnd);
+        prevStart.setDate(prevStart.getDate() - 6); // 7 days total for previous week
+        prevStart.setHours(0, 0, 0, 0);
         const prevStartTime = prevStart.toISOString();
         
-        const prevEnd = new Date(prevStart);
-        prevEnd.setDate(prevEnd.getDate() + 7);
-        prevEnd.setHours(23, 59, 59, 999);
-        const prevEndTime = prevEnd.toISOString();
+        console.log('Date Ranges:', {
+          currentWeek: { start: startTime, end: endTime },
+          prevWeek: { start: prevStartTime, end: prevEndTime }
+        });
 
         // Fetch current week data
         const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
