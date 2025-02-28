@@ -224,7 +224,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill="#D9E9F7"
+                  fill="#E1F0F4"
                   // Convert kg to lbs for display if in non-metric region
                   formatter={(value) => isMetric ? value : kgToLbs(value)}
                 >
