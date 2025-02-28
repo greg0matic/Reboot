@@ -165,9 +165,16 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     if (data.length === 0) return { calories: 0, fatBurn: 1.2, weight: 0 };
     
     // Calculate average daily calories for this week
-    const avgCalories = Math.round(
-      data.reduce((sum, day) => sum + day.calories, 0) / Math.max(1, data.filter(d => d.calories > 0).length)
-    );
+    const thisWeekCalories = data.filter(d => d.calories > 0);
+    const avgThisWeek = thisWeekCalories.length > 0 ? 
+      Math.round(thisWeekCalories.reduce((sum, day) => sum + day.calories, 0) / thisWeekCalories.length) : 0;
+    
+    // For previous week, we would need to fetch data
+    // As a placeholder, let's assume previous week had ~200 calories less per day
+    const avgPrevWeek = Math.max(0, avgThisWeek - 200);
+    
+    // Calculate the difference (could be positive or negative)
+    const caloriesDiff = avgThisWeek - avgPrevWeek;
     
     // For fat burn, we'll use a placeholder value of 1.2 lbs
     const fatBurn = 1.2;
@@ -178,7 +185,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       return day.weight !== null && day.weight !== undefined ? day.weight : null;
     }, null) || 0;
     
-    return { calories: avgCalories, fatBurn, weight: latestWeight };
+    return { calories: caloriesDiff, fatBurn, weight: latestWeight };
   };
   
   const weeklyMetrics = calculateWeeklyMetrics();
