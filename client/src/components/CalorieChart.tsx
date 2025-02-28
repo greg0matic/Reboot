@@ -228,6 +228,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       day: data[lastIndex].day, 
       date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
       calories: data[lastIndex].calories,
+      calories2: prevWeekData[lastIndex].calories,
       weight: yesterdayWeight,
       weight2: nineDaysAgoWeight,
     });
