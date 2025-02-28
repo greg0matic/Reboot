@@ -222,12 +222,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     let yesterdayWeight = null;
     let nineDaysAgoWeight = null;
 
-    // Try to get yesterday's weight (last day of current week with data)
-    for (let i = data.length - 1; i >= 0; i--) {
-      if (data[i].weight) {
-        yesterdayWeight = data[i].weight;
-        break;
-      }
+    // Use the last day's weight data (yesterday)
+    if (data.length > 0) {
+      yesterdayWeight = data[data.length - 1].weight;
     }
 
     // Try to find the weight from previous week data
