@@ -160,17 +160,49 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   ] : [];
 
 
+  // Calculate metrics for this week and previous week
+  const calculateWeeklyMetrics = () => {
+    if (data.length === 0) return { calories: 0, fatBurn: 1.2, weight: 0 };
+    
+    // Calculate average daily calories for this week
+    const avgCalories = Math.round(
+      data.reduce((sum, day) => sum + day.calories, 0) / Math.max(1, data.filter(d => d.calories > 0).length)
+    );
+    
+    // For fat burn, we'll use a placeholder value of 1.2 lbs
+    const fatBurn = 1.2;
+    
+    // For weight, we'll use the latest available weight
+    const latestWeight = data.reduceRight((latest, day) => {
+      if (latest !== null) return latest;
+      return day.weight !== null && day.weight !== undefined ? day.weight : null;
+    }, null) || 0;
+    
+    return { calories: avgCalories, fatBurn, weight: latestWeight };
+  };
+  
+  const weeklyMetrics = calculateWeeklyMetrics();
+
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Calories</span>
+          <div className="text-[48px] font-bold text-center pt-4">
+            {weeklyMetrics.calories}
+          </div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Fat Burn</span>
+          <div className="text-[48px] font-bold text-center pt-4">
+            {weeklyMetrics.fatBurn}
+          </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Weight</span>
+          <div className="text-[48px] font-bold text-center pt-4">
+            {isMetric ? weeklyMetrics.weight.toFixed(1) : kgToLbs(weeklyMetrics.weight).toFixed(1)}
+          </div>
         </div>
       </div>
       <div className="w-full h-[28vh] shrink-0">
