@@ -223,23 +223,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const yesterdayWeight = data[lastIndex].weight;
     const nineDaysAgoWeight = prevWeekData[lastIndex].weight;
       
-      
-      
-      // Log yesterday's calories
-      console.log("Yesterday's details:", {
-        day: data[lastIndex].day, 
-        date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-        calories: data[lastIndex].calories,
-        weight: yesterdayWeight,
-        weight2: nineDaysAgoWeight,
-      });
-    }
-
-  
-
-
-
-    
+    // Log yesterday's calories
+    console.log("Yesterday's details:", {
+      day: data[lastIndex].day, 
+      date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
+      calories: data[lastIndex].calories,
+      weight: yesterdayWeight,
+      weight2: nineDaysAgoWeight,
+    });
 
     return { 
       thisWeekAvg: avgThisWeek, 
