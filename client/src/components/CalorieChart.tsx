@@ -219,71 +219,18 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const fatBurn = ((firstDayCalories - avgThisWeek) * 7 / 3500).toFixed(1);
 
     // For weight calculation - find the most recent weights in both current and previous week
-    let yesterdayWeight = null;
-    let nineDaysAgoWeight = null;
-
-    // Use the last day's weight data (yesterday)
-    if (data.length > 0) {
-      const lastIndex = data.length - 1;
-      yesterdayWeight = data[lastIndex].weight;
+    const lastIndex = data.length - 1;
+    const yesterdayWeight = data[lastIndex].weight;
+    const nineDaysAgoWeight = prevWeekData[lastIndex].weight;
       
-      // Log yesterday's calories
-      console.log("Yesterday's details:", {
-        day: data[lastIndex].day, 
-        date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-        calories: data[lastIndex].calories,
-        weight: yesterdayWeight
-      });
-    }
-
-    // Try to find the weight from previous week data
-    // Look through previous week data for weights
-    const prevWeekWeights = prevWeekData
-      .filter(day => day && day.weight)
-      .map(day => day.weight);
-
-    if (prevWeekWeights.length > 0) {
-      // Get the last weight entry from the previous week
-      nineDaysAgoWeight = prevWeekWeights[prevWeekWeights.length - 1];
-    }
-
-    // Log the actual weight values found for debugging
-    // Get dates for the logged weights
-    const thisWeekDates = data.map((d, i) => {
-      const date = new Date(startDate);
-      date.setDate(date.getDate() + i);
-      return {
-        day: d.day,
-        date: date.toLocaleDateString(),
-        weight: d.weight
-      };
-    }).filter(d => d.weight !== null);
-
-    // Format previous week weights with dates
-    const prevWeekDates = prevWeekData.map((day, i) => {
-      if (!day || !day.weight) return null;
-      const date = new Date(new Date(startDate).getTime() - (7 * 24 * 60 * 60 * 1000)); // One week before startDate
-      date.setDate(date.getDate() + i);
-      return {
-        day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-        date: date.toLocaleDateString(),
-        weight: day.weight
-      };
-    }).filter(Boolean);
-
-    console.log("Weight values:", { 
-      yesterday: yesterdayWeight ? {
-        day: data.length > 0 ? data[data.length - 1].day : 'N/A',
-        date: new Date(startDate.getTime() + ((data.length - 1) * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-        weight: yesterdayWeight
-      } : null, 
-      nineDaysAgo: nineDaysAgoWeight ? {
-        day: prevWeekData.length > 0 ? new Date(new Date(startDate).getTime() - (1 * 24 * 60 * 60 * 1000)).toLocaleDateString('en-US', { weekday: 'short' }) : 'N/A',
-        date: new Date(new Date(startDate).getTime() - (1 * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-        weight: nineDaysAgoWeight
-      } : null,
-      thisWeekWeights: thisWeekDates,
-      prevWeekWeights: prevWeekDates
+    // Log yesterday's calories
+    console.log("Yesterday's details:", {
+      day: data[lastIndex].day, 
+      date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
+      calories: data[lastIndex].calories,
+      calories2: prevWeekData[lastIndex].calories,
+      weight: yesterdayWeight,
+      weight2: nineDaysAgoWeight,
     });
 
     return { 
