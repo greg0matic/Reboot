@@ -219,20 +219,19 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const fatBurn = ((firstDayCalories - avgThisWeek) * 7 / 3500).toFixed(1);
 
     // For weight calculation - find the most recent weights in both current and previous week
-    let yesterdayWeight = null;
-    let nineDaysAgoWeight = null;
-
-    // Use the last day's weight data (yesterday)
-    if (data.length > 0) {
-      const lastIndex = data.length - 1;
-      yesterdayWeight = data[lastIndex].weight;
+    const lastIndex = data.length - 1;
+    const yesterdayWeight = data[lastIndex].weight;
+    const nineDaysAgoWeight = prevWeekData[lastIndex].weight;
+      
+      
       
       // Log yesterday's calories
       console.log("Yesterday's details:", {
         day: data[lastIndex].day, 
         date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
         calories: data[lastIndex].calories,
-        weight: yesterdayWeight
+        weight: yesterdayWeight,
+        weight2: nineDaysAgoWeight,
       });
     }
 
