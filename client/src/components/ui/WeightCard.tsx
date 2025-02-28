@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {NewChatResponse, WeighRequest} from "../../../../shared/schema";
+import { NewChatResponse, WeighRequest } from "../../../../shared/schema";
 
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -9,7 +9,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { WeighRequest } from '../../../shared/schema';
 
 interface WeightCardProps {
   isOpen: boolean;
