@@ -184,7 +184,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     // For now, let's simulate with placeholder values
     const yesterdayWeight = 75.5; // placeholder value
     const nineDaysAgoWeight = 76.8; // placeholder value
-    const weightDiff = yesterdayWeight - nineDaysAgoWeight;
+    // Reverse the calculation to show weight loss (positive when losing weight)
+    const weightDiff = nineDaysAgoWeight - yesterdayWeight;
     
     return { calories: caloriesDiff, fatBurn, weight: weightDiff };
   };
