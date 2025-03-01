@@ -245,7 +245,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       calories: data[lastIndex].calories,
       calories2: prevWeekData[lastIndex]?.calories,
       weight: yesterdayWeight,
-      weight2: nineDaysAgoWeight,
+      weight2: prevWeekData.dailyWeights[0],
     });
     
     // Log complete calorie and weight data for all days
