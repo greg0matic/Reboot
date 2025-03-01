@@ -451,7 +451,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             {formatWeight(weeklyMetrics.nineDaysAgoWeight-weeklyMetrics.yesterdayWeight, isMetric)}
           </div>
           <div className="text-[20px] text-left pt-2 pb-1 mt-1">
-            {formatWeight(weeklyMetrics.nineDaysAgoWeight, isMetric)}
+            {formatWeight(firstWeekData?.dailyWeights?.find(w => w !== null) || null, isMetric)}
           </div>
         </div>
       </div>
