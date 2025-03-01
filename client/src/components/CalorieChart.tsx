@@ -430,35 +430,41 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[14px] font-medium absolute top-1 text-left">Calories</div>
-          <div className="text-[44px] font-bold text-left pt-3 mt-2">
+          <div className="text-[12px] font-medium  top-1 text-left">Daily Calories</div>
+          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2
+          ">
             {Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg)}
           </div>
-          <div className="text-[12px] font-normal top-1 text-left">less than last week</div>
-          <div className="text-[20px] text-left pt-2 pb-1 mt-1">
+          <div className="text-[10px] font-normal  text-left">less than prev week</div>
+          <div className="text-[20px] text-left pt-2 pb-1 mt-1 mb-2">
             {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
+           <div className="text-[10px] font-normal  text-left">average daily calories</div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <span className="text-xs absolute top-1 text-left">Fat Burn</span>
-          <div className="text-[44px] font-bold text-left pt-3 mt-2">
+          <div className="text-[12px]   top-1 text-left">Fat Burned</div>
+          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2">
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
+           <div className="text-[10px] font-normal  text-left">weight equivalent</div>
           <div className="text-[20px] text-left pt-2 pb-1 mt-1">
-            {Math.round(weeklyMetrics.deficit)}
+            {Math.round(weeklyMetrics.baseCalories - weeklyMetrics.thisWeekAvg)}
           </div>
+           <div className="text-[10px] font-normal  text-left">average calorie  deficit</div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <span className="text-xs absolute top-1 text-left">Weight</span>
-          <div className="text-[44px] font-bold text-left pt-3 mt-2">
+          <div className="text-[12px]  top-1 text-left">Weight Lost</div>
+          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2">
             {formatWeight(weeklyMetrics.eightDaysAgoWeight - weeklyMetrics.yesterdayWeight, isMetric)}
           </div>
+           <div className="text-[10px] font-normal  text-left">lost this week</div>
           <div className="text-[20px] text-left pt-2 pb-1 mt-1">
             {formatWeight(
               (firstWeekData?.dailyWeights?.find(w => w !== null) || 0) - (weeklyMetrics.yesterdayWeight || 0),
               isMetric
             )}
           </div>
+           <div className="text-[10px] font-normal  text-left">total weight lost</div>
         </div>
       </div>
       <div className="w-full h-[28vh] shrink-0">
