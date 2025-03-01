@@ -231,7 +231,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
     const yesterdayWeight = data[lastIndex].weight;
-    const nineDaysAgoWeight = prevWeekData.dailyWeights ? prevWeekData.dailyWeights[lastIndex] : null;
+    // Check if prevWeekData is an array or an object with dailyWeights
+    const nineDaysAgoWeight = Array.isArray(prevWeekData) && prevWeekData[lastIndex] && prevWeekData[lastIndex].weight !== undefined
+      ? prevWeekData[lastIndex].weight 
+      : prevWeekData && prevWeekData.dailyWeights && prevWeekData.dailyWeights[lastIndex] !== undefined
+        ? prevWeekData.dailyWeights[lastIndex]
+        : null;
       
     // Log yesterday's calories with raw data
     console.log("Yesterday's details:", {
