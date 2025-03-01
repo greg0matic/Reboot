@@ -69,7 +69,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
-  const [prevWeekData, setPrevWeekData] = useState<any[]>([]);
+  const [prevWeekData, setPrevWeekData] = useState<NutritionWeekResponse | null>(null);
 
   useEffect(() => {
     const fetchWeekData = async () => {
@@ -111,8 +111,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           const weekData = await response.json();
           const prevWeekData = await prevResponse.json();
 
-          // Store previous week data for metrics calculations
-          setPrevWeekData(prevWeekData.dailyTotals || []);
+          // Store complete previous week data response
+          setPrevWeekData(prevWeekData);
           
           // Log full raw data arrays for debugging
           console.log('FULL DATA - Current Week:', weekData);
@@ -218,9 +218,10 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       thisWeekCalories.reduce((sum, day) => sum + day.calories, 0) / thisWeekCalories.length : 0;
 
     // Calculate average calories for previous week
-    const prevWeekCaloriesFiltered = prevWeekData.filter(day => day && day.calories > 0);
+    const prevWeekCalories = prevWeekData?.dailyCalories || [];
+    const prevWeekCaloriesFiltered = prevWeekCalories.filter(calories => calories > 0);
     const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
-      prevWeekCaloriesFiltered.reduce((sum, day) => sum + day.calories, 0) / prevWeekCaloriesFiltered.length : 0;
+      prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
     // Get the calories for the first day logged in the database
     const firstDayCalories = thisWeekCalories.length > 0 ? thisWeekCalories[0].calories : 2000;
@@ -231,21 +232,23 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
     const yesterdayWeight = data[lastIndex].weight;
-    // Check if prevWeekData is an array or an object with dailyWeights
-    const nineDaysAgoWeight = Array.isArray(prevWeekData) && prevWeekData[lastIndex] && prevWeekData[lastIndex].weight !== undefined
-      ? prevWeekData[lastIndex].weight 
-      : prevWeekData && prevWeekData.dailyWeights && prevWeekData.dailyWeights[lastIndex] !== undefined
-        ? prevWeekData.dailyWeights[lastIndex]
-        : null;
+    
+    // Access previous week's weight using dailyWeights array
+    const nineDaysAgoWeight = prevWeekData && 
+      prevWeekData.dailyWeights && 
+      Array.isArray(prevWeekData.dailyWeights) && 
+      lastIndex < prevWeekData.dailyWeights.length ? 
+        prevWeekData.dailyWeights[lastIndex] : 
+        null;
       
     // Log yesterday's calories with raw data
     console.log("Yesterday's details:", {
       day: data[lastIndex].day, 
       date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
       calories: data[lastIndex].calories,
-      calories2: prevWeekData[lastIndex]?.calories,
+      calories2: prevWeekData?.dailyCalories?.[lastIndex],
       weight: yesterdayWeight,
-      weight2: prevWeekData.dailyWeights[0],
+      weight2: prevWeekData?.dailyWeights?.[0],
     });
     
     // Log complete calorie and weight data for all days
