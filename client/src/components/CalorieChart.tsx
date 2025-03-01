@@ -74,25 +74,21 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   useEffect(() => {
     const fetchWeekData = async () => {
       try {
-        // Get yesterday's date as the end date for current week
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-        yesterday.setHours(23, 59, 59, 999);
-
-        // Current week data (8 days ago up to yesterday)
-        const end = yesterday;
-        const endTime = end.toISOString();
-
-        const start = new Date(end);
-        start.setDate(start.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+        // Use the provided startDate as the beginning of our 7-day range
+        const start = new Date(startDate);
         start.setHours(0, 0, 0, 0);
         const startTime = start.toISOString();
-
+        
+        // Calculate end date (7 days from start date)
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6); // 7 days total including start date
+        end.setHours(23, 59, 59, 999);
+        const endTime = end.toISOString();
+        
         // Previous week data (the 7 days before current week)
         const prevEnd = new Date(start);
+        prevEnd.setDate(prevEnd.getDate() - 1);
         prevEnd.setHours(23, 59, 59, 999);
-        prevEnd.setDate(prevEnd.getDate() - 1); // day before current week starts
         const prevEndTime = prevEnd.toISOString();
 
         const prevStart = new Date(prevEnd);
@@ -117,6 +113,20 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
           // Store previous week data for metrics calculations
           setPrevWeekData(prevWeekData.dailyTotals || []);
+          
+          // Log full raw data arrays for debugging
+          console.log('FULL DATA - Current Week:', weekData);
+          console.log('FULL DATA - Previous Week:', prevWeekData);
+          console.log('Current Week - Daily Calories:', weekData.dailyCalories);
+          console.log('Current Week - Daily Totals:', weekData.dailyTotals);
+          console.log('Current Week - Daily Weights:', weekData.dailyWeights);
+          console.log('Previous Week - Daily Calories:', prevWeekData.dailyCalories);
+          console.log('Previous Week - Daily Totals:', prevWeekData.dailyTotals);
+          console.log('Previous Week - Daily Weights:', prevWeekData.dailyWeights);
+          console.log('Date Ranges Raw:', {
+            currentWeek: { start: weekData.startTime, end: weekData.endTime },
+            prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
+          });
 
           const formattedData = Array.from({ length: 7 }, (_, i) => {
             const weight = weekData.dailyWeights?.[i] || null;
@@ -156,7 +166,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     };
 
     fetchWeekData();
-  }, [startDate, authFetch]);
+  }, [startDate, authFetch]); // React to changes to startDate prop
 
   const pieMetricData = data.length > 0 ? [
     { 
@@ -220,18 +230,53 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
-    const yesterdayWeight = data.dailyWeights[lastIndex].weight;
-    const nineDaysAgoWeight = prevWeekData.dailyWeights[lastIndex].weight;
+    const yesterdayWeight = data[lastIndex].weight;
+    // Check if prevWeekData is an array or an object with dailyWeights
+    const nineDaysAgoWeight = Array.isArray(prevWeekData) && prevWeekData[lastIndex] && prevWeekData[lastIndex].weight !== undefined
+      ? prevWeekData[lastIndex].weight 
+      : prevWeekData && prevWeekData.dailyWeights && prevWeekData.dailyWeights[lastIndex] !== undefined
+        ? prevWeekData.dailyWeights[lastIndex]
+        : null;
       
-    // Log yesterday's calories
+    // Log yesterday's calories with raw data
     console.log("Yesterday's details:", {
       day: data[lastIndex].day, 
       date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
       calories: data[lastIndex].calories,
-      calories2: prevWeekData[lastIndex].calories,
+      calories2: prevWeekData[lastIndex]?.calories,
       weight: yesterdayWeight,
-      weight2: nineDaysAgoWeight,
+      weight2: prevWeekData.dailyWeights[0],
     });
+    
+    // Log complete calorie and weight data for all days
+    console.log("ALL DATA - Complete calorie array:", data.map(d => ({
+      day: d.day, 
+      calories: d.calories,
+      formattedDate: new Date(startDate.getTime() + (data.indexOf(d) * 24 * 60 * 60 * 1000)).toLocaleDateString()
+    })));
+    
+    console.log("ALL DATA - Complete weight array:", data.map(d => ({
+      day: d.day, 
+      weight: d.weight,
+      formattedDate: new Date(startDate.getTime() + (data.indexOf(d) * 24 * 60 * 60 * 1000)).toLocaleDateString()
+    })));
+    
+    console.log("ALL DATA - Previous week calories:", Array.isArray(prevWeekData) ? 
+      prevWeekData.map((d, i) => ({
+        index: i,
+        calories: d?.calories
+      })) : 
+      "prevWeekData is not an array"
+    );
+    
+    console.log("ALL DATA - Previous week weights:", 
+      prevWeekData.dailyWeights ? 
+        prevWeekData.dailyWeights.map((w, i) => ({
+          index: i,
+          weight: w
+        })) : 
+        "No daily weights in previous week data"
+    );
 
     return { 
       thisWeekAvg: avgThisWeek, 

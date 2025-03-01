@@ -6,7 +6,8 @@ import backButton from '@/assets/noun-back-button-2916775.png';
 export default function TrackingPage({authFetch}) {
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const date = new Date();
-    date.setDate(date.getDate() - 7);  //track 7 days up to and including yeserday
+    date.setDate(date.getDate() - 7);  // Default: track 7 days up to and including yesterday
+    console.log('Initial date range:', date.toISOString());
     return date;
   });
 
@@ -18,6 +19,7 @@ export default function TrackingPage({authFetch}) {
   const navigateWeek = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentWeekStart);
     newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
+    console.log(`Navigating to ${direction} week:`, newDate.toISOString());
     setCurrentWeekStart(newDate);
   };
 
