@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { NutritionWeekResponse } from '../../../shared/schema';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart, LabelList } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, Legend, ComposedChart, LabelList } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
 
@@ -281,38 +281,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     fetchWeekData();
   }, [startDate, authFetch]); // React to changes to startDate prop
 
-  const pieMetricData = data.length > 0 ? [
-    { 
-      name: 'Carbs', 
-      value: data.reduce((sum, day) => sum + day.carbs * 4, 0) / 
-             data.reduce((sum, day) => sum + day.calories, 0) * 100 
-    },
-    { 
-      name: 'Protein', 
-      value: data.reduce((sum, day) => sum + day.protein * 4, 0) / 
-             data.reduce((sum, day) => sum + day.calories, 0) * 100 
-    },
-    { 
-      name: 'Fat', 
-      value: data.reduce((sum, day) => sum + day.fat * 9, 0) / 
-             data.reduce((sum, day) => sum + day.calories, 0) * 100 
-    }
-  ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
-
-  const pieDailyData = data.length > 0 ? [
-    { 
-      name: 'Breakfast', 
-      value: data.reduce((sum, day) => sum + (day.mealType === 'breakfast' ? day.calories : 0), 0)
-    },
-    { 
-      name: 'Lunch', 
-      value: data.reduce((sum, day) => sum + (day.mealType === 'lunch' ? day.calories : 0), 0)
-    },
-    { 
-      name: 'Dinner', 
-      value: data.reduce((sum, day) => sum + (day.mealType === 'dinner' ? day.calories : 0), 0)
-    }
-  ] : [];
+  
 
 
   // Calculate metrics for this week and previous week
@@ -632,79 +601,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      <div className="w-full" style={{height: '25vh'}}>
-        <ChartContainer 
-          className="bg-white rounded-lg h-[95%] pie-chart-container"
-          config={{
-            macros: {
-              theme: {
-                light: "#0EA5E9",
-                dark: "#38BDF8"
-              }
-            }
-          }}
-        >
-          <ResponsiveContainer>
-            <PieChart>
-              <Pie
-                data={pieMetricData}
-                cx="30%"
-                cy="50%"
-                outerRadius="90%"
-                dataKey="value"
-                startAngle={90}
-                endAngle={450}
-                labelLine={false}
-                label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
-                const RADIAN = Math.PI / 180;
-                const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-                const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-                return (
-                  <text
-                    x={x}
-                    y={y}
-                    fill="white"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fontSize="20"
-                    fontWeight="600"
-                  >
-                    {`${(percent * 100).toFixed(0)}%`}
-                  </text>
-                );
-              }}
-              >
-                {pieMetricData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`}
-                    fill={
-                      index === 0 ? '#A4A4A4' :  // Grey for carbs
-                      index === 1 ? '#22C55E' :  // Green for protein
-                      '#F3AE99'                  // Brown for fat
-                    }
-                    stroke="#FFFFFF"
-                    strokeWidth={4}
-                  />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend 
-                layout="vertical" 
-                align="center" 
-                verticalAlign="middle"
-                iconSize={18}
-                wrapperStyle={{ 
-                  right: 20,
-                  fontSize: '18px',
-                  fontWeight: 500
-                }} 
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartContainer>
-      </div>
+      
     </div>
   );
 }
