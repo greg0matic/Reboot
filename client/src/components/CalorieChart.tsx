@@ -445,7 +445,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
           <div className="text-[20px] text-left pt-2 pb-1 mt-1">
-            {Math.round(weeklyMetrics.deficit)}
+            {Math.round(weeklyMetrics.baseCalories - weeklyMetrics.thisWeekAvg)}
           </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
