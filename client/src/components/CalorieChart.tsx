@@ -431,8 +431,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       <div className="flex justify-between mb-1 w-full">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium  top-1 text-left">Daily Calories</div>
-          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2
-          ">
+          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2 leading-none">
             {Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg)}
           </div>
           <div className="text-[10px] font-normal  text-left">less than prev week</div>
@@ -443,7 +442,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px]   top-1 text-left">Fat Burned</div>
-          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2">
+          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2 leading-none">
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
            <div className="text-[10px] font-normal  text-left">weight equivalent</div>
@@ -454,7 +453,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px]  top-1 text-left">Weight Lost</div>
-          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2">
+          <div className="text-[44px] font-bold text-left pt-1 mt-1 mb-2 leading-none">
             {formatWeight(weeklyMetrics.eightDaysAgoWeight - weeklyMetrics.yesterdayWeight, isMetric)}
           </div>
            <div className="text-[10px] font-normal  text-left">lost this week</div>
