@@ -322,6 +322,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       prevWeekAvg: 0, 
       fatBurn: 0, 
       baseCalories: 0,
+      deficit: 0,
       yesterdayWeight: null, 
       eightDaysAgoWeight: null 
     };
@@ -358,6 +359,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
     const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
+    const deficit = (baseCalories - avgThisWeek).toFixed(1);
+    
 
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
@@ -442,7 +445,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
           <div className="text-[20px] text-left pt-2 pb-1 mt-1">
-            {Math.round(weeklyMetrics.baseCalories)}
+            {Math.round(weeklyMetrics.deficit)}
           </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
