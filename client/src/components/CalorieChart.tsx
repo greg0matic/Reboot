@@ -108,9 +108,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
         const weekData = await response.json();
 
-        // Check if there's any nutrition data in this week
-        const hasData = weekData.dailyCalories && 
+        // Check if there's any nutrition and weight data in this week
+        const hasCalorieData = weekData.dailyCalories && 
                        weekData.dailyCalories.some(cal => cal > 0);
+        const hasWeightData = weekData.dailyWeights && 
+                       weekData.dailyWeights.some(weight => weight !== null);
+        const hasData = hasCalorieData && hasWeightData;
 
         if (hasData) {
           console.log(`Found data for week from ${startTime} to ${endTime}`);
