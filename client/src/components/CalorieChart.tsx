@@ -425,28 +425,28 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       <div className="flex justify-between mb-1 w-full">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Calories</span>
-          <div className="text-[34px] font-bold text-center pt-3">
-            {Math.round(weeklyMetrics.thisWeekAvg)}
+          <div className="text-[44px] font-bold text-left pt-3">
+            {Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg)}
           </div>
-          <div className="text-[18px] text-center pb-1">
-            {Math.round(weeklyMetrics.prevWeekAvg)}
+          <div className="text-[20px] text-left pb-1">
+            {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Fat Burn</span>
-          <div className="text-[48px] font-bold text-center pt-4">
+          <div className="text-[44px] font-bold text-left pt-4">
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
-          <div className="text-[12px] text-center pb-1">
-            Base: {Math.round(weeklyMetrics.baseCalories)}
+          <div className="text-[20px] text-left pb-1">
+            {Math.round(weeklyMetrics.baseCalories)}
           </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 left-2">Weight</span>
-          <div className="text-[34px] font-bold text-center pt-3">
-            {formatWeight(weeklyMetrics.yesterdayWeight, isMetric)}
+          <div className="text-[44px] font-bold text-left pt-3">
+            {formatWeight(weeklyMetrics.nineDaysAgoWeight-weeklyMetrics.yesterdayWeight, isMetric)}
           </div>
-          <div className="text-[18px] text-center pb-1">
+          <div className="text-[20px] text-left pb-1">
             {formatWeight(weeklyMetrics.nineDaysAgoWeight, isMetric)}
           </div>
         </div>
