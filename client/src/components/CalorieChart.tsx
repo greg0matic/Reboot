@@ -323,7 +323,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       fatBurn: 0, 
       baseCalories: 0,
       yesterdayWeight: null, 
-      nineDaysAgoWeight: null 
+      eightDaysAgoWeight: null 
     };
 
     // Calculate average calories for this week
@@ -364,7 +364,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const yesterdayWeight = data[lastIndex].weight;
 
     // Access previous week's weight using dailyWeights array
-    const nineDaysAgoWeight = prevWeekData && 
+    const eightDaysAgoWeight = prevWeekData && 
       prevWeekData.dailyWeights && 
       Array.isArray(prevWeekData.dailyWeights) && 
       lastIndex < prevWeekData.dailyWeights.length ? 
@@ -417,7 +417,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       fatBurn, 
       baseCalories,
       yesterdayWeight, 
-      nineDaysAgoWeight 
+      eightDaysAgoWeight 
     };
   };
 
@@ -448,7 +448,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <span className="text-xs absolute top-1 text-left">Weight</span>
           <div className="text-[44px] font-bold text-left pt-3 mt-2">
-            {formatWeight(weeklyMetrics.nineDaysAgoWeight - weeklyMetrics.yesterdayWeight, isMetric)}
+            {formatWeight(weeklyMetrics.eightDaysAgoWeight - weeklyMetrics.yesterdayWeight, isMetric)}
           </div>
           <div className="text-[20px] text-left pt-2 pb-1 mt-1">
             {formatWeight(
