@@ -424,29 +424,30 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <span className="text-xs absolute top-1 left-2">Calories</span>
-          <div className="text-[44px] font-bold text-left pt-6 mt-2">
+          <div className="text-[14px] font-medium absolute top-1 text-left">Calories</div>
+          <div className="text-[44px] font-bold text-left pt-3 mt-2">
             {Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg)}
           </div>
-          <div className="text-[20px] text-left pb-1 mt-1">
+          <div className="text-[12px] font-normal top-1 text-left">less than last week</div>
+          <div className="text-[20px] text-left pt-2 pb-1 mt-1">
             {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <span className="text-xs absolute top-1 left-2">Fat Burn</span>
-          <div className="text-[44px] font-bold text-left pt-6 mt-2">
+          <span className="text-xs absolute top-1 text-left">Fat Burn</span>
+          <div className="text-[44px] font-bold text-left pt-3 mt-2">
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
-          <div className="text-[20px] text-left pb-1 mt-1">
+          <div className="text-[20px] text-left pt-2 pb-1 mt-1">
             {Math.round(weeklyMetrics.baseCalories)}
           </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <span className="text-xs absolute top-1 left-2">Weight</span>
-          <div className="text-[44px] font-bold text-left pt-6 mt-2">
+          <span className="text-xs absolute top-1 text-left">Weight</span>
+          <div className="text-[44px] font-bold text-left pt-3 mt-2">
             {formatWeight(weeklyMetrics.nineDaysAgoWeight-weeklyMetrics.yesterdayWeight, isMetric)}
           </div>
-          <div className="text-[20px] text-left pb-1 mt-1">
+          <div className="text-[20px] text-left pt-2 pb-1 mt-1">
             {formatWeight(weeklyMetrics.nineDaysAgoWeight, isMetric)}
           </div>
         </div>
