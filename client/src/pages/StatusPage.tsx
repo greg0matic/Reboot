@@ -28,11 +28,19 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       yesterday.setDate(yesterday.getDate() - 1);
       yesterday.setHours(23, 59, 59, 999);
       
+      // Current week data (8 days ago up to yesterday)
+      const endTime = yesterday;
+      
+      const startTime = new Date(endTime);
+      startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+      startTime.setHours(0, 0, 0, 0);
+      
       console.log('Status Page Date Range:', {
-        end: yesterday.toISOString()
+        start: startTime.toISOString(),
+        end: endTime.toISOString()
       });
       
-      const data = await authFetch(`/api/nutrition/week?end_date=${yesterday.toISOString()}`);
+      const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
     };
@@ -42,11 +50,13 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
   useEffect(() => {
     const fetchConsumedMeals = async () => {
-      const today = new Date();
-      today.setHours(23, 59, 59, 999);
+      const startTime = new Date();
+      startTime.setHours(0, 0, 0, 0);
+      const endTime = new Date();
+      endTime.setHours(23, 59, 59, 999);
 
       try {
-        const response = await authFetch(`/api/nutrition/week?end_date=${today.toISOString()}`);
+        const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
         const data = await response.json();
 
         const consumed: {[key: string]: boolean} = {};

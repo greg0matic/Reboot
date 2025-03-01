@@ -264,38 +264,13 @@ export function registerRoutes(app: Express): void {
     // Reporting
     app.get('/api/nutrition/week', authenticateJWT, async (req, res) => {
         try {
-            // Get end_date parameter or default to yesterday
-            let endTime: Date;
+            const startTime = new Date(req.query.startTime as string);
+            const endTime = new Date(req.query.endTime as string);
 
-            if (req.query.end_date) {
-                endTime = new Date(req.query.end_date as string);
-                // Set to end of day
-                endTime.setHours(23, 59, 59, 999);
-            } else {
-                // Default to yesterday at end of day
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-
-                endTime = new Date(today);
-                endTime.setDate(endTime.getDate() - 1);
-                endTime.setHours(23, 59, 59, 999);
-            }
-
-            // Calculate start time as exactly 7 days before end date
-            const startTime = new Date(endTime);
-            startTime.setDate(startTime.getDate() - 6); // This gives us 7 days total including the end date
-            startTime.setHours(0, 0, 0, 0); // Start of day
-
-            // Validate date
-            if (isNaN(endTime.getTime())) {
+            // Validate dates
+            if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
                 return res.status(400).json({error: 'Invalid date format'});
             }
-
-            console.log('Date range for nutrition/week:', {
-                startTime: startTime.toISOString(),
-                endTime: endTime.toISOString(),
-                numDays: (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24) + 1
-            });
 
             const result = await db.select()
                 .from(consumedTable)
