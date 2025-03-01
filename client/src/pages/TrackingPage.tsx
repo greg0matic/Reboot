@@ -4,10 +4,9 @@ import { CalorieChart } from '@/components/CalorieChart';
 import backButton from '@/assets/noun-back-button-2916775.png';
 
 export default function TrackingPage({authFetch}) {
-  const [currentWeekStart, setCurrentWeekStart] = useState(() => {
+  const [currentWeekEnd, setCurrentWeekEnd] = useState(() => {
     const date = new Date();
-    date.setDate(date.getDate() - 7);  // Default: track 7 days up to and including yesterday
-    console.log('Initial date range:', date.toISOString());
+    // Default: track 7 days up to and including today
     return date;
   });
 
@@ -17,14 +16,26 @@ export default function TrackingPage({authFetch}) {
   };
 
   const navigateWeek = (direction: 'prev' | 'next') => {
-    const newDate = new Date(currentWeekStart);
+    const newDate = new Date(currentWeekEnd);
     newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
-    console.log(`Navigating to ${direction} week:`, newDate.toISOString());
-    setCurrentWeekStart(newDate);
+    setCurrentWeekEnd(newDate);
   };
 
   const navigate = (path: string) => {
     window.location.href = path;
+  };
+
+  const fetchNutritionData = async () => {
+    try {
+      const endDate = new Date(currentWeekEnd);
+      endDate.setHours(23, 59, 59, 999);
+      const data = await authFetch(`/api/nutrition/week?end_date=${endDate.toISOString()}`);
+      //Further data handling if needed
+      return data;
+    } catch (error) {
+      console.error("Error fetching nutrition data:", error);
+      return null;
+    }
   };
 
   return (
@@ -49,12 +60,11 @@ export default function TrackingPage({authFetch}) {
             </button>
             <div className="flex items-center gap-2">
               <span className="font-medium text-gray-700 text-[20px]">
-              {currentWeekStart.toLocaleDateString('en-US', { 
+              {new Date(currentWeekEnd.getTime() - 6 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { 
                 month: 'short', 
                 day: 'numeric' 
               })} - {
-                new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
-                  .toLocaleDateString('en-US', { 
+                currentWeekEnd.toLocaleDateString('en-US', { 
                     month: 'short', 
                     day: 'numeric' 
                   })
@@ -70,7 +80,7 @@ export default function TrackingPage({authFetch}) {
           </div>
         </div>
       </div>
-      <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
+      <CalorieChart endDate={currentWeekEnd} authFetch={authFetch} fetchNutritionData={fetchNutritionData}/>
     </div>
   </div>
   );

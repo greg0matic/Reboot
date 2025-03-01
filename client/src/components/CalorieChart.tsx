@@ -74,38 +74,26 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   useEffect(() => {
     const fetchWeekData = async () => {
       try {
-        // Use the provided startDate as the beginning of our 7-day range
-        const start = new Date(startDate);
-        start.setHours(0, 0, 0, 0);
-        const startTime = start.toISOString();
-        
-        // Calculate end date (7 days from start date)
-        const end = new Date(start);
+        // Calculate end date as 7th day from startDate
+        const end = new Date(startDate);
         end.setDate(end.getDate() + 6); // 7 days total including start date
         end.setHours(23, 59, 59, 999);
-        const endTime = end.toISOString();
-        
-        // Previous week data (the 7 days before current week)
-        const prevEnd = new Date(start);
+
+        // Calculate previous week's end date
+        const prevEnd = new Date(startDate);
         prevEnd.setDate(prevEnd.getDate() - 1);
         prevEnd.setHours(23, 59, 59, 999);
-        const prevEndTime = prevEnd.toISOString();
-
-        const prevStart = new Date(prevEnd);
-        prevStart.setDate(prevStart.getDate() - 6); // 7 days total for previous week
-        prevStart.setHours(0, 0, 0, 0);
-        const prevStartTime = prevStart.toISOString();
 
         console.log('Date Ranges:', {
-          currentWeek: { start: startTime, end: endTime },
-          prevWeek: { start: prevStartTime, end: prevEndTime }
+          currentWeek: { end: end.toISOString() },
+          prevWeek: { end: prevEnd.toISOString() }
         });
 
-        // Fetch current week data
-        const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+        // Fetch current week data (server will calculate start date)
+        const response = await authFetch(`/api/nutrition/week?end_date=${end.toISOString()}`);
 
-        // Fetch previous week data
-        const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevStartTime}&endTime=${prevEndTime}`);
+        // Fetch previous week data (server will calculate start date)
+        const prevResponse = await authFetch(`/api/nutrition/week?end_date=${prevEnd.toISOString()}`);
 
         if (response.ok && prevResponse.ok) {
           const weekData = await response.json();
@@ -218,7 +206,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const lastIndex = data.length - 1;
     const yesterdayWeight = data[lastIndex].weight;
     const nineDaysAgoWeight = prevWeekData.dailyWeights ? prevWeekData.dailyWeights[lastIndex] : null;
-      
+
     // Log yesterday's calories
     console.log("Yesterday's details:", {
       day: data[lastIndex].day, 
