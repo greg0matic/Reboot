@@ -74,25 +74,21 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   useEffect(() => {
     const fetchWeekData = async () => {
       try {
-        // Get yesterday's date as the end date for current week
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-        yesterday.setHours(23, 59, 59, 999);
-
-        // Current week data (8 days ago up to yesterday)
-        const end = yesterday;
-        const endTime = end.toISOString();
-
-        const start = new Date(end);
-        start.setDate(start.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+        // Use the provided startDate as the beginning of our 7-day range
+        const start = new Date(startDate);
         start.setHours(0, 0, 0, 0);
         const startTime = start.toISOString();
-
+        
+        // Calculate end date (7 days from start date)
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6); // 7 days total including start date
+        end.setHours(23, 59, 59, 999);
+        const endTime = end.toISOString();
+        
         // Previous week data (the 7 days before current week)
         const prevEnd = new Date(start);
+        prevEnd.setDate(prevEnd.getDate() - 1);
         prevEnd.setHours(23, 59, 59, 999);
-        prevEnd.setDate(prevEnd.getDate() - 1); // day before current week starts
         const prevEndTime = prevEnd.toISOString();
 
         const prevStart = new Date(prevEnd);
@@ -156,7 +152,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     };
 
     fetchWeekData();
-  }, [startDate, authFetch]);
+  }, [startDate, authFetch]); // React to changes to startDate prop
 
   const pieMetricData = data.length > 0 ? [
     { 
