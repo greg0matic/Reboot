@@ -601,7 +601,94 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      
+      <div className="w-full h-[25vh] shrink-0 flex gap-2">
+        {/* Protein Metric Card */}
+        <div className="flex-1 bg-[#7DE89A] rounded-lg p-3 text-black">
+          <div className="text-lg font-semibold mb-1">Protein %</div>
+          <div className="text-6xl font-bold mb-1">
+            {data.length > 0 ? (
+              prevWeekData?.dailyTotals && 
+              prevWeekData.dailyTotals.some(day => day?.protein_g > 0) ? 
+                (
+                  Math.round(
+                    data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length -
+                    prevWeekData.dailyTotals
+                      .filter(day => day && day.calories > 0)
+                      .reduce((sum, day) => sum + day.protein_g * 4 / day.calories * 100, 0) / 
+                      prevWeekData.dailyTotals.filter(day => day && day.calories > 0).length
+                  ) * 10 / 10
+                ).toFixed(1) : 
+                '0.0'
+            ) : '0.0'}
+          </div>
+          <div className="text-sm mb-3">more than prev week</div>
+          <div className="text-4xl font-bold mb-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }%
+          </div>
+          <div className="text-sm">daily average</div>
+        </div>
+
+        {/* Fat Metric Card */}
+        <div className="flex-1 bg-[#F3AE99] rounded-lg p-3 text-black">
+          <div className="text-lg font-semibold mb-1">Fat %</div>
+          <div className="text-6xl font-bold mb-1">
+            {data.length > 0 ? (
+              prevWeekData?.dailyTotals && 
+              prevWeekData.dailyTotals.some(day => day?.fat_g > 0) ? 
+                (
+                  Math.round(
+                    prevWeekData.dailyTotals
+                      .filter(day => day && day.calories > 0)
+                      .reduce((sum, day) => sum + day.fat_g * 9 / day.calories * 100, 0) / 
+                      prevWeekData.dailyTotals.filter(day => day && day.calories > 0).length -
+                    data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length
+                  ) * 10 / 10
+                ).toFixed(1) : 
+                '0.0'
+            ) : '0.0'}
+          </div>
+          <div className="text-sm mb-3">less than prev week</div>
+          <div className="text-4xl font-bold mb-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }%
+          </div>
+          <div className="text-sm">daily average</div>
+        </div>
+
+        {/* Carbs Metric Card */}
+        <div className="flex-1 bg-[#D0D0D0] rounded-lg p-3 text-black">
+          <div className="text-lg font-semibold mb-1">Carbs %</div>
+          <div className="text-6xl font-bold mb-1">
+            {data.length > 0 ? (
+              prevWeekData?.dailyTotals && 
+              prevWeekData.dailyTotals.some(day => day?.carbs_g > 0) ? 
+                (
+                  Math.round(
+                    prevWeekData.dailyTotals
+                      .filter(day => day && day.calories > 0)
+                      .reduce((sum, day) => sum + day.carbs_g * 4 / day.calories * 100, 0) / 
+                      prevWeekData.dailyTotals.filter(day => day && day.calories > 0).length -
+                    data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length
+                  ) * 10 / 10
+                ).toFixed(1) : 
+                '0.0'
+            ) : '0.0'}
+          </div>
+          <div className="text-sm mb-3">less than prev week</div>
+          <div className="text-4xl font-bold mb-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }%
+          </div>
+          <div className="text-sm">daily average</div>
+        </div>
+      </div>
     </div>
   );
 }
