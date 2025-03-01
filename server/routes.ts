@@ -1,0 +1,461 @@
+import express, {type Express} from "express";
+import {createServer, type Server} from "http";
+import path from 'path';
+import {fileURLToPath} from 'url';
+import pg from 'pg';
+import {chatMeal, chatMealSuggestion} from "./lib/openai";
+import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
+import {
+    ChatConsumeRequest,
+    ChatConsumeRequestSchema,
+    ChatPostRequest,
+    ChatPostRequestSchema,
+    MealComponent,
+    MealComponentSchema,
+    MealMetricsNumerical, MealRequest, MealRequestSchema, MealResponse, MealType,
+    NewChatRequest,
+    NewChatRequestSchema,
+    NutritionWeekResponse,
+    WeighRequest,
+    WeighRequestSchema
+} from "../shared/schema";
+import {initialMealMessage} from "./lib/prompt";
+import {db} from "../db";
+import {chatTable, consumedTable, messageTable, weighTable} from "../db/schema"
+import {and, desc, eq, gte, lte} from "drizzle-orm";
+import {zodToJsonSchema} from "zod-to-json-schema";
+import assert from "node:assert/strict";
+import {authenticateJWT} from "./lib/auth";
+
+const {Pool} = pg;
+
+// ES Module dirname equivalent
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export function registerRoutes(app: Express): void {
+    app.use(express.json());
+
+    // Set up EJS as the view engine
+    app.set('view engine', 'ejs');
+    app.set('views', path.join(__dirname, 'views'));
+
+    // New route for listing all chats
+    app.get('/chats', async (req, res) => {
+        try {
+            const chats = await db.query.chatTable.findMany({
+                orderBy: [desc(chatTable.createdAt)],
+                with: {
+                    messages: {
+                        orderBy: [messageTable.messageIndex],
+                        where: eq(messageTable.role, 'user'),  // Only get user messages
+                        limit: 2,
+                    }
+                }
+            });
+
+            const processedChats = chats.map(chat => ({
+                ...chat,
+                firstMessage: chat.messages[chat.messages.length - 1]  // 2nd message should be last
+            }));
+
+            res.render('chats', {chats: processedChats});
+        } catch (error: any) {
+            console.error('Error fetching chats:', error);
+            res.status(500).send('Error fetching chats');
+        }
+    });
+
+    // New route for showing individual chat
+    app.get('/chats/:id', async (req, res) => {
+        try {
+            const chatId = req.params.id;
+            const messages = await db.query.messageTable.findMany({
+                where: eq(messageTable.chatId, chatId),
+                orderBy: [messageTable.messageIndex]
+            });
+
+            if (!messages.length) {
+                return res.status(404).send('Chat not found');
+            }
+
+            res.render('chat', {messages});
+        } catch (error: any) {
+            console.error('Error fetching chat:', error);
+            res.status(500).send('Error fetching chat');
+        }
+    });
+
+    // Health check endpoint with PostgreSQL status
+    app.get('/api/health', async (_req, res) => {
+        try {
+            console.log('DATABASE_URL:', process.env.DATABASE_URL);
+            const pool = new Pool({
+                connectionString: process.env.DATABASE_URL
+            });
+
+            const client = await pool.connect();
+            await client.query('SELECT NOW()');
+            client.release();
+
+            res.json({
+                status: 'healthy',
+                database: 'connected',
+                timestamp: new Date().toISOString()
+            });
+        } catch (error) {
+            console.error('Database health check failed:', error);
+            res.status(500).json({
+                status: 'error',
+                database: 'disconnected',
+                message: 'Database connection failed',
+                timestamp: new Date().toISOString()
+            });
+        }
+    });
+
+    app.post('/api/chat/new', authenticateJWT, async (req, res) => {
+        let body: NewChatRequest;
+        try {
+            body = NewChatRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+
+        const initialMessage: ChatCompletionMessageParam = {
+            role: 'user',
+            content: initialMealMessage(body.mealType)
+        };
+        const chatResponse = await chatMeal({messages: [initialMessage]});
+
+        const chatRow = await db.insert(chatTable).values({
+            userId: req.user.sub,
+        }).returning();
+        const chatId = chatRow[0].id;
+
+        await db.insert(messageTable).values([{
+            ...initialMessage,
+            chatId: chatId,
+            messageIndex: 0,
+        }, {
+            content: JSON.stringify(chatResponse),
+            role: 'assistant',
+            chatId: chatId,
+            messageIndex: 1,
+        }]);
+
+        res.json({
+            chatId: chatId,
+            meal: chatResponse
+        });
+    });
+
+    app.post('/api/chat/post', authenticateJWT, async (req, res) => {
+        let body: ChatPostRequest;
+        try {
+            body = ChatPostRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+        const chatId = body.chatId;
+
+        // Load all messages in the chat.
+        let messageRows = await db.query.messageTable.findMany({
+            where: eq(messageTable.chatId, chatId),
+            orderBy: [messageTable.messageIndex]
+        });
+        // This works because there are always some saved messages and the list is already sorted.
+        const maxMessageIndex = messageRows[messageRows.length - 1].messageIndex;
+
+        // For now, drop the 1st user message and the reply.
+        // This means the chat starts with the users 1st response. (e.g. the first bubble they click)
+        assert(messageRows[0].content.startsWith("You could help me plan"));
+        messageRows.splice(0, 2);  // remove 1st two items
+
+        const newMessage = {
+            role: 'user',
+            content: body.message
+        };
+        const messages = [...messageRows.map(row => {
+            return {
+                role: row.role,
+                content: row.content,
+            };
+        }), newMessage];
+        const chatResponse = await chatMeal({messages: messages});
+
+        await db.insert(messageTable).values([{
+            ...newMessage,
+            chatId: chatId,
+            messageIndex: maxMessageIndex + 1n,
+        }, {
+            content: JSON.stringify(chatResponse),
+            role: 'assistant',
+            chatId: chatId,
+            messageIndex: maxMessageIndex + 2n,
+        }]);
+
+        res.json({
+            chatId: chatId,
+            meal: chatResponse
+        });
+    });
+
+    app.post('/api/chat/consume', authenticateJWT, async (req, res) => {
+        let body: ChatConsumeRequest;
+        try {
+            body = ChatConsumeRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+        const chatId = body.chatId;
+
+        // Sum totals. To allow updating components we will query in descending order and only sum if the component name
+        // has not been seen before.
+        const sum = {
+            calories: 0,
+            fat_g: 0,
+            protein_g: 0,
+            carbs_g: 0,
+        };
+        const result = await db.select()
+            .from(messageTable)
+            .where(eq(messageTable.chatId, chatId))
+            .orderBy(desc(messageTable.messageIndex));
+        const seen = new Set<string>();
+
+        result.forEach(row => {
+            var mealComponent: MealComponent;
+            try {
+                mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
+            } catch {
+                return;
+            }
+            const componentName = mealComponent.user_response.component_metrics.name;
+            if (seen.has(componentName)) {
+                return;
+            }
+            seen.add(componentName);
+            const metrics = mealComponent.user_response.component_metrics.nutritional_metrics;
+            for (const prop in metrics) {
+                sum[prop] += metrics[prop];
+            }
+        });
+
+        await db.insert(consumedTable).values({
+            chatId,
+            userId: req.user.sub,
+            createdAt: body.date,
+
+            mealType: body.mealType,
+            mealName: "",
+
+            ...sum
+        });
+
+        res.json({
+            chatId: chatId,
+        });
+    });
+
+    // Reporting
+    app.get('/api/nutrition/week', authenticateJWT, async (req, res) => {
+        try {
+            const startTime = new Date(req.query.startTime as string);
+            const endTime = new Date(req.query.endTime as string);
+
+            // Validate dates
+            if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+                return res.status(400).json({error: 'Invalid date format'});
+            }
+
+            const result = await db.select()
+                .from(consumedTable)
+                .where(and(
+                    eq(consumedTable.userId, req.user.sub),
+                    gte(consumedTable.createdAt, startTime),
+                    lte(consumedTable.createdAt, endTime)
+                ));
+
+            const dailyMetricsByType: Record<string, MealMetricsNumerical[]> = {};
+            const dailyTotals: MealMetricsNumerical[] = Array(7).fill(null).map(() => ({
+                calories: 0,
+                fat_g: 0,
+                protein_g: 0,
+                carbs_g: 0,
+            }));
+
+            result.forEach(row => {
+                const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+                if (dayIndex >= 0 && dayIndex < 7) {
+                    const metrics = {
+                        calories: row.calories,
+                        fat_g: row.fat_g,
+                        protein_g: row.protein_g,
+                        carbs_g: row.carbs_g,
+                    };
+                    const mealType = row.mealType;
+
+                    // Initialize arrays for meal type if not exists
+                    if (!dailyMetricsByType[mealType]) {
+                        dailyMetricsByType[mealType] = Array(7).fill(null).map(() => ({
+                            calories: 0,
+                            fat_g: 0,
+                            protein_g: 0,
+                            carbs_g: 0,
+                        }));
+                    }
+
+                    // Add to meal type totals
+                    for (const prop in metrics) {
+                        dailyMetricsByType[mealType][dayIndex][prop] += metrics[prop];
+                        dailyTotals[dayIndex][prop] += metrics[prop];
+                    }
+                }
+            });
+
+            const sum = dailyTotals.reduce((acc, day) => ({
+                calories: acc.calories + day.calories,
+                fat_g: acc.fat_g + day.fat_g,
+                protein_g: acc.protein_g + day.protein_g,
+                carbs_g: acc.carbs_g + day.carbs_g
+            }), {
+                calories: 0,
+                fat_g: 0,
+                protein_g: 0,
+                carbs_g: 0
+            });
+
+            const dailyCalories = dailyTotals.map(day => day.calories);
+
+            // Get weight data for the week
+            const weights = await db.select()
+                .from(weighTable)
+                .where(and(
+                    eq(weighTable.userId, req.user.sub),
+                    gte(weighTable.createdAt, startTime),
+                    lte(weighTable.createdAt, endTime)
+                ))
+                .orderBy(weighTable.createdAt);
+
+            console.log('Weight query results:', {
+                userId: req.user.sub,
+                startTime: startTime,
+                endTime: endTime,
+                weightCount: weights.length,
+                weights: weights
+            });
+
+            const dailyWeights = Array(7).fill(null);
+            weights.forEach(row => {
+                const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+                if (dayIndex >= 0 && dayIndex < 7) {
+                    dailyWeights[dayIndex] = row.weight_kg;
+                }
+            });
+
+            const response: NutritionWeekResponse = {
+                startTime: startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                sum: sum,
+                dailyCalories,
+                dailyMetricsByType,
+                dailyTotals,
+                dailyWeights
+            };
+            res.json(response);
+        } catch (error) {
+            console.error('Error in week API:', error);
+            res.status(500).json({error: 'Internal server error'});
+        }
+    });
+
+    // Weight
+    app.post('/api/weigh/new', authenticateJWT, async (req, res) => {
+        let body: WeighRequest;
+        try {
+            body = WeighRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+        const weighRow = await db.insert(weighTable).values({
+            userId: req.user.sub,
+            createdAt: body.date,
+            weight_kg: body.weight_kg,
+        }).returning();
+
+        res.json({'ok': true});
+    });
+
+    // Meal
+    app.post('/api/meal/new', authenticateJWT, async (req, res) => {
+        let body: MealRequest;
+        try {
+            body = MealRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400);
+            return;
+        }
+
+        let response = await chatMealSuggestion(body.mealType);
+        res.json(response);
+    });
+
+
+    // Add new endpoint to export OpenAI API logs
+    app.get('/api/logs/export', (_req, res) => {
+        try {
+            const logs = exportLogsAsText();
+            if (!logs || logs.trim().length === 0) {
+                return res.status(404).json({
+                    error: 'No logs available',
+                    timestamp: new Date().toISOString()
+                });
+            }
+            res.setHeader('Content-Type', 'text/plain');
+            res.setHeader('Content-Disposition', 'attachment; filename=openai-logs.txt');
+            res.send(logs);
+        } catch (error: any) {
+            console.error('Export logs error:', error);
+            res.status(500).json({
+                error: error.message || 'Failed to export logs',
+                timestamp: new Date().toISOString()
+            });
+        }
+    });
+
+    app.post('/api/logs/clear', (_req, res) => {
+        try {
+            clearLogs();
+            res.json({success: true});
+        } catch (error: any) {
+            res.status(500).json({error: error.message});
+        }
+    });
+
+    // Global error handler
+    app.use((err: any, _req: any, res: any, next: any) => {
+        console.error('API Error:', err);
+
+        // Don't expose internal error details in production
+        const message = process.env.NODE_ENV === 'production'
+            ? 'Internal Server Error'
+            : err.message;
+
+        res.status(err.status || 500).json({
+            status: 'error',
+            message,
+            timestamp: new Date().toISOString()
+        });
+
+        next(err);
+    });
+
+    app.get('/api/zod', async (req, res) => {
+        res.json(zodToJsonSchema(MealComponentSchema));
+    });
+}

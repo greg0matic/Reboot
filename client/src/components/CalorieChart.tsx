@@ -1,0 +1,570 @@
+import { useState, useEffect, useRef } from 'react';
+import { NutritionWeekResponse } from '../../../shared/schema';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, ComposedChart, LabelList } from 'recharts';
+import { ChartContainer, ChartTooltip } from './ui/chart';
+import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
+
+// Helper function to detect if user is in a metric region
+const useMetricSystem = (): boolean => {
+  // List of countries that don't use the metric system
+  const nonMetricCountries = ['US', 'LR', 'MM']; // USA, Liberia, Myanmar
+
+  try {
+    // Get user's region from browser
+    const userLocale = navigator.language;
+    const userRegion = new Intl.Locale(userLocale).region;
+    return !nonMetricCountries.includes(userRegion || '');
+  } catch (error) {
+    // Default to metric if we can't determine
+    console.error('Error determining region:', error);
+    return true;
+  }
+};
+
+// Helper functions for weight conversion and formatting
+const kgToLbs = (kg: number): number => kg * 2.20462;
+const formatWeight = (weight: number | null, isMetric: boolean): string => {
+  if (weight === null) return '';
+  if (isMetric) {
+    return weight.toFixed(2); // 2 decimal places for kg
+  } else {
+    return kgToLbs(weight).toFixed(1); // 1 decimal place for lbs
+  }
+};
+
+interface CalorieChartProps {
+  startDate: Date;
+  authFetch: any;
+  nutritionWeek?: NutritionWeekResponse;
+}
+
+interface ChartData {
+  day: string;
+  calories: number;
+  carbs: number;
+  protein: number;
+  fat: number;
+  carbsPercent: number;
+  proteinPercent: number;
+  fatPercent: number;
+  weight: number | null; // Added weight property
+}
+
+export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
+  const [data, setData] = useState<ChartData[]>([]);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isMetric = useMetricSystem(); // Determine if user is in a metric region
+  const weightUnit = isMetric ? 'kg' : 'lbs';
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth);
+      }
+    };
+
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
+
+  const [prevWeekData, setPrevWeekData] = useState<NutritionWeekResponse | null>(null);
+
+  useEffect(() => {
+    const fetchWeekData = async () => {
+      try {
+        // Use the provided startDate as the beginning of our 7-day range
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        const startTime = start.toISOString();
+        
+        // Calculate end date (7 days from start date)
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6); // 7 days total including start date
+        end.setHours(23, 59, 59, 999);
+        const endTime = end.toISOString();
+        
+        // Previous week data (the 7 days before current week)
+        const prevEnd = new Date(start);
+        prevEnd.setDate(prevEnd.getDate() - 1);
+        prevEnd.setHours(23, 59, 59, 999);
+        const prevEndTime = prevEnd.toISOString();
+
+        const prevStart = new Date(prevEnd);
+        prevStart.setDate(prevStart.getDate() - 6); // 7 days total for previous week
+        prevStart.setHours(0, 0, 0, 0);
+        const prevStartTime = prevStart.toISOString();
+
+        console.log('Date Ranges:', {
+          currentWeek: { start: startTime, end: endTime },
+          prevWeek: { start: prevStartTime, end: prevEndTime }
+        });
+
+        // Fetch current week data
+        const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+
+        // Fetch previous week data
+        const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevStartTime}&endTime=${prevEndTime}`);
+
+        if (response.ok && prevResponse.ok) {
+          const weekData = await response.json();
+          const prevWeekData = await prevResponse.json();
+
+          // Store complete previous week data response
+          setPrevWeekData(prevWeekData);
+          
+          // Log full raw data arrays for debugging
+          console.log('FULL DATA - Current Week:', weekData);
+          console.log('FULL DATA - Previous Week:', prevWeekData);
+          console.log('Current Week - Daily Calories:', weekData.dailyCalories);
+          console.log('Current Week - Daily Totals:', weekData.dailyTotals);
+          console.log('Current Week - Daily Weights:', weekData.dailyWeights);
+          console.log('Previous Week - Daily Calories:', prevWeekData.dailyCalories);
+          console.log('Previous Week - Daily Totals:', prevWeekData.dailyTotals);
+          console.log('Previous Week - Daily Weights:', prevWeekData.dailyWeights);
+          console.log('Date Ranges Raw:', {
+            currentWeek: { start: weekData.startTime, end: weekData.endTime },
+            prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
+          });
+
+          const formattedData = Array.from({ length: 7 }, (_, i) => {
+            const weight = weekData.dailyWeights?.[i] || null;
+            const date = new Date(startDate);
+            date.setDate(date.getDate() + i);
+            const dayTotals = weekData.dailyTotals?.[i] || {
+              calories: 0,
+              carbs_g: 0,
+              protein_g: 0,
+              fat_g: 0
+            };
+
+            const totalCalories = dayTotals.calories;
+            const carbsCalories = dayTotals.carbs_g * 4;
+            const proteinCalories = dayTotals.protein_g * 4;
+            const fatCalories = dayTotals.fat_g * 9;
+
+            return {
+              day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+              calories: totalCalories,
+              carbs: dayTotals.carbs_g,
+              protein: dayTotals.protein_g,
+              fat: dayTotals.fat_g,
+              weight: weight,
+              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
+              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
+              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
+            };
+          });
+          setData(formattedData);
+        }
+      } catch (error) {
+        console.error('Error fetching week data:', error);
+        setData([]);
+        setPrevWeekData([]);
+      }
+    };
+
+    fetchWeekData();
+  }, [startDate, authFetch]); // React to changes to startDate prop
+
+  const pieMetricData = data.length > 0 ? [
+    { 
+      name: 'Carbs', 
+      value: data.reduce((sum, day) => sum + day.carbs * 4, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    },
+    { 
+      name: 'Protein', 
+      value: data.reduce((sum, day) => sum + day.protein * 4, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    },
+    { 
+      name: 'Fat', 
+      value: data.reduce((sum, day) => sum + day.fat * 9, 0) / 
+             data.reduce((sum, day) => sum + day.calories, 0) * 100 
+    }
+  ].map(item => ({ ...item, value: Math.round(item.value) })) : [];
+
+  const pieDailyData = data.length > 0 ? [
+    { 
+      name: 'Breakfast', 
+      value: data.reduce((sum, day) => sum + (day.mealType === 'breakfast' ? day.calories : 0), 0)
+    },
+    { 
+      name: 'Lunch', 
+      value: data.reduce((sum, day) => sum + (day.mealType === 'lunch' ? day.calories : 0), 0)
+    },
+    { 
+      name: 'Dinner', 
+      value: data.reduce((sum, day) => sum + (day.mealType === 'dinner' ? day.calories : 0), 0)
+    }
+  ] : [];
+
+
+  // Calculate metrics for this week and previous week
+  const calculateWeeklyMetrics = () => {
+    if (data.length === 0) return { 
+      thisWeekAvg: 0, 
+      prevWeekAvg: 0, 
+      fatBurn: 0, 
+      baseCalories: 0,
+      yesterdayWeight: null, 
+      nineDaysAgoWeight: null 
+    };
+
+    // Calculate average calories for this week
+    const thisWeekCalories = data.filter(d => d.calories > 0);
+    const avgThisWeek = thisWeekCalories.length > 0 ? 
+      thisWeekCalories.reduce((sum, day) => sum + day.calories, 0) / thisWeekCalories.length : 0;
+
+    // Calculate average calories for previous week
+    const prevWeekCalories = prevWeekData?.dailyCalories || [];
+    const prevWeekCaloriesFiltered = prevWeekCalories.filter(calories => calories > 0);
+    const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
+      prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
+
+    // Get the calories for the first day with data in the week
+    const firstDayWithData = data.find(d => d.calories > 0);
+    const baseCalories = firstDayWithData ? firstDayWithData.calories : 2000;
+
+    // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
+    const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
+
+    // For weight calculation - find the most recent weights in both current and previous week
+    const lastIndex = data.length - 1;
+    const yesterdayWeight = data[lastIndex].weight;
+    
+    // Access previous week's weight using dailyWeights array
+    const nineDaysAgoWeight = prevWeekData && 
+      prevWeekData.dailyWeights && 
+      Array.isArray(prevWeekData.dailyWeights) && 
+      lastIndex < prevWeekData.dailyWeights.length ? 
+        prevWeekData.dailyWeights[lastIndex] : 
+        null;
+      
+    // Log yesterday's calories with raw data
+    console.log("Yesterday's details:", {
+      day: data[lastIndex].day, 
+      date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
+      calories: data[lastIndex].calories,
+      calories2: prevWeekData?.dailyCalories?.[lastIndex],
+      weight: yesterdayWeight,
+      weight2: prevWeekData?.dailyWeights?.[0],
+    });
+    
+    // Log complete calorie and weight data for all days
+    console.log("ALL DATA - Complete calorie array:", data.map(d => ({
+      day: d.day, 
+      calories: d.calories,
+      formattedDate: new Date(startDate.getTime() + (data.indexOf(d) * 24 * 60 * 60 * 1000)).toLocaleDateString()
+    })));
+    
+    console.log("ALL DATA - Complete weight array:", data.map(d => ({
+      day: d.day, 
+      weight: d.weight,
+      formattedDate: new Date(startDate.getTime() + (data.indexOf(d) * 24 * 60 * 60 * 1000)).toLocaleDateString()
+    })));
+    
+    console.log("ALL DATA - Previous week calories:", Array.isArray(prevWeekData) ? 
+      prevWeekData.map((d, i) => ({
+        index: i,
+        calories: d?.calories
+      })) : 
+      "prevWeekData is not an array"
+    );
+    
+    console.log("ALL DATA - Previous week weights:", 
+      prevWeekData.dailyWeights ? 
+        prevWeekData.dailyWeights.map((w, i) => ({
+          index: i,
+          weight: w
+        })) : 
+        "No daily weights in previous week data"
+    );
+
+    return { 
+      thisWeekAvg: avgThisWeek, 
+      prevWeekAvg: avgPrevWeek, 
+      fatBurn, 
+      baseCalories,
+      yesterdayWeight, 
+      nineDaysAgoWeight 
+    };
+  };
+
+  const weeklyMetrics = calculateWeeklyMetrics();
+
+  return (
+    <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
+      <div className="flex justify-between mb-1 w-full">
+        <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <span className="text-xs absolute top-1 left-2">Calories</span>
+          <div className="text-[34px] font-bold text-center pt-3">
+            {Math.round(weeklyMetrics.thisWeekAvg)}
+          </div>
+          <div className="text-[18px] text-center pb-1">
+            {Math.round(weeklyMetrics.prevWeekAvg)}
+          </div>
+        </div>
+        <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <span className="text-xs absolute top-1 left-2">Fat Burn</span>
+          <div className="text-[48px] font-bold text-center pt-4">
+            {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
+          </div>
+          <div className="text-[12px] text-center pb-1">
+            Base: {Math.round(weeklyMetrics.baseCalories)}
+          </div>
+        </div>
+        <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <span className="text-xs absolute top-1 left-2">Weight</span>
+          <div className="text-[34px] font-bold text-center pt-3">
+            {formatWeight(weeklyMetrics.yesterdayWeight, isMetric)}
+          </div>
+          <div className="text-[18px] text-center pb-1">
+            {formatWeight(weeklyMetrics.nineDaysAgoWeight, isMetric)}
+          </div>
+        </div>
+      </div>
+      <div className="w-full h-[28vh] shrink-0">
+        <ChartContainer 
+          className="bg-transparent rounded-xl w-full h-full"
+          config={{
+            calories: {
+              theme: {
+                light: "#0EA5E9",
+                dark: "#38BDF8"
+              }
+            }
+          }}
+        >
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <ResponsiveContainer>
+              <ComposedChart 
+                data={data}
+                margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
+              >
+                <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                {/* Main Y-axis for calories */}
+                <YAxis 
+                  yAxisId="calories"
+                  width={55} 
+                  axisLine={{ stroke: 'white' }}
+                  tickLine={{ stroke: 'white' }}
+                  ticks={(() => {
+                    const maxCalories = Math.max(...data.map(d => d.calories));
+                    const roundedMax = Math.ceil(maxCalories / 500) * 500;
+                    return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
+                  })()}
+                />
+                {/* Hidden right Y-axis for weight */}
+                <YAxis 
+                  yAxisId="weight"
+                  orientation="right"
+                  width={0}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
+                <ChartTooltip />
+                <Bar 
+                  yAxisId="weight" 
+                  dataKey="weight" 
+                  fill="#E1F0F4"
+                  // Convert kg to lbs for display if in non-metric region
+                  formatter={(value) => isMetric ? value : kgToLbs(value)}
+                >
+                  <LabelList 
+                    dataKey="weight" 
+                    position="top" 
+                    fill="#555" 
+                    fontSize={12}
+                    formatter={(value) => formatWeight(value, isMetric)}
+                  />
+                </Bar>
+                <Line 
+                  yAxisId="calories"
+                  type="monotone" 
+                  dataKey="calories" 
+                  stroke="#E5E7EB"
+                  strokeWidth={4}
+                  dot={{
+                    r: 10,
+                    stroke: "#0F9ED5",
+                    strokeWidth: 4,
+                    fill: "white"
+                  }}
+                />
+              </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
+              {data.map((item, index) => (
+                <div 
+                  key={index}
+                  className="w-[30px] h-[30px] rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-medium"
+                >
+                  {item.day[0]}
+                </div>
+              ))}
+            </div>
+          </div>
+        </ChartContainer>
+      </div>
+
+      <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
+        <ChartContainer 
+          className="bg-white rounded-xl w-full h-full"
+          config={{
+            macros: {
+              theme: {
+                light: "#0EA5E9",
+                dark: "#38BDF8"
+              }
+            }
+          }}
+        >
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={data}
+                  margin={{ left: -10, right: 15, top: 15, bottom: -15 }}
+                >
+                  <XAxis dataKey="day" padding={{ left: 25, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                  <YAxis 
+                    width={56} 
+                    axisLine={{ stroke: 'white' }}
+                    tickLine={{ stroke: 'white' }}
+                    ticks={(() => {
+                      const maxPercent = Math.max(
+                        ...data.map(d => Math.max(d.carbsPercent, d.proteinPercent, d.fatPercent))
+                      );
+                      const roundedMax = Math.ceil(maxPercent / 15) * 15;
+                      return Array.from({ length: roundedMax / 15 + 1 }, (_, i) => i * 15);
+                    })()}
+                  />
+                  <ChartTooltip />
+
+                  <Line 
+                    type="monotone"
+                    dataKey="carbsPercent"
+                    stroke="#E5E7EB"
+                    name="Carbs (%)"
+                    strokeWidth={4}
+                    dot={{
+                      r: 4,
+                      stroke: "#A4A4A4",
+                      strokeWidth: 4,
+                      fill: "#A4A4A4"
+                    }}
+                  />
+                  <Line 
+                    type="monotone"
+                    dataKey="proteinPercent"
+                    stroke="#E5E7EB"
+                    name="Protein (%)"
+                    strokeWidth={4}
+                    dot={{
+                      r: 4,
+                      stroke: "#22C55E",
+                      strokeWidth: 4,
+                      fill: "#22C55E"
+                    }}
+                  />
+                  <Line 
+                    type="monotone"
+                    dataKey="fatPercent"
+                    stroke="#E5E7EB"
+                    name="Fat (%)"
+                    strokeWidth={4}
+                    dot={{
+                      r: 4,
+                      stroke: "#F3AE99",
+                      strokeWidth: 4,
+                      fill: "#F3AE99"
+                    }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </ChartContainer>
+      </div>
+
+      <div className="w-full" style={{height: '25vh'}}>
+        <ChartContainer 
+          className="bg-white rounded-lg h-[95%] pie-chart-container"
+          config={{
+            macros: {
+              theme: {
+                light: "#0EA5E9",
+                dark: "#38BDF8"
+              }
+            }
+          }}
+        >
+          <ResponsiveContainer>
+            <PieChart>
+              <Pie
+                data={pieMetricData}
+                cx="30%"
+                cy="50%"
+                outerRadius="90%"
+                dataKey="value"
+                startAngle={90}
+                endAngle={450}
+                labelLine={false}
+                label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                const RADIAN = Math.PI / 180;
+                const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                return (
+                  <text
+                    x={x}
+                    y={y}
+                    fill="white"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize="20"
+                    fontWeight="600"
+                  >
+                    {`${(percent * 100).toFixed(0)}%`}
+                  </text>
+                );
+              }}
+              >
+                {pieMetricData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`}
+                    fill={
+                      index === 0 ? '#A4A4A4' :  // Grey for carbs
+                      index === 1 ? '#22C55E' :  // Green for protein
+                      '#F3AE99'                  // Brown for fat
+                    }
+                    stroke="#FFFFFF"
+                    strokeWidth={4}
+                  />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend 
+                layout="vertical" 
+                align="center" 
+                verticalAlign="middle"
+                iconSize={18}
+                wrapperStyle={{ 
+                  right: 20,
+                  fontSize: '18px',
+                  fontWeight: 500
+                }} 
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </ChartContainer>
+      </div>
+    </div>
+  );
+}
