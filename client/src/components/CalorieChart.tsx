@@ -208,6 +208,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       thisWeekAvg: 0, 
       prevWeekAvg: 0, 
       fatBurn: 0, 
+      baseCalories: 0,
       yesterdayWeight: null, 
       nineDaysAgoWeight: null 
     };
@@ -223,11 +224,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
-    // Get the calories for the first day logged in the database
-    const firstDayCalories = thisWeekCalories.length > 0 ? thisWeekCalories[0].calories : 2000;
+    // Get the calories for the first day with data in the week
+    const firstDayWithData = data.find(d => d.calories > 0);
+    const baseCalories = firstDayWithData ? firstDayWithData.calories : 2000;
 
-    // Calculate Fat Burn: (first day calories - average calories for this week) * 7 / 3500
-    const fatBurn = ((firstDayCalories - avgThisWeek) * 7 / 3500).toFixed(1);
+    // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
+    const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
 
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
@@ -285,6 +287,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       thisWeekAvg: avgThisWeek, 
       prevWeekAvg: avgPrevWeek, 
       fatBurn, 
+      baseCalories,
       yesterdayWeight, 
       nineDaysAgoWeight 
     };
@@ -308,6 +311,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           <span className="text-xs absolute top-1 left-2">Fat Burn</span>
           <div className="text-[48px] font-bold text-center pt-4">
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
+          </div>
+          <div className="text-[12px] text-center pb-1">
+            Base: {Math.round(weeklyMetrics.baseCalories)}
           </div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
