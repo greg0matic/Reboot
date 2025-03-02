@@ -393,8 +393,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     };
   };
 
+  // top metric cards: daily calories, fat burned and weight lost
+  
   const weeklyMetrics = calculateWeeklyMetrics();
-
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
@@ -435,6 +436,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
            <div className="text-[10px] font-normal  text-left">total weight lost</div>
         </div>
       </div>
+      
+      // top line chart: calories and weight
+      
       <div className="w-full h-[28vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
@@ -539,6 +543,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           </div>
         </ChartContainer>
       </div>
+
+      // bottom line chart (macro): protein, carbs, fat
 
       <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
         <ChartContainer 
@@ -649,6 +655,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           </div>
         </ChartContainer>
       </div>
+
+      // bottom metric cards: protein, fat, carbs
 
       <div className="w-full h-[25vh] shrink-0 flex gap-2">
         {/* Protein Metric Card */}
