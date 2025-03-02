@@ -264,9 +264,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               protein: dayTotals.protein_g,
               fat: dayTotals.fat_g,
               weight: weight,
-              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
-              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
+              carbsPercent: carbsCalories / (totalCalories || 1) * 100,
+              proteinPercent: proteinCalories / (totalCalories || 1) * 100,
+              fatPercent: fatCalories / (totalCalories || 1) * 100
             };
           });
           setData(formattedData);
@@ -281,7 +281,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     fetchWeekData();
   }, [startDate, authFetch]); // React to changes to startDate prop
 
-  
+
 
 
   // Calculate metrics for this week and previous week
@@ -329,7 +329,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
     const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     const deficit = (baseCalories - avgThisWeek).toFixed(1);
-    
+
 
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
