@@ -487,11 +487,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                           <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
                             <p className="font-semibold text-gray-900 mb-1">{day.day}</p>
                             <p className="text-sm text-gray-700">
-                              <span className="font-medium">Calories:</span> {payload[0].value}
+                              <span className="font-medium">Calories:</span> {day.calories}
                             </p>
-                            {payload[1]?.value && (
+                            {day.weight && (
                               <p className="text-sm text-gray-700">
-                                <span className="font-medium">Weight:</span> {formatWeight(payload[1].value, isMetric)} {weightUnit}
+                                <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
                               </p>
                             )}
                             {/* Macronutrient information */}
@@ -521,7 +521,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                   dataKey="weight" 
                   fill="#E1F0F4"
                   // Convert kg to lbs for display if in non-metric region
-                  formatter={(value) => isMetric ? value : kgToLbs(value)}
+                  formatter={(value) => value !== null ? (isMetric ? value : kgToLbs(value)) : null}
                 >
                   <LabelList 
                     dataKey="weight" 
