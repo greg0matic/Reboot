@@ -264,9 +264,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               protein: dayTotals.protein_g,
               fat: dayTotals.fat_g,
               weight: weight,
-              carbsPercent: Math.round(carbsCalories / (totalCalories || 1) * 100),
-              proteinPercent: Math.round(proteinCalories / (totalCalories || 1) * 100),
-              fatPercent: Math.round(fatCalories / (totalCalories || 1) * 100)
+              carbsPercent: carbsCalories / (totalCalories || 1) * 100,
+              proteinPercent: proteinCalories / (totalCalories || 1) * 100,
+              fatPercent: fatCalories / (totalCalories || 1) * 100
             };
           });
           setData(formattedData);
@@ -281,7 +281,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     fetchWeekData();
   }, [startDate, authFetch]); // React to changes to startDate prop
 
-  
+
 
 
   // Calculate metrics for this week and previous week
@@ -329,7 +329,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
     const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     const deficit = (baseCalories - avgThisWeek).toFixed(1);
-    
+
 
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
@@ -393,8 +393,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     };
   };
 
+  // top metric cards: daily calories, fat burned and weight lost
+  
   const weeklyMetrics = calculateWeeklyMetrics();
-
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
@@ -435,6 +436,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
            <div className="text-[10px] font-normal  text-left">total weight lost</div>
         </div>
       </div>
+      
+      // top line chart: calories and weight
+      
       <div className="w-full h-[28vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
@@ -475,7 +479,26 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                   domain={['auto', 'auto']}
                   hide={true}
                 />
-                <ChartTooltip />
+                <ChartTooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
+                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
+                            <p className="text-sm text-gray-700">
+                              <span className="font-medium">Calories:</span> {payload[0].value}
+                            </p>
+                            {payload[1]?.value && (
+                              <p className="text-sm text-gray-700">
+                                <span className="font-medium">Weight:</span> {formatWeight(payload[1].value, isMetric)} {weightUnit}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
@@ -521,6 +544,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
+      // bottom line chart (macro): protein, carbs, fat
+
       <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
         <ChartContainer 
           className="bg-white rounded-xl w-full h-full"
@@ -553,7 +578,37 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                       return Array.from({ length: roundedMax / 15 + 1 }, (_, i) => i * 15);
                     })()}
                   />
-                  <ChartTooltip />
+                  <ChartTooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
+                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
+                            {payload.map((entry, index) => {
+                              let color = "#A4A4A4";
+                              let name = "Carbs";
+
+                              if (entry.dataKey === "proteinPercent") {
+                                color = "#22C55E";
+                                name = "Protein";
+                              } else if (entry.dataKey === "fatPercent") {
+                                color = "#F3AE99";
+                                name = "Fat";
+                              }
+
+                              return (
+                                <p key={index} className="text-sm text-gray-700 flex items-center">
+                                  <span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: color }}></span>
+                                  <span className="font-medium">{name}:</span> {Math.round(entry.value)}%
+                                </p>
+                              );
+                            })}
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
 
                   <Line 
                     type="monotone"
@@ -601,7 +656,96 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      
+      // bottom metric cards: protein, fat, carbs
+
+      <div className="w-full h-[25vh] shrink-0 flex gap-2">
+        {/* Protein Metric Card */}
+        <div className="flex-1 bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
+          <div className="text-[12px] font-medium text-left">Protein %</div>
+          <div className="text-[44px] font-bold text-left leading-none">
+            {data.length > 0 ? (
+              prevWeekData?.dailyTotals && 
+              prevWeekData.dailyTotals.some(day => day?.protein_g > 0) ? 
+                (
+                  Math.round(
+                    data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length -
+                    prevWeekData.dailyTotals
+                      .filter(day => day && day.calories > 0)
+                      .reduce((sum, day) => sum + day.protein_g * 4 / day.calories * 100, 0) / 
+                      prevWeekData.dailyTotals.filter(day => day && day.calories > 0).length
+                  ) * 10 / 10
+                ).toFixed(1) : 
+                '0.0'
+            ) : '0.0'}
+          </div>
+          <div className="text-[10px] font-normal text-left">more than prev week</div>
+          <div className="text-[24px] font-bold text-left mt-3 mb-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }%
+          </div>
+          <div className="text-[10px] font-normal text-left">daily average</div>
+        </div>
+
+        {/* Fat Metric Card */}
+        <div className="flex-1 bg-[#F3AE99] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
+          <div className="text-[12px] font-medium text-left">Fat %</div>
+          <div className="text-[44px] font-bold text-left leading-none">
+            {data.length > 0 ? (
+              prevWeekData?.dailyTotals && 
+              prevWeekData.dailyTotals.some(day => day?.fat_g > 0) ? 
+                (
+                  Math.round(
+                    prevWeekData.dailyTotals
+                      .filter(day => day && day.calories > 0)
+                      .reduce((sum, day) => sum + day.fat_g * 9 / day.calories * 100, 0) / 
+                      prevWeekData.dailyTotals.filter(day => day && day.calories > 0).length -
+                    data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length
+                  ) * 10 / 10
+                ).toFixed(1) : 
+                '0.0'
+            ) : '0.0'}
+          </div>
+          <div className="text-[10px] font-normal text-left">less than prev week</div>
+          <div className="text-[24px] font-bold text-left mt-3 mb-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }%
+          </div>
+          <div className="text-[10px] font-normal text-left">daily average</div>
+        </div>
+
+        {/* Carbs Metric Card */}
+        <div className="flex-1 bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
+          <div className="text-[12px] font-medium text-left">Carbs %</div>
+          <div className="text-[44px] font-bold text-left leading-none">
+            {data.length > 0 ? (
+              prevWeekData?.dailyTotals && 
+              prevWeekData.dailyTotals.some(day => day?.carbs_g > 0) ? 
+                (
+                  Math.round(
+                    prevWeekData.dailyTotals
+                      .filter(day => day && day.calories > 0)
+                      .reduce((sum, day) => sum + day.carbs_g * 4 / day.calories * 100, 0) / 
+                      prevWeekData.dailyTotals.filter(day => day && day.calories > 0).length -
+                    data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length
+                  ) * 10 / 10
+                ).toFixed(1) : 
+                '0.0'
+            ) : '0.0'}
+          </div>
+          <div className="text-[10px] font-normal text-left">less than prev week</div>
+          <div className="text-[24px] font-bold text-left mt-3 mb-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }%
+          </div>
+          <div className="text-[10px] font-normal text-left">daily average</div>
+        </div>
+      </div>
     </div>
   );
 }
