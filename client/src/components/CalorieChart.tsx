@@ -48,6 +48,7 @@ interface ChartData {
   proteinPercent: number;
   fatPercent: number;
   weight: number | null; // Added weight property
+  deficit: number; // Daily calorie deficit (positive) or surplus (negative)
 }
 
 export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
@@ -257,6 +258,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             const proteinCalories = dayTotals.protein_g * 4;
             const fatCalories = dayTotals.fat_g * 9;
 
+            // Get base calories (from first recorded week)
+            const baseCalories = firstWeekData?.dailyCalories?.find(cal => cal > 0) || 0;
+            
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
               calories: totalCalories,
@@ -266,7 +270,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               weight: weight,
               carbsPercent: carbsCalories / (totalCalories || 1) * 100,
               proteinPercent: proteinCalories / (totalCalories || 1) * 100,
-              fatPercent: fatCalories / (totalCalories || 1) * 100
+              fatPercent: fatCalories / (totalCalories || 1) * 100,
+              deficit: baseCalories - totalCalories
             };
           });
           setData(formattedData);
@@ -495,6 +500,16 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                             <p className="text-sm text-gray-700">
                               <span className="font-medium">Calories:</span> {day.calories}
                             </p>
+                            {day.deficit > 0 && (
+                              <p className="text-sm text-green-600">
+                                <span className="font-medium">Deficit:</span> {Math.round(day.deficit)} cal
+                              </p>
+                            )}
+                            {day.deficit < 0 && (
+                              <p className="text-sm text-red-600">
+                                <span className="font-medium">Surplus:</span> {Math.abs(Math.round(day.deficit))} cal
+                              </p>
+                            )}
                             {day.weight && (
                               <p className="text-sm text-gray-700">
                                 <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
