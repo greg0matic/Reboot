@@ -181,9 +181,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   };
 
   useEffect(() => {
-    // Call the function to find first recorded week
-    findFirstRecordedWeek();
-  }, []);
+    // Call the function to find first recorded week only once on component mount
+    if (!firstWeekData) {
+      findFirstRecordedWeek();
+    }
+  }, [firstWeekData]);
 
   useEffect(() => {
     const fetchWeekData = async () => {
@@ -242,7 +244,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
           });
 
-          const formattedData = Array.from({ length: 7 }, (_, i) => {
+          let formattedData = Array.from({ length: 7 }, (_, i) => {
             const weight = weekData.dailyWeights?.[i] || null;
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
@@ -258,9 +260,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             const proteinCalories = dayTotals.protein_g * 4;
             const fatCalories = dayTotals.fat_g * 9;
 
-            // Get base calories (from first recorded week)
-            const baseCalories = firstWeekData?.dailyCalories?.find(cal => cal > 0) || 0;
-            
+            // We'll use weeklyMetrics.baseCalories for deficit calculation later
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
               calories: totalCalories,
@@ -271,9 +271,18 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               carbsPercent: carbsCalories / (totalCalories || 1) * 100,
               proteinPercent: proteinCalories / (totalCalories || 1) * 100,
               fatPercent: fatCalories / (totalCalories || 1) * 100,
-              deficit: baseCalories - totalCalories
+              deficit: 0 // We'll update this after calculating weeklyMetrics
             };
           });
+          // Calculate weekly metrics to get the baseCalories value
+          const metrics = calculateWeeklyMetrics();
+          
+          // Now update all items with the correct deficit using the baseCalories from metrics
+          formattedData = formattedData.map(day => ({
+            ...day,
+            deficit: metrics.baseCalories - day.calories
+          }));
+          
           setData(formattedData);
         }
       } catch (error) {
@@ -313,21 +322,20 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
     // Get the calories for the first day with data in the week
-    // Find the base calories from the first recorded week's data
-    let baseCalories = 0; // Initialize with 0, no fallback
+    // Define baseCalories once, in one place
+    let baseCalories = 0;
 
+    // Find the first non-zero calorie entry in the first week's data
     if (firstWeekData && firstWeekData.dailyCalories) {
-      // Find the first non-zero calorie entry in the first week's data
       const firstNonZeroCalorie = firstWeekData.dailyCalories.find(cal => cal > 0);
       if (firstNonZeroCalorie) {
         baseCalories = firstNonZeroCalorie;
         console.log("Found base calories from first week:", baseCalories);
+      } else {
+        console.error("No base calories found in first recorded week data");
       }
-    }
-
-    // No fallback - we want it to fail visibly if no base calories found
-    if (baseCalories === 0) {
-      console.error("No base calories found in first recorded week data");
+    } else {
+      console.error("No first week data available");
     }
 
 
