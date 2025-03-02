@@ -485,7 +485,13 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                         const day = payload[0].payload;
                         return (
                           <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">{day.day}</p>
+                            <p className="font-semibold text-gray-900 mb-1">
+                              {day.day} - {(() => {
+                                const date = new Date(startDate);
+                                date.setDate(date.getDate() + data.indexOf(day));
+                                return date.toLocaleDateString();
+                              })()}
+                            </p>
                             <p className="text-sm text-gray-700">
                               <span className="font-medium">Calories:</span> {day.calories}
                             </p>
@@ -600,7 +606,13 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                       if (active && payload && payload.length) {
                         return (
                           <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
+                            <p className="font-semibold text-gray-900 mb-1">
+                              {payload[0].payload.day} - {(() => {
+                                const date = new Date(startDate);
+                                date.setDate(date.getDate() + data.indexOf(payload[0].payload));
+                                return date.toLocaleDateString();
+                              })()}
+                            </p>
                             {payload.map((entry, index) => {
                               let color = "#A4A4A4";
                               let name = "Carbs";
