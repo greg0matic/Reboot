@@ -437,7 +437,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </div>
       </div>
       
-      // top line chart: calories and weight
+      {/* top line chart: calories and weight */}
       
       <div className="w-full h-[28vh] shrink-0">
         <ChartContainer 
@@ -561,7 +561,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      // bottom line chart (macro): protein, carbs, fat
+      {/* bottom line chart (macro): protein, carbs, fat */}
 
       <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
         <ChartContainer 
@@ -673,7 +673,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      // bottom metric cards: protein, fat, carbs
+      {/* bottom metric cards: protein, fat, carbs */}
 
       <div className="w-full h-[25vh] shrink-0 flex gap-2">
         {/* Protein Metric Card */}
