@@ -475,7 +475,26 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                   domain={['auto', 'auto']}
                   hide={true}
                 />
-                <ChartTooltip />
+                <ChartTooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
+                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
+                            <p className="text-sm text-gray-700">
+                              <span className="font-medium">Calories:</span> {payload[0].value}
+                            </p>
+                            {payload[1]?.value && (
+                              <p className="text-sm text-gray-700">
+                                <span className="font-medium">Weight:</span> {formatWeight(payload[1].value, isMetric)} {weightUnit}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
@@ -553,7 +572,37 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                       return Array.from({ length: roundedMax / 15 + 1 }, (_, i) => i * 15);
                     })()}
                   />
-                  <ChartTooltip />
+                  <ChartTooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
+                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
+                            {payload.map((entry, index) => {
+                              let color = "#A4A4A4";
+                              let name = "Carbs";
+
+                              if (entry.dataKey === "proteinPercent") {
+                                color = "#22C55E";
+                                name = "Protein";
+                              } else if (entry.dataKey === "fatPercent") {
+                                color = "#F3AE99";
+                                name = "Fat";
+                              }
+
+                              return (
+                                <p key={index} className="text-sm text-gray-700 flex items-center">
+                                  <span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: color }}></span>
+                                  <span className="font-medium">{name}:</span> {Math.round(entry.value)}%
+                                </p>
+                              );
+                            })}
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
 
                   <Line 
                     type="monotone"
