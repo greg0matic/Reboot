@@ -528,15 +528,15 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                               <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
                               <p className="text-sm text-gray-700 flex items-center">
                                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
-                                <span className="font-medium">Protein:</span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
+                                <span className="font-medium">Protein: </span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
                               </p>
                               <p className="text-sm text-gray-700 flex items-center">
                                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
-                                <span className="font-medium">Fat:</span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
+                                <span className="font-medium">Fat: </span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
                               </p>
                               <p className="text-sm text-gray-700 flex items-center">
                                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
-                                <span className="font-medium">Carbs:</span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
+                                <span className="font-medium">Carbs: </span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
                               </p>
                             </div>
                           </div>
