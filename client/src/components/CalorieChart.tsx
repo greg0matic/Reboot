@@ -533,7 +533,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
 
       {/* top line chart: calories and weight */}
 
-      <div className="w-full h-[28vh] shrink-0">
+      <div className="w-full h-[50vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
@@ -694,138 +694,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                   weightUnit={weightUnit}
                 />
               </div>
-            
-            <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
-              {data.map((item, index) => (
-                <div 
-                  key={index}
-                  className="w-[30px] h-[30px] rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-medium"
-                >
-                  {item.day[0]}
-                </div>
-              ))}
-            </div>
           </div>
         </ChartContainer>
       </div>
-
-      {/* bottom line chart (macro): protein, carbs, fat */}
-
-      <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
-        <ChartContainer 
-          className="bg-white rounded-xl w-full h-full"
-          config={{
-            macros: {
-              theme: {
-                light: "#0EA5E9",
-                dark: "#38BDF8"
-              }
-            }
-          }}
-        >
-          <div className="flex flex-col h-full">
-            <div className="flex-1">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={data}
-                  margin={{ left: -10, right: 15, top: 15, bottom: -15 }}
-                >
-                  <XAxis dataKey="day" padding={{ left: 25, right: 20 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                  <YAxis 
-                    width={56} 
-                    axisLine={{ stroke: 'white' }}
-                    tickLine={{ stroke: 'white' }}
-                    ticks={(() => {
-                      const maxPercent = Math.max(
-                        ...data.map(d => Math.max(d.carbsPercent, d.proteinPercent, d.fatPercent))
-                      );
-                      const roundedMax = Math.ceil(maxPercent / 15) * 15;
-                      return Array.from({ length: roundedMax / 15 + 1 }, (_, i) => i * 15);
-                    })()}
-                  />
-                  <ChartTooltip 
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        return (
-                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">
-                              {payload[0].payload.day} - {(() => {
-                                const date = new Date(startDate);
-                                date.setDate(date.getDate() + data.indexOf(payload[0].payload));
-                                return date.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
-                              })()}
-                            </p>
-                            {payload.map((entry, index) => {
-                              let color = "#A4A4A4";
-                              let name = "Carbs";
-
-                              if (entry.dataKey === "proteinPercent") {
-                                color = "#22C55E";
-                                name = "Protein";
-                              } else if (entry.dataKey === "fatPercent") {
-                                color = "#F3AE99";
-                                name = "Fat";
-                              }
-
-                              return (
-                                <p key={index} className="text-sm text-gray-700 flex items-center">
-                                  <span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: color }}></span>
-                                  <span className="font-medium">{name}:</span> {Math.round(entry.value)}%
-                                </p>
-                              );
-                            })}
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-
-                  <Line 
-                    type="monotone"
-                    dataKey="carbsPercent"
-                    stroke="#E5E7EB"
-                    name="Carbs (%)"
-                    strokeWidth={4}
-                    dot={{
-                      r: 4,
-                      stroke: "#A4A4A4",
-                      strokeWidth: 4,
-                      fill: "#A4A4A4"
-                    }}
-                  />
-                  <Line 
-                    type="monotone"
-                    dataKey="proteinPercent"
-                    stroke="#E5E7EB"
-                    name="Protein (%)"
-                    strokeWidth={4}
-                    dot={{
-                      r: 4,
-                      stroke: "#22C55E",
-                      strokeWidth: 4,
-                      fill: "#22C55E"
-                    }}
-                  />
-                  <Line 
-                    type="monotone"
-                    dataKey="fatPercent"
-                    stroke="#E5E7EB"                    name="Fat (%)"
-                    strokeWidth={4}                    dot={{
-                      r: 4,
-                      stroke: "#F3AE99",
-                      strokeWidth: 4,
-                      fill: "#F3AE99"
-                    }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </ChartContainer>
-      </div>
-
-      {/* bottom metric cards: protein, fat, carbs */}
 
       <div className="w-full h-[25vh] shrink-0 flex gap-2">
         {/* Protein Metric Card */}
