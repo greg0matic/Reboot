@@ -208,7 +208,15 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
     if (!firstWeekData) {
       findFirstRecordedWeek();
     }
-  }, [firstWeekData]);
+    
+    // Auto-select yesterday's data on initial load if selectedDay is set
+    if (selectedDay && weekData) {
+      const dayData = weekData.dailyData.find(day => day.date === selectedDay);
+      if (dayData) {
+        onDaySelect(selectedDay, dayData);
+      }
+    }
+  }, [firstWeekData, weekData, selectedDay]);
 
   useEffect(() => {
     const fetchWeekData = async () => {

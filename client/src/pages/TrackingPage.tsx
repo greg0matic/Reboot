@@ -80,7 +80,14 @@ export default function TrackingPage({authFetch}) {
 
 // Component to manage selectedDay state
 function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, authFetch: any }) {
-  const [selectedDay, setSelectedDay] = React.useState<string>('');
+  // Get yesterday's date string in the format 'YYYY-MM-DD'
+  const getYesterdayDateString = () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    return yesterday.toISOString().split('T')[0];
+  };
+
+  const [selectedDay, setSelectedDay] = React.useState<string>(getYesterdayDateString());
   const [selectedDayData, setSelectedDayData] = React.useState<any>(null);
   
   // Handle getting the data for the selected day
