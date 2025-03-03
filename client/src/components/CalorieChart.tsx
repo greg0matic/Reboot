@@ -555,7 +555,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill={(entry) => entry.day === selectedDay ? "#0F9ED5" : "#E1F0F4"}
+                  fill={(entry) => entry.day === selectedDay ? "#0F9ED5" : "rgba(166, 202, 236, 0.5)"}
                   barSize={30}
                   activeBar={{ fill: '#0F9ED5', stroke: '#0F9ED5', strokeWidth: 2 }}
                 >
