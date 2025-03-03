@@ -209,14 +209,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
       findFirstRecordedWeek();
     }
 
-    // Auto-select yesterday's data on initial load if selectedDay is set and weekData exists
-    if (selectedDay && weekData && weekData.dailyData) {
-      const dayData = weekData.dailyData.find(day => day.date === selectedDay);
+    // Auto-select yesterday's data on initial load if selectedDay is set and data exists
+    if (selectedDay && data.length > 0) {
+      const dayData = data.find(day => day.date === selectedDay);
       if (dayData) {
         onDaySelect(selectedDay, dayData);
       }
     }
-  }, [firstWeekData, weekData, selectedDay]);
+  }, [firstWeekData, data, selectedDay]);
 
   useEffect(() => {
     const fetchWeekData = async () => {
@@ -774,8 +774,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                     type="monotone"
                     dataKey="fatPercent"
                     stroke="#E5E7EB"                    name="Fat (%)"
-                    strokeWidth={4}
-                    dot={{
+                    strokeWidth={4}                    dot={{
                       r: 4,
                       stroke: "#F3AE99",
                       strokeWidth: 4,
