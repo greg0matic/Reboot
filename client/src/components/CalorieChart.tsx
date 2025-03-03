@@ -676,15 +676,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
               </ResponsiveContainer>
             </div>
             
-            {/* NutritionTooltip displayed here */}
-            {data.find(d => d.day === activeDay) && (
-              <div className="px-4 my-2">
-                <NutritionTooltip
-                  isVisible={true}
-                  day={data.find(d => d.day === activeDay)?.day}
-                  date={data.find(d => d.day === activeDay)?.date}
-                  calories={data.find(d => d.day === activeDay)?.calories}
-                  deficit={data.find(d => d.day === activeDay)?.deficit}
+            {/* NutritionTooltip displayed here - always show for debugging */}
+            <div className="px-4 my-2">
+              <NutritionTooltip
+                isVisible={true}
+                day={data.find(d => d.day === activeDay)?.day}
+                date={data.find(d => d.day === activeDay)?.date}
+                calories={data.find(d => d.day === activeDay)?.calories}
+                deficit={data.find(d => d.day === activeDay)?.deficit}
                   protein={data.find(d => d.day === activeDay)?.protein}
                   proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
                   carbs={data.find(d => d.day === activeDay)?.carbs}
@@ -695,7 +694,6 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                   weightUnit={weightUnit}
                 />
               </div>
-            )}
             
             <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
               {data.map((item, index) => (
