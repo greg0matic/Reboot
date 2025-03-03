@@ -59,6 +59,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
   const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem(); // Determine if user is in a metric region
   const weightUnit = isMetric ? 'kg' : 'lbs';
+  
+  // Initialize internal selectedDay state if not provided externally
+  const [internalSelectedDay, setInternalSelectedDay] = useState<string>('');
+  
+  // Use either the external selectedDay or internal state
+  const activeDay = selectedDay || internalSelectedDay;
 
   useEffect(() => {
     const updateWidth = () => {
@@ -473,8 +479,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                 data={data}
                 margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
                 onClick={(data) => {
-                  if (data && data.activePayload && onDaySelect) {
-                    onDaySelect(data.activePayload[0].payload.day);
+                  if (data && data.activePayload) {
+                    const day = data.activePayload[0].payload.day;
+                    // Update internal state
+                    setInternalSelectedDay(day);
+                    // Call external handler if provided
+                    if (onDaySelect) {
+                      onDaySelect(day);
+                    }
                   }
                 }}
               >
@@ -555,7 +567,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill={(entry) => entry.day === selectedDay ? "#0F9ED5" : "rgba(166, 202, 236, 0.5)"}
+                  fill={(entry) => entry.day === activeDay ? "#0F9ED5" : "rgba(166, 202, 236, 0.5)"}
                   barSize={30}
                   activeBar={{ fill: '#0F9ED5', stroke: '#0F9ED5', strokeWidth: 2 }}
                 >
@@ -574,9 +586,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                   stroke="#E5E7EB"
                   strokeWidth={4}
                   dot={{
-                    r: (entry) => entry.day === selectedDay ? 12 : 10,
+                    r: (entry) => entry.day === activeDay ? 12 : 10,
                     stroke: "#0F9ED5",
-                    strokeWidth: (entry) => entry.day === selectedDay ? 5 : 4,
+                    strokeWidth: (entry) => entry.day === activeDay ? 5 : 4,
                     fill: "white"
                   }}
                   activeDot={{

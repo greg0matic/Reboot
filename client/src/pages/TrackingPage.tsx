@@ -70,8 +70,23 @@ export default function TrackingPage({authFetch}) {
           </div>
         </div>
       </div>
-      <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
+      {/* Track selected day at the page level */}
+      <TrackingPageCalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
     </div>
   </div>
+  );
+}
+
+// Component to manage selectedDay state
+function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, authFetch: any }) {
+  const [selectedDay, setSelectedDay] = React.useState<string>('');
+
+  return (
+    <CalorieChart 
+      startDate={startDate} 
+      authFetch={authFetch} 
+      selectedDay={selectedDay}
+      onDaySelect={(day) => setSelectedDay(day)}
+    />
   );
 }
