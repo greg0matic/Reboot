@@ -589,6 +589,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
               </ComposedChart>
               </ResponsiveContainer>
             </div>
+            
             <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
               {data.map((item, index) => (
                 <div 
