@@ -48,6 +48,7 @@ interface ChartData {
   proteinPercent: number;
   fatPercent: number;
   weight: number | null; // Added weight property
+  deficit: number; // Daily calorie deficit (positive) or surplus (negative)
 }
 
 export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
@@ -180,9 +181,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   };
 
   useEffect(() => {
-    // Call the function to find first recorded week
-    findFirstRecordedWeek();
-  }, []);
+    // Call the function to find first recorded week only once on component mount
+    if (!firstWeekData) {
+      findFirstRecordedWeek();
+    }
+  }, [firstWeekData]);
 
   useEffect(() => {
     const fetchWeekData = async () => {
@@ -241,7 +244,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
           });
 
-          const formattedData = Array.from({ length: 7 }, (_, i) => {
+          let formattedData = Array.from({ length: 7 }, (_, i) => {
             const weight = weekData.dailyWeights?.[i] || null;
             const date = new Date(startDate);
             date.setDate(date.getDate() + i);
@@ -257,6 +260,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
             const proteinCalories = dayTotals.protein_g * 4;
             const fatCalories = dayTotals.fat_g * 9;
 
+            // We'll use weeklyMetrics.baseCalories for deficit calculation later
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
               calories: totalCalories,
@@ -266,9 +270,19 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               weight: weight,
               carbsPercent: carbsCalories / (totalCalories || 1) * 100,
               proteinPercent: proteinCalories / (totalCalories || 1) * 100,
-              fatPercent: fatCalories / (totalCalories || 1) * 100
+              fatPercent: fatCalories / (totalCalories || 1) * 100,
+              deficit: 0 // We'll update this after calculating weeklyMetrics
             };
           });
+          // Calculate weekly metrics to get the baseCalories value
+          const metrics = calculateWeeklyMetrics();
+          
+          // Now update all items with the correct deficit using the baseCalories from metrics
+          formattedData = formattedData.map(day => ({
+            ...day,
+            deficit: metrics.baseCalories - day.calories
+          }));
+          
           setData(formattedData);
         }
       } catch (error) {
@@ -308,21 +322,20 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
     // Get the calories for the first day with data in the week
-    // Find the base calories from the first recorded week's data
-    let baseCalories = 0; // Initialize with 0, no fallback
+    // Define baseCalories once, in one place
+    let baseCalories = 0;
 
+    // Find the first non-zero calorie entry in the first week's data
     if (firstWeekData && firstWeekData.dailyCalories) {
-      // Find the first non-zero calorie entry in the first week's data
       const firstNonZeroCalorie = firstWeekData.dailyCalories.find(cal => cal > 0);
       if (firstNonZeroCalorie) {
         baseCalories = firstNonZeroCalorie;
         console.log("Found base calories from first week:", baseCalories);
+      } else {
+        console.error("No base calories found in first recorded week data");
       }
-    }
-
-    // No fallback - we want it to fail visibly if no base calories found
-    if (baseCalories === 0) {
-      console.error("No base calories found in first recorded week data");
+    } else {
+      console.error("No first week data available");
     }
 
 
@@ -437,7 +450,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </div>
       </div>
       
-      // top line chart: calories and weight
+      {/* top line chart: calories and weight */}
       
       <div className="w-full h-[28vh] shrink-0">
         <ChartContainer 
@@ -482,17 +495,50 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                 <ChartTooltip 
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
+                        const day = payload[0].payload;
                         return (
                           <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Calories:</span> {payload[0].value}
+                            <p className="font-semibold text-gray-900 mb-1">
+                              {day.day} - {(() => {
+                                const date = new Date(startDate);
+                                date.setDate(date.getDate() + data.indexOf(day));
+                                return date.toLocaleDateString();
+                              })()}
                             </p>
-                            {payload[1]?.value && (
-                              <p className="text-sm text-gray-700">
-                                <span className="font-medium">Weight:</span> {formatWeight(payload[1].value, isMetric)} {weightUnit}
+                            <p className="text-sm text-gray-700">
+                              <span className="font-medium">Calories:</span> {day.calories}
+                            </p>
+                            {weeklyMetrics.baseCalories-day.calories > 0 && (
+                              <p className="text-sm text-green-600">
+                                <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
                               </p>
                             )}
+                            {weeklyMetrics.baseCalories-day.calories < 0 && (
+                              <p className="text-sm text-red-600">
+                                <span className="font-medium">Surplus:</span> {Math.abs(Math.round(weeklyMetrics.baseCalories-day.calories))} cal
+                              </p>
+                            )}
+                            {day.weight && (
+                              <p className="text-sm text-gray-700">
+                                <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
+                              </p>
+                            )}
+                            {/* Macronutrient information */}
+                            <div className="mt-2 pt-2 border-t border-gray-100">
+                              <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
+                              <p className="text-sm text-gray-700 flex items-center">
+                                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
+                                <span className="font-medium">Protein: </span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
+                              </p>
+                              <p className="text-sm text-gray-700 flex items-center">
+                                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
+                                <span className="font-medium">Fat: </span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
+                              </p>
+                              <p className="text-sm text-gray-700 flex items-center">
+                                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
+                                <span className="font-medium">Carbs: </span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
+                              </p>
+                            </div>
                           </div>
                         );
                       }
@@ -504,7 +550,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                   dataKey="weight" 
                   fill="#E1F0F4"
                   // Convert kg to lbs for display if in non-metric region
-                  formatter={(value) => isMetric ? value : kgToLbs(value)}
+                  formatter={(value) => value !== null ? (isMetric ? value : kgToLbs(value)) : null}
                 >
                   <LabelList 
                     dataKey="weight" 
@@ -544,7 +590,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      // bottom line chart (macro): protein, carbs, fat
+      {/* bottom line chart (macro): protein, carbs, fat */}
 
       <div className="w-full h-[16vh] shrink-0"> {/* Changed height to match calorie chart */}
         <ChartContainer 
@@ -583,7 +629,13 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                       if (active && payload && payload.length) {
                         return (
                           <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">{payload[0].payload.day}</p>
+                            <p className="font-semibold text-gray-900 mb-1">
+                              {payload[0].payload.day} - {(() => {
+                                const date = new Date(startDate);
+                                date.setDate(date.getDate() + data.indexOf(payload[0].payload));
+                                return date.toLocaleDateString();
+                              })()}
+                            </p>
                             {payload.map((entry, index) => {
                               let color = "#A4A4A4";
                               let name = "Carbs";
@@ -656,7 +708,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         </ChartContainer>
       </div>
 
-      // bottom metric cards: protein, fat, carbs
+      {/* bottom metric cards: protein, fat, carbs */}
 
       <div className="w-full h-[25vh] shrink-0 flex gap-2">
         {/* Protein Metric Card */}
