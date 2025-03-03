@@ -208,7 +208,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
     if (!firstWeekData) {
       findFirstRecordedWeek();
     }
-    
+
     // Auto-select yesterday's data on initial load if selectedDay is set and weekData exists
     if (selectedDay && weekData && weekData.dailyData) {
       const dayData = weekData.dailyData.find(day => day.date === selectedDay);
@@ -294,6 +294,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
             // We'll use weeklyMetrics.baseCalories for deficit calculation later
             return {
               day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+              date: date.toISOString().slice(0, 10), //Added date property for yesterday selection
               calories: totalCalories,
               carbs: dayTotals.carbs_g,
               protein: dayTotals.protein_g,
@@ -440,6 +441,38 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
   // top metric cards: daily calories, fat burned and weight lost
 
   const weeklyMetrics = calculateWeeklyMetrics();
+  const getYesterdayDateString = () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    return yesterday.toISOString().slice(0, 10);
+  };
+
+  useEffect(() => {
+    if (nutritionWeek) {
+      // Format week data for the chart
+      formatWeekDataForChart(nutritionWeek);
+    } else {
+      fetchWeekData();
+    }
+  }, [nutritionWeek, startDate]);
+
+  // Auto-select yesterday's data when chart data is loaded
+  useEffect(() => {
+    if (data.length > 0 && !selectedDay) {
+      const yesterdayDate = getYesterdayDateString();
+      const dayData = data.find(day => day.date === yesterdayDate);
+
+      if (dayData) {
+        setInternalSelectedDay(yesterdayDate);
+        if (onDaySelect) {
+          onDaySelect(yesterdayDate, dayData);
+        }
+      }
+    }
+  }, [data, selectedDay, onDaySelect]);
+
+  // top line chart: calories and weight
+
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full">
@@ -740,8 +773,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                   <Line 
                     type="monotone"
                     dataKey="fatPercent"
-                    stroke="#E5E7EB"
-                    name="Fat (%)"
+                    stroke="#E5E7EB"                    name="Fat (%)"
                     strokeWidth={4}
                     dot={{
                       r: 4,
