@@ -209,14 +209,21 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
       findFirstRecordedWeek();
     }
 
-    // Auto-select yesterday's data on initial load if selectedDay is set and data exists
-    if (selectedDay && data.length > 0) {
-      const dayData = data.find(day => day.date === selectedDay);
+    // Auto-select yesterday's data on initial load
+    if (data.length > 0) {
+      // Get yesterday's date in the same format as the data
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayString = yesterday.toISOString().split('T')[0]; // YYYY-MM-DD format
+      
+      // Find yesterday's data or the most recent day if yesterday isn't available
+      const dayData = data.find(day => day.date === yesterdayString) || data[data.length - 1];
+      
       if (dayData) {
-        onDaySelect(selectedDay, dayData);
+        onDaySelect(dayData.date, dayData);
       }
     }
-  }, [firstWeekData, data, selectedDay]);
+  }, [firstWeekData, data, onDaySelect]);
 
   // Define fetchWeekData outside useEffect so it can be called from anywhere in the component
   const fetchWeekData = async () => {
@@ -724,7 +731,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                               {payload[0].payload.day} - {(() => {
                                 const date = new Date(startDate);
                                 date.setDate(date.getDate() + data.indexOf(payload[0].payload));
-                                return date.toLocaleDateString();
+                                return date.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
                               })()}
                             </p>
                             {payload.map((entry, index) => {
