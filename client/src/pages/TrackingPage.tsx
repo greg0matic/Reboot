@@ -89,6 +89,7 @@ function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, a
 
   const [selectedDay, setSelectedDay] = React.useState<string>(getYesterdayDateString());
   const [selectedDayData, setSelectedDayData] = React.useState<any>(null);
+  const [weekData, setWeekData] = React.useState<any>(null);
   
   // Handle getting the data for the selected day
   const handleDaySelect = (day: string, dayData?: any) => {
