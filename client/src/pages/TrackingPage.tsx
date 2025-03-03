@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
+import { NutritionTooltip } from '@/components/ui/NutritionTooltip';
 import backButton from '@/assets/noun-back-button-2916775.png';
 
 export default function TrackingPage({authFetch}) {
@@ -80,13 +81,41 @@ export default function TrackingPage({authFetch}) {
 // Component to manage selectedDay state
 function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, authFetch: any }) {
   const [selectedDay, setSelectedDay] = React.useState<string>('');
+  const [selectedDayData, setSelectedDayData] = React.useState<any>(null);
+  
+  // Handle getting the data for the selected day
+  const handleDaySelect = (day: string, dayData?: any) => {
+    setSelectedDay(day);
+    if (dayData) {
+      setSelectedDayData(dayData);
+    }
+  };
 
   return (
-    <CalorieChart 
-      startDate={startDate} 
-      authFetch={authFetch} 
-      selectedDay={selectedDay}
-      onDaySelect={(day) => setSelectedDay(day)}
-    />
+    <div className="flex flex-col">
+      <CalorieChart 
+        startDate={startDate} 
+        authFetch={authFetch} 
+        selectedDay={selectedDay}
+        onDaySelect={handleDaySelect}
+      />
+      
+      {selectedDayData && (
+        <NutritionTooltip
+          isVisible={!!selectedDay}
+          day={selectedDayData.day}
+          date={selectedDayData.date}
+          calories={selectedDayData.calories}
+          deficit={selectedDayData.deficit}
+          protein={selectedDayData.protein}
+          proteinPercent={selectedDayData.proteinPercent}
+          carbs={selectedDayData.carbs}
+          carbsPercent={selectedDayData.carbsPercent}
+          fat={selectedDayData.fat}
+          fatPercent={selectedDayData.fatPercent}
+          weight={selectedDayData.weight}
+        />
+      )}
+    </div>
   );
 }

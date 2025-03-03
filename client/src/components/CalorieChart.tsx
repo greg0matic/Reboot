@@ -37,7 +37,7 @@ interface CalorieChartProps {
   authFetch: any;
   nutritionWeek?: NutritionWeekResponse;
   selectedDay?: string;
-  onDaySelect?: (day: string) => void;
+  onDaySelect?: (day: string, dayData?: ChartData) => void; // Modified to accept dayData
 }
 
 interface ChartData {
@@ -59,10 +59,10 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
   const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem(); // Determine if user is in a metric region
   const weightUnit = isMetric ? 'kg' : 'lbs';
-  
+
   // Initialize internal selectedDay state if not provided externally
   const [internalSelectedDay, setInternalSelectedDay] = useState<string>('');
-  
+
   // Use either the external selectedDay or internal state
   const activeDay = selectedDay || internalSelectedDay;
 
@@ -481,11 +481,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                 onClick={(data) => {
                   if (data && data.activePayload) {
                     const day = data.activePayload[0].payload.day;
+                    const dayData = data.find(d => d.day === day); // Find the data for the selected day
                     // Update internal state
                     setInternalSelectedDay(day);
-                    // Call external handler if provided
+                    // Call external handler if provided, passing dayData
                     if (onDaySelect) {
-                      onDaySelect(day);
+                      onDaySelect(day, dayData);
                     }
                   }
                 }}
