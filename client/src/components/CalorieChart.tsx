@@ -508,14 +508,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                             <p className="text-sm text-gray-700">
                               <span className="font-medium">Calories:</span> {day.calories}
                             </p>
-                            {day.deficit > 0 && (
+                            {weeklyMetrics.baseCalories-day.calories > 0 && (
                               <p className="text-sm text-green-600">
-                                <span className="font-medium">Deficit:</span> {Math.round(day.deficit)} cal
+                                <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
                               </p>
                             )}
-                            {day.deficit < 0 && (
+                            {weeklyMetrics.baseCalories-day.calories < 0 && (
                               <p className="text-sm text-red-600">
-                                <span className="font-medium">Surplus:</span> {Math.abs(Math.round(day.deficit))} cal
+                                <span className="font-medium">Surplus:</span> {Math.abs(Math.round(weeklyMetrics.baseCalories-day.calories))} cal
                               </p>
                             )}
                             {day.weight && (
