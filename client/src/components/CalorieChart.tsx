@@ -36,6 +36,8 @@ interface CalorieChartProps {
   startDate: Date;
   authFetch: any;
   nutritionWeek?: NutritionWeekResponse;
+  selectedDay?: string;
+  onDaySelect?: (day: string) => void;
 }
 
 interface ChartData {
@@ -51,7 +53,7 @@ interface ChartData {
   deficit: number; // Daily calorie deficit (positive) or surplus (negative)
 }
 
-export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
+export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay, onDaySelect }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -276,13 +278,13 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           });
           // Calculate weekly metrics to get the baseCalories value
           const metrics = calculateWeeklyMetrics();
-          
+
           // Now update all items with the correct deficit using the baseCalories from metrics
           formattedData = formattedData.map(day => ({
             ...day,
             deficit: metrics.baseCalories - day.calories
           }));
-          
+
           setData(formattedData);
         }
       } catch (error) {
@@ -407,7 +409,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   };
 
   // top metric cards: daily calories, fat burned and weight lost
-  
+
   const weeklyMetrics = calculateWeeklyMetrics();
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
@@ -449,9 +451,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
            <div className="text-[10px] font-normal  text-left">total weight lost</div>
         </div>
       </div>
-      
+
       {/* top line chart: calories and weight */}
-      
+
       <div className="w-full h-[28vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
@@ -470,6 +472,11 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               <ComposedChart 
                 data={data}
                 margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
+                onClick={(data) => {
+                  if (data && data.activePayload && onDaySelect) {
+                    onDaySelect(data.activePayload[0].payload.day);
+                  }
+                }}
               >
                 <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 {/* Main Y-axis for calories */}
@@ -548,9 +555,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill="#E1F0F4"
-                  // Convert kg to lbs for display if in non-metric region
-                  formatter={(value) => value !== null ? (isMetric ? value : kgToLbs(value)) : null}
+                  fill={(entry) => entry.day === selectedDay ? "#0F9ED5" : "#E1F0F4"}
+                  barSize={30}
+                  activeBar={{ fill: '#0F9ED5', stroke: '#0F9ED5', strokeWidth: 2 }}
                 >
                   <LabelList 
                     dataKey="weight" 
@@ -567,15 +574,22 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                   stroke="#E5E7EB"
                   strokeWidth={4}
                   dot={{
-                    r: 10,
+                    r: (entry) => entry.day === selectedDay ? 12 : 10,
                     stroke: "#0F9ED5",
-                    strokeWidth: 4,
+                    strokeWidth: (entry) => entry.day === selectedDay ? 5 : 4,
+                    fill: "white"
+                  }}
+                  activeDot={{
+                    r: 14,
+                    stroke: "#0F9ED5",
+                    strokeWidth: 6,
                     fill: "white"
                   }}
                 />
               </ComposedChart>
               </ResponsiveContainer>
             </div>
+            
             <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
               {data.map((item, index) => (
                 <div 
