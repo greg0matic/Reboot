@@ -489,7 +489,6 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                     }
                   }
                 }}
-                cursor={{ fill: 'transparent', stroke: 'transparent' }}
               >
                 <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 {/* Main Y-axis for calories */}
