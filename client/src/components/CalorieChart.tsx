@@ -37,7 +37,22 @@ interface CalorieChartProps {
   authFetch: any;
   nutritionWeek?: NutritionWeekResponse;
   selectedDay?: string;
-  onDaySelect?: (day: string, dayData?: ChartData) => void; // Modified to accept dayData
+  onDaySelect?: (day: string, dayData?: any) => void; // Modified to accept dayData
+}
+
+// Chart data interface for type safety
+interface ChartData {
+  day: string;
+  date: string;
+  calories: number;
+  deficit?: number;
+  protein: number;
+  proteinPercent: number;
+  carbs: number;
+  carbsPercent: number;
+  fat: number;
+  fatPercent: number;
+  weight: number | null;
 }
 
 interface ChartData {
