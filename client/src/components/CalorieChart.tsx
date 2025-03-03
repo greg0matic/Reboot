@@ -218,112 +218,74 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
     }
   }, [firstWeekData, data, selectedDay]);
 
-  useEffect(() => {
-    const fetchWeekData = async () => {
-      try {
-        // Use the provided startDate as the beginning of our 7-day range
-        const start = new Date(startDate);
-        start.setHours(0, 0, 0, 0);
-        const startTime = start.toISOString();
+  // Define fetchWeekData outside useEffect so it can be called from anywhere in the component
+  const fetchWeekData = async () => {
+    try {
+      // Use the provided startDate as the beginning of our 7-day range
+      const start = new Date(startDate);
+      start.setHours(0, 0, 0, 0);
+      const startTime = start.toISOString();
 
-        // Calculate end date (7 days from start date)
-        const end = new Date(start);
-        end.setDate(end.getDate() + 6); // 7 days total including start date
-        end.setHours(23, 59, 59, 999);
-        const endTime = end.toISOString();
+      // Calculate end date (7 days from start date)
+      const end = new Date(start);
+      end.setDate(end.getDate() + 6); // 7 days total including start date
+      end.setHours(23, 59, 59, 999);
+      const endTime = end.toISOString();
 
-        // Previous week data (the 7 days before current week)
-        const prevEnd = new Date(start);
-        prevEnd.setDate(prevEnd.getDate() - 1);
-        prevEnd.setHours(23, 59, 59, 999);
-        const prevEndTime = prevEnd.toISOString();
+      // Previous week data (the 7 days before current week)
+      const prevEnd = new Date(start);
+      prevEnd.setDate(prevEnd.getDate() - 1);
+      prevEnd.setHours(23, 59, 59, 999);
+      const prevEndTime = prevEnd.toISOString();
 
-        const prevStart = new Date(prevEnd);
-        prevStart.setDate(prevStart.getDate() - 6); // 7 days total for previous week
-        prevStart.setHours(0, 0, 0, 0);
-        const prevStartTime = prevStart.toISOString();
+      const prevStart = new Date(prevEnd);
+      prevStart.setDate(prevStart.getDate() - 6); // 7 days total for previous week
+      prevStart.setHours(0, 0, 0, 0);
+      const prevStartTime = prevStart.toISOString();
 
-        console.log('Date Ranges:', {
-          currentWeek: { start: startTime, end: endTime },
-          prevWeek: { start: prevStartTime, end: prevEndTime }
+      console.log('Date Ranges:', {
+        currentWeek: { start: startTime, end: endTime },
+        prevWeek: { start: prevStartTime, end: prevEndTime }
+      });
+
+      // Fetch current week data
+      const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
+
+      // Fetch previous week data
+      const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevStartTime}&endTime=${prevEndTime}`);
+
+      if (response.ok && prevResponse.ok) {
+        const weekData = await response.json();
+        const prevWeekData = await prevResponse.json();
+
+        // Store complete previous week data response
+        setPrevWeekData(prevWeekData);
+
+        // Log full raw data arrays for debugging
+        console.log('FULL DATA - Current Week:', weekData);
+        console.log('FULL DATA - Previous Week:', prevWeekData);
+        console.log('Current Week - Daily Calories:', weekData.dailyCalories);
+        console.log('Current Week - Daily Totals:', weekData.dailyTotals);
+        console.log('Current Week - Daily Weights:', weekData.dailyWeights);
+        console.log('Previous Week - Daily Calories:', prevWeekData.dailyCalories);
+        console.log('Previous Week - Daily Totals:', prevWeekData.dailyTotals);
+        console.log('Previous Week - Daily Weights:', prevWeekData.dailyWeights);
+        console.log('Date Ranges Raw:', {
+          currentWeek: { start: weekData.startTime, end: weekData.endTime },
+          prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
         });
 
-        // Fetch current week data
-        const response = await authFetch(`/api/nutrition/week?startTime=${startTime}&endTime=${endTime}`);
-
-        // Fetch previous week data
-        const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevStartTime}&endTime=${prevEndTime}`);
-
-        if (response.ok && prevResponse.ok) {
-          const weekData = await response.json();
-          const prevWeekData = await prevResponse.json();
-
-          // Store complete previous week data response
-          setPrevWeekData(prevWeekData);
-
-          // Log full raw data arrays for debugging
-          console.log('FULL DATA - Current Week:', weekData);
-          console.log('FULL DATA - Previous Week:', prevWeekData);
-          console.log('Current Week - Daily Calories:', weekData.dailyCalories);
-          console.log('Current Week - Daily Totals:', weekData.dailyTotals);
-          console.log('Current Week - Daily Weights:', weekData.dailyWeights);
-          console.log('Previous Week - Daily Calories:', prevWeekData.dailyCalories);
-          console.log('Previous Week - Daily Totals:', prevWeekData.dailyTotals);
-          console.log('Previous Week - Daily Weights:', prevWeekData.dailyWeights);
-          console.log('Date Ranges Raw:', {
-            currentWeek: { start: weekData.startTime, end: weekData.endTime },
-            prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
-          });
-
-          let formattedData = Array.from({ length: 7 }, (_, i) => {
-            const weight = weekData.dailyWeights?.[i] || null;
-            const date = new Date(startDate);
-            date.setDate(date.getDate() + i);
-            const dayTotals = weekData.dailyTotals?.[i] || {
-              calories: 0,
-              carbs_g: 0,
-              protein_g: 0,
-              fat_g: 0
-            };
-
-            const totalCalories = dayTotals.calories;
-            const carbsCalories = dayTotals.carbs_g * 4;
-            const proteinCalories = dayTotals.protein_g * 4;
-            const fatCalories = dayTotals.fat_g * 9;
-
-            // We'll use weeklyMetrics.baseCalories for deficit calculation later
-            return {
-              day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-              date: date.toISOString().slice(0, 10), //Added date property for yesterday selection
-              calories: totalCalories,
-              carbs: dayTotals.carbs_g,
-              protein: dayTotals.protein_g,
-              fat: dayTotals.fat_g,
-              weight: weight,
-              carbsPercent: carbsCalories / (totalCalories || 1) * 100,
-              proteinPercent: proteinCalories / (totalCalories || 1) * 100,
-              fatPercent: fatCalories / (totalCalories || 1) * 100,
-              deficit: 0 // We'll update this after calculating weeklyMetrics
-            };
-          });
-          // Calculate weekly metrics to get the baseCalories value
-          const metrics = calculateWeeklyMetrics();
-
-          // Now update all items with the correct deficit using the baseCalories from metrics
-          formattedData = formattedData.map(day => ({
-            ...day,
-            deficit: metrics.baseCalories - day.calories
-          }));
-
-          setData(formattedData);
-        }
-      } catch (error) {
-        console.error('Error fetching week data:', error);
-        setData([]);
-        setPrevWeekData([]);
+        // Format the data for chart display
+        formatWeekDataForChart(weekData);
       }
-    };
+    } catch (error) {
+      console.error('Error fetching week data:', error);
+      setData([]);
+      setPrevWeekData([]);
+    }
+  };
 
+  useEffect(() => {
     fetchWeekData();
   }, [startDate, authFetch]); // React to changes to startDate prop
 
@@ -472,6 +434,53 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
   }, [data, selectedDay, onDaySelect]);
 
   // top line chart: calories and weight
+
+  // Format week data for the chart - moved outside useEffect for wider scope
+  const formatWeekDataForChart = (weekData: NutritionWeekResponse) => {
+    if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
+      let formattedData = weekData.dailyTotals.map((dayTotals, index) => {
+        // Create a date object for this day
+        const date = new Date(weekData.startTime);
+        date.setDate(date.getDate() + index);
+
+        // Calculate macronutrient calorie percentages
+        const carbsCalories = dayTotals.carbs_g * 4;
+        const proteinCalories = dayTotals.protein_g * 4;
+        const fatCalories = dayTotals.fat_g * 9;
+        const totalCalories = dayTotals.calories || 0;
+
+        // Get the weight for this day from dailyWeights if it exists
+        let weight = null;
+        if (weekData.dailyWeights && weekData.dailyWeights[index]) {
+          weight = weekData.dailyWeights[index];
+        }
+
+        const day = date.toLocaleDateString('en-US', { weekday: 'short' });
+        return {
+          day: day,
+          date: date.toISOString().slice(0, 10),
+          calories: totalCalories,
+          carbs: dayTotals.carbs_g,
+          protein: dayTotals.protein_g,
+          fat: dayTotals.fat_g,
+          weight: weight,
+          carbsPercent: carbsCalories / (totalCalories || 1) * 100,
+          proteinPercent: proteinCalories / (totalCalories || 1) * 100,
+          fatPercent: fatCalories / (totalCalories || 1) * 100,
+          deficit: 0 // We'll update this after calculating weeklyMetrics
+        };
+      });
+      // Calculate weekly metrics to get the baseCalories value
+      const metrics = calculateWeeklyMetrics();
+
+      // Now update all items with the correct deficit using the baseCalories from metrics
+      formattedData = formattedData.map(day => ({
+        ...day,
+        deficit: metrics.baseCalories - day.calories
+      }));
+      setData(formattedData);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
