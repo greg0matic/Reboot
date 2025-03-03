@@ -428,18 +428,25 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
 
   // Auto-select yesterday's data when chart data is loaded
   useEffect(() => {
-    if (data.length > 0 && !selectedDay) {
+    if (data.length > 0 && !selectedDay && !internalSelectedDay) {
       const yesterdayDate = getYesterdayDateString();
       const dayData = data.find(day => day.date === yesterdayDate);
 
       if (dayData) {
-        setInternalSelectedDay(yesterdayDate);
+        setInternalSelectedDay(dayData.day); // Use the day property consistently
         if (onDaySelect) {
-          onDaySelect(yesterdayDate, dayData);
+          onDaySelect(dayData.day, dayData);
+        }
+      } else if (data[data.length - 1]) {
+        // If yesterday's data is not found, use the most recent day
+        const mostRecentDay = data[data.length - 1];
+        setInternalSelectedDay(mostRecentDay.day);
+        if (onDaySelect) {
+          onDaySelect(mostRecentDay.day, mostRecentDay);
         }
       }
     }
-  }, [data, selectedDay, onDaySelect]);
+  }, [data, selectedDay, internalSelectedDay, onDaySelect]);
 
   // top line chart: calories and weight
 
@@ -551,15 +558,18 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
               <ComposedChart 
                 data={data}
                 margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
-                onClick={(data) => {
-                  if (data && data.activePayload) {
-                    const day = data.activePayload[0].payload.day;
-                    const dayData = data.find(d => d.day === day); // Find the data for the selected day
+                onClick={(event) => {
+                  if (event && event.activePayload && event.activePayload.length > 0) {
+                    const clickedData = event.activePayload[0].payload;
+                    const day = clickedData.day;
+                    const date = clickedData.date;
+                    
                     // Update internal state
                     setInternalSelectedDay(day);
-                    // Call external handler if provided, passing dayData
+                    
+                    // Call external handler if provided, passing the actual clicked data
                     if (onDaySelect) {
-                      onDaySelect(day, dayData);
+                      onDaySelect(day, clickedData);
                     }
                   }
                 }}
