@@ -107,25 +107,6 @@ function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, a
         selectedDay={selectedDay}
         onDaySelect={handleDaySelect}
       />
-      
-      <div className="mt-4 px-4">
-        {selectedDayData && (
-          <NutritionTooltip
-            isVisible={!!selectedDay}
-            day={selectedDayData.day}
-            date={selectedDayData.date}
-            calories={selectedDayData.calories}
-            deficit={selectedDayData.deficit}
-            protein={selectedDayData.protein}
-            proteinPercent={selectedDayData.proteinPercent}
-            carbs={selectedDayData.carbs}
-            carbsPercent={selectedDayData.carbsPercent}
-            fat={selectedDayData.fat}
-            fatPercent={selectedDayData.fatPercent}
-            weight={selectedDayData.weight}
-          />
-        )}
-      </div>
     </div>
   );
 }

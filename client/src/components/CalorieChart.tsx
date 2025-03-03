@@ -3,6 +3,7 @@ import { NutritionWeekResponse } from '../../../shared/schema';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, Legend, ComposedChart, LabelList } from 'recharts';
 import { ChartContainer, ChartTooltip } from './ui/chart';
 import { ScalingArrow } from './ScalingArrow'; // Import ScalingArrow component
+import { NutritionTooltip } from './ui/NutritionTooltip'; // Import NutritionTooltip component
 
 // Helper function to detect if user is in a metric region
 const useMetricSystem = (): boolean => {
@@ -674,6 +675,28 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
               </ComposedChart>
               </ResponsiveContainer>
             </div>
+            
+            {/* NutritionTooltip displayed here */}
+            {data.find(d => d.day === activeDay) && (
+              <div className="px-4 my-2">
+                <NutritionTooltip
+                  isVisible={true}
+                  day={data.find(d => d.day === activeDay)?.day}
+                  date={data.find(d => d.day === activeDay)?.date}
+                  calories={data.find(d => d.day === activeDay)?.calories}
+                  deficit={data.find(d => d.day === activeDay)?.deficit}
+                  protein={data.find(d => d.day === activeDay)?.protein}
+                  proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
+                  carbs={data.find(d => d.day === activeDay)?.carbs}
+                  carbsPercent={data.find(d => d.day === activeDay)?.carbsPercent}
+                  fat={data.find(d => d.day === activeDay)?.fat}
+                  fatPercent={data.find(d => d.day === activeDay)?.fatPercent}
+                  weight={data.find(d => d.day === activeDay)?.weight}
+                  weightUnit={weightUnit}
+                />
+              </div>
+            )}
+            
             <div className="flex justify-between" style={{ padding: `0 ${containerWidth * 0.05}px 0 ${containerWidth * 0.14}px`, marginTop: '0rem', height: '14%' }}>
               {data.map((item, index) => (
                 <div 
