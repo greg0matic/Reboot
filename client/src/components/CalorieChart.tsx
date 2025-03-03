@@ -1,3 +1,182 @@
+
+import React, { useState, useEffect } from 'react';
+import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, Tooltip as ChartTooltip } from 'recharts';
+import { DaySelector } from './DaySelector';
+import { DayDetails } from './DayDetails';
+
+interface CalorieChartProps {
+  weeklyMetrics: any;
+  authFetch: any;
+}
+
+export function CalorieChart({ weeklyMetrics, authFetch }: CalorieChartProps) {
+  const [data, setData] = useState<any[]>([]);
+  const [startDate, setStartDate] = useState<Date>(new Date());
+  const [selectedDay, setSelectedDay] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchWeeklyData = async () => {
+      // Get yesterday's date as the end date for current week
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      yesterday.setHours(23, 59, 59, 999);
+      
+      // Current week data (8 days ago up to yesterday)
+      const endTime = yesterday;
+      
+      const startTime = new Date(endTime);
+      startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+      startTime.setHours(0, 0, 0, 0);
+      
+      setStartDate(startTime);
+      
+      const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
+      const weekData = await response.json();
+      
+      const formattedData = weekData.dailyCalories.map((calories: number, index: number) => {
+        const day = new Date(startTime);
+        day.setDate(day.getDate() + index);
+        const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day.getDay()];
+        
+        return {
+          day: dayName,
+          calories: calories,
+          protein: weekData.dailyProtein[index] || 0,
+          carbs: weekData.dailyCarbs[index] || 0,
+          fat: weekData.dailyFat[index] || 0,
+        };
+      });
+      
+      setData(formattedData);
+      
+      // Set yesterday (last day) as default selected day
+      if (formattedData.length > 0) {
+        setSelectedDay(formattedData[formattedData.length - 1]);
+      }
+    };
+    
+    fetchWeeklyData();
+  }, [authFetch]);
+  
+  const handleDaySelect = (day: any) => {
+    setSelectedDay(day);
+  };
+  
+  if (!data.length) {
+    return <div className="flex justify-center items-center p-4">Loading chart data...</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Day selector */}
+      <DaySelector 
+        startDate={startDate}
+        data={data}
+        selectedDay={selectedDay}
+        onSelectDay={handleDaySelect}
+      />
+      
+      {/* top line chart: calories and weight */}
+      <div className="bg-white rounded-lg p-4 shadow-sm">
+        <h3 className="text-sm font-medium text-gray-700 mb-4">Daily Calories</h3>
+        <ResponsiveContainer width="100%" height={200}>
+          <AreaChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+            <defs>
+              <linearGradient id="colorCalories" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#82ca9d" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="#82ca9d" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="#f5f5f5" strokeDasharray="3 3" />
+            <XAxis dataKey="day" />
+            <YAxis />
+            <ChartTooltip 
+                content={() => null} // Hide the default tooltip
+                cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }} 
+                // Highlight selected area but don't show tooltip
+                position={{ x: 0, y: 0 }}
+                active={false}
+                onMouseMove={(data) => {
+                  if (data && data.activePayload && data.activePayload.length) {
+                    const day = data.activePayload[0].payload;
+                    setSelectedDay(day);
+                  }
+                }}
+            />
+            <Area
+              type="monotone"
+              dataKey="calories"
+              stroke="#82ca9d"
+              fillOpacity={1}
+              fill="url(#colorCalories)"
+              activeDot={{ 
+                r: 8, 
+                onClick: (data) => {
+                  if (data.payload) {
+                    setSelectedDay(data.payload);
+                  }
+                }
+              }}
+            />
+            
+            {/* Weight data on right y-axis (hidden) */}
+            {/* Hidden right Y-axis for weight */}
+            <YAxis 
+              yAxisId="weight"
+              orientation="right"
+              width={0}
+              domain={['auto', 'auto']}
+              hide={true}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      
+      {/* Bottom stacked bar chart: macros */}
+      <div className="bg-white rounded-lg p-4 shadow-sm">
+        <h3 className="text-sm font-medium text-gray-700 mb-4">Daily Macros</h3>
+        <ResponsiveContainer width="100%" height={200}>
+          <BarChart
+            data={data}
+            margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="day" />
+            <YAxis />
+            <ChartTooltip 
+              content={() => null} // Hide the default tooltip
+              cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}
+              position={{ x: 0, y: 0 }}
+              active={false}
+              onMouseMove={(data) => {
+                if (data && data.activePayload && data.activePayload.length) {
+                  const day = data.activePayload[0].payload;
+                  setSelectedDay(day);
+                }
+              }}
+            />
+            <Legend />
+            <Bar dataKey="protein" stackId="a" fill="#8884d8" name="Protein" />
+            <Bar dataKey="carbs" stackId="a" fill="#82ca9d" name="Carbs" />
+            <Bar dataKey="fat" stackId="a" fill="#ffc658" name="Fat" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      
+      {/* Day details below charts */}
+      {selectedDay && (
+        <DayDetails 
+          selectedDay={selectedDay} 
+          startDate={startDate} 
+          dayIndex={data.findIndex(d => d.day === selectedDay.day)} 
+          weeklyMetrics={weeklyMetrics} 
+        />
+      )}
+    </div>
+  );
+}
+
 import { useState, useEffect, useRef } from 'react';
 import { NutritionWeekResponse } from '../../../shared/schema';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, Legend, ComposedChart, LabelList } from 'recharts';
@@ -500,24 +679,17 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                   hide={true}
                 />
                 <ChartTooltip 
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        const day = payload[0].payload;
-                        return (
-                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">
-                              {day.day} - {(() => {
-                                const date = new Date(startDate);
-                                date.setDate(date.getDate() + data.indexOf(day));
-                                return date.toLocaleDateString();
-                              })()}
-                            </p>
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Calories:</span> {day.calories}
-                            </p>
-                            {weeklyMetrics.baseCalories-day.calories > 0 && (
-                              <p className="text-sm text-green-600">
-                                <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
+                    content={() => null} // Hide the default tooltip
+                    cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }} 
+                    // Highlight selected area but don't show tooltip
+                    position={{ x: 0, y: 0 }}
+                    active={false}
+                    onMouseMove={(data) => {
+                      if (data && data.activePayload && data.activePayload.length) {
+                        const day = data.activePayload[0].payload;
+                        setSelectedDay(day);
+                      }
+                    }}
                               </p>
                             )}
                             {weeklyMetrics.baseCalories-day.calories < 0 && (
