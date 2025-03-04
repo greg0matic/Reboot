@@ -78,34 +78,13 @@ export default function TrackingPage({authFetch}) {
   );
 }
 
-// Component to manage selectedDay state
+// Simplified component - state management moved entirely to CalorieChart
 function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, authFetch: any }) {
-  // Get yesterday's date string in the format 'YYYY-MM-DD'
-  const getYesterdayDateString = () => {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    return yesterday.toISOString().split('T')[0];
-  };
-
-  const [selectedDay, setSelectedDay] = React.useState<string>(getYesterdayDateString());
-  const [selectedDayData, setSelectedDayData] = React.useState<any>(null);
-  const [weekData, setWeekData] = React.useState<any>(null);
-  
-  // Handle getting the data for the selected day
-  const handleDaySelect = (day: string, dayData?: any) => {
-    setSelectedDay(day);
-    if (dayData) {
-      setSelectedDayData(dayData);
-    }
-  };
-
   return (
     <div className="flex flex-col">
       <CalorieChart 
         startDate={startDate} 
-        authFetch={authFetch} 
-        selectedDay={selectedDay}
-        onDaySelect={handleDaySelect}
+        authFetch={authFetch}
       />
     </div>
   );

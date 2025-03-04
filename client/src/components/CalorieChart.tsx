@@ -37,8 +37,6 @@ interface CalorieChartProps {
   startDate: Date;
   authFetch: any;
   nutritionWeek?: NutritionWeekResponse;
-  selectedDay?: string;
-  onDaySelect?: (day: string, dayData?: any) => void; // Modified to accept dayData
 }
 
 // Chart data interface for type safety
@@ -69,18 +67,15 @@ interface ChartData {
   deficit: number; // Daily calorie deficit (positive) or surplus (negative)
 }
 
-export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay, onDaySelect }: CalorieChartProps) {
+export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem(); // Determine if user is in a metric region
   const weightUnit = isMetric ? 'kg' : 'lbs';
 
-  // Initialize internal selectedDay state if not provided externally
-  const [internalSelectedDay, setInternalSelectedDay] = useState<string>('');
-
-  // Use either the external selectedDay or internal state
-  const activeDay = selectedDay || internalSelectedDay;
+  // Manage selected day state internally
+  const [activeDay, setActiveDay] = useState<string>('');
 
   useEffect(() => {
     const updateWidth = () => {
@@ -428,25 +423,19 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
 
   // Auto-select yesterday's data when chart data is loaded
   useEffect(() => {
-    if (data.length > 0 && !selectedDay && !internalSelectedDay) {
+    if (data.length > 0 && !activeDay) {
       const yesterdayDate = getYesterdayDateString();
       const dayData = data.find(day => day.date === yesterdayDate);
 
       if (dayData) {
-        setInternalSelectedDay(dayData.day); // Use the day property consistently
-        if (onDaySelect) {
-          onDaySelect(dayData.day, dayData);
-        }
+        setActiveDay(dayData.day); // Use the day property consistently
       } else if (data[data.length - 1]) {
         // If yesterday's data is not found, use the most recent day
         const mostRecentDay = data[data.length - 1];
-        setInternalSelectedDay(mostRecentDay.day);
-        if (onDaySelect) {
-          onDaySelect(mostRecentDay.day, mostRecentDay);
-        }
+        setActiveDay(mostRecentDay.day);
       }
     }
-  }, [data, selectedDay, internalSelectedDay, onDaySelect]);
+  }, [data, activeDay]);
 
   // top line chart: calories and weight
 
@@ -562,15 +551,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek, selectedDay,
                   if (event && event.activePayload && event.activePayload.length > 0) {
                     const clickedData = event.activePayload[0].payload;
                     const day = clickedData.day;
-                    const date = clickedData.date;
                     
-                    // Update internal state
-                    setInternalSelectedDay(day);
-                    
-                    // Call external handler if provided, passing the actual clicked data
-                    if (onDaySelect) {
-                      onDaySelect(day, clickedData);
-                    }
+                    // Just update our internal state directly
+                    setActiveDay(day);
                   }
                 }}
               >
