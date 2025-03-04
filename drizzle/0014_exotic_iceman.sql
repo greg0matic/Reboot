@@ -1,0 +1,1 @@
+ALTER TABLE "consumed" ADD COLUMN "timezone" text NOT NULL;

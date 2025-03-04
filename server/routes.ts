@@ -286,6 +286,7 @@ export function registerRoutes(app: Express): void {
             chatId,
             userId: req.user.sub,
             createdAt: body.date,
+            timezone: body.timezone,
 
             mealType: body.mealType,
             mealName: "",

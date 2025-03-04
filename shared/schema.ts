@@ -118,6 +118,7 @@ export const ChatConsumeRequestSchema = z.object({
     chatId: z.string(),
     mealType: MealTypeSchema,
     date: z.coerce.date(),
+    timezone: z.string(),
 })
 
 export type ChatConsumeRequest = z.infer<typeof ChatConsumeRequestSchema>;

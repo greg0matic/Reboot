@@ -187,10 +187,13 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
         // Add the meal-specific hours
         date.setHours(hours, 0, 0, 0);
 
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
         let req: ChatConsumeRequest = {
             chatId: chatId,
             mealType: mealType,
             date: date,
+            timezone: timezone,
         };
         await authFetch('/api/chat/consume', {
             method: 'POST',
