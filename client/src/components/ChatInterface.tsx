@@ -6,7 +6,7 @@ import {useToast} from '@/hooks/use-toast';
 import backButton from '../assets/noun-back-button-2916775.png';
 import {
     ChatConsumeRequest,
-    ChatPostRequest,
+    ChatPostRequest, MealChatMessage, MealComponent, MealRequest,
     MealResponse, MealType,
     NewChatRequest,
     NewChatResponse
@@ -15,19 +15,13 @@ import {NavLink, useNavigate} from "react-router-dom";
 import {ChatMessage} from "@/components/ChatMessage";
 import {CoachMessage} from "@/components/CoachMessage";
 import {TypingIndicator} from "@/components/ui/TypingIndicator";
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
-
-export type Message = {
-    role: 'user';
-    content: string;
-};
-
-type MessageOrResponse = Message | MealResponse;
+import {useChatCache} from "@/contexts/ChatContext";
 
 interface ChatInterfaceProps {
     mealType: MealType;
+    chatId: string;
     authFetch: any;
 }
 
@@ -38,44 +32,38 @@ interface NutritionMetrics {
     carbs: number;
 }
 
-export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
-    const [messages, setMessages] = useState<Array<MessageOrResponse>>([]);
+export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps) {
+    const [messages, setMessages] = useState<Array<MealChatMessage>>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
-    const [chatId, setChatId] = useState('');
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-    const messagesRef = useRef(messages); // Added ref to access messages from handleLogSubmit
+    const [createChat, getChat] = useChatCache();
 
     useEffect(() => {
-        messagesRef.current = messages; // Update ref whenever messages change
-    }, [messages]);
+        setIsLoading(true);
+        const r = getChat(authFetch, chatId);
+        if (r.chatResponse) {
+            setMessages(r.chatResponse.messages);
 
-    useEffect(() => {
-        if (chatId) {
-            return;
+            // If the chat is in the cache but empty messages, we are done loading. This is a new empty chat.
+            // Otherwise we need to wait for the response.
+            if (r.chatResponse.messages.length === 0) {
+                setIsLoading(false);
+                return;
+            }
         }
         let cancel = false;
-        const req: NewChatRequest = {
-            mealType: mealType
-        }
-        const fetchData = async () => {
-            const resp = await authFetch('/api/chat/new', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(req),
-            });
-            const response = await resp.json() as NewChatResponse;
+        const fetchData = async function() {
+            const serverChat = await r.promise;
             if (cancel) {
                 return;
             }
-            setChatId(response.chatId);
-            setMessages(prev => [...prev, response.meal]);
+            setMessages(serverChat.messages);
             setIsLoading(false);
         }
-        setIsLoading(true);
         fetchData();
         return () => cancel = true;
     }, [chatId]);
@@ -92,8 +80,8 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
 
         // Iterate through messages in reverse to get most recent components first
         [...messages].reverse().forEach(message => {
-            if (message.user_response?.component_metrics) {
-                const metrics = message.user_response.component_metrics;
+            if (message.mealComponent) {
+                const metrics = message.mealComponent.user_response.component_metrics;
                 const name = metrics.name;
 
                 // Only add if we haven't seen this component name yet
@@ -141,7 +129,7 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
             body: JSON.stringify(req),
         });
         const response = await resp.json() as NewChatResponse;
-        setMessages(prev => [...prev, response.meal]);
+        setMessages(prev => [...prev, ...response.messages]);
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -254,6 +242,17 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
         );
     };
 
+    const initialCoachMessage : MealComponent = {
+        user_response: {
+            confirmation_response: "What are you thinking of having?",
+            component_metrics: {
+            },
+            next_question_answers: {
+                bubble_answers: [],
+                next_question: "Or ask me for some ideas"
+            },
+        }
+    };
     return (
         <div className="flex flex-col h-[100vh] bg-white">
             <div className="bg-blue_component h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
@@ -279,13 +278,14 @@ export function ChatInterface({mealType, authFetch}: ChatInterfaceProps) {
 
             <div className="flex-1 overflow-y-auto">
                 <div className="h-full p-4 space-y-2">
+                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage}/>}
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
                             return (
-                                <ChatMessage key={i} message={message as Message}/>
+                                <ChatMessage key={i} message={message}/>
                             );
                         }
-                        return <CoachMessage key={i} message={message as MealResponse}
+                        return <CoachMessage key={i} message={message.mealComponent}
                                            handleOptionClick={handleOptionClick}
                                            isLoading={isLoading}/>
                     })}

@@ -85,17 +85,25 @@ export type MealComponent = z.infer<typeof MealComponentSchema>;
 export type MealBubbleAnswerSchema = z.infer<typeof MealBubbleAnswerSchema>
 //
 
+export type MealChatMessage = {
+    content: string;
+    role: string;
+    messageIndex: number;
+    mealComponent: MealComponent | null;
+}
+
 export const NewChatRequestSchema = z.object({
-    mealType: z.string(),
-})
-
-export const NewChatResponseSchema = z.object({
+    // to avoid any routing delay the client is required to generate the chat uuid
     chatId: z.string(),
-    meal: MealComponentSchema,
+    mealType: z.string(),
+    preset: z.string(),
 })
 
+export interface NewChatResponse {
+    chatId: string;
+    messages: Array<MealChatMessage>;
+}
 export type NewChatRequest = z.infer<typeof NewChatRequestSchema>;
-export type NewChatResponse = z.infer<typeof NewChatResponseSchema>;
 
 //
 
