@@ -211,15 +211,15 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
       const yesterdayString = yesterday.toISOString().split('T')[0]; // YYYY-MM-DD format
-      
+
       // Find yesterday's data or the most recent day if yesterday isn't available
       const dayData = data.find(day => day.date === yesterdayString) || data[data.length - 1];
-      
+
       if (dayData) {
-        onDaySelect(dayData.date, dayData);
+        setActiveDay(dayData.day);
       }
     }
-  }, [firstWeekData, data, onDaySelect]);
+  }, [firstWeekData, data]);
 
   // Define fetchWeekData outside useEffect so it can be called from anywhere in the component
   const fetchWeekData = async () => {
@@ -551,7 +551,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
                   if (event && event.activePayload && event.activePayload.length > 0) {
                     const clickedData = event.activePayload[0].payload;
                     const day = clickedData.day;
-                    
+
                     // Just update our internal state directly
                     setActiveDay(day);
                   }
@@ -668,7 +668,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               </ComposedChart>
               </ResponsiveContainer>
             </div>
-            
+
             {/* NutritionTooltip displayed here - always show for debugging */}
             <div className="px-4 my-2">
               <NutritionTooltip
