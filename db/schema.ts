@@ -46,6 +46,7 @@ export const consumedTable = pgTable('consumed', {
   id: uuid('id').primaryKey().defaultRandom(),
   chatId: uuid('chat_id').notNull().references(() => chatTable.id),
   createdAt: timestamp('created_at').defaultNow(),
+  timezone: text("timezone").notNull(),
   userId: uuid('user_id').notNull(),
 
   mealType: mealTypeEnum("meal_type").notNull(),

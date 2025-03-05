@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalorieChart } from '@/components/CalorieChart';
+import { NutritionTooltip } from '@/components/ui/NutritionTooltip';
 import backButton from '@/assets/noun-back-button-2916775.png';
 
 export default function TrackingPage({authFetch}) {
@@ -70,8 +71,21 @@ export default function TrackingPage({authFetch}) {
           </div>
         </div>
       </div>
-      <CalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
+      {/* Track selected day at the page level */}
+      <TrackingPageCalorieChart startDate={currentWeekStart} authFetch={authFetch}/>
     </div>
   </div>
+  );
+}
+
+// Simplified component - state management moved entirely to CalorieChart
+function TrackingPageCalorieChart({ startDate, authFetch }: { startDate: Date, authFetch: any }) {
+  return (
+    <div className="flex flex-col">
+      <CalorieChart 
+        startDate={startDate} 
+        authFetch={authFetch}
+      />
+    </div>
   );
 }

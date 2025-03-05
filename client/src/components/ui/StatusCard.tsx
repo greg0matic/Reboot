@@ -1,7 +1,10 @@
 import React, {useEffect} from 'react';
-import { NavLink } from 'react-router-dom';
+import { v4 as uuidv4 } from 'uuid';
+
+import {NavLink, useNavigate} from 'react-router-dom';
 import { MealSuggestion } from './MealSuggestion';
 import {MealRequest, MealResponse, MealType, NewChatRequest, NewChatResponse} from "../../../../shared/schema";
+import {useChatCache} from "@/contexts/ChatContext";
 
 interface StatusCardProps {
   mealType: MealType;
@@ -13,23 +16,12 @@ interface StatusCardProps {
   checked?: boolean;
 }
 
-// Assumed authFetch function (needs to be defined elsewhere in your project)
-async function authFetch(url: string, options: RequestInit = {}) {
-  const token = localStorage.getItem('token');
-  if (token) {
-    options.headers = {
-      ...options.headers,
-      'Authorization': `Bearer ${token}`
-    };
-  }
-  return fetch(url, options);
-}
-
-
 export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isThinking, setIsThinking] = React.useState(false);
   const [mealResponse, setMealResponse] = React.useState<MealResponse|null>();
+  const navigate = useNavigate();
+  const [createChat, getChat] = useChatCache();
 
   React.useEffect(() => {
     setIsChecked(checked);
@@ -71,6 +63,11 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
     setIsThinking(true);
   }, [isOpen]);
+
+  const handleCreateMeal = (preset: string) => {
+    const chatId = createChat(authFetch, mealType, preset);
+    navigate(`/meal/${mealType}/${chatId}`);
+  }
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -157,7 +154,9 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
       {isOpen && mealResponse && (
         <div>
           {mealResponse.meals.map((meal, index) => (
-              <MealSuggestion key={meal.name} title={meal.name} calories={meal.calories} />
+              <div key={meal.name} onClick={(evt) => handleCreateMeal(meal.name)}>
+                <MealSuggestion title={meal.name} calories={meal.calories} />
+              </div>
           ))}
         </div>
       )}
@@ -171,11 +170,12 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
             >
               Skip Meal
             </button>
-            <NavLink to={`/meal/${mealType}`} className="flex-1">
-              <div className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+            <div onClick={(evt) => handleCreateMeal("")} className="flex-1">
+              <div
+                   className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
                 Create Meal
               </div>
-            </NavLink>
+            </div>
           </div>
         </div>
       )}

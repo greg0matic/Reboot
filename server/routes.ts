@@ -7,14 +7,14 @@ import {chatMeal, chatMealSuggestion} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
-    ChatConsumeRequestSchema,
+    ChatConsumeRequestSchema, MealChatMessage,
     ChatPostRequest,
     ChatPostRequestSchema,
     MealComponent,
     MealComponentSchema,
     MealMetricsNumerical, MealRequest, MealRequestSchema, MealResponse, MealType,
     NewChatRequest,
-    NewChatRequestSchema,
+    NewChatRequestSchema, NewChatResponse,
     NutritionWeekResponse,
     WeighRequest,
     WeighRequestSchema
@@ -114,6 +114,30 @@ export function registerRoutes(app: Express): void {
         }
     });
 
+    app.get('/api/chat/:chatId', authenticateJWT, async (req, res) => {
+        const chatId = req.params.chatId;
+        let messageRows = await db.query.messageTable.findMany({
+            where: eq(messageTable.chatId, chatId),
+            orderBy: [messageTable.messageIndex]
+        });
+
+        res.json({
+            chatId: chatId,
+            messages: messageRows.map((r) => {
+                let mealComponent: MealComponent | null = null;
+                if (r.role === 'assistant') {
+                    mealComponent = MealComponentSchema.parse(JSON.parse(r.content));
+                }
+                return {
+                    role: r.role,
+                    content: r.content,
+                    messageIndex: Number(r.messageIndex),
+                    mealComponent: mealComponent,
+                };
+            })
+        });
+    });
+
     app.post('/api/chat/new', authenticateJWT, async (req, res) => {
         let body: NewChatRequest;
         try {
@@ -123,32 +147,42 @@ export function registerRoutes(app: Express): void {
             return;
         }
 
-        const initialMessage: ChatCompletionMessageParam = {
-            role: 'user',
-            content: initialMealMessage(body.mealType)
-        };
-        const chatResponse = await chatMeal({messages: [initialMessage]});
-
+        const chatId = body.chatId;
         const chatRow = await db.insert(chatTable).values({
+            id: body.chatId,
             userId: req.user.sub,
         }).returning();
-        const chatId = chatRow[0].id;
 
-        await db.insert(messageTable).values([{
-            ...initialMessage,
-            chatId: chatId,
-            messageIndex: 0,
-        }, {
-            content: JSON.stringify(chatResponse),
-            role: 'assistant',
-            chatId: chatId,
-            messageIndex: 1,
-        }]);
+        let messages: Array<MealChatMessage> = [];
 
-        res.json({
+        // If passed an initial message then store it and request completion
+        if (body.preset) {
+            const chatResponse = await chatMeal({messages: [{
+                role: 'user',
+                content: body.preset,
+            }]});
+
+            messages = [{
+                content: body.preset,
+                role: 'user',
+                messageIndex: 0,
+                mealComponent: null,
+            }, {
+                content: JSON.stringify(chatResponse),
+                role: 'assistant',
+                messageIndex: 1,
+                mealComponent: chatResponse
+            }];
+            await db.insert(messageTable).values(messages.map((m) => {
+                return {...m, chatId: chatId};
+            }));
+        }
+
+        const ret: NewChatResponse = {
             chatId: chatId,
-            meal: chatResponse
-        });
+            messages: messages
+        };
+        res.json(ret);
     });
 
     app.post('/api/chat/post', authenticateJWT, async (req, res) => {
@@ -166,13 +200,11 @@ export function registerRoutes(app: Express): void {
             where: eq(messageTable.chatId, chatId),
             orderBy: [messageTable.messageIndex]
         });
-        // This works because there are always some saved messages and the list is already sorted.
-        const maxMessageIndex = messageRows[messageRows.length - 1].messageIndex;
-
-        // For now, drop the 1st user message and the reply.
-        // This means the chat starts with the users 1st response. (e.g. the first bubble they click)
-        assert(messageRows[0].content.startsWith("You could help me plan"));
-        messageRows.splice(0, 2);  // remove 1st two items
+        let maxMessageIndex = -1n;
+        if (messageRows.length) {
+            // This works because the list is already sorted.
+            maxMessageIndex = messageRows[messageRows.length - 1].messageIndex;
+        }
 
         const newMessage = {
             role: 'user',
@@ -199,7 +231,12 @@ export function registerRoutes(app: Express): void {
 
         res.json({
             chatId: chatId,
-            meal: chatResponse
+            messages: [{
+                content: JSON.stringify(chatResponse),
+                role: 'assistant',
+                messageIndex: Number(maxMessageIndex + 2n),
+                mealComponent: chatResponse,
+            }]
         });
     });
 
@@ -249,6 +286,7 @@ export function registerRoutes(app: Express): void {
             chatId,
             userId: req.user.sub,
             createdAt: body.date,
+            timezone: body.timezone,
 
             mealType: body.mealType,
             mealName: "",
