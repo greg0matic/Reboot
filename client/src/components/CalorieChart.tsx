@@ -149,43 +149,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         
         if (weekHasValidData(weekData)) {
           console.log(`Found data for week from ${dateRange.startTime} to ${dateRange.endTime}`);
-
-          // Move back one more week to check if it's the first
-          const prevStartDate = new Date(currentStartDate);
-          prevStartDate.setDate(prevStartDate.getDate() - 7);
-          const prevDateRange = createWeekDateRange(prevStartDate);
-          
-          console.log(`Checking previous week from ${prevDateRange.startTime} to ${prevDateRange.endTime}`);
-
-          const prevWeekResponse = await authFetch(
-            `/api/nutrition/week?startTime=${prevDateRange.startTime}&endTime=${prevDateRange.endTime}`
-          );
-
-          if (prevWeekResponse.ok) {
-            const prevWeekData = await prevWeekResponse.json();
-            const hasPrevData = prevWeekData.dailyCalories && 
-                              prevWeekData.dailyCalories.some(cal => cal > 0);
-
-            if (!hasPrevData) {
-              // We found the first week with data!
-              foundFirstWeek = true;
-              firstWeekData = weekData;
-              console.log("FOUND FIRST RECORDED WEEK:", firstWeekData);
-              setFirstWeekData(firstWeekData);
-            }
+          // Move back a week for the next iteration
+          currentStartDate.setDate(currentStartDate.getDate() - 7);
+          loopCount++;
           } else {
-            // If previous week doesn't exist at all, this is the first week
+            // If previous week is null ...
             foundFirstWeek = true;
-            firstWeekData = weekData;
-            console.log("FOUND FIRST RECORDED WEEK (previous week query failed):", firstWeekData);
-            setFirstWeekData(firstWeekData);
           }
         }
-
-        // Move back a week for the next iteration
-        currentStartDate.setDate(currentStartDate.getDate() - 7);
-        loopCount++;
-
       } catch (error) {
         console.error("Error while searching for first week:", error);
         break;
@@ -203,6 +174,14 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         endTime: firstWeekData.endTime
       });
     }
+const response = await authFetch(`/api/nutrition/week?startTime=${dateRange.startTime}&endTime=${dateRange.endTime}`);
+
+if (!response.ok) {
+  console.log("API returned non-OK response:", response.status);
+  break;
+}
+
+const weekData = await response.json();
 
     return firstWeekData;
   };
