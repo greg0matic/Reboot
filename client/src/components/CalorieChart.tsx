@@ -96,8 +96,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
   // Function to find the first recorded week
   const findFirstRecordedWeek = async () => {
-    // Start with today and work backwards
-    let currentStartDate = new Date(); 
+    // Start with 7 days ago and work backwards
+    let currentStartDate = new Date();
+    currentStartDate.setDate(currentStartDate.getDate() - 7); // Start from 7 days ago 
 
     let foundFirstWeek = false;
     let firstWeekData = null;
