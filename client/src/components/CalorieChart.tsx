@@ -44,7 +44,7 @@ interface ChartData {
   day: string;
   date: string;
   calories: number;
-  deficit?: number;
+  deficit: number;
   protein: number;
   proteinPercent: number;
   carbs: number;
@@ -443,7 +443,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           carbsPercent: carbsCalories / (totalCalories || 1) * 100,
           proteinPercent: proteinCalories / (totalCalories || 1) * 100,
           fatPercent: fatCalories / (totalCalories || 1) * 100,
-          deficit: 0 // We'll update this after calculating weeklyMetrics
+          deficit: weeklyMetrics.baseCalories - totalCalories,
         };
       });
       // Calculate weekly metrics to get the baseCalories value

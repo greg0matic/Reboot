@@ -54,6 +54,11 @@ export function NutritionTooltip({
           <span className="font-medium">Deficit:</span> {Math.round(deficit)}
         </p>
       )}
+      {deficit < 0 && (
+        <p className="text-sm text-red-600">
+          <span className="font-medium">Surplus:</span> {Math.round(deficit)}
+        </p>
+      )}
       <p className="text-sm text-gray-700">
         <span className="font-medium">Weight:</span> {weight ? weight : '0'}{weightUnit}
       </p>
