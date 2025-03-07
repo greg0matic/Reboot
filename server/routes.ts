@@ -379,14 +379,6 @@ export function registerRoutes(app: Express): void {
                 ))
                 .orderBy(weighTable.createdAt);
 
-            console.log('Weight query results:', {
-                userId: req.user.sub,
-                startTime: startTime,
-                endTime: endTime,
-                weightCount: weights.length,
-                weights: weights
-            });
-
             const dailyWeights = Array(7).fill(null);
             weights.forEach(row => {
                 const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
@@ -395,7 +387,18 @@ export function registerRoutes(app: Express): void {
                 }
             });
 
+            // Get weight data for the week
+            const firstWeightRow = await db.select()
+                .from(weighTable)
+                .where(eq(weighTable.userId, req.user.sub))
+                .orderBy(weighTable.createdAt)
+                .limit(1);
+
+            const firstWeight = firstWeightRow.length && firstWeightRow[0].weight_kg || 0;
+
             const response: NutritionWeekResponse = {
+                baselineWeight: firstWeight,
+
                 startTime: startTime.toISOString(),
                 endTime: endTime.toISOString(),
                 sum: sum,

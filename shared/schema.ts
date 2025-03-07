@@ -127,6 +127,9 @@ export type ChatConsumeRequest = z.infer<typeof ChatConsumeRequestSchema>;
 //
 
 export type NutritionWeekResponse = {
+    // First recorded weight in db
+    baselineWeight: number,
+
     sum: MealMetricsNumerical,
     startTime: string,
     endTime: string,
