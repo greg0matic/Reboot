@@ -22,7 +22,7 @@ import {
 import {initialMealMessage} from "./lib/prompt";
 import {db} from "../db";
 import {chatTable, consumedTable, messageTable, weighTable} from "../db/schema"
-import {and, desc, eq, gte, lte} from "drizzle-orm";
+import {and, desc, eq, gte, lte, sum} from "drizzle-orm";
 import {zodToJsonSchema} from "zod-to-json-schema";
 import assert from "node:assert/strict";
 import {authenticateJWT} from "./lib/auth";
@@ -355,7 +355,7 @@ export function registerRoutes(app: Express): void {
                 }
             });
 
-            const sum = dailyTotals.reduce((acc, day) => ({
+            const dailySum = dailyTotals.reduce((acc, day) => ({
                 calories: acc.calories + day.calories,
                 fat_g: acc.fat_g + day.fat_g,
                 protein_g: acc.protein_g + day.protein_g,
@@ -379,14 +379,6 @@ export function registerRoutes(app: Express): void {
                 ))
                 .orderBy(weighTable.createdAt);
 
-            console.log('Weight query results:', {
-                userId: req.user.sub,
-                startTime: startTime,
-                endTime: endTime,
-                weightCount: weights.length,
-                weights: weights
-            });
-
             const dailyWeights = Array(7).fill(null);
             weights.forEach(row => {
                 const dayIndex = Math.floor((row.createdAt.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
@@ -395,10 +387,50 @@ export function registerRoutes(app: Express): void {
                 }
             });
 
+            // Get weight data for the week
+            const firstWeightRow = await db.select()
+                .from(weighTable)
+                .where(eq(weighTable.userId, req.user.sub))
+                .orderBy(weighTable.createdAt)
+                .limit(1);
+
+            const firstWeight = firstWeightRow.length && firstWeightRow[0].weight_kg || 0;
+
+            // Get the first day of nutrition data
+            let baselineCalories = 0;
+            const firstConsumedRows = await db.select()
+                .from(consumedTable)
+                .where(and(
+                    eq(consumedTable.userId, req.user.sub),
+                ))
+                .orderBy(consumedTable.createdAt)
+                .limit(1);
+            if (firstConsumedRows) {
+                const firstStartTime = firstConsumedRows[0].createdAt!;
+                // Add 20h for now.
+                const firstEndTime = new Date(firstStartTime);
+                firstEndTime.setHours(firstEndTime.getHours() + 20);
+
+                const firstDayRows = await db.select({
+                    caloriesSum: sum(consumedTable.calories)
+                })
+                    .from(consumedTable)
+                    .where(and(
+                        eq(consumedTable.userId, req.user.sub),
+                        gte(consumedTable.createdAt, firstStartTime),
+                        lte(consumedTable.createdAt, firstEndTime)
+                    ));
+                baselineCalories = Number(firstDayRows[0].caloriesSum);
+            }
+
+
             const response: NutritionWeekResponse = {
+                baselineWeight: firstWeight,
+                baselineCalories: baselineCalories,
+
                 startTime: startTime.toISOString(),
                 endTime: endTime.toISOString(),
-                sum: sum,
+                sum: dailySum,
                 dailyCalories,
                 dailyMetricsByType,
                 dailyTotals,
