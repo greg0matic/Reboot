@@ -58,7 +58,7 @@ interface ChartData {
 export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [baselineCalories, setBaselineCalories] = useState<number>(0);
+  const [weekData, setWeekData] = useState<NutritionWeekResponse | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem(); // Determine if user is in a metric region
   const weightUnit = isMetric ? 'kg' : 'lbs';
@@ -137,18 +137,19 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevWeekRange.startTime}&endTime=${prevWeekRange.endTime}`);
 
       if (response.ok && prevResponse.ok) {
-        const weekData = await response.json();
+        const currentWeekData = await response.json();
         const prevWeekData = await prevResponse.json();
 
-        // Store complete previous week data response
+        // Store complete week data responses
+        setWeekData(currentWeekData);
         setPrevWeekData(prevWeekData);
 
         // Log full raw data arrays for debugging
-        console.log('FULL DATA - Current Week:', weekData);
+        console.log('FULL DATA - Current Week:', currentWeekData);
         console.log('FULL DATA - Previous Week:', prevWeekData);
 
         // Format the data for chart display
-        formatWeekDataForChart(weekData);
+        formatWeekDataForChart(currentWeekData);
       }
     } catch (error) {
       console.error('Error fetching week data:', error);
@@ -166,15 +167,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   // Calculate metrics for this week and previous week
   const calculateWeeklyMetrics = () => {
-    if (data.length === 0) return { 
+    if (data.length === 0 || !weekData) return { 
       thisWeekAvg: 0, 
       prevWeekAvg: 0, 
       fatBurn: 0, 
-      baseCalories: 0,
+      baselineCalories: 0,
       deficit: 0,
       yesterdayWeight: null, 
       eightDaysAgoWeight: null 
     };
+
+    // Get baselineCalories from weekData
+    const baselineCalories = weekData.baselineCalories || 0;
 
     // Calculate average calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
@@ -257,10 +261,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   // Format week data for the chart - moved outside useEffect for wider scope
   const formatWeekDataForChart = (weekData: NutritionWeekResponse) => {
-    // Save the baselineCalories value to state
+    // Log baselineCalories for debugging
     if (weekData.baselineCalories) {
-      console.log("Setting baselineCalories:", weekData.baselineCalories);
-      setBaselineCalories(weekData.baselineCalories);
+      console.log("Using baselineCalories:", weekData.baselineCalories);
     }
 
     if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
@@ -333,7 +336,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
            <div className="text-[10px] font-normal  text-left leading-tight">lost this week</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
             {formatWeight(
-              (baselineCalories || 0) - (weeklyMetrics.yesterdayWeight || 0),
+              (weekData?.baselineWeight || 0) - (weeklyMetrics.yesterdayWeight || 0),
               isMetric
             )}
           </div>
