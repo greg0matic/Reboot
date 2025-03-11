@@ -40,22 +40,10 @@ interface CalorieChartProps {
 }
 
 // Chart data interface for type safety
-interface ChartData {
-  day: string;
-  date: string;
-  calories: number;
-  deficit: number;
-  protein: number;
-  proteinPercent: number;
-  carbs: number;
-  carbsPercent: number;
-  fat: number;
-  fatPercent: number;
-  weight: number | null;
-}
 
 interface ChartData {
   day: string;
+  date: string;
   calories: number;
   carbs: number;
   protein: number;
@@ -238,17 +226,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
         // Log full raw data arrays for debugging
         console.log('FULL DATA - Current Week:', weekData);
-        console.log('FULL DATA - Previous Week:', prevWeekData);
-        console.log('Current Week - Daily Calories:', weekData.dailyCalories);
-        console.log('Current Week - Daily Totals:', weekData.dailyTotals);
-        console.log('Current Week - Daily Weights:', weekData.dailyWeights);
-        console.log('Previous Week - Daily Calories:', prevWeekData.dailyCalories);
-        console.log('Previous Week - Daily Totals:', prevWeekData.dailyTotals);
-        console.log('Previous Week - Daily Weights:', prevWeekData.dailyWeights);
-        console.log('Date Ranges Raw:', {
-          currentWeek: { start: weekData.startTime, end: weekData.endTime },
-          prevWeek: { start: prevWeekData.startTime, end: prevWeekData.endTime }
-        });
+        console.log('FULL DATA - Previous Week:', prevWeekData)
+        };
 
         // Format the data for chart display
         formatWeekDataForChart(weekData);
@@ -309,7 +288,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
 
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
-    const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
+    const fatBurn = ((weekData.baselineCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     const deficit = (baseCalories - avgThisWeek).toFixed(1);
 
 
@@ -495,7 +474,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
               isMetric
             )}
           </div>
-           <div className="text-[10px] font-normal  text-left">total weight lost</div>
+           <div className="text-[10px] font-normal leading-tight text-left">total weight lost</div>
         </div>
       </div>
 
