@@ -48,6 +48,8 @@ interface ChartData {
   protein: number;
   fat: number;
   fatBurn: number;
+  weightLost: number;
+  totalWeightLost: number;
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
@@ -172,13 +174,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       prevWeekAvg: 0, 
       fatBurn: 0, 
       baselineCalories: 0,
+      baselineWeight: 0 ,
       deficit: 0,
       yesterdayWeight: null, 
       eightDaysAgoWeight: null 
     };
 
-    // Get baselineCalories from weekData
+    // Get baselines data from weekData
     const baselineCalories = weekData.baselineCalories || 0;
+    const baselineWeight = weekData.baselineWeight || 0 ;
 
     // Calculate average calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
@@ -207,6 +211,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         prevWeekData.dailyWeights[lastIndex] : 
         null;
 
+    const weightLost = (eightDaysAgoWeight - yesterdayWeight).toFixed(1) ;
+    const totalWeightLost = (baselineWeight - yesterdayWeight).toFixed(1);
+
     // Log yesterday's calories with raw data
     console.log("Yesterday's details:", {
       day: data[lastIndex]?.day, 
@@ -221,6 +228,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       thisWeekAvg: avgThisWeek, 
       prevWeekAvg: avgPrevWeek, 
       fatBurn, 
+      weightLost,
+      totalWeightLost,
       deficit,
       baselineCalories,
       yesterdayWeight, 
@@ -331,14 +340,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px]  top-1 text-left">Weight Lost</div>
           <div className="text-[44px] font-bold text-left leading-none">
-            {formatWeight(weeklyMetrics.eightDaysAgoWeight - weeklyMetrics.yesterdayWeight, isMetric)}
+            {formatWeight(weeklyMetrics.weightLost, isMetric)}
           </div>
            <div className="text-[10px] font-normal  text-left leading-tight">lost this week</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
-            {formatWeight(
-              (weekData?.baselineWeight || 0) - (weeklyMetrics.yesterdayWeight || 0),
-              isMetric
-            )}
+            {formatWeight(weeklyMetrics.totalWeightLost,isMetric)}
           </div>
            <div className="text-[10px] font-normal leading-tight text-left">total weight lost</div>
         </div>
