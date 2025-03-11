@@ -79,10 +79,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
   const [prevWeekData, setPrevWeekData] = useState<NutritionWeekResponse | null>(null);
 
-  // State to track first recorded week data
-  const [firstWeekData, setFirstWeekData] = useState<NutritionWeekResponse | null>(null);
-
-  // Helper function to create date range for a week
+  // Helper function to create date range for a week (still needed for fetchWeekData)
   const createWeekDateRange = (startDate: Date) => {
     const start = new Date(startDate);
     start.setHours(0, 0, 0, 0);
@@ -99,86 +96,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     };
   };
 
-  // Helper function to check if a week has valid nutrition data
-  const weekHasValidData = (weekData: NutritionWeekResponse) => {
-    const hasCalorieData = weekData.dailyCalories && 
-                   weekData.dailyCalories.some(cal => cal > 0);
-    const hasWeightData = weekData.dailyWeights && 
-                   weekData.dailyWeights.some(weight => weight !== null);
-    return hasCalorieData && hasWeightData;
-  };
-
-  // Function to find the first recorded week
-  const findFirstRecordedWeek = async () => {
-    // Start with 7 days ago and work backwards
-    let currentStartDate = new Date();
-    currentStartDate.setDate(currentStartDate.getDate() - 7); // Start from 7 days ago
-
-    let firstWeekData = null;
-    let loopCount = 0;
-    let foundWeekWithoutData = false;
-    const MAX_LOOPS = 52; // Limit to one year of lookbacks
-
-    console.log("Starting search for first recorded week...");
-
-    while (!foundWeekWithoutData && loopCount < MAX_LOOPS) {
-      const dateRange = createWeekDateRange(currentStartDate);
-      console.log(`Checking week from ${dateRange.startTime} to ${dateRange.endTime}`);
-
-      try {
-        const response = await authFetch(`/api/nutrition/week?startTime=${dateRange.startTime}&endTime=${dateRange.endTime}`);
-
-        if (!response.ok) {
-          console.log("API returned non-OK response:", response.status);
-          break;
-        }
-
-        const weekData = await response.json();
-
-        if (weekHasValidData(weekData)) {
-          console.log(`Found data for week from ${dateRange.startTime} to ${dateRange.endTime}`);
-          // Store this as a potential first week before moving backwards
-          firstWeekData = weekData;
-          // Move back a week for the next iteration
-          currentStartDate.setDate(currentStartDate.getDate() - 7);
-          loopCount++;
-        } else {
-          // Found a week without data - the previous week (firstWeekData) was the first week with data
-          foundWeekWithoutData = true;
-          console.log("Found week without data - previous week was first with data");
-        }
-      } catch (error) {
-        console.error("Error while searching for first week:", error);
-        break;
-      }
-    }
-
-    if (loopCount >= MAX_LOOPS) {
-      console.log("Reached maximum number of lookbacks without finding first week");
-    }
-
-    // If we found the first week with data (we have firstWeekData and foundWeekWithoutData)
-    if (firstWeekData && foundWeekWithoutData) {
-      console.log("First recorded week date range:", {
-        startTime: firstWeekData.startTime,
-        endTime: firstWeekData.endTime
-      });
-      setFirstWeekData(firstWeekData);
-    } else if (firstWeekData) {
-      // If we reached MAX_LOOPS but still have data, use the last week with data as first week
-      console.log("Using oldest found week as first week");
-      setFirstWeekData(firstWeekData);
-    }
-
-    return firstWeekData;
-  };
-
   useEffect(() => {
-    // Call the function to find first recorded week only once on component mount
-    if (!firstWeekData) {
-      findFirstRecordedWeek();
-    }
-
     // Auto-select yesterday's data on initial load
     if (data.length > 0) {
       // Get yesterday's date in the same format as the data
@@ -193,7 +111,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         setActiveDay(dayData.day);
       }
     }
-  }, [firstWeekData, data]);
+  }, [data]);
 
   // Define fetchWeekData outside useEffect so it can be called from anywhere in the component
   const fetchWeekData = async () => {
@@ -269,32 +187,17 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
-    // Get the calories for the first day with data in the week
-    // Define baseCalories once, in one place
-    let baseCalories = 0;
-
-    // Find the first non-zero calorie entry in the first week's data
-    if (firstWeekData && firstWeekData.dailyCalories) {
-      const firstNonZeroCalorie = firstWeekData.dailyCalories.find(cal => cal > 0);
-      if (firstNonZeroCalorie) {
-        baseCalories = firstNonZeroCalorie;
-        console.log("Found base calories from first week:", baseCalories);
-      } else {
-        console.error("No base calories found in first recorded week data");
-      }
-    } else {
-      console.error("No first week data available");
-    }
-
-
+    // Use baselineCalories directly from the nutrition week response
+    // Note: This will be populated from either nutritionWeek prop or fetchWeekData response
+    const baseCalories = nutritionWeek?.baselineCalories || 0;
+    
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
     const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     const deficit = (baseCalories - avgThisWeek).toFixed(1);
 
-
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
-    const yesterdayWeight = data[lastIndex].weight;
+    const yesterdayWeight = data[lastIndex]?.weight || null;
 
     // Access previous week's weight using dailyWeights array
     const eightDaysAgoWeight = prevWeekData && 
@@ -306,9 +209,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
     // Log yesterday's calories with raw data
     console.log("Yesterday's details:", {
-      day: data[lastIndex].day, 
+      day: data[lastIndex]?.day, 
       date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-      calories: data[lastIndex].calories,
+      calories: data[lastIndex]?.calories,
       calories2: prevWeekData?.dailyCalories?.[lastIndex],
       weight: yesterdayWeight,
       weight2: prevWeekData?.dailyWeights?.[0],
@@ -336,7 +239,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     );
 
     console.log("ALL DATA - Previous week weights:", 
-      prevWeekData.dailyWeights ? 
+      prevWeekData?.dailyWeights ? 
         prevWeekData.dailyWeights.map((w, i) => ({
           index: i,
           weight: w
@@ -422,17 +325,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
           carbsPercent: carbsCalories / (totalCalories || 1) * 100,
           proteinPercent: proteinCalories / (totalCalories || 1) * 100,
           fatPercent: fatCalories / (totalCalories || 1) * 100,
-          deficit: weeklyMetrics.baseCalories - totalCalories,
+          deficit: weekData.baselineCalories - totalCalories,
         };
       });
-      // Calculate weekly metrics to get the baseCalories value
-      const metrics = calculateWeeklyMetrics();
-
-      // Now update all items with the correct deficit using the baseCalories from metrics
-      formattedData = formattedData.map(day => ({
-        ...day,
-        deficit: metrics.baseCalories - day.calories
-      }));
       setData(formattedData);
     }
   };
@@ -470,7 +365,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
            <div className="text-[10px] font-normal  text-left leading-tight">lost this week</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
             {formatWeight(
-              (firstWeekData?.dailyWeights?.find(w => w !== null) || 0) - (weeklyMetrics.yesterdayWeight || 0),
+              (nutritionWeek?.baselineWeight || 0) - (weeklyMetrics.yesterdayWeight || 0),
               isMetric
             )}
           </div>
