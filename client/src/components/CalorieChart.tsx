@@ -155,8 +155,6 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       setPrevWeekData([]);
     }
   };
-    }
-  };
 
   useEffect(() => {
     fetchWeekData();
