@@ -47,6 +47,7 @@ interface ChartData {
   carbs: number;
   protein: number;
   fat: number;
+  fatBurn: number;
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
@@ -212,40 +213,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       weight2: prevWeekData?.dailyWeights?.[0],
     });
 
-    // Log complete calorie and weight data for all days
-    console.log("ALL DATA - Complete calorie array:", data.map(d => ({
-      day: d.day, 
-      calories: d.calories,
-      formattedDate: new Date(startDate.getTime() + (data.indexOf(d) * 24 * 60 * 60 * 1000)).toLocaleDateString()
-    })));
-
-    console.log("ALL DATA - Complete weight array:", data.map(d => ({
-      day: d.day, 
-      weight: d.weight,
-      formattedDate: new Date(startDate.getTime() + (data.indexOf(d) * 24 * 60 * 60 * 1000)).toLocaleDateString()
-    })));
-
-    console.log("ALL DATA - Previous week calories:", Array.isArray(prevWeekData) ? 
-      prevWeekData.map((d, i) => ({
-        index: i,
-        calories: d?.calories
-      })) : 
-      "prevWeekData is not an array"
-    );
-
-    console.log("ALL DATA - Previous week weights:", 
-      prevWeekData?.dailyWeights ? 
-        prevWeekData.dailyWeights.map((w, i) => ({
-          index: i,
-          weight: w
-        })) : 
-        "No daily weights in previous week data"
-    );
-
     return { 
       thisWeekAvg: avgThisWeek, 
       prevWeekAvg: avgPrevWeek, 
       fatBurn, 
+      deficit,
       baselineCalories,
       yesterdayWeight, 
       eightDaysAgoWeight 
