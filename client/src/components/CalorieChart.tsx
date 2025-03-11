@@ -36,7 +36,6 @@ const formatWeight = (weight: number | null, isMetric: boolean): string => {
 interface CalorieChartProps {
   startDate: Date;
   authFetch: any;
-  nutritionWeek?: NutritionWeekResponse;
 }
 
 // Chart data interface for type safety
@@ -55,7 +54,7 @@ interface ChartData {
   deficit: number; // Daily calorie deficit (positive) or surplus (negative)
 }
 
-export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
+export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
   const [baselineCalories, setBaselineCalories] = useState<number>(0);
@@ -146,7 +145,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
         // Log full raw data arrays for debugging
         console.log('FULL DATA - Current Week:', weekData);
         console.log('FULL DATA - Previous Week:', prevWeekData);
-        
+
         // Format the data for chart display
         formatWeekDataForChart(weekData);
       }
@@ -188,8 +187,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
     // Get baselineCalories from state (set in formatWeekDataForChart) or nutritionWeek prop
-    const baseCalories = nutritionWeek?.baselineCalories || baselineCalories || 2280;
-    
+    const baseCalories = baselineCalories || 2280;
+
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
     const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     const deficit = (baseCalories - avgThisWeek).toFixed(1);
@@ -266,13 +265,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
   };
 
   useEffect(() => {
-    if (nutritionWeek) {
-      // Format week data for the chart
-      formatWeekDataForChart(nutritionWeek);
-    } else {
-      fetchWeekData();
-    }
-  }, [nutritionWeek, startDate]);
+    fetchWeekData();
+  }, [startDate]);
 
   // Auto-select yesterday's data when chart data is loaded
   useEffect(() => {
@@ -299,7 +293,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
       console.log("Setting baselineCalories:", weekData.baselineCalories);
       setBaselineCalories(weekData.baselineCalories);
     }
-    
+
     if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
       let formattedData = weekData.dailyTotals.map((dayTotals, index) => {
         // Create a date object for this day
@@ -370,7 +364,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
            <div className="text-[10px] font-normal  text-left leading-tight">lost this week</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
             {formatWeight(
-              (nutritionWeek?.baselineWeight || 0) - (weeklyMetrics.yesterdayWeight || 0),
+              (baselineCalories || 0) - (weeklyMetrics.yesterdayWeight || 0),
               isMetric
             )}
           </div>
