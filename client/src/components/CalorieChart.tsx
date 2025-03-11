@@ -152,12 +152,9 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     } catch (error) {
       console.error('Error fetching week data:', error);
       setData([]);
-      setPrevWeekData(null);
-    }
-  }; catch (error) {
-      console.error('Error fetching week data:', error);
-      setData([]);
       setPrevWeekData([]);
+    }
+  };
     }
   };
 
