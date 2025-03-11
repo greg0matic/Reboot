@@ -186,12 +186,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
-    // Get baselineCalories from state (set in formatWeekDataForChart) or nutritionWeek prop
-    const baseCalories = baselineCalories || 2280;
-
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
-    const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
-    const deficit = (baseCalories - avgThisWeek).toFixed(1);
+    const fatBurn = ((baselineCalories - avgThisWeek) * 7 / 3500).toFixed(1);
+    const deficit = (baselineCalories - avgThisWeek).toFixed(1);
 
     // For weight calculation - find the most recent weights in both current and previous week
     const lastIndex = data.length - 1;
@@ -249,7 +246,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       thisWeekAvg: avgThisWeek, 
       prevWeekAvg: avgPrevWeek, 
       fatBurn, 
-      baseCalories,
+      baselineCalories,
       yesterdayWeight, 
       eightDaysAgoWeight 
     };
@@ -352,7 +349,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
            <div className="text-[10px] font-normal  text-left leading-tight">weight equivalent</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
-            {Math.round(weeklyMetrics.baseCalories - weeklyMetrics.thisWeekAvg)}
+            {Math.round(weeklyMetrics.deficit)}
           </div>
            <div className="text-[10px] font-normal leading-tight text-left">average calorie  deficit</div>
         </div>
