@@ -58,6 +58,7 @@ interface ChartData {
 export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
+  const [baselineCalories, setBaselineCalories] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem(); // Determine if user is in a metric region
   const weightUnit = isMetric ? 'kg' : 'lbs';
@@ -186,9 +187,8 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
     const avgPrevWeek = prevWeekCaloriesFiltered.length > 0 ?
       prevWeekCaloriesFiltered.reduce((sum, calories) => sum + calories, 0) / prevWeekCaloriesFiltered.length : 0;
 
-    // Use baselineCalories directly from the nutrition week response
-    // Note: This will be populated from either nutritionWeek prop or fetchWeekData response
-    const baseCalories = nutritionWeek?.baselineCalories || 0;
+    // Get baselineCalories from state (set in formatWeekDataForChart) or nutritionWeek prop
+    const baseCalories = nutritionWeek?.baselineCalories || baselineCalories || 2280;
     
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
     const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
@@ -294,6 +294,12 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
   // Format week data for the chart - moved outside useEffect for wider scope
   const formatWeekDataForChart = (weekData: NutritionWeekResponse) => {
+    // Save the baselineCalories value to state
+    if (weekData.baselineCalories) {
+      console.log("Setting baselineCalories:", weekData.baselineCalories);
+      setBaselineCalories(weekData.baselineCalories);
+    }
+    
     if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
       let formattedData = weekData.dailyTotals.map((dayTotals, index) => {
         // Create a date object for this day
