@@ -144,13 +144,17 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
         // Log full raw data arrays for debugging
         console.log('FULL DATA - Current Week:', weekData);
-        console.log('FULL DATA - Previous Week:', prevWeekData)
-        };
-
+        console.log('FULL DATA - Previous Week:', prevWeekData);
+        
         // Format the data for chart display
         formatWeekDataForChart(weekData);
       }
     } catch (error) {
+      console.error('Error fetching week data:', error);
+      setData([]);
+      setPrevWeekData(null);
+    }
+  }; catch (error) {
       console.error('Error fetching week data:', error);
       setData([]);
       setPrevWeekData([]);
