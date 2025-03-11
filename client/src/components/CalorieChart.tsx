@@ -288,7 +288,7 @@ export function CalorieChart({ startDate, authFetch, nutritionWeek }: CalorieCha
 
 
     // Calculate Fat Burn: (base calories - average calories for this week) * 7 / 3500
-    const fatBurn = ((weekData.baselineCalories - avgThisWeek) * 7 / 3500).toFixed(1);
+    const fatBurn = ((baseCalories - avgThisWeek) * 7 / 3500).toFixed(1);
     const deficit = (baseCalories - avgThisWeek).toFixed(1);
 
 
