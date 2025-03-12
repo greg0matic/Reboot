@@ -36,12 +36,13 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
       alert("Please enter a valid weight");
       return;
     }
-    
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const weightNum = Number(weight);
     let weightInKg = isMetric ? weightNum : weightNum * 0.45359237; // Convert lbs to kg if needed
     let req: WeighRequest = {
       weight_kg: weightInKg,
       date: date,
+      timezone: timezone,
     };
     
     try {
