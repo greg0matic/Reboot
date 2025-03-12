@@ -127,11 +127,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       prevStartDate.setDate(prevStartDate.getDate() - 7);
       const prevWeekRange = createWeekDateRange(prevStartDate);
 
-      console.log('Date Ranges:', {
-        currentWeek: { start: currentWeekRange.startTime, end: currentWeekRange.endTime },
-        prevWeek: { start: prevWeekRange.startTime, end: prevWeekRange.endTime }
-      });
-
       // Fetch current week data
       const response = await authFetch(`/api/nutrition/week?startTime=${currentWeekRange.startTime}&endTime=${currentWeekRange.endTime}`);
 
@@ -163,9 +158,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   useEffect(() => {
     fetchWeekData();
   }, [startDate, authFetch]); // React to changes to startDate prop
-
-
-
 
   // Calculate metrics for this week and previous week
   const calculateWeeklyMetrics = () => {
@@ -214,16 +206,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     const weightLost = (eightDaysAgoWeight - yesterdayWeight).toFixed(1) ;
     const totalWeightLost = (baselineWeight - yesterdayWeight).toFixed(1);
 
-    // Log yesterday's calories with raw data
-    console.log("Yesterday's details:", {
-      day: data[lastIndex]?.day, 
-      date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-      calories: data[lastIndex]?.calories,
-      calories2: prevWeekData?.dailyCalories?.[lastIndex],
-      weight: yesterdayWeight,
-      weight2: prevWeekData?.dailyWeights?.[0],
-    });
-
     return { 
       thisWeekAvg: avgThisWeek, 
       prevWeekAvg: avgPrevWeek, 
@@ -270,10 +252,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   // Format week data for the chart - moved outside useEffect for wider scope
   const formatWeekDataForChart = (weekData: NutritionWeekResponse) => {
-    // Log baselineCalories for debugging
-    if (weekData.baselineCalories) {
-      console.log("Using baselineCalories:", weekData.baselineCalories);
-    }
 
     if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
       let formattedData = weekData.dailyTotals.map((dayTotals, index) => {
@@ -380,18 +358,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   }
                 }}
               >
-                <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                <XAxis dataKey="day" padding={{ left: 25, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 {/* Main Y-axis for calories */}
                 <YAxis 
                   yAxisId="calories"
-                  width={55} 
+                  width={0} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
-                  ticks={(() => {
-                    const maxCalories = Math.max(...data.map(d => d.calories));
-                    const roundedMax = Math.ceil(maxCalories / 500) * 500;
-                    return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
-                  })()}
+                  domain={['auto', 'auto']}
+                  hide={true}
                 />
                 {/* Hidden right Y-axis for weight */}
                 <YAxis 
@@ -457,14 +432,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill={(entry) => entry.day === activeDay ? "#0F9ED5" : "rgba(166, 202, 236, 0.5)"}
+                  fill="#D2E8EE"
                   barSize={30}
-                  activeBar={{ fill: '#0F9ED5', stroke: '#0F9ED5', strokeWidth: 2 }}
+                  activeBar={{ fill: '#D2E8EE', stroke: '#D2E8EE', strokeWidth: 2 }}
                 >
                   <LabelList 
                     dataKey="weight" 
                     position="top" 
-                    fill="#555" 
+                    fill="font-medium" 
                     fontSize={12}
                     formatter={(value) => formatWeight(value, isMetric)}
                   />
@@ -476,13 +451,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   stroke="#E5E7EB"
                   strokeWidth={4}
                   dot={{
-                    r: (entry) => entry.day === activeDay ? 12 : 10,
+                    r: 8,
                     stroke: "#0F9ED5",
-                    strokeWidth: (entry) => entry.day === activeDay ? 5 : 4,
+                    strokeWidth: 4,
                     fill: "white"
                   }}
                   activeDot={{
-                    r: 14,
+                    r: 12,
                     stroke: "#0F9ED5",
                     strokeWidth: 6,
                     fill: "white"
@@ -514,7 +489,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[12vh] shrink-0 flex gap-2">
+      <div className="w-full h-[12vh] shrink-0 flex flex-justify-between gap-1">
         {/* Protein Metric Card */}
         <div className="flex-1 bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
           <div className="text-[12px] font-medium text-left">Protein</div>
