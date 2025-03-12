@@ -62,5 +62,6 @@ export const weighTable = pgTable('weigh', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
+  timezone: text("timezone").notNull(),
   weight_kg: real('weight_kg').notNull(),
 }).enableRLS();
