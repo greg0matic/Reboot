@@ -31,29 +31,45 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
 
   const unit = isMetric ? 'kg' : 'lbs';
 
-  const handleLogWeight = async (date: Date = new Date()) => {
+  // Update local state when checked prop changes
+  React.useEffect(() => {
+    setIsChecked(checked);
+  }, [checked]);
+
+  // When weight is successfully logged, update the checked state
+  const updateCheckedState = () => {
+    setIsChecked(true);
+  };
+
+  const handleLogWeight = async () => {
     if (!weight || isNaN(Number(weight))) {
       alert("Please enter a valid weight");
       return;
     }
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const weightNum = Number(weight);
-    let weightInKg = isMetric ? weightNum : weightNum * 0.45359237; // Convert lbs to kg if needed
-    let req: WeighRequest = {
-      weight_kg: weightInKg,
-      date: date,
-      timezone: timezone,
-    };
-    
+
     try {
+      // Convert to kg if user input is in pounds
+      const weightKg = isMetric ? Number(weight) : Number(weight) * 0.45359237;
+
+      // Create date object (default is today)
+      let date = selectedDate || new Date();
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      const req: WeighRequest = {
+        weight_kg: weightKg,
+        date: date,
+        timezone: timezone
+      };
+
       const resp = await authFetch('/api/weigh/new', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(req),
       });
       const response = await resp.json();
-      
-      setIsChecked(true);
+
+      // Update checked state
+      updateCheckedState();
       setIsDateDialogOpen(false);
       onToggle();
     } catch (error) {
@@ -97,7 +113,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
             placeholder={`Enter weight (${unit})`}
             className="w-full p-2 rounded-lg mb-2 border border-gray-200"
           />
-          
+
           <Dialog open={isDateDialogOpen} onOpenChange={setIsDateDialogOpen}>
             <DialogTrigger asChild>
               <button 
@@ -112,7 +128,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
               </DialogHeader>
               <div className="flex flex-col gap-3 py-4">
                 <button 
-                  onClick={() => handleLogWeight(new Date())} 
+                  onClick={() => handleLogWeight()} 
                   className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
                 >
                   Today
@@ -146,7 +162,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
                   />
                   <div className="flex justify-end mt-4">
                     <button 
-                      onClick={() => selectedDate && handleLogWeight(selectedDate)} 
+                      onClick={() => selectedDate && handleLogWeight()} 
                       className={`w-full font-bold py-3 px-4 rounded ${
                         selectedDate 
                         ? 'bg-black hover:bg-gray-900 text-white' 
