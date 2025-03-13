@@ -468,23 +468,24 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </div>
 
             {/* NutritionTooltip displayed here - always show for debugging */}
-            <div className="px-4 my-2">
+            <div className="px-4 mt-1 mb-0 overflow-hidden">
               <NutritionTooltip
                 isVisible={true}
+                className="max-h-[20vh] overflow-y-auto text-sm"
                 day={data.find(d => d.day === activeDay)?.day}
                 date={data.find(d => d.day === activeDay)?.date}
                 calories={data.find(d => d.day === activeDay)?.calories}
                 deficit={data.find(d => d.day === activeDay)?.deficit}
-                  protein={data.find(d => d.day === activeDay)?.protein}
-                  proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
-                  carbs={data.find(d => d.day === activeDay)?.carbs}
-                  carbsPercent={data.find(d => d.day === activeDay)?.carbsPercent}
-                  fat={data.find(d => d.day === activeDay)?.fat}
-                  fatPercent={data.find(d => d.day === activeDay)?.fatPercent}
-                  weight={data.find(d => d.day === activeDay)?.weight}
-                  weightUnit={weightUnit}
-                />
-              </div>
+                protein={data.find(d => d.day === activeDay)?.protein}
+                proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
+                carbs={data.find(d => d.day === activeDay)?.carbs}
+                carbsPercent={data.find(d => d.day === activeDay)?.carbsPercent}
+                fat={data.find(d => d.day === activeDay)?.fat}
+                fatPercent={data.find(d => d.day === activeDay)?.fatPercent}
+                weight={data.find(d => d.day === activeDay)?.weight}
+                weightUnit={weightUnit}
+              />
+            </div>
           </div>
         </ChartContainer>
       </div>
