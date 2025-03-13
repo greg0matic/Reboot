@@ -38,17 +38,7 @@ interface NutritionMetrics {
     carbs: number;
 }
 
-// This function is kept for reference but no longer used
-// We now use actual local time for all date options
-function dateHourForMealType(date: Date, mealType: MealType) {
-    const hours = mealType === MealType.BREAKFAST ? 8
-               : mealType === MealType.LUNCH ? 12
-               : 20; // 8 PM for dinner
-    let ret = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    // Add the meal-specific hours
-    ret.setHours(hours, 0, 0, 0);
-    return ret;
-}
+
 
 export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Array<MealChatMessage>>([]);
