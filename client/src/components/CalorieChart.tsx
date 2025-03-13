@@ -471,7 +471,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <div className="px-4 mt-1 mb-0 overflow-hidden">
               <NutritionTooltip
                 isVisible={true}
-                className="max-h-[12vh] overflow-y-auto text-sm"
+                className="max-h-[20vh] overflow-y-auto text-sm"
                 day={data.find(d => d.day === activeDay)?.day}
                 date={data.find(d => d.day === activeDay)?.date}
                 calories={data.find(d => d.day === activeDay)?.calories}
