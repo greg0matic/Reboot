@@ -31,7 +31,7 @@ export default function TrackingPage({authFetch}) {
   return (
     <div style={containerStyle}>
     <div className="flex flex-col min-h-screen p-4 gap-0">
-      <div className="flex flex-col gap-4 shrink-0">
+      <div className="flex flex-col gap-4 shrink-0 h-[7vh]">
         <div className="flex items-center rounded-lg mr-4">
           <div className="h-10 w-10 flex items-center justify-center">
             <img
