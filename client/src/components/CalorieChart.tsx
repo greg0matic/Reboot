@@ -557,7 +557,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }%
+            }<span className="text-[28px]">%</span>
           </div>
            <div className="text-[10px] font-normal  text-left leading-tight">daily average</div>
         </div>
@@ -567,7 +567,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }%
+            }<span className="text-[28px]">%</span>
           </div>
            <div className="text-[10px] font-normal  text-left leading-tight">daily average</div>
         </div>
@@ -577,7 +577,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }%
+            }<span className="text-[28px]">%</span>
           </div>
            <div className="text-[10px] font-normal leading-tight text-left">daily average</div>
         </div>
