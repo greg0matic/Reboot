@@ -469,8 +469,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
       
-      {/* Independent Nutrition Tooltip - separate from chart (12vh) */}
-      <div className="w-full h-[12vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
+      {/* Independent Nutrition Tooltip - separate from chart */}
+      <div className="w-full h-[16vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
         <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
           {/* Centered Date Header */}
           <div className="text-center font-semibold text-gray-900 mb-2">
