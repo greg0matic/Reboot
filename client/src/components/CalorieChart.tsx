@@ -469,24 +469,85 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
       
-      {/* Independent Nutrition Tooltip - separate from chart (12vh) */}
-      <div className="w-full h-[12vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
-        <NutritionTooltip
-          isVisible={true}
-          className="h-full overflow-y-auto text-sm"
-          day={data.find(d => d.day === activeDay)?.day}
-          date={data.find(d => d.day === activeDay)?.date}
-          calories={data.find(d => d.day === activeDay)?.calories}
-          deficit={data.find(d => d.day === activeDay)?.deficit}
-          protein={data.find(d => d.day === activeDay)?.protein}
-          proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
-          carbs={data.find(d => d.day === activeDay)?.carbs}
-          carbsPercent={data.find(d => d.day === activeDay)?.carbsPercent}
-          fat={data.find(d => d.day === activeDay)?.fat}
-          fatPercent={data.find(d => d.day === activeDay)?.fatPercent}
-          weight={data.find(d => d.day === activeDay)?.weight}
-          weightUnit={weightUnit}
-        />
+      {/* Independent Nutrition Tooltip - separate from chart */}
+      <div className="w-full h-[16vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
+        <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
+          {/* Centered Date Header */}
+          <div className="text-center font-semibold text-gray-900 mb-2">
+            {data.find(d => d.day === activeDay)?.day} - {
+              (() => {
+                const dayData = data.find(d => d.day === activeDay);
+                if (dayData?.date) {
+                  const date = new Date(dayData.date);
+                  return date.toLocaleDateString();
+                }
+                return '';
+              })()
+            }
+          </div>
+          
+          {/* Two-column layout for data */}
+          <div className="flex">
+            {/* Left column: Calories, Deficit/Surplus, Weight */}
+            <div className="flex-1 pr-2 border-r border-gray-200">
+              <p className="text-sm text-gray-700">
+                <span className="font-medium">Calories:</span> {data.find(d => d.day === activeDay)?.calories || 0}
+              </p>
+              
+              {(() => {
+                const dayData = data.find(d => d.day === activeDay);
+                const deficit = dayData?.deficit || 0;
+                
+                if (deficit > 0) {
+                  return (
+                    <p className="text-sm text-green-600">
+                      <span className="font-medium">Deficit:</span> {Math.round(deficit)} cal
+                    </p>
+                  );
+                } else if (deficit < 0) {
+                  return (
+                    <p className="text-sm text-red-600">
+                      <span className="font-medium">Surplus:</span> {Math.abs(Math.round(deficit))} cal
+                    </p>
+                  );
+                }
+                return null;
+              })()}
+              
+              {(() => {
+                const weight = data.find(d => d.day === activeDay)?.weight;
+                if (weight) {
+                  return (
+                    <p className="text-sm text-gray-700">
+                      <span className="font-medium">Weight:</span> {formatWeight(weight, isMetric)} {weightUnit}
+                    </p>
+                  );
+                }
+                return null;
+              })()}
+            </div>
+            
+            {/* Right column: Macronutrients */}
+            <div className="flex-1 pl-2">
+              <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
+              <p className="text-sm text-gray-700 flex items-center">
+                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
+                <span className="font-medium">Protein:</span> {Math.round(data.find(d => d.day === activeDay)?.protein || 0)}g 
+                ({Math.round(data.find(d => d.day === activeDay)?.proteinPercent || 0)}%)
+              </p>
+              <p className="text-sm text-gray-700 flex items-center">
+                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
+                <span className="font-medium">Fat:</span> {Math.round(data.find(d => d.day === activeDay)?.fat || 0)}g 
+                ({Math.round(data.find(d => d.day === activeDay)?.fatPercent || 0)}%)
+              </p>
+              <p className="text-sm text-gray-700 flex items-center">
+                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
+                <span className="font-medium">Carbs:</span> {Math.round(data.find(d => d.day === activeDay)?.carbs || 0)}g 
+                ({Math.round(data.find(d => d.day === activeDay)?.carbsPercent || 0)}%)
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="w-full h-[12vh] shrink-0 flex flex-justify-between gap-1">
