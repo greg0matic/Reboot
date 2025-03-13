@@ -19,6 +19,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Calendar } from "@/components/ui/calendar";
 import {useChatCache} from "@/contexts/ChatContext";
 
+enum LogTimeType {
+    today,
+    yesterday,
+    calendar
+}
+
 interface ChatInterfaceProps {
     mealType: MealType;
     chatId: string;
@@ -31,6 +37,8 @@ interface NutritionMetrics {
     protein: number;
     carbs: number;
 }
+
+
 
 export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Array<MealChatMessage>>([]);
@@ -171,22 +179,28 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
         setIsLogDialogOpen(true);
     };
 
-    const handleLogSubmit = async () => {
+    const handleLogSubmit = async (timeType: LogTimeType) => {
         if (isLoading) return;
         setIsLoading(true);
 
-        // Create date object using local time
-        const now = new Date();
-        const baseDate = selectedDate ? new Date(selectedDate) : now;
-        const hours = mealType === MealType.BREAKFAST ? 8 
-                   : mealType === MealType.LUNCH ? 12 
-                   : 20; // 8 PM for dinner
-
-        // Create a new date at midnight of the selected day
-        let date = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-        // Add the meal-specific hours
-        date.setHours(hours, 0, 0, 0);
-
+        // Create date object using local time for all options
+        let date = new Date();
+        if (timeType === LogTimeType.yesterday) {
+            // Create yesterday with current time
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            date = yesterday;
+        } else if (timeType === LogTimeType.calendar) {
+            // Use selected date but keep current time
+            const currentTime = new Date();
+            date = new Date(selectedDate!);
+            date.setHours(
+                currentTime.getHours(),
+                currentTime.getMinutes(),
+                currentTime.getSeconds(),
+                currentTime.getMilliseconds()
+            );
+        }
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
         let req: ChatConsumeRequest = {
@@ -314,8 +328,7 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
                             <div className="flex flex-col gap-3 py-4">
                                 <button 
                                     onClick={() => {
-                                        setSelectedDate(new Date());
-                                        handleLogSubmit();
+                                        handleLogSubmit(LogTimeType.today);
                                     }} 
                                     className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
                                 >
@@ -323,8 +336,7 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
                                 </button>
                                 <button 
                                     onClick={() => {
-                                        setSelectedDate(new Date(Date.now() - 86400000));
-                                        handleLogSubmit();
+                                        handleLogSubmit(LogTimeType.yesterday);
                                     }} 
                                     className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
                                 >
@@ -353,7 +365,7 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
                                     />
                                     <div className="flex justify-end mt-4">
                                         <button 
-                                            onClick={handleLogSubmit} 
+                                            onClick={() => handleLogSubmit(LogTimeType.calendar)}
                                             className={`w-full font-bold py-3 px-4 rounded ${
                                                 selectedDate 
                                                 ? 'bg-black hover:bg-gray-900 text-white' 

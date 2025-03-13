@@ -19,6 +19,35 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [snacksOpen, setSnacksOpen] = React.useState(false);
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
+  const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
+  
+  // Check if weight was logged today
+  React.useEffect(() => {
+    const checkWeightLogged = async () => {
+      try {
+        // Get today's date at midnight in local timezone
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        // If nutritionWeek data is available and has today's weight
+        if (nutritionWeek && nutritionWeek.dailyWeights) {
+          // Check the last entry which should be today
+          const lastWeightIndex = nutritionWeek.dailyWeights.length - 1;
+          if (lastWeightIndex >= 0 && nutritionWeek.dailyWeights[lastWeightIndex] !== null) {
+            setWeightLoggedToday(true);
+            return;
+          }
+        }
+        
+        setWeightLoggedToday(false);
+      } catch (error) {
+        console.error("Error checking if weight was logged today:", error);
+        setWeightLoggedToday(false);
+      }
+    };
+    
+    checkWeightLogged();
+  }, [nutritionWeek]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -137,7 +166,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               isOpen={weightOpen}
               onToggle={() => setWeightOpen(!weightOpen)}
               authFetch={authFetch}
-              checked={false}
+              checked={weightLoggedToday}
             />
             <StatusCard
                 mealType={MealType.BREAKFAST}

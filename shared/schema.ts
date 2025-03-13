@@ -147,6 +147,7 @@ export type NutritionWeekResponse = {
 export const WeighRequestSchema = z.object({
     weight_kg: z.number(),
     date: z.coerce.date(),
+    timezone: z.string(),
 })
 
 export type WeighRequest = z.infer<typeof WeighRequestSchema>;

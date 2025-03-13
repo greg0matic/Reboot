@@ -25,7 +25,7 @@ const useMetricSystem = (): boolean => {
 // Helper functions for weight conversion and formatting
 const kgToLbs = (kg: number): number => kg * 2.20462;
 const formatWeight = (weight: number | null, isMetric: boolean): string => {
-  if (weight === null) return '';
+  if (!weight) return '';
   if (isMetric) {
     return weight.toFixed(2); // 2 decimal places for kg
   } else {
@@ -48,6 +48,8 @@ interface ChartData {
   protein: number;
   fat: number;
   fatBurn: number;
+  weightLost: number;
+  totalWeightLost: number;
   carbsPercent: number;
   proteinPercent: number;
   fatPercent: number;
@@ -58,7 +60,7 @@ interface ChartData {
 export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   const [data, setData] = useState<ChartData[]>([]);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [baselineCalories, setBaselineCalories] = useState<number>(0);
+  const [weekData, setWeekData] = useState<NutritionWeekResponse | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem(); // Determine if user is in a metric region
   const weightUnit = isMetric ? 'kg' : 'lbs';
@@ -125,11 +127,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       prevStartDate.setDate(prevStartDate.getDate() - 7);
       const prevWeekRange = createWeekDateRange(prevStartDate);
 
-      console.log('Date Ranges:', {
-        currentWeek: { start: currentWeekRange.startTime, end: currentWeekRange.endTime },
-        prevWeek: { start: prevWeekRange.startTime, end: prevWeekRange.endTime }
-      });
-
       // Fetch current week data
       const response = await authFetch(`/api/nutrition/week?startTime=${currentWeekRange.startTime}&endTime=${currentWeekRange.endTime}`);
 
@@ -137,18 +134,19 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       const prevResponse = await authFetch(`/api/nutrition/week?startTime=${prevWeekRange.startTime}&endTime=${prevWeekRange.endTime}`);
 
       if (response.ok && prevResponse.ok) {
-        const weekData = await response.json();
+        const currentWeekData = await response.json();
         const prevWeekData = await prevResponse.json();
 
-        // Store complete previous week data response
+        // Store complete week data responses
+        setWeekData(currentWeekData);
         setPrevWeekData(prevWeekData);
 
         // Log full raw data arrays for debugging
-        console.log('FULL DATA - Current Week:', weekData);
+        console.log('FULL DATA - Current Week:', currentWeekData);
         console.log('FULL DATA - Previous Week:', prevWeekData);
 
         // Format the data for chart display
-        formatWeekDataForChart(weekData);
+        formatWeekDataForChart(currentWeekData);
       }
     } catch (error) {
       console.error('Error fetching week data:', error);
@@ -161,20 +159,22 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     fetchWeekData();
   }, [startDate, authFetch]); // React to changes to startDate prop
 
-
-
-
   // Calculate metrics for this week and previous week
   const calculateWeeklyMetrics = () => {
-    if (data.length === 0) return { 
+    if (data.length === 0 || !weekData) return { 
       thisWeekAvg: 0, 
       prevWeekAvg: 0, 
       fatBurn: 0, 
-      baseCalories: 0,
+      baselineCalories: 0,
+      baselineWeight: 0 ,
       deficit: 0,
       yesterdayWeight: null, 
       eightDaysAgoWeight: null 
     };
+
+    // Get baselines data from weekData
+    const baselineCalories = weekData.baselineCalories || 0;
+    const baselineWeight = weekData.baselineWeight || 0 ;
 
     // Calculate average calories for this week
     const thisWeekCalories = data.filter(d => d.calories > 0);
@@ -203,20 +203,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         prevWeekData.dailyWeights[lastIndex] : 
         null;
 
-    // Log yesterday's calories with raw data
-    console.log("Yesterday's details:", {
-      day: data[lastIndex]?.day, 
-      date: new Date(startDate.getTime() + (lastIndex * 24 * 60 * 60 * 1000)).toLocaleDateString(),
-      calories: data[lastIndex]?.calories,
-      calories2: prevWeekData?.dailyCalories?.[lastIndex],
-      weight: yesterdayWeight,
-      weight2: prevWeekData?.dailyWeights?.[0],
-    });
+    const weightLost = (eightDaysAgoWeight - yesterdayWeight);
+    const totalWeightLost = (baselineWeight - yesterdayWeight);
 
     return { 
       thisWeekAvg: avgThisWeek, 
       prevWeekAvg: avgPrevWeek, 
       fatBurn, 
+      weightLost,
+      totalWeightLost,
       deficit,
       baselineCalories,
       yesterdayWeight, 
@@ -257,11 +252,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   // Format week data for the chart - moved outside useEffect for wider scope
   const formatWeekDataForChart = (weekData: NutritionWeekResponse) => {
-    // Save the baselineCalories value to state
-    if (weekData.baselineCalories) {
-      console.log("Setting baselineCalories:", weekData.baselineCalories);
-      setBaselineCalories(weekData.baselineCalories);
-    }
 
     if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
       let formattedData = weekData.dailyTotals.map((dayTotals, index) => {
@@ -302,7 +292,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col h-full gap-1 flex-1 min-h-0" ref={containerRef}>
-      <div className="flex justify-between mb-1 w-full">
+      <div className="flex justify-between mb-1 w-full h-[19vh]">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium  top-1 text-left">Daily Calories</div>
           <div className="text-[44px] font-bold text-left leading-none">
@@ -328,14 +318,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px]  top-1 text-left">Weight Lost</div>
           <div className="text-[44px] font-bold text-left leading-none">
-            {formatWeight(weeklyMetrics.eightDaysAgoWeight - weeklyMetrics.yesterdayWeight, isMetric)}
+            {formatWeight(weeklyMetrics.weightLost, isMetric)}
           </div>
            <div className="text-[10px] font-normal  text-left leading-tight">lost this week</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
-            {formatWeight(
-              (baselineCalories || 0) - (weeklyMetrics.yesterdayWeight || 0),
-              isMetric
-            )}
+            {formatWeight(weeklyMetrics.totalWeightLost,isMetric)}
           </div>
            <div className="text-[10px] font-normal leading-tight text-left">total weight lost</div>
         </div>
@@ -343,7 +330,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       {/* top line chart: calories and weight */}
 
-      <div className="w-full h-[50vh] shrink-0">
+      <div className="w-full h-[69vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
@@ -371,18 +358,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   }
                 }}
               >
-                <XAxis dataKey="day" padding={{ left: 0, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                <XAxis dataKey="day" padding={{ left: 25, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
                 {/* Main Y-axis for calories */}
                 <YAxis 
                   yAxisId="calories"
-                  width={55} 
+                  width={0} 
                   axisLine={{ stroke: 'white' }}
                   tickLine={{ stroke: 'white' }}
-                  ticks={(() => {
-                    const maxCalories = Math.max(...data.map(d => d.calories));
-                    const roundedMax = Math.ceil(maxCalories / 500) * 500;
-                    return Array.from({ length: roundedMax / 500 + 1 }, (_, i) => i * 500);
-                  })()}
+                  domain={['auto', 'auto']}
+                  hide={true}
                 />
                 {/* Hidden right Y-axis for weight */}
                 <YAxis 
@@ -448,14 +432,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 <Bar 
                   yAxisId="weight" 
                   dataKey="weight" 
-                  fill={(entry) => entry.day === activeDay ? "#0F9ED5" : "rgba(166, 202, 236, 0.5)"}
+                  fill="#D2E8EE"
                   barSize={30}
-                  activeBar={{ fill: '#0F9ED5', stroke: '#0F9ED5', strokeWidth: 2 }}
+                  activeBar={{ fill: '#D2E8EE', stroke: '#D2E8EE', strokeWidth: 2 }}
                 >
                   <LabelList 
                     dataKey="weight" 
                     position="top" 
-                    fill="#555" 
+                    fill="font-medium" 
                     fontSize={12}
                     formatter={(value) => formatWeight(value, isMetric)}
                   />
@@ -467,13 +451,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                   stroke="#E5E7EB"
                   strokeWidth={4}
                   dot={{
-                    r: (entry) => entry.day === activeDay ? 12 : 10,
+                    r: 8,
                     stroke: "#0F9ED5",
-                    strokeWidth: (entry) => entry.day === activeDay ? 5 : 4,
+                    strokeWidth: 4,
                     fill: "white"
                   }}
                   activeDot={{
-                    r: 14,
+                    r: 12,
                     stroke: "#0F9ED5",
                     strokeWidth: 6,
                     fill: "white"
@@ -505,7 +489,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </ChartContainer>
       </div>
 
-      <div className="w-full h-[12vh] shrink-0 flex gap-2">
+      <div className="w-full h-[12vh] shrink-0 flex flex-justify-between gap-1">
         {/* Protein Metric Card */}
         <div className="flex-1 bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
           <div className="text-[12px] font-medium text-left">Protein</div>

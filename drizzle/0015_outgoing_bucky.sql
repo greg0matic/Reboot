@@ -1,0 +1,1 @@
+ALTER TABLE "weigh" ADD COLUMN "timezone" text NOT NULL;

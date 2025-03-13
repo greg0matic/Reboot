@@ -456,6 +456,7 @@ export function registerRoutes(app: Express): void {
             userId: req.user.sub,
             createdAt: body.date,
             weight_kg: body.weight_kg,
+            timezone: body.timezone
         }).returning();
 
         res.json({'ok': true});
