@@ -550,9 +550,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="w-full h-[12vh] shrink-0 flex flex-justify-between gap-1">
+      <div className="flex justify-between mb-1 w-full h-[12vh] shrink-0">
         {/* Protein Metric Card */}
-        <div className="flex-1 bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
+        <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium text-left">Protein</div>
           <div className="text-[44px] font-bold leading-none text-left">
             {data.length > 0 ? 
@@ -564,7 +564,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
 
         {/* Fat Metric Card */}
-        <div className="flex-1 bg-[#F3AE99] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
+        <div className="bg-[#F3AE99] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium text-left">Fat</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
@@ -576,7 +576,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
 
         {/* Carbs Metric Card */}
-        <div className="flex-1 bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
+        <div className="bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium text-left">Carbs</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
