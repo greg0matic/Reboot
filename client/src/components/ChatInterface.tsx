@@ -38,6 +38,8 @@ interface NutritionMetrics {
     carbs: number;
 }
 
+// This function is kept for reference but no longer used
+// We now use actual local time for all date options
 function dateHourForMealType(date: Date, mealType: MealType) {
     const hours = mealType === MealType.BREAKFAST ? 8
                : mealType === MealType.LUNCH ? 12
@@ -191,15 +193,23 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
         if (isLoading) return;
         setIsLoading(true);
 
-        // Create date object using local time.
-        // For historical dates guess the time
+        // Create date object using local time for all options
         let date = new Date();
         if (timeType === LogTimeType.yesterday) {
+            // Create yesterday with current time
             const yesterday = new Date();
             yesterday.setDate(yesterday.getDate() - 1);
-            date = dateHourForMealType(yesterday, mealType);
+            date = yesterday;
         } else if (timeType === LogTimeType.calendar) {
-            date = dateHourForMealType(selectedDate!, mealType);
+            // Use selected date but keep current time
+            const currentTime = new Date();
+            date = new Date(selectedDate!);
+            date.setHours(
+                currentTime.getHours(),
+                currentTime.getMinutes(),
+                currentTime.getSeconds(),
+                currentTime.getMilliseconds()
+            );
         }
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
