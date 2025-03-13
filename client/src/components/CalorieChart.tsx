@@ -330,7 +330,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       {/* top line chart: calories and weight */}
 
-      <div className="w-full h-[62vh] shrink-0">
+      {/* Chart container - now smaller (50vh) to make room for separate tooltip */}
+      <div className="w-full h-[50vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
@@ -342,152 +343,150 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }
           }}
         >
-          <div className="flex flex-col h-full">
-            <div className="flex-1">
-              <ResponsiveContainer>
-              <ComposedChart 
-                data={data}
-                margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
-                onClick={(event) => {
-                  if (event && event.activePayload && event.activePayload.length > 0) {
-                    const clickedData = event.activePayload[0].payload;
-                    const day = clickedData.day;
+          <div className="h-full">
+            <ResponsiveContainer>
+            <ComposedChart 
+              data={data}
+              margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
+              onClick={(event) => {
+                if (event && event.activePayload && event.activePayload.length > 0) {
+                  const clickedData = event.activePayload[0].payload;
+                  const day = clickedData.day;
 
-                    // Just update our internal state directly
-                    setActiveDay(day);
-                  }
-                }}
-              >
-                <XAxis dataKey="day" padding={{ left: 25, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                {/* Main Y-axis for calories */}
-                <YAxis 
-                  yAxisId="calories"
-                  width={0} 
-                  axisLine={{ stroke: 'white' }}
-                  tickLine={{ stroke: 'white' }}
-                  domain={['auto', 'auto']}
-                  hide={true}
-                />
-                {/* Hidden right Y-axis for weight */}
-                <YAxis 
-                  yAxisId="weight"
-                  orientation="right"
-                  width={0}
-                  domain={['auto', 'auto']}
-                  hide={true}
-                />
-                <ChartTooltip 
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        const day = payload[0].payload;
-                        return (
-                          <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                            <p className="font-semibold text-gray-900 mb-1">
-                              {day.day} - {(() => {
-                                const date = new Date(startDate);
-                                date.setDate(date.getDate() + data.indexOf(day));
-                                return date.toLocaleDateString();
-                              })()}
-                            </p>
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Calories:</span> {day.calories}
-                            </p>
-                            {weeklyMetrics.baseCalories-day.calories > 0 && (
-                              <p className="text-sm text-green-600">
-                                <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
-                              </p>
-                            )}
-                            {weeklyMetrics.baseCalories-day.calories < 0 && (
-                              <p className="text-sm text-red-600">
-                                <span className="font-medium">Surplus:</span> {Math.abs(Math.round(weeklyMetrics.baseCalories-day.calories))} cal
-                              </p>
-                            )}
-                            {day.weight && (
-                              <p className="text-sm text-gray-700">
-                                <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
-                              </p>
-                            )}
-                            {/* Macronutrient information */}
-                            <div className="mt-2 pt-2 border-t border-gray-100">
-                              <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
-                              <p className="text-sm text-gray-700 flex items-center">
-                                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
-                                <span className="font-medium">Protein: </span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
-                              </p>
-                              <p className="text-sm text-gray-700 flex items-center">
-                                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
-                                <span className="font-medium">Fat: </span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
-                              </p>
-                              <p className="text-sm text-gray-700 flex items-center">
-                                <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
-                                <span className="font-medium">Carbs: </span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                <Bar 
-                  yAxisId="weight" 
-                  dataKey="weight" 
-                  fill="#D2E8EE"
-                  barSize={30}
-                  activeBar={{ fill: '#D2E8EE', stroke: '#D2E8EE', strokeWidth: 2 }}
-                >
-                  <LabelList 
-                    dataKey="weight" 
-                    position="top" 
-                    fill="font-medium" 
-                    fontSize={12}
-                    formatter={(value) => formatWeight(value, isMetric)}
-                  />
-                </Bar>
-                <Line 
-                  yAxisId="calories"
-                  type="monotone" 
-                  dataKey="calories" 
-                  stroke="#E5E7EB"
-                  strokeWidth={4}
-                  dot={{
-                    r: 8,
-                    stroke: "#0F9ED5",
-                    strokeWidth: 4,
-                    fill: "white"
-                  }}
-                  activeDot={{
-                    r: 12,
-                    stroke: "#0F9ED5",
-                    strokeWidth: 6,
-                    fill: "white"
-                  }}
-                />
-              </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* NutritionTooltip displayed here - always show for debugging */}
-            <div className="px-4 mt-1 mb-0 overflow-hidden">
-              <NutritionTooltip
-                isVisible={true}
-                className="max-h-[40vh] overflow-y-auto text-sm"
-                day={data.find(d => d.day === activeDay)?.day}
-                date={data.find(d => d.day === activeDay)?.date}
-                calories={data.find(d => d.day === activeDay)?.calories}
-                deficit={data.find(d => d.day === activeDay)?.deficit}
-                protein={data.find(d => d.day === activeDay)?.protein}
-                proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
-                carbs={data.find(d => d.day === activeDay)?.carbs}
-                carbsPercent={data.find(d => d.day === activeDay)?.carbsPercent}
-                fat={data.find(d => d.day === activeDay)?.fat}
-                fatPercent={data.find(d => d.day === activeDay)?.fatPercent}
-                weight={data.find(d => d.day === activeDay)?.weight}
-                weightUnit={weightUnit}
+                  // Just update our internal state directly
+                  setActiveDay(day);
+                }
+              }}
+            >
+              <XAxis dataKey="day" padding={{ left: 25, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+              {/* Main Y-axis for calories */}
+              <YAxis 
+                yAxisId="calories"
+                width={0} 
+                axisLine={{ stroke: 'white' }}
+                tickLine={{ stroke: 'white' }}
+                domain={['auto', 'auto']}
+                hide={true}
               />
-            </div>
+              {/* Hidden right Y-axis for weight */}
+              <YAxis 
+                yAxisId="weight"
+                orientation="right"
+                width={0}
+                domain={['auto', 'auto']}
+                hide={true}
+              />
+              <ChartTooltip 
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      const day = payload[0].payload;
+                      return (
+                        <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
+                          <p className="font-semibold text-gray-900 mb-1">
+                            {day.day} - {(() => {
+                              const date = new Date(startDate);
+                              date.setDate(date.getDate() + data.indexOf(day));
+                              return date.toLocaleDateString();
+                            })()}
+                          </p>
+                          <p className="text-sm text-gray-700">
+                            <span className="font-medium">Calories:</span> {day.calories}
+                          </p>
+                          {weeklyMetrics.baseCalories-day.calories > 0 && (
+                            <p className="text-sm text-green-600">
+                              <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
+                            </p>
+                          )}
+                          {weeklyMetrics.baseCalories-day.calories < 0 && (
+                            <p className="text-sm text-red-600">
+                              <span className="font-medium">Surplus:</span> {Math.abs(Math.round(weeklyMetrics.baseCalories-day.calories))} cal
+                            </p>
+                          )}
+                          {day.weight && (
+                            <p className="text-sm text-gray-700">
+                              <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
+                            </p>
+                          )}
+                          {/* Macronutrient information */}
+                          <div className="mt-2 pt-2 border-t border-gray-100">
+                            <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
+                            <p className="text-sm text-gray-700 flex items-center">
+                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
+                              <span className="font-medium">Protein: </span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
+                            </p>
+                            <p className="text-sm text-gray-700 flex items-center">
+                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
+                              <span className="font-medium">Fat: </span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
+                            </p>
+                            <p className="text-sm text-gray-700 flex items-center">
+                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
+                              <span className="font-medium">Carbs: </span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              <Bar 
+                yAxisId="weight" 
+                dataKey="weight" 
+                fill="#D2E8EE"
+                barSize={30}
+                activeBar={{ fill: '#D2E8EE', stroke: '#D2E8EE', strokeWidth: 2 }}
+              >
+                <LabelList 
+                  dataKey="weight" 
+                  position="top" 
+                  fill="font-medium" 
+                  fontSize={12}
+                  formatter={(value) => formatWeight(value, isMetric)}
+                />
+              </Bar>
+              <Line 
+                yAxisId="calories"
+                type="monotone" 
+                dataKey="calories" 
+                stroke="#E5E7EB"
+                strokeWidth={4}
+                dot={{
+                  r: 8,
+                  stroke: "#0F9ED5",
+                  strokeWidth: 4,
+                  fill: "white"
+                }}
+                activeDot={{
+                  r: 12,
+                  stroke: "#0F9ED5",
+                  strokeWidth: 6,
+                  fill: "white"
+                }}
+              />
+            </ComposedChart>
+            </ResponsiveContainer>
           </div>
         </ChartContainer>
+      </div>
+      
+      {/* Independent Nutrition Tooltip - separate from chart (12vh) */}
+      <div className="w-full h-[12vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
+        <NutritionTooltip
+          isVisible={true}
+          className="h-full overflow-y-auto text-sm"
+          day={data.find(d => d.day === activeDay)?.day}
+          date={data.find(d => d.day === activeDay)?.date}
+          calories={data.find(d => d.day === activeDay)?.calories}
+          deficit={data.find(d => d.day === activeDay)?.deficit}
+          protein={data.find(d => d.day === activeDay)?.protein}
+          proteinPercent={data.find(d => d.day === activeDay)?.proteinPercent}
+          carbs={data.find(d => d.day === activeDay)?.carbs}
+          carbsPercent={data.find(d => d.day === activeDay)?.carbsPercent}
+          fat={data.find(d => d.day === activeDay)?.fat}
+          fatPercent={data.find(d => d.day === activeDay)?.fatPercent}
+          weight={data.find(d => d.day === activeDay)?.weight}
+          weightUnit={weightUnit}
+        />
       </div>
 
       <div className="w-full h-[12vh] shrink-0 flex flex-justify-between gap-1">
