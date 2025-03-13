@@ -25,7 +25,7 @@ const useMetricSystem = (): boolean => {
 // Helper functions for weight conversion and formatting
 const kgToLbs = (kg: number): number => kg * 2.20462;
 const formatWeight = (weight: number | null, isMetric: boolean): string => {
-  if (weight === null) return '';
+  if (!weight) return '';
   if (isMetric) {
     return weight.toFixed(2); // 2 decimal places for kg
   } else {
@@ -203,8 +203,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         prevWeekData.dailyWeights[lastIndex] : 
         null;
 
-    const weightLost = (eightDaysAgoWeight - yesterdayWeight).toFixed(1) ;
-    const totalWeightLost = (baselineWeight - yesterdayWeight).toFixed(1);
+    const weightLost = (eightDaysAgoWeight - yesterdayWeight);
+    const totalWeightLost = (baselineWeight - yesterdayWeight);
 
     return { 
       thisWeekAvg: avgThisWeek, 
