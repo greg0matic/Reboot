@@ -330,7 +330,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       {/* top line chart: calories and weight */}
 
-      <div className="w-full h-[50vh] shrink-0">
+      <div className="w-full h-[62vh] shrink-0">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
@@ -471,7 +471,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <div className="px-4 mt-1 mb-0 overflow-hidden">
               <NutritionTooltip
                 isVisible={true}
-                className="max-h-[20vh] overflow-y-auto text-sm"
+                className="max-h-[40vh] overflow-y-auto text-sm"
                 day={data.find(d => d.day === activeDay)?.day}
                 date={data.find(d => d.day === activeDay)?.date}
                 calories={data.find(d => d.day === activeDay)?.calories}
