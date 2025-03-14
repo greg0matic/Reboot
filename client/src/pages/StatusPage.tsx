@@ -40,8 +40,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           const weights = await response.json();
           setWeightLoggedToday(weights.length > 0);
         }
-          }
-        }
+      } catch (error) {
+        console.error('Error checking weight logged:', error);
+        setWeightLoggedToday(false);
+      }
+    };
         
         setWeightLoggedToday(false);
       } catch (error) {
