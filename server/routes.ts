@@ -299,6 +299,27 @@ export function registerRoutes(app: Express): void {
         });
     });
 
+    // Get consumed meals for a date range
+    app.get('/api/consumed', authenticateJWT, async (req, res) => {
+      try {
+        const start = new Date(req.query.startTime as string);
+        const end = new Date(req.query.endTime as string);
+        
+        const meals = await db.select()
+          .from(consumedTable)
+          .where(and(
+            eq(consumedTable.userId, req.user.sub),
+            gte(consumedTable.createdAt, start),
+            lte(consumedTable.createdAt, end)
+          ));
+        
+        res.json(meals);
+      } catch (error) {
+        console.error('Error querying consumed meals:', error);
+        res.status(500).json({ error: 'Failed to query consumed meals' });
+      }
+    });
+
     // Reporting
     app.get('/api/nutrition/week', authenticateJWT, async (req, res) => {
         try {
