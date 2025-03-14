@@ -21,32 +21,44 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
 
-  // Check if weight was logged today
+  // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
-    const checkWeightLogged = async () => {
+    const checkDailyMetrics = async () => {
       try {
-        // Get today's date range in local time
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
+        const startTime = new Date();
+        startTime.setHours(0, 0, 0, 0);
+        const endTime = new Date();
+        endTime.setHours(23, 59, 59, 999);
 
-        // Query for weights logged today
-        const response = await authFetch('/api/weights?' + new URLSearchParams({
-          start: today.toISOString(),
-          end: tomorrow.toISOString()
-        }));
+        // Fetch both weight and meal data in parallel
+        const [weightResponse, mealsResponse] = await Promise.all([
+          authFetch('/api/weights?' + new URLSearchParams({
+            start: startTime.toISOString(),
+            end: endTime.toISOString()
+          })),
+          authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
+        ]);
 
-        if (response.ok) {
-          const weights = await response.json();
-          setWeightLoggedToday(weights.length > 0);
+        if (weightResponse.ok) {
+          const weights = await weightResponse.json();
+          setWeightLoggedToday(weights && weights.length > 0);
+        }
+
+        if (mealsResponse.ok) {
+          const consumedMealsData = await mealsResponse.json();
+          setConsumedMeals({
+            breakfast: consumedMealsData.some(meal => meal.mealType === 'BREAKFAST'),
+            lunch: consumedMealsData.some(meal => meal.mealType === 'LUNCH'),
+            dinner: consumedMealsData.some(meal => meal.mealType === 'DINNER'),
+            snackdessert: consumedMealsData.some(meal => meal.mealType === 'SNACKDESSERT')
+          });
         }
       } catch (error) {
-        console.error('Error checking weight logged:', error);
+        console.error('Error checking daily metrics:', error);
       }
     };
 
-    checkWeightLogged();
+    checkDailyMetrics();
   }, [authFetch]);
 
   useEffect(() => {
@@ -77,36 +89,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     fetchData();
   }, [authFetch]); // Add authFetch as dependency
 
-  useEffect(() => {
-    const fetchConsumedMeals = async () => {
-      const startTime = new Date();
-      startTime.setHours(0, 0, 0, 0);
-      const endTime = new Date();
-      endTime.setHours(23, 59, 59, 999);
-
-      try {
-        const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
-        const data = await response.json();
-
-        const consumed: {[key: string]: boolean} = {};
-        if (data.dailyMetricsByType) {
-          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
-          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
-          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
-        }
-        setConsumedMeals(consumed);
-      } catch (error) {
-        console.error('Error fetching consumed meals:', error);
-        setConsumedMeals({
-          breakfast: false,
-          lunch: false,
-          dinner: false
-        });
-      }
-    };
-
-    fetchConsumedMeals();
-  }, [authFetch]);
 
   return (
     <div className="flex flex-col min-h-screen h-full bg-white">
@@ -198,7 +180,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               isOpen={snacksOpen}
               onToggle={() => setSnacksOpen(!snacksOpen)}
               authFetch={authFetch}
-              checked={consumedMeals.snacks}
+              checked={consumedMeals.snackdessert}
             />
           </div>
         </div>
