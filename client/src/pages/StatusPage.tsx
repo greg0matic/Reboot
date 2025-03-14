@@ -32,10 +32,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
         // Fetch both weight and meal data in parallel
         const [weightResponse, mealsResponse] = await Promise.all([
-          authFetch('/api/weights?' + new URLSearchParams({
-            start: startTime.toISOString(),
-            end: endTime.toISOString()
-          })),
+          authFetch(`/api/weights?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`),
           authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
         ]);
 
