@@ -387,27 +387,6 @@ export function registerRoutes(app: Express): void {
                 }
             });
 
-            // Add endpoint to query weights for a specific date range
-            app.get('/api/weights', async (req, res) => {
-              try {
-                const start = new Date(req.query.start as string);
-                const end = new Date(req.query.end as string);
-                
-                const weights = await db.select()
-                  .from(weighTable)
-                  .where(and(
-                    eq(weighTable.userId, req.user.sub),
-                    gte(weighTable.createdAt, start),
-                    lte(weighTable.createdAt, end)
-                  ));
-                
-                res.json(weights);
-              } catch (error) {
-                console.error('Error querying weights:', error);
-                res.status(500).json({ error: 'Failed to query weights' });
-              }
-            });
-
             // Get weight data for the week
             const firstWeightRow = await db.select()
                 .from(weighTable)
@@ -551,3 +530,25 @@ export function registerRoutes(app: Express): void {
         res.json(zodToJsonSchema(MealComponentSchema));
     });
 }
+
+    // Add endpoint to query weights for a specific date range
+    app.get('/api/weights', authenticateJWT, async (req, res) => {
+      try {
+        const start = new Date(req.query.startTime as string);
+        const end = new Date(req.query.endTime as string);
+        
+        const weights = await db.select()
+          .from(weighTable)
+          .where(and(
+            eq(weighTable.userId, req.user.sub),
+            gte(weighTable.createdAt, start),
+            lte(weighTable.createdAt, end)
+          ));
+        
+        res.json(weights);
+      } catch (error) {
+        console.error('Error querying weights:', error);
+        res.status(500).json({ error: 'Failed to query weights' });
+      }
+    });
+
