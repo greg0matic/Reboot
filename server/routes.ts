@@ -529,7 +529,6 @@ export function registerRoutes(app: Express): void {
     app.get('/api/zod', async (req, res) => {
         res.json(zodToJsonSchema(MealComponentSchema));
     });
-}
 
     // Add endpoint to query weights for a specific date range
     app.get('/api/weights', authenticateJWT, async (req, res) => {
@@ -551,4 +550,5 @@ export function registerRoutes(app: Express): void {
         res.status(500).json({ error: 'Failed to query weights' });
       }
     });
+}
 
