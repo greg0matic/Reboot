@@ -27,24 +27,22 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       try {
         // Get today's date range in local time
         const today = new Date();
-        const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
 
         // Query for weights logged today
         const response = await authFetch('/api/weights?' + new URLSearchParams({
-          start: startOfDay.toISOString(),
-          end: endOfDay.toISOString()
+          start: today.toISOString(),
+          end: tomorrow.toISOString()
         }));
 
         if (response.ok) {
           const weights = await response.json();
           setWeightLoggedToday(weights.length > 0);
-        } else {
-          setWeightLoggedToday(false);
         }
       } catch (error) {
         console.error('Error checking weight logged:', error);
-        setWeightLoggedToday(false);
       }
     };
 
