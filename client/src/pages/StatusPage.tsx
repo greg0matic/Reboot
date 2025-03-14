@@ -29,11 +29,17 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         
-        // If nutritionWeek data is available and has today's weight
+        // If nutritionWeek data is available and has weight data
         if (nutritionWeek && nutritionWeek.dailyWeights) {
-          // Check the last entry which should be today
-          const lastWeightIndex = nutritionWeek.dailyWeights.length - 1;
-          if (lastWeightIndex >= 0 && nutritionWeek.dailyWeights[lastWeightIndex] !== null) {
+          // Get today's index in the week data
+          const todayIndex = nutritionWeek.dailyWeights.length - 1;
+          const startDate = new Date(nutritionWeek.startTime);
+          const todayDate = new Date();
+          
+          // Only mark as logged if the weight exists for today's date
+          if (todayIndex >= 0 && 
+              startDate.getDate() + todayIndex === todayDate.getDate() && 
+              nutritionWeek.dailyWeights[todayIndex] !== null) {
             setWeightLoggedToday(true);
             return;
           }
