@@ -36,19 +36,37 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
         ]);
 
-        if (weightResponse.ok) {
-          const weights = await weightResponse.json();
-          setWeightLoggedToday(weights && weights.length > 0);
+        // Handle weight response
+        if (!weightResponse.ok) {
+          console.error('Weight fetch failed:', weightResponse.status);
+          setWeightLoggedToday(false);
+        } else {
+          try {
+            const weights = await weightResponse.json();
+            setWeightLoggedToday(weights && weights.length > 0);
+          } catch (error) {
+            console.error('Error parsing weight response:', error);
+            setWeightLoggedToday(false);
+          }
         }
 
-        if (mealsResponse.ok) {
-          const consumedMealsData = await mealsResponse.json();
-          setConsumedMeals({
-            breakfast: consumedMealsData.some(meal => meal.mealType === 'BREAKFAST'),
-            lunch: consumedMealsData.some(meal => meal.mealType === 'LUNCH'),
-            dinner: consumedMealsData.some(meal => meal.mealType === 'DINNER'),
-            snackdessert: consumedMealsData.some(meal => meal.mealType === 'SNACKDESSERT')
-          });
+        // Handle meals response
+        if (!mealsResponse.ok) {
+          console.error('Meals fetch failed:', mealsResponse.status);
+          setConsumedMeals({});
+        } else {
+          try {
+            const consumedMealsData = await mealsResponse.json();
+            setConsumedMeals({
+              breakfast: consumedMealsData.some(meal => meal.mealType === 'BREAKFAST'),
+              lunch: consumedMealsData.some(meal => meal.mealType === 'LUNCH'),
+              dinner: consumedMealsData.some(meal => meal.mealType === 'DINNER'),
+              snackdessert: consumedMealsData.some(meal => meal.mealType === 'SNACKDESSERT')
+            });
+          } catch (error) {
+            console.error('Error parsing meals response:', error);
+            setConsumedMeals({});
+          }
         }
       } catch (error) {
         console.error('Error checking daily metrics:', error);
