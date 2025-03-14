@@ -49,7 +49,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkWeightLogged();
-  }, [nutritionWeek]);
+  }, [authFetch]);
 
   useEffect(() => {
     const fetchData = async () => {
