@@ -20,7 +20,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
-  
+
   // Check if weight was logged today
   React.useEffect(() => {
     const checkWeightLogged = async () => {
@@ -29,30 +29,25 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         const today = new Date();
         const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
-        
+
         // Query for weights logged today
         const response = await authFetch('/api/weights?' + new URLSearchParams({
           start: startOfDay.toISOString(),
           end: endOfDay.toISOString()
         }));
-        
+
         if (response.ok) {
           const weights = await response.json();
           setWeightLoggedToday(weights.length > 0);
+        } else {
+          setWeightLoggedToday(false);
         }
       } catch (error) {
         console.error('Error checking weight logged:', error);
         setWeightLoggedToday(false);
       }
     };
-        
-        setWeightLoggedToday(false);
-      } catch (error) {
-        console.error("Error checking if weight was logged today:", error);
-        setWeightLoggedToday(false);
-      }
-    };
-    
+
     checkWeightLogged();
   }, [nutritionWeek]);
 
@@ -63,19 +58,19 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       const yesterday = new Date(today);
       yesterday.setDate(yesterday.getDate() - 1);
       yesterday.setHours(23, 59, 59, 999);
-      
+
       // Current week data (8 days ago up to yesterday)
       const endTime = yesterday;
-      
+
       const startTime = new Date(endTime);
       startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
       startTime.setHours(0, 0, 0, 0);
-      
+
       console.log('Status Page Date Range:', {
         start: startTime.toISOString(),
         end: endTime.toISOString()
       });
-      
+
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
