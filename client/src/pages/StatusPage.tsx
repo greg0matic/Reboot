@@ -25,23 +25,21 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   React.useEffect(() => {
     const checkWeightLogged = async () => {
       try {
-        // Get today's date at midnight in local timezone
+        // Get today's date range in local time
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
         
-        // If nutritionWeek data is available and has weight data
-        if (nutritionWeek && nutritionWeek.dailyWeights) {
-          // Get today's index in the week data
-          const todayIndex = nutritionWeek.dailyWeights.length - 1;
-          const startDate = new Date(nutritionWeek.startTime);
-          const todayDate = new Date();
-          
-          // Only mark as logged if the weight exists for today's date
-          if (todayIndex >= 0 && 
-              startDate.getDate() + todayIndex === todayDate.getDate() && 
-              nutritionWeek.dailyWeights[todayIndex] !== null) {
-            setWeightLoggedToday(true);
-            return;
+        // Query for weights logged today
+        const response = await authFetch('/api/weights?' + new URLSearchParams({
+          start: startOfDay.toISOString(),
+          end: endOfDay.toISOString()
+        }));
+        
+        if (response.ok) {
+          const weights = await response.json();
+          setWeightLoggedToday(weights.length > 0);
+        }
           }
         }
         
