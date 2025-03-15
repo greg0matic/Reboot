@@ -57,6 +57,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         } else {
           try {
             const consumedMealsData = await mealsResponse.json();
+            console.log('Consumed meals response data:', consumedMealsData);
             setConsumedMeals({
               breakfast: consumedMealsData.some(meal => meal.mealType === 'BREAKFAST'),
               lunch: consumedMealsData.some(meal => meal.mealType === 'LUNCH'),
