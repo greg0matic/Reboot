@@ -421,7 +421,19 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       {/* Independent Nutrition Tooltip */}
       <div className="w-full h-[16vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
         <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
-          <div className="text-center font-semibold text-gray-900 mb-2">
+          <div className="flex justify-between items-center mb-2">
+            <button 
+              onClick={() => {
+                const currentIndex = data.findIndex(d => d.day === activeDay);
+                if (currentIndex > 0) {
+                  setActiveDay(data[currentIndex - 1].day);
+                }
+              }}
+              className="text-gray-600 hover:text-gray-900 px-2 py-1"
+            >
+              {"<"}
+            </button>
+            <div className="text-center font-semibold text-gray-900">
             {data.find(d => d.day === activeDay)?.day} - {
               (() => {
                 const dayData = data.find(d => d.day === activeDay);
@@ -432,6 +444,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 return '';
               })()
             }
+            </div>
+            <button 
+              onClick={() => {
+                const currentIndex = data.findIndex(d => d.day === activeDay);
+                if (currentIndex < data.length - 1) {
+                  setActiveDay(data[currentIndex + 1].day);
+                }
+              }}
+              className="text-gray-600 hover:text-gray-900 px-2 py-1"
+            >
+              {">"}
+            </button>
           </div>
 
           {/* Two-column layout for data */}
