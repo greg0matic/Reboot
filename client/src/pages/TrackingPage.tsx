@@ -6,8 +6,9 @@ import backButton from '@/assets/noun-back-button-2916775.png';
 
 export default function TrackingPage({authFetch}) {
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
-    const date = new Date();
-    date.setDate(date.getDate() - 7);  // Default: track 7 days up to and including yesterday
+    const now = new Date();
+    // Set to start of day 7 days ago in local time
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
     console.log('Initial date range:', date.toISOString());
     return date;
   });

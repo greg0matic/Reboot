@@ -25,10 +25,10 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   React.useEffect(() => {
     const checkDailyMetrics = async () => {
       try {
-        const startTime = new Date();
-        startTime.setHours(0, 0, 0, 0);
-        const endTime = new Date();
-        endTime.setHours(23, 59, 59, 999);
+        // Create dates in local timezone
+        const now = new Date();
+        const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const endTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
         // Fetch both weight and meal data in parallel
         const [weightResponse, mealsResponse] = await Promise.all([
