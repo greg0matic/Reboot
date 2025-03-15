@@ -149,8 +149,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             <div className="text-[12px] mb-1 text-center">
               {nutritionWeek?.baselineCalories && nutritionWeek?.dailyCalories 
                 ? (nutritionWeek.baselineCalories - (nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) - 1500) > 0 
-                  ? `below target (${nutritionWeek.baselineCalories - 1500})` 
-                  : `above target (${nutritionWeek.baselineCalories - 1500})`
+                  ? `below target (${Math.round((nutritionWeek.baselineCalories - 1500) / 50) * 50})` 
+                  : `above target (${Math.round((nutritionWeek.baselineCalories - 1500) / 50) * 50})`
                 : ''}
             </div>
           </div>
