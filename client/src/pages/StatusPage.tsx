@@ -59,10 +59,10 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             const consumedMealsData = await mealsResponse.json();
             console.log('Consumed meals response data:', consumedMealsData);
             setConsumedMeals({
-              breakfast: consumedMealsData.some(meal => meal.mealType === 'BREAKFAST'),
-              lunch: consumedMealsData.some(meal => meal.mealType === 'LUNCH'),
-              dinner: consumedMealsData.some(meal => meal.mealType === 'DINNER'),
-              snackdessert: consumedMealsData.some(meal => meal.mealType === 'SNACKDESSERT')
+              breakfast: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
+              lunch: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
+              dinner: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'DINNER'),
+              snackdessert: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT')
             });
           } catch (error) {
             console.error('Error parsing meals response:', error);
