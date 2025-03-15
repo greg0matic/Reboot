@@ -93,8 +93,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       startTime.setHours(0, 0, 0, 0);
 
       console.log('Status Page Date Range:', {
-        start: startTime.toISOString(),
-        end: endTime.toISOString()
+        start: startTime.toLocaleString(),
+        end: endTime.toLocaleString(),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       });
 
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
