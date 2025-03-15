@@ -381,7 +381,17 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 dataKey="weight" 
                 fill="#D2E8EE"
                 barSize={30}
-                activeBar={{ fill: '#D2E8EE', stroke: '#D2E8EE', strokeWidth: 2 }}
+                shape={(props) => {
+                  const isActive = props.payload.day === activeDay;
+                  return (
+                    <path
+                      d={props.path}
+                      fill="#D2E8EE"
+                      stroke={isActive ? "#0F9ED5" : "none"}
+                      strokeWidth={isActive ? 6 : 0}
+                    />
+                  );
+                }}
               >
                 <LabelList 
                   dataKey="weight" 
