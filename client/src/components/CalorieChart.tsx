@@ -376,59 +376,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 domain={['auto', 'auto']}
                 hide={true}
               />
-              <ChartTooltip 
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const day = payload[0].payload;
-                      return (
-                        <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                          <p className="font-semibold text-gray-900 mb-1">
-                            {day.day} - {(() => {
-                              const date = new Date(startDate);
-                              date.setDate(date.getDate() + data.indexOf(day));
-                              return date.toLocaleDateString();
-                            })()}
-                          </p>
-                          <p className="text-sm text-gray-700">
-                            <span className="font-medium">Calories:</span> {day.calories}
-                          </p>
-                          {weeklyMetrics.baseCalories-day.calories > 0 && (
-                            <p className="text-sm text-green-600">
-                              <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
-                            </p>
-                          )}
-                          {weeklyMetrics.baseCalories-day.calories < 0 && (
-                            <p className="text-sm text-red-600">
-                              <span className="font-medium">Surplus:</span> {Math.abs(Math.round(weeklyMetrics.baseCalories-day.calories))} cal
-                            </p>
-                          )}
-                          {day.weight && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
-                            </p>
-                          )}
-                          {/* Macronutrient information */}
-                          <div className="mt-2 pt-2 border-t border-gray-100">
-                            <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
-                            <p className="text-sm text-gray-700 flex items-center">
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
-                              <span className="font-medium">Protein: </span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
-                            </p>
-                            <p className="text-sm text-gray-700 flex items-center">
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
-                              <span className="font-medium">Fat: </span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
-                            </p>
-                            <p className="text-sm text-gray-700 flex items-center">
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
-                              <span className="font-medium">Carbs: </span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
+   
               <Bar 
                 yAxisId="weight" 
                 dataKey="weight" 
