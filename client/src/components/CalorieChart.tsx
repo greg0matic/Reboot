@@ -376,7 +376,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 domain={['auto', 'auto']}
                 hide={true}
               />
-   
               <Bar 
                 yAxisId="weight" 
                 dataKey="weight" 
