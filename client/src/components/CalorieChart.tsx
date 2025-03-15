@@ -383,12 +383,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 barSize={30}
                 shape={(props) => {
                   const isActive = props.payload.day === activeDay;
+                  if (!props.path) return null;
                   return (
                     <path
                       d={props.path}
                       fill="#D2E8EE"
-                      stroke={isActive ? "#0F9ED5" : "none"}
-                      strokeWidth={isActive ? 6 : 0}
+                      stroke={isActive ? "#0F9ED5" : "#D2E8EE"}
+                      strokeWidth={isActive ? 6 : 2}
                     />
                   );
                 }}
