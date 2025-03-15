@@ -531,27 +531,45 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               0
             }<span className="text-[28px]">%</span>
           </div>
-           <div className="text-[10px] font-normal  text-left leading-tight">daily average</div>
+          <div className="text-[18px] font-semibold text-left leading-none mt-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.protein, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }g
+          </div>
+          <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
         <div className="bg-[#F3AE99] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[12px]   top-1 text-left">Fat</div>
+          <div className="text-[12px] top-1 text-left">Fat</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
             }<span className="text-[28px]">%</span>
           </div>
-           <div className="text-[10px] font-normal  text-left leading-tight">daily average</div>
+          <div className="text-[18px] font-semibold text-left leading-none mt-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.fat, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }g
+          </div>
+          <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
         <div className="bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[12px]  top-1 text-left">Carbs</div>
+          <div className="text-[12px] top-1 text-left">Carbs</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
             }<span className="text-[28px]">%</span>
           </div>
-           <div className="text-[10px] font-normal leading-tight text-left">daily average</div>
+          <div className="text-[18px] font-semibold text-left leading-none mt-1">
+            {data.length > 0 ? 
+              Math.round(data.reduce((sum, day) => sum + day.carbs, 0) / data.filter(d => d.calories > 0).length) : 
+              0
+            }g
+          </div>
+          <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
       </div>
     </div>
