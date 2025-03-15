@@ -450,17 +450,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 dataKey="calories" 
                 stroke="#E5E7EB"
                 strokeWidth={4}
-                dot={{
-                  r: 8,
-                  stroke: "#0F9ED5",
-                  strokeWidth: 4,
-                  fill: "white"
-                }}
-                activeDot={{
-                  r: 12,
-                  stroke: "#0F9ED5",
-                  strokeWidth: 6,
-                  fill: "white"
+                dot={(props) => {
+                  const isActive = props.payload.day === activeDay;
+                  return (
+                    <circle
+                      cx={props.cx}
+                      cy={props.cy}
+                      r={isActive ? 12 : 8}
+                      stroke="#0F9ED5"
+                      strokeWidth={isActive ? 6 : 4}
+                      fill="white"
+                    />
+                  );
                 }}
               />
             </ComposedChart>
@@ -468,7 +469,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
         </ChartContainer>
       </div>
-      
+
       {/* Independent Nutrition Tooltip */}
       <div className="w-full h-[16vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
         <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
@@ -484,7 +485,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               })()
             }
           </div>
-          
+
           {/* Two-column layout for data */}
           <div className="flex">
             {/* Left column: Calories, Deficit/Surplus, Weight */}
@@ -492,11 +493,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <p className="text-sm text-gray-700">
                 <span className="font-medium">Calories:</span> {data.find(d => d.day === activeDay)?.calories || 0}
               </p>
-              
+
               {(() => {
                 const dayData = data.find(d => d.day === activeDay);
                 const deficit = dayData?.deficit || 0;
-                
+
                 if (deficit > 0) {
                   return (
                     <p className="text-sm text-green-600">
@@ -512,7 +513,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 }
                 return null;
               })()}
-              
+
               {(() => {
                 const weight = data.find(d => d.day === activeDay)?.weight;
                 if (weight) {
@@ -525,7 +526,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 return null;
               })()}
             </div>
-            
+
             {/* Right column: Macronutrients */}
             <div className="flex-1 pl-2">
               <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
