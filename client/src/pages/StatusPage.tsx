@@ -142,10 +142,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
           >
             <div className="text-[48px] font-bold text-center leading-none">
-              {nutritionWeek?.dailyCalories ? Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) : 0}
+              {nutritionWeek?.baselineCalories && nutritionWeek?.dailyCalories ? 
+                Math.round(nutritionWeek.baselineCalories - (nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7)) : 0}
               <span className="text-[28px] font-normal">cal</span>
             </div>
-            <div className="text-[12px] mb-1 text-center">daily average
+            <div className="text-[12px] mb-1 text-center">daily deficit
             </div>
           </div>
 
