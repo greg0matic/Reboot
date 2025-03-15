@@ -38,7 +38,7 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
                                     : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
                         )}
                     >
-                        {answer.option === "None" ? answer.option : `${answer.option} (${answer.calories})`}
+                        {answer.option === "None" || answer.calories === -1 ? answer.option : `${answer.option} (${answer.calories})`}
                     </button>
                 );
             })}
