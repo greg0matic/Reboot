@@ -330,7 +330,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       {/* top line chart: calories and weight */}
 
-      {/* Chart container - now smaller (50vh) to make room for separate tooltip */}
+      {/* Chart container - now smaller (45vh) to make room for separate tooltip */}
       <div className="w-full h-[40vh] shrink-0 px-1">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
@@ -381,7 +381,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 dataKey="weight" 
                 fill="#D2E8EE"
                 barSize={30}
-                activeBar={{ fill: '#D2E8EE', stroke: '#D2E8EE', strokeWidth: 2 }}
+                stroke={(data: any) => (data && data.day === activeDay) ? "#0F9ED5" : "#D2E8EE"}
+                strokeWidth={6}
               >
                 <LabelList 
                   dataKey="weight" 
@@ -521,7 +522,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="flex justify-between mb-1 w-full h-[12vh]">
+      <div className="flex justify-between mb-1 w-full h-[15vh]">
         <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium  top-1 text-left">Protein</div>
           <div className="text-[44px] font-bold text-left leading-none">
