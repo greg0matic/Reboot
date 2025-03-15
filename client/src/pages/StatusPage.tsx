@@ -89,7 +89,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       const endTime = yesterday;
 
       const startTime = new Date(endTime);
-      startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+      startTime.setDate(startTime.getDate() - 6); 
       startTime.setHours(0, 0, 0, 0);
 
       console.log('Status Page Date Range:', {
