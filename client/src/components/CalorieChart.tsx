@@ -331,7 +331,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       {/* top line chart: calories and weight */}
 
       {/* Chart container - now smaller (50vh) to make room for separate tooltip */}
-      <div className="w-full h-[40vh] shrink-0">
+      <div className="w-full h-[40vh] shrink-0 px-1">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
@@ -376,59 +376,6 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 domain={['auto', 'auto']}
                 hide={true}
               />
-              <ChartTooltip 
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const day = payload[0].payload;
-                      return (
-                        <div className="custom-tooltip bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                          <p className="font-semibold text-gray-900 mb-1">
-                            {day.day} - {(() => {
-                              const date = new Date(startDate);
-                              date.setDate(date.getDate() + data.indexOf(day));
-                              return date.toLocaleDateString();
-                            })()}
-                          </p>
-                          <p className="text-sm text-gray-700">
-                            <span className="font-medium">Calories:</span> {day.calories}
-                          </p>
-                          {weeklyMetrics.baseCalories-day.calories > 0 && (
-                            <p className="text-sm text-green-600">
-                              <span className="font-medium">Deficit:</span> {Math.round(weeklyMetrics.baseCalories-day.calories)} cal
-                            </p>
-                          )}
-                          {weeklyMetrics.baseCalories-day.calories < 0 && (
-                            <p className="text-sm text-red-600">
-                              <span className="font-medium">Surplus:</span> {Math.abs(Math.round(weeklyMetrics.baseCalories-day.calories))} cal
-                            </p>
-                          )}
-                          {day.weight && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Weight:</span> {formatWeight(day.weight, isMetric)} {weightUnit}
-                            </p>
-                          )}
-                          {/* Macronutrient information */}
-                          <div className="mt-2 pt-2 border-t border-gray-100">
-                            <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
-                            <p className="text-sm text-gray-700 flex items-center">
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
-                              <span className="font-medium">Protein: </span> {Math.round(day.protein)}g ({Math.round(day.proteinPercent)}%)
-                            </p>
-                            <p className="text-sm text-gray-700 flex items-center">
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
-                              <span className="font-medium">Fat: </span> {Math.round(day.fat)}g ({Math.round(day.fatPercent)}%)
-                            </p>
-                            <p className="text-sm text-gray-700 flex items-center">
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
-                              <span className="font-medium">Carbs: </span> {Math.round(day.carbs)}g ({Math.round(day.carbsPercent)}%)
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
               <Bar 
                 yAxisId="weight" 
                 dataKey="weight" 
@@ -450,17 +397,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 dataKey="calories" 
                 stroke="#E5E7EB"
                 strokeWidth={4}
-                dot={{
-                  r: 8,
-                  stroke: "#0F9ED5",
-                  strokeWidth: 4,
-                  fill: "white"
-                }}
-                activeDot={{
-                  r: 12,
-                  stroke: "#0F9ED5",
-                  strokeWidth: 6,
-                  fill: "white"
+                dot={(props) => {
+                  const isActive = props.payload.day === activeDay;
+                  return (
+                    <circle
+                      cx={props.cx}
+                      cy={props.cy}
+                      r={isActive ? 12 : 8}
+                      stroke="#0F9ED5"
+                      strokeWidth={isActive ? 6 : 4}
+                      fill="white"
+                    />
+                  );
                 }}
               />
             </ComposedChart>
@@ -468,12 +416,23 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
         </ChartContainer>
       </div>
-      
-      {/* Independent Nutrition Tooltip - separate from chart */}
+
+      {/* Independent Nutrition Tooltip */}
       <div className="w-full h-[16vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
         <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
-          {/* Centered Date Header */}
-          <div className="text-center font-semibold text-gray-900 mb-2">
+          <div className="flex justify-between items-center mb-2">
+            <button 
+              onClick={() => {
+                const currentIndex = data.findIndex(d => d.day === activeDay);
+                if (currentIndex > 0) {
+                  setActiveDay(data[currentIndex - 1].day);
+                }
+              }}
+              className="text-gray-600 hover:text-gray-900 px-2 py-1"
+            >
+              {"<"}
+            </button>
+            <div className="text-center font-semibold text-gray-900">
             {data.find(d => d.day === activeDay)?.day} - {
               (() => {
                 const dayData = data.find(d => d.day === activeDay);
@@ -484,8 +443,20 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 return '';
               })()
             }
+            </div>
+            <button 
+              onClick={() => {
+                const currentIndex = data.findIndex(d => d.day === activeDay);
+                if (currentIndex < data.length - 1) {
+                  setActiveDay(data[currentIndex + 1].day);
+                }
+              }}
+              className="text-gray-600 hover:text-gray-900 px-2 py-1"
+            >
+              {">"}
+            </button>
           </div>
-          
+
           {/* Two-column layout for data */}
           <div className="flex">
             {/* Left column: Calories, Deficit/Surplus, Weight */}
@@ -493,11 +464,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <p className="text-sm text-gray-700">
                 <span className="font-medium">Calories:</span> {data.find(d => d.day === activeDay)?.calories || 0}
               </p>
-              
+
               {(() => {
                 const dayData = data.find(d => d.day === activeDay);
                 const deficit = dayData?.deficit || 0;
-                
+
                 if (deficit > 0) {
                   return (
                     <p className="text-sm text-green-600">
@@ -513,7 +484,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 }
                 return null;
               })()}
-              
+
               {(() => {
                 const weight = data.find(d => d.day === activeDay)?.weight;
                 if (weight) {
@@ -526,7 +497,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 return null;
               })()}
             </div>
-            
+
             {/* Right column: Macronutrients */}
             <div className="flex-1 pl-2">
               <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
@@ -550,41 +521,36 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="w-full h-[12vh] shrink-0 flex flex-justify-between gap-1">
-        {/* Protein Metric Card */}
-        <div className="flex-1 bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
-          <div className="text-[12px] font-medium text-left">Protein</div>
-          <div className="text-[44px] font-bold leading-none text-left">
+      <div className="flex justify-between mb-1 w-full h-[12vh]">
+        <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <div className="text-[12px] font-medium  top-1 text-left">Protein</div>
+          <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }%
+            }<span className="text-[28px]">%</span>
           </div>
-          <div className="text-[10px] font-normal leading-tight text-left">daily average</div>
+           <div className="text-[10px] font-normal  text-left leading-tight">daily average</div>
         </div>
-
-        {/* Fat Metric Card */}
-        <div className="flex-1 bg-[#F3AE99] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
-          <div className="text-[12px] font-medium text-left">Fat</div>
+        <div className="bg-[#F3AE99] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <div className="text-[12px]   top-1 text-left">Fat</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }%
+            }<span className="text-[28px]">%</span>
           </div>
-          <div className="text-[10px] font-normal leading-tight text-left">daily average</div>
+           <div className="text-[10px] font-normal  text-left leading-tight">daily average</div>
         </div>
-
-        {/* Carbs Metric Card */}
-        <div className="flex-1 bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium relative mx-1">
-          <div className="text-[12px] font-medium text-left">Carbs</div>
+        <div className="bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
+          <div className="text-[12px]  top-1 text-left">Carbs</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }%
+            }<span className="text-[28px]">%</span>
           </div>
-          <div className="text-[10px] font-normal leading-tight text-left">daily average</div>
+           <div className="text-[10px] font-normal leading-tight text-left">daily average</div>
         </div>
       </div>
     </div>

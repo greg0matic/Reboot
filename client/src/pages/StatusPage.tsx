@@ -20,34 +20,62 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
-  
-  // Check if weight was logged today
+
+  // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
-    const checkWeightLogged = async () => {
+    const checkDailyMetrics = async () => {
       try {
-        // Get today's date at midnight in local timezone
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        // If nutritionWeek data is available and has today's weight
-        if (nutritionWeek && nutritionWeek.dailyWeights) {
-          // Check the last entry which should be today
-          const lastWeightIndex = nutritionWeek.dailyWeights.length - 1;
-          if (lastWeightIndex >= 0 && nutritionWeek.dailyWeights[lastWeightIndex] !== null) {
-            setWeightLoggedToday(true);
-            return;
+        const startTime = new Date();
+        startTime.setHours(0, 0, 0, 0);
+        const endTime = new Date();
+        endTime.setHours(23, 59, 59, 999);
+
+        // Fetch both weight and meal data in parallel
+        const [weightResponse, mealsResponse] = await Promise.all([
+          authFetch(`/api/weights?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`),
+          authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
+        ]);
+
+        // Handle weight response
+        if (!weightResponse.ok) {
+          console.error('Weight fetch failed:', weightResponse.status);
+          setWeightLoggedToday(false);
+        } else {
+          try {
+            const weights = await weightResponse.json();
+            setWeightLoggedToday(weights && weights.length > 0);
+          } catch (error) {
+            console.error('Error parsing weight response:', error);
+            setWeightLoggedToday(false);
           }
         }
-        
-        setWeightLoggedToday(false);
+
+        // Handle meals response
+        if (!mealsResponse.ok) {
+          console.error('Meals fetch failed:', mealsResponse.status);
+          setConsumedMeals({});
+        } else {
+          try {
+            const consumedMealsData = await mealsResponse.json();
+            console.log('Consumed meals response data:', consumedMealsData);
+            setConsumedMeals({
+              breakfast: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
+              lunch: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
+              dinner: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'DINNER'),
+              snackdessert: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT')
+            });
+          } catch (error) {
+            console.error('Error parsing meals response:', error);
+            setConsumedMeals({});
+          }
+        }
       } catch (error) {
-        console.error("Error checking if weight was logged today:", error);
-        setWeightLoggedToday(false);
+        console.error('Error checking daily metrics:', error);
       }
     };
-    
-    checkWeightLogged();
-  }, [nutritionWeek]);
+
+    checkDailyMetrics();
+  }, [authFetch]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -56,19 +84,19 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       const yesterday = new Date(today);
       yesterday.setDate(yesterday.getDate() - 1);
       yesterday.setHours(23, 59, 59, 999);
-      
+
       // Current week data (8 days ago up to yesterday)
       const endTime = yesterday;
-      
+
       const startTime = new Date(endTime);
       startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
       startTime.setHours(0, 0, 0, 0);
-      
+
       console.log('Status Page Date Range:', {
         start: startTime.toISOString(),
         end: endTime.toISOString()
       });
-      
+
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
       const response = await data.json() as NutritionWeekResponse;
       setNutritionWeek(response);
@@ -77,36 +105,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     fetchData();
   }, [authFetch]); // Add authFetch as dependency
 
-  useEffect(() => {
-    const fetchConsumedMeals = async () => {
-      const startTime = new Date();
-      startTime.setHours(0, 0, 0, 0);
-      const endTime = new Date();
-      endTime.setHours(23, 59, 59, 999);
-
-      try {
-        const response = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
-        const data = await response.json();
-
-        const consumed: {[key: string]: boolean} = {};
-        if (data.dailyMetricsByType) {
-          consumed.breakfast = !!data.dailyMetricsByType.breakfast?.[0];
-          consumed.lunch = !!data.dailyMetricsByType.lunch?.[0];
-          consumed.dinner = !!data.dailyMetricsByType.dinner?.[0];
-        }
-        setConsumedMeals(consumed);
-      } catch (error) {
-        console.error('Error fetching consumed meals:', error);
-        setConsumedMeals({
-          breakfast: false,
-          lunch: false,
-          dinner: false
-        });
-      }
-    };
-
-    fetchConsumedMeals();
-  }, [authFetch]);
 
   return (
     <div className="flex flex-col min-h-screen h-full bg-white">
@@ -198,7 +196,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               isOpen={snacksOpen}
               onToggle={() => setSnacksOpen(!snacksOpen)}
               authFetch={authFetch}
-              checked={consumedMeals.snacks}
+              checked={consumedMeals.snackdessert}
             />
           </div>
         </div>
