@@ -265,8 +265,13 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
             component_metrics: {
             },
             next_question_answers: {
-                bubble_answers: [],
-                next_question: "Or ask me for some ideas"
+                bubble_answers: [
+                    { option: 'High protein', calories: -1 },
+                    { option: 'Low fat', calories: -1 },
+                    { option: 'Low carbs', calories: -1 },
+                    { option: 'Keto friendly', calories: -1 },
+                  ],
+                next_question: "Or ask me for some ideas that are:"
             },
         }
     };

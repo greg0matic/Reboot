@@ -292,7 +292,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
-      <div className="flex justify-between mb-1 w-full h-[19vh]">
+      <div className="flex justify-between mb-1 w-full h-[18vh]">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium  top-1 text-left">Daily Calories</div>
           <div className="text-[44px] font-bold text-left leading-none">
@@ -330,8 +330,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       {/* top line chart: calories and weight */}
 
-      {/* Chart container - now smaller (45vh) to make room for separate tooltip */}
-      <div className="w-full h-[40vh] shrink-0 px-1">
+      {/* Chart container - now smaller to make room for separate tooltip */}
+      <div className="w-full h-[35vh] shrink-0 ">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
@@ -347,7 +347,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <ResponsiveContainer>
             <ComposedChart 
               data={data}
-              margin={{ left: -10, right: 10, top: 15, bottom: -10 }}
+              margin={{ left: -10, right: 10, top: 15, bottom: -20 }}
               onClick={(event) => {
                 if (event && event.activePayload && event.activePayload.length > 0) {
                   const clickedData = event.activePayload[0].payload;
@@ -419,7 +419,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       </div>
 
       {/* Independent Nutrition Tooltip */}
-      <div className="w-full h-[16vh] shrink-0 px-4 mt-1 mb-1 overflow-hidden">
+      <div className="w-full h-[18vh] shrink-0 px-2 mt-1 mb-3 overflow-hidden">
         <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
           <div className="flex justify-between items-center mb-2">
             <button 
@@ -531,11 +531,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               0
             }<span className="text-[28px]">%</span>
           </div>
-          <div className="text-[18px] font-semibold text-left leading-none mt-1">
+          <div className="text-[24px] font-semibold text-left leading-none mt-1">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.protein, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }g
+            }<span className="text-[18px]">g</span>
           </div>
           <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
@@ -547,11 +547,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               0
             }<span className="text-[28px]">%</span>
           </div>
-          <div className="text-[18px] font-semibold text-left leading-none mt-1">
+          <div className="text-[24px] font-semibold text-left leading-none mt-1">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.fat, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }g
+            }<span className="text-[18px]">g</span>
           </div>
           <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
@@ -563,11 +563,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               0
             }<span className="text-[28px]">%</span>
           </div>
-          <div className="text-[18px] font-semibold text-left leading-none mt-1">
+          <div className="text-[24px] font-semibold text-left leading-none mt-1">
             {data.length > 0 ? 
               Math.round(data.reduce((sum, day) => sum + day.carbs, 0) / data.filter(d => d.calories > 0).length) : 
               0
-            }g
+            }<span className="text-[18px]">g</span>
           </div>
           <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
