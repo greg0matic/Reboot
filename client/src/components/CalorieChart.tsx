@@ -476,7 +476,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 return '';
               })()
             }
-          </div>
+          </div>,
           
           {/* Two-column layout for data */}
           <div className="flex">
