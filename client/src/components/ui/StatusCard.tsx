@@ -163,19 +163,31 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
       {isOpen && (
         <div className="px-3">
-          <div className="flex justify-between gap-2">
-            <button
-              onClick={handleSkipMeal}
-              className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
-            >
-              Skip Meal
-            </button>
-            <div onClick={(evt) => handleCreateMeal("")} className="flex-1">
-              <div
-                   className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
-                Create Meal
+          <div className="flex flex-col">
+            <div className="flex justify-between gap-2">
+              <button
+                onClick={handleSkipMeal}
+                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
+              >
+                Skip Meal
+              </button>
+              <div onClick={(evt) => handleCreateMeal("")} className="flex-1">
+                <div
+                     className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+                  Create Meal
+                </div>
               </div>
             </div>
+            <button
+              className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-full mb-2"
+              onClick={(evt) => {
+                evt.stopPropagation();
+                // TODO: Implement same as yesterday logic
+                console.log('Same as yesterday clicked');
+              }}
+            >
+              Same as yesterday
+            </button>
           </div>
         </div>
       )}
