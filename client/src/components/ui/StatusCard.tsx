@@ -180,10 +180,35 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
             </div>
             <button
               className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-full mb-2"
-              onClick={(evt) => {
+              onClick={async (evt) => {
                 evt.stopPropagation();
-                // TODO: Implement same as yesterday logic
-                console.log('Same as yesterday clicked');
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const startTime = new Date(yesterday.setHours(0, 0, 0, 0));
+                const endTime = new Date(yesterday.setHours(23, 59, 59, 999));
+
+                const response = await authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
+                const meals = await response.json();
+                
+                const yesterdayMeal = meals.find(m => m.mealType === mealType);
+                if (!yesterdayMeal) {
+                  alert('No meal logged for yesterday');
+                  return;
+                }
+
+                await authFetch('/api/chat/consume', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    chatId: yesterdayMeal.chatId,
+                    mealType,
+                    date: new Date().toISOString(),
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                  })
+                });
+
+                setIsChecked(true);
+                onToggle();
               }}
             >
               Same as yesterday
