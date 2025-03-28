@@ -438,9 +438,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <div className="text-center font-semibold text-gray-900">
             {data.find(d => d.day === activeDay)?.day} - {
               (() => {
+                console.log("Active day:", activeDay);
                 const dayData = data.find(d => d.day === activeDay);
                 if (dayData?.date) {
+                  console.log("Date from data:", dayData.date);
                   const date = new Date(dayData.date);
+                  console.log("Created Date object:", date);
                   const options = { 
                     month: 'short', 
                     day: 'numeric',
