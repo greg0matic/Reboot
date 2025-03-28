@@ -255,9 +255,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
     if (weekData.dailyTotals && weekData.dailyTotals.length > 0) {
       let formattedData = weekData.dailyTotals.map((dayTotals, index) => {
-        // Create a date object for this day
-        const date = new Date(weekData.startTime);
-        date.setDate(date.getDate() + index);
+        // Create a date object for this day - use startDate directly for consistency
+        // Convert startTime to a Date object and ensure it's treated as UTC
+        const start = new Date(weekData.startTime);
+        // Create a new date based on the date components to avoid timezone issues
+        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
 
         // Calculate macronutrient calorie percentages
         const carbsCalories = dayTotals.carbs_g * 4;
@@ -439,7 +441,10 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const dayData = data.find(d => d.day === activeDay);
                 if (dayData?.date) {
                   const date = new Date(dayData.date);
-                  return date.toLocaleDateString();
+                  return date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                  });
                 }
                 return '';
               })()
