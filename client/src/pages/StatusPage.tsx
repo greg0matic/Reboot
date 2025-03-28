@@ -25,10 +25,10 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   React.useEffect(() => {
     const checkDailyMetrics = async () => {
       try {
-        const startTime = new Date();
-        startTime.setHours(0, 0, 0, 0);
-        const endTime = new Date();
-        endTime.setHours(23, 59, 59, 999);
+        // Create dates in local timezone
+        const now = new Date();
+        const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const endTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
         // Fetch both weight and meal data in parallel
         const [weightResponse, mealsResponse] = await Promise.all([
@@ -89,12 +89,13 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
       const endTime = yesterday;
 
       const startTime = new Date(endTime);
-      startTime.setDate(startTime.getDate() - 7); // 8 days ago from today = 7 days before yesterday
+      startTime.setDate(startTime.getDate() - 6); 
       startTime.setHours(0, 0, 0, 0);
 
       console.log('Status Page Date Range:', {
-        start: startTime.toISOString(),
-        end: endTime.toISOString()
+        start: startTime.toLocaleString(),
+        end: endTime.toLocaleString(),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       });
 
       const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
@@ -141,10 +142,16 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
           >
             <div className="text-[48px] font-bold text-center leading-none">
-              {nutritionWeek?.dailyCalories ? Math.round(nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) : 0}
+              {nutritionWeek?.baselineCalories && nutritionWeek?.dailyCalories ? 
+                Math.abs(Math.round(nutritionWeek.baselineCalories - (nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) - 1500)) : 0}
               <span className="text-[28px] font-normal">cal</span>
             </div>
-            <div className="text-[12px] mb-1 text-center">daily average
+            <div className="text-[12px] mb-1 text-center">
+              {nutritionWeek?.baselineCalories && nutritionWeek?.dailyCalories 
+                ? (nutritionWeek.baselineCalories - (nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) - 1500) > 0 
+                  ? `below target (${nutritionWeek.baselineCalories - 1500})` 
+                  : `above target (${nutritionWeek.baselineCalories - 1500})`
+                : ''}
             </div>
           </div>
 

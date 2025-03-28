@@ -163,19 +163,56 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
       {isOpen && (
         <div className="px-3">
-          <div className="flex justify-between gap-2">
-            <button
-              onClick={handleSkipMeal}
-              className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
-            >
-              Skip Meal
-            </button>
-            <div onClick={(evt) => handleCreateMeal("")} className="flex-1">
-              <div
-                   className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
-                Create Meal
+          <div className="flex flex-col">
+            <div className="flex justify-between gap-2">
+              <button
+                onClick={handleSkipMeal}
+                className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center flex-1 my-2"
+              >
+                Skip Meal
+              </button>
+              <div onClick={(evt) => handleCreateMeal("")} className="flex-1">
+                <div
+                     className="bg-black hover:bg-gray-800 cursor-pointer text-white p-2 rounded-lg text-center w-full my-2">
+                  Create Meal
+                </div>
               </div>
             </div>
+            <button
+              className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-full mb-2"
+              onClick={async (evt) => {
+                evt.stopPropagation();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const startTime = new Date(yesterday.setHours(0, 0, 0, 0));
+                const endTime = new Date(yesterday.setHours(23, 59, 59, 999));
+
+                const response = await authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
+                const meals = await response.json();
+                
+                const yesterdayMeal = meals.find(m => m.mealType === mealType);
+                if (!yesterdayMeal) {
+                  alert('No meal logged for yesterday');
+                  return;
+                }
+
+                await authFetch('/api/chat/consume', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    chatId: yesterdayMeal.chatId,
+                    mealType,
+                    date: new Date().toISOString(),
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                  })
+                });
+
+                setIsChecked(true);
+                onToggle();
+              }}
+            >
+              Same as yesterday
+            </button>
           </div>
         </div>
       )}

@@ -265,8 +265,13 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
             component_metrics: {
             },
             next_question_answers: {
-                bubble_answers: [],
-                next_question: "Or ask me for some ideas"
+                bubble_answers: [
+                    { option: 'High protein', calories: -1 },
+                    { option: 'Low fat', calories: -1 },
+                    { option: 'Low carbs', calories: -1 },
+                    { option: 'Keto friendly', calories: -1 },
+                  ],
+                next_question: "Or ask me for some ideas that are:"
             },
         }
     };
@@ -295,7 +300,7 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
 
             <div className="flex-1 overflow-y-auto">
                 <div className="h-full p-4 space-y-2">
-                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage}/>}
+                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading}/>}
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
                             return (
