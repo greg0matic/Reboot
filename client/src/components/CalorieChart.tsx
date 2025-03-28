@@ -441,10 +441,11 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const dayData = data.find(d => d.day === activeDay);
                 if (dayData?.date) {
                   const date = new Date(dayData.date);
-                  return date.toLocaleDateString('en-US', { 
+                  const options = { 
                     month: 'short', 
-                    day: 'numeric' 
-                  });
+                    day: 'numeric',
+                  };
+                  return date.toLocaleDateString('en-US', options);
                 }
                 return '';
               })()
