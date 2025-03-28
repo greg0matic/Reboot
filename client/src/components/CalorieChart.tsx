@@ -347,7 +347,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <ResponsiveContainer>
             <ComposedChart 
               data={data}
-              margin={{ left: -10, right: 10, top: 15, bottom: -20 }}
+              margin={{ left: -10, right: 10, top: 10, bottom: -10}}
               onClick={(event) => {
                 if (event && event.activePayload && event.activePayload.length > 0) {
                   const clickedData = event.activePayload[0].payload;
