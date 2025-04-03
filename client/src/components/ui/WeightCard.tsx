@@ -53,6 +53,13 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
 
       // Create date object (default is today)
       let date = selectedDate || new Date();
+      
+      // If it's a selected date, set it to current time of day
+      if (selectedDate) {
+        const now = new Date();
+        date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+      }
+      
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
       const req: WeighRequest = {
