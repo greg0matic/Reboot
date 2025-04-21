@@ -172,6 +172,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
             
+            const allItemsChecked = weightLoggedToday && 
+              consumedMeals.breakfast && 
+              consumedMeals.lunch && 
+              consumedMeals.dinner && 
+              consumedMeals.snackdessert;
+
             return (
               <button
                 key={i}
@@ -184,7 +190,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               >
                 <div className="text-sm font-semibold">{dayName}</div>
                 <div className="text-xl font-bold">{dayNum}</div>
-                {isToday && (
+                {isToday && allItemsChecked && (
                   <img 
                     src="/checked_black_icon.png" 
                     alt="checked" 
