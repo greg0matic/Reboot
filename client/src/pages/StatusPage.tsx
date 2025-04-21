@@ -20,15 +20,15 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
+  const [selectedDate, setSelectedDate] = React.useState(new Date());
 
   // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
     const checkDailyMetrics = async () => {
       try {
-        // Create dates in local timezone
-        const now = new Date();
-        const startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const endTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        // Create dates in local timezone using selected date
+        const startTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+        const endTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 23, 59, 59, 999);
 
         // Fetch both weight and meal data in parallel
         const [weightResponse, mealsResponse] = await Promise.all([
@@ -182,10 +182,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               <button
                 key={i}
                 className={`w-full flex flex-col items-center rounded-lg p-2 ${
-                  isToday ? 'bg-blue-200' : 'bg-gray-100'
+                  date.toDateString() === selectedDate.toDateString() ? 'bg-blue-200' : 'bg-gray-100'
                 }`}
                 onClick={() => {
-                  // Handle date selection here
+                  const newDate = new Date();
+                  newDate.setDate(newDate.getDate() - (6 - i));
+                  setSelectedDate(newDate);
                 }}
               >
                 <div className="text-sm font-semibold">{dayName}</div>
