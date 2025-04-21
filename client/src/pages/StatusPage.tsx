@@ -163,6 +163,39 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         </div>
         </div>
 
+        {/* Date Selector */}
+        <div className="flex gap-2 overflow-x-auto py-2 mb-2">
+          {[...Array(7)].map((_, i) => {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            const isToday = i === 0;
+            const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+            const dayNum = date.getDate();
+            
+            return (
+              <button
+                key={i}
+                className={`flex-shrink-0 flex flex-col items-center rounded-lg p-2 min-w-[60px] ${
+                  isToday ? 'bg-blue-200' : 'bg-gray-100'
+                }`}
+                onClick={() => {
+                  // Handle date selection here
+                }}
+              >
+                <div className="text-sm font-semibold">{dayName}</div>
+                <div className="text-xl font-bold">{dayNum}</div>
+                {isToday && (
+                  <img 
+                    src="/checked_black_icon.png" 
+                    alt="checked" 
+                    className="w-4 h-4 mt-1"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Meal Cards */}
         <div className="mt-2">
           <div className="text-[12px] font-semibold mb-1 text-left text-black">Today</div>
