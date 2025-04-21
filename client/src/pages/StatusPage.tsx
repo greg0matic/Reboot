@@ -23,6 +23,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [selectedDate, setSelectedDate] = React.useState(new Date());
 
   // Consolidate weight and meal checks into single algorithm
+  // Update metrics when selected date changes
   React.useEffect(() => {
     const checkDailyMetrics = async () => {
       try {
@@ -213,14 +214,16 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setWeightOpen(!weightOpen)}
               authFetch={authFetch}
               checked={weightLoggedToday}
+              selectedDate={selectedDate}
             />
             <StatusCard
-                mealType={MealType.BREAKFAST}
+              mealType={MealType.BREAKFAST}
               title="Breakfast"
               isOpen={breakfastOpen}
               onToggle={() => setBreakfastOpen(!breakfastOpen)}
               authFetch={authFetch}
               checked={consumedMeals.breakfast}
+              selectedDate={selectedDate}
             />
             <StatusCard
                 mealType={MealType.LUNCH}

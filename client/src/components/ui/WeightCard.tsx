@@ -15,6 +15,7 @@ interface WeightCardProps {
   onToggle: () => void;
   authFetch: (url: string, options: any) => Promise<Response>;
   checked?: boolean;
+  selectedDate?: Date;
 }
 
 export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: WeightCardProps) {

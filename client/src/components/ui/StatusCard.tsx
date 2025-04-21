@@ -14,9 +14,10 @@ interface StatusCardProps {
   children?: React.ReactNode;
   authFetch: (url: string, options: any) => Promise<Response>;
   checked?: boolean;
+  selectedDate?: Date;
 }
 
-export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false }: StatusCardProps) {
+export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isThinking, setIsThinking] = React.useState(false);
   const [mealResponse, setMealResponse] = React.useState<MealResponse|null>();
@@ -104,7 +105,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           chatId,
           mealType: title.toLowerCase(),
           mealName: "skipped",
-          date: new Date().toISOString()
+          date: selectedDate ? selectedDate.toISOString() : new Date().toISOString() // Use selectedDate if available
         })
       });
 
@@ -182,14 +183,14 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
               className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-full mb-2"
               onClick={async (evt) => {
                 evt.stopPropagation();
-                const yesterday = new Date();
+                const yesterday = new Date(selectedDate ? selectedDate : new Date()); //Use selectedDate if available, otherwise use today
                 yesterday.setDate(yesterday.getDate() - 1);
                 const startTime = new Date(yesterday.setHours(0, 0, 0, 0));
                 const endTime = new Date(yesterday.setHours(23, 59, 59, 999));
 
                 const response = await authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
                 const meals = await response.json();
-                
+
                 const yesterdayMeal = meals.find(m => m.mealType === mealType);
                 if (!yesterdayMeal) {
                   alert('No meal logged for yesterday');
@@ -202,7 +203,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
                   body: JSON.stringify({
                     chatId: yesterdayMeal.chatId,
                     mealType,
-                    date: new Date().toISOString(),
+                    date: selectedDate ? selectedDate.toISOString() : new Date().toISOString(), //Use selectedDate if available, otherwise use today
                     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
                   })
                 });
