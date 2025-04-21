@@ -167,8 +167,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         <div className="flex gap-2 overflow-x-auto py-2 mb-2">
           {[...Array(7)].map((_, i) => {
             const date = new Date();
-            date.setDate(date.getDate() - i);
-            const isToday = i === 0;
+            date.setDate(date.getDate() - (6 - i));
+            const isToday = i === 6;
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
             
