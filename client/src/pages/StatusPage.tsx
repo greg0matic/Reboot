@@ -190,10 +190,10 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               >
                 <div className="text-sm font-semibold">{dayName}</div>
                 <div className="text-xl font-bold">{dayNum}</div>
-                {isToday && allItemsChecked && (
+                {isToday && (
                   <img 
-                    src="/checked_black_icon.png" 
-                    alt="checked" 
+                    src={allItemsChecked ? "/checked_black_icon.png" : "/unchecked_icon.png"}
+                    alt={allItemsChecked ? "checked" : "unchecked"}
                     className="w-4 h-4 mt-1"
                   />
                 )}
