@@ -438,13 +438,19 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             <div className="text-center font-semibold text-gray-900">
             {data.find(d => d.day === activeDay)?.day} - {
               (() => {
+                console.log("Active day:", activeDay);
                 const dayData = data.find(d => d.day === activeDay);
                 if (dayData?.date) {
-                  const date = new Date(dayData.date);
-                  return date.toLocaleDateString('en-US', { 
+                  console.log("Date from data:", dayData.date);
+                  // Split date string and create date in local timezone
+                  const [year, month, day] = dayData.date.split('-').map(Number);
+                  const date = new Date(year, month - 1, day);
+                  const options = { 
                     month: 'short', 
-                    day: 'numeric' 
-                  });
+                    day: 'numeric',
+                  };
+                  console.log("Created Date object:", date);
+                  return date.toLocaleDateString('en-US', options);
                 }
                 return '';
               })()
