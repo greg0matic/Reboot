@@ -172,7 +172,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
         {/* Meal Cards */}
         <div className="mt-2">
-          <div className="text-[12px] font-semibold mb-1 text-left text-black">Today</div>
+
           <div className="space-y-2">
             <WeightCard
               isOpen={weightOpen}
