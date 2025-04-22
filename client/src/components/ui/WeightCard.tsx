@@ -16,9 +16,10 @@ interface WeightCardProps {
   authFetch: (url: string, options: any) => Promise<Response>;
   checked?: boolean;
   selectedDate?: Date;
+  onStatusChange?: () => void; // Added onStatusChange prop
 }
 
-export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate }: WeightCardProps) {
+export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange }: WeightCardProps) {
   const [weight, setWeight] = useState('');
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isMetric] = useState(() => {
@@ -56,7 +57,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
       let date = selectedDate ? new Date(selectedDate) : new Date();
       const now = new Date();
       date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
-      
+
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
       const req: WeighRequest = {
@@ -76,6 +77,9 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
       updateCheckedState();
       setIsDateDialogOpen(false);
       onToggle();
+      if (onStatusChange) {
+        onStatusChange();
+      }
     } catch (error) {
       console.error("Error logging weight:", error);
       alert("Failed to log weight. Please try again.");
