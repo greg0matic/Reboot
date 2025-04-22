@@ -15,9 +15,10 @@ interface WeightCardProps {
   onToggle: () => void;
   authFetch: (url: string, options: any) => Promise<Response>;
   checked?: boolean;
+  selectedDate?: Date;
 }
 
-export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: WeightCardProps) {
+export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate }: WeightCardProps) {
   const [weight, setWeight] = useState('');
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isMetric] = useState(() => {
@@ -27,7 +28,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
     return !region.includes('US');
   });
   const [isDateDialogOpen, setIsDateDialogOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [localSelectedDate, setLocalSelectedDate] = useState<Date | undefined>(new Date());
 
   const unit = isMetric ? 'kg' : 'lbs';
 
@@ -51,14 +52,10 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
       // Convert to kg if user input is in pounds
       const weightKg = isMetric ? Number(weight) : Number(weight) * 0.45359237;
 
-      // Create date object (default is today)
-      let date = selectedDate || new Date();
-      
-      // If it's a selected date, set it to current time of day
-      if (selectedDate) {
-        const now = new Date();
-        date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
-      }
+      // Use selectedDate if provided, otherwise use current date
+      let date = selectedDate ? new Date(selectedDate) : new Date();
+      const now = new Date();
+      date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
       
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -121,73 +118,12 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
             className="w-full p-2 rounded-lg mb-2 border border-gray-200"
           />
 
-          <Dialog open={isDateDialogOpen} onOpenChange={setIsDateDialogOpen}>
-            <DialogTrigger asChild>
-              <button 
-                className="w-full bg-black hover:bg-gray-800 text-white p-2 rounded-lg"
-              >
-                Log Weight
-              </button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Select Date</DialogTitle>
-              </DialogHeader>
-              <div className="flex flex-col gap-3 py-4">
-                <button 
-                  onClick={() => handleLogWeight()} 
-                  className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
-                >
-                  Today
-                </button>
-                <button 
-                  onClick={() => {
-                    const yesterday = new Date();
-                    yesterday.setDate(yesterday.getDate() - 1);
-                    setSelectedDate(yesterday);
-                    handleLogWeight();
-                  }}
-                  className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
-                >
-                  Yesterday
-                </button>
-                <button 
-                  onClick={() => {
-                    const dialogContent = document.querySelector('[role="dialog"]');
-                    if (dialogContent) {
-                      const calendar = dialogContent.querySelector('.custom-date');
-                      if (calendar) {
-                        calendar.classList.toggle('hidden');
-                      }
-                    }
-                  }} 
-                  className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded"
-                >
-                  Custom Date
-                </button>
-                <div className="custom-date hidden">
-                  <Calendar 
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    className="rounded-md border"
-                  />
-                  <div className="flex justify-end mt-4">
-                    <button 
-                      onClick={() => selectedDate && handleLogWeight()} 
-                      className={`w-full font-bold py-3 px-4 rounded ${
-                        selectedDate 
-                        ? 'bg-black hover:bg-gray-900 text-white' 
-                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
-                      }`}
-                    >
-                      Log for Selected Date
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <button 
+            onClick={handleLogWeight}
+            className="w-full bg-black hover:bg-gray-800 text-white p-2 rounded-lg"
+          >
+            Log Weight
+          </button>
         </div>
       )}
     </div>
