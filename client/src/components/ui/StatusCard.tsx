@@ -105,7 +105,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           chatId,
           mealType: title.toLowerCase(),
           mealName: "skipped",
-          date: selectedDate ? selectedDate.toISOString() : new Date().toISOString() // Use selectedDate if available
+          date: selectedDate.toISOString()
         })
       });
 
@@ -183,7 +183,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
               className="bg-gray-200 hover:bg-gray-300 cursor-pointer text-gray-700 p-2 rounded-lg text-center w-full mb-2"
               onClick={async (evt) => {
                 evt.stopPropagation();
-                const yesterday = new Date(selectedDate ? selectedDate : new Date()); //Use selectedDate if available, otherwise use today
+                const yesterday = new Date(selectedDate);
                 yesterday.setDate(yesterday.getDate() - 1);
                 const startTime = new Date(yesterday.setHours(0, 0, 0, 0));
                 const endTime = new Date(yesterday.setHours(23, 59, 59, 999));
@@ -203,7 +203,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
                   body: JSON.stringify({
                     chatId: yesterdayMeal.chatId,
                     mealType,
-                    date: selectedDate ? selectedDate.toISOString() : new Date().toISOString(), //Use selectedDate if available, otherwise use today
+                    date: selectedDate.toISOString(),
                     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
                   })
                 });
