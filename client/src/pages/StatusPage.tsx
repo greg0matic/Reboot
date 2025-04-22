@@ -133,49 +133,49 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
         {/* Date Selector */}
         <div className="grid grid-cols-7 gap-1 py-2 mb-2 w-full">
+          const [dateChecks, setDateChecks] = React.useState<{[key: string]: boolean}>({});
+
+          React.useEffect(() => {
+            const checkDailyStatus = async (date: Date) => {
+              const startTime = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+              const endTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+
+              const [weightResponse, mealsResponse] = await Promise.all([
+                authFetch(`/api/weights?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`),
+                authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
+              ]);
+
+              const weights = await weightResponse.json();
+              const meals = await mealsResponse.json();
+              
+              const hasWeight = weights && weights.length > 0;
+              const hasBreakfast = meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
+              const hasLunch = meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
+              const hasDinner = meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
+              const hasSnacks = meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
+
+              return hasWeight && hasBreakfast && hasLunch && hasDinner && hasSnacks;
+            };
+
+            const checkAllDates = async () => {
+              const checks = {};
+              for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - (6 - i));
+                checks[date.toDateString()] = await checkDailyStatus(date);
+              }
+              setDateChecks(checks);
+            };
+
+            checkAllDates();
+          }, [consumedMeals, weightLoggedToday]); // Add dependencies to update when meals or weight changes
+
           {[...Array(7)].map((_, i) => {
             const date = new Date();
             date.setDate(date.getDate() - (6 - i));
             const isToday = i === 6;
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
-
-            const [dateChecks, setDateChecks] = React.useState<{[key: string]: boolean}>({});
-
-            React.useEffect(() => {
-              const checkDailyStatus = async (date: Date) => {
-                const startTime = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-                const endTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-
-                const [weightResponse, mealsResponse] = await Promise.all([
-                  authFetch(`/api/weights?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`),
-                  authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
-                ]);
-
-                const weights = await weightResponse.json();
-                const meals = await mealsResponse.json();
-                
-                const hasWeight = weights && weights.length > 0;
-                const hasBreakfast = meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
-                const hasLunch = meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
-                const hasDinner = meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
-                const hasSnacks = meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
-
-                return hasWeight && hasBreakfast && hasLunch && hasDinner && hasSnacks;
-              };
-
-              const checkAllDates = async () => {
-                const checks = {};
-                for (let i = 6; i >= 0; i--) {
-                  const date = new Date();
-                  date.setDate(date.getDate() - (6 - i));
-                  checks[date.toDateString()] = await checkDailyStatus(date);
-                }
-                setDateChecks(checks);
-              };
-
-              checkAllDates();
-            }, []);
 
             return (
               <button
