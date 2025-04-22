@@ -229,6 +229,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setLunchOpen(!lunchOpen)}
               authFetch={authFetch}
               checked={consumedMeals.lunch}
+              selectedDate={selectedDate}
             />
             <StatusCard
                 mealType={MealType.DINNER}
@@ -237,6 +238,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setDinnerOpen(!dinnerOpen)}
               authFetch={authFetch}
               checked={consumedMeals.dinner}
+              selectedDate={selectedDate}
             />
             <StatusCard
                 mealType={MealType.SNACKDESSERT}
@@ -245,6 +247,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               onToggle={() => setSnacksOpen(!snacksOpen)}
               authFetch={authFetch}
               checked={consumedMeals.snackdessert}
+              selectedDate={selectedDate}
             />
           </div>
         </div>
