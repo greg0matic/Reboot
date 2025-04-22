@@ -118,73 +118,12 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
             className="w-full p-2 rounded-lg mb-2 border border-gray-200"
           />
 
-          <Dialog open={isDateDialogOpen} onOpenChange={setIsDateDialogOpen}>
-            <DialogTrigger asChild>
-              <button 
-                className="w-full bg-black hover:bg-gray-800 text-white p-2 rounded-lg"
-              >
-                Log Weight
-              </button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Select Date</DialogTitle>
-              </DialogHeader>
-              <div className="flex flex-col gap-3 py-4">
-                <button 
-                  onClick={() => handleLogWeight()} 
-                  className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
-                >
-                  Today
-                </button>
-                <button 
-                  onClick={() => {
-                    const yesterday = new Date();
-                    yesterday.setDate(yesterday.getDate() - 1);
-                    setSelectedDate(yesterday);
-                    handleLogWeight();
-                  }}
-                  className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
-                >
-                  Yesterday
-                </button>
-                <button 
-                  onClick={() => {
-                    const dialogContent = document.querySelector('[role="dialog"]');
-                    if (dialogContent) {
-                      const calendar = dialogContent.querySelector('.custom-date');
-                      if (calendar) {
-                        calendar.classList.toggle('hidden');
-                      }
-                    }
-                  }} 
-                  className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded"
-                >
-                  Custom Date
-                </button>
-                <div className="custom-date hidden">
-                  <Calendar 
-                    mode="single"
-                    selected={localSelectedDate}
-                    onSelect={setLocalSelectedDate}
-                    className="rounded-md border"
-                  />
-                  <div className="flex justify-end mt-4">
-                    <button 
-                      onClick={() => selectedDate && handleLogWeight()} 
-                      className={`w-full font-bold py-3 px-4 rounded ${
-                        selectedDate 
-                        ? 'bg-black hover:bg-gray-900 text-white' 
-                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
-                      }`}
-                    >
-                      Log for Selected Date
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <button 
+            onClick={handleLogWeight}
+            className="w-full bg-black hover:bg-gray-800 text-white p-2 rounded-lg"
+          >
+            Log Weight
+          </button>
         </div>
       )}
     </div>
