@@ -183,7 +183,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 key={i}
                 className={`w-full flex flex-col items-center rounded-lg p-2 transition-all duration-200 ${
                   date.toDateString() === selectedDate.toDateString() 
-                    ? 'bg-[#AECEEC] transform -translate-y-2' 
+                    ? 'bg-[#AECEEC] transform translate-y-1 shadow-md' 
                     : 'bg-gray-100 hover:bg-gray-200'
                 }`}
                 onClick={() => {
