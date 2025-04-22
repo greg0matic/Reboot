@@ -162,7 +162,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             <img
               src="/tracking_icon.png"
               alt="Tracking"
-              className="absolute right-0 w-8 h-8 mt-[6px]"
+              className="absolute right-0 w-[72px] h-[48px] mt-[6px]"
             />
           </div>
         </div>
