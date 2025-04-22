@@ -177,32 +177,42 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     };
 
     const handleLogClick = async () => {
-        if (isLoading) return;
-        try {
-            setIsLoading(true);
-            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (isLoading) {
+            console.log('Already loading, skipping request');
+            return;
+        }
 
-            let req: ChatConsumeRequest = {
+        console.log('Starting log request...');
+        setIsLoading(true);
+
+        try {
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            console.log('Preparing request with timezone:', timezone);
+
+            const req: ChatConsumeRequest = {
                 chatId: chatId,
                 mealType: mealType,
                 date: selectedDate,
                 timezone: timezone,
             };
             
+            console.log('Sending request:', req);
             const response = await authFetch('/api/chat/consume', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
             
+            console.log('Received response:', response.status);
             if (!response.ok) {
                 throw new Error(`Failed to log meal: ${response.status}`);
             }
-            
-            setIsLoading(false);
+
             navigate("/");
         } catch (error) {
             console.error('Error logging meal:', error);
+        } finally {
+            console.log('Resetting loading state');
             setIsLoading(false);
         }
     };
