@@ -119,7 +119,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               className="absolute left-0 w-8 h-8 mt-[6px]"
             />
             <img
-              src="/logo_white_on_black.png"
+              src="/reboot_logo.png"
               alt="Y Logo"
               className="w-[72px] h-[72px] mt-[6px]"
             />
@@ -129,38 +129,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               className="absolute right-0 w-8 h-8 mt-[6px]"
             />
           </div>
-          <h2 className="text-[40px] text-black text-center mt-2 font-normal">On a roll!</h2>
-        </div>
-
-        {/* Stats Section */}
-        <div className="mt-2">
-          <div className="text-[12px] font-semibold mb-1 text-left text-black">Last 7 Days</div>
-          <div className="flex gap-2 mb-2">
-          {/* Current Week Card */}
-          <div 
-            onClick={() => navigate('/tracking')}
-            className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
-          >
-            <div className="text-[48px] font-bold text-center leading-none">
-              {nutritionWeek?.baselineCalories && nutritionWeek?.dailyCalories ? 
-                Math.abs(Math.round(nutritionWeek.baselineCalories - (nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) - 1500)) : 0}
-              <span className="text-[28px] font-normal">cal</span>
-            </div>
-            <div className="text-[12px] mb-1 text-center">
-              {nutritionWeek?.baselineCalories && nutritionWeek?.dailyCalories 
-                ? (nutritionWeek.baselineCalories - (nutritionWeek.dailyCalories.reduce((a, b) => a + b, 0) / 7) - 1500) > 0 
-                  ? `below target (${nutritionWeek.baselineCalories - 1500})` 
-                  : `above target (${nutritionWeek.baselineCalories - 1500})`
-                : ''}
-            </div>
-          </div>
-
-          {/* Next Week Card */}
-          <div className="flex-1 bg-blue_component text-black px-4 pb-0.5 pt-1 rounded-xl">
-            <div className="text-[48px] font-bold text-center leading-none">1.2<span className="text-[28px] font-normal">lbs</span></div>
-            <div className="text-[12px] mb-1 text-center">lost this week</div>
-          </div>
-        </div>
         </div>
 
         {/* Date Selector */}
