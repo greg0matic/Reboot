@@ -29,6 +29,7 @@ interface ChatInterfaceProps {
     mealType: MealType;
     chatId: string;
     authFetch: any;
+    selectedDate: Date;
 }
 
 interface NutritionMetrics {
@@ -176,37 +177,15 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
     };
 
     const handleLogClick = async () => {
-        setIsLogDialogOpen(true);
-    };
-
-    const handleLogSubmit = async (timeType: LogTimeType) => {
         if (isLoading) return;
         setIsLoading(true);
-
-        // Create date object using local time for all options
-        let date = new Date();
-        if (timeType === LogTimeType.yesterday) {
-            // Create yesterday with current time
-            const yesterday = new Date();
-            yesterday.setDate(yesterday.getDate() - 1);
-            date = yesterday;
-        } else if (timeType === LogTimeType.calendar) {
-            // Use selected date but keep current time
-            const currentTime = new Date();
-            date = new Date(selectedDate!);
-            date.setHours(
-                currentTime.getHours(),
-                currentTime.getMinutes(),
-                currentTime.getSeconds(),
-                currentTime.getMilliseconds()
-            );
-        }
+        
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
+        
         let req: ChatConsumeRequest = {
             chatId: chatId,
             mealType: mealType,
-            date: date,
+            date: selectedDate,
             timezone: timezone,
         };
         await authFetch('/api/chat/consume', {
