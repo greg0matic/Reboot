@@ -92,21 +92,30 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
         body: JSON.stringify(newChatRequest)
       });
 
+      const responseText = await chatResp.text();
       if (!chatResp.ok) {
-        const errorText = await chatResp.text();
         console.log('Failed to create chat:', {
           status: chatResp.status,
-          error: errorText,
+          response: responseText,
           request: newChatRequest
         });
         return;
       }
 
-      const chatData = await chatResp.json();
-      console.log('Chat created:', chatData);
+      try {
+        const chatData = JSON.parse(responseText);
+        console.log('Chat created:', chatData);
 
       if (!chatId) {
         console.log('No chat ID received from server');
+        return;
+      }
+      } catch (error) {
+        console.log('Error parsing chat response:', {
+          error,
+          responseText,
+          request: newChatRequest
+        });
         return;
       }
 
