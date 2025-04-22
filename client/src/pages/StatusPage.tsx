@@ -156,12 +156,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             />
             <img
               src="/reboot_logo.png"
-              alt="Y Logo"
+              alt="Reboot Logo"
               className="w-[72px] h-[72px] mt-[6px]"
             />
             <img
-              src="/notifications_icon.png"
-              alt="Notifications"
+              src="/tracking_icon.png"
+              alt="Tracking"
               className="absolute right-0 w-8 h-8 mt-[6px]"
             />
           </div>
