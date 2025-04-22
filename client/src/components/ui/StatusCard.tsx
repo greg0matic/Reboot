@@ -26,7 +26,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
   React.useEffect(() => {
     setIsChecked(checked);
-  }, [checked]);
+  }, [checked, selectedDate]);
 
   React.useEffect(() => {
     if (!isOpen) {
