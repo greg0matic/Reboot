@@ -18,7 +18,7 @@ interface WeightCardProps {
   selectedDate?: Date;
 }
 
-export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: WeightCardProps) {
+export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate }: WeightCardProps) {
   const [weight, setWeight] = useState('');
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isMetric] = useState(() => {
@@ -52,14 +52,10 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false }: Wei
       // Convert to kg if user input is in pounds
       const weightKg = isMetric ? Number(weight) : Number(weight) * 0.45359237;
 
-      // Create date object (default is today)
-      let date = selectedDate || new Date();
-      
-      // If it's a selected date, set it to current time of day
-      if (selectedDate) {
-        const now = new Date();
-        date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
-      }
+      // Use selectedDate if provided, otherwise use current date
+      let date = selectedDate ? new Date(selectedDate) : new Date();
+      const now = new Date();
+      date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
       
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
