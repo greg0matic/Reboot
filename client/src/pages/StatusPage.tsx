@@ -211,6 +211,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={weightLoggedToday}
               selectedDate={selectedDate}
+              onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
             />
             <StatusCard
               mealType={MealType.BREAKFAST}
@@ -220,6 +221,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={consumedMeals.breakfast}
               selectedDate={selectedDate}
+              onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
             />
             <StatusCard
                 mealType={MealType.LUNCH}
@@ -229,6 +231,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={consumedMeals.lunch}
               selectedDate={selectedDate}
+              onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
             />
             <StatusCard
                 mealType={MealType.DINNER}
@@ -238,6 +241,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={consumedMeals.dinner}
               selectedDate={selectedDate}
+              onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
             />
             <StatusCard
                 mealType={MealType.SNACKDESSERT}
@@ -247,6 +251,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               authFetch={authFetch}
               checked={consumedMeals.snackdessert}
               selectedDate={selectedDate}
+              onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
             />
           </div>
         </div>
