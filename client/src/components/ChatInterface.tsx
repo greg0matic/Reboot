@@ -185,7 +185,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             let req: ChatConsumeRequest = {
                 chatId: chatId,
                 mealType: mealType,
-                date: selectedDateState,
+                date: selectedDate,
                 timezone: timezone,
             };
             const response = await authFetch('/api/chat/consume', {
