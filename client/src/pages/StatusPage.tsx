@@ -22,6 +22,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
 
   React.useEffect(() => {
     const checkDailyStatus = async (date: Date) => {
@@ -35,7 +36,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
       const weights = await weightResponse.json();
       const meals = await mealsResponse.json();
-      
+
       const hasWeight = weights && weights.length > 0;
       const hasBreakfast = meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
       const hasLunch = meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
@@ -56,7 +57,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkAllDates();
-  }, [authFetch, selectedDate]);
+  }, [authFetch, selectedDate, updateTrigger]);
 
   // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
@@ -111,7 +112,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkDailyMetrics();
-  }, [authFetch, selectedDate]); // Add selectedDate as dependency
+  }, [authFetch, selectedDate, updateTrigger]); // Add selectedDate as dependency
 
   useEffect(() => {
     const fetchData = async () => {
@@ -206,7 +207,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           <div className="space-y-2">
             <WeightCard
               isOpen={weightOpen}
-              onToggle={() => setWeightOpen(!weightOpen)}
+              onToggle={() => {setWeightOpen(!weightOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
               authFetch={authFetch}
               checked={weightLoggedToday}
               selectedDate={selectedDate}
@@ -215,7 +216,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               mealType={MealType.BREAKFAST}
               title="Breakfast"
               isOpen={breakfastOpen}
-              onToggle={() => setBreakfastOpen(!breakfastOpen)}
+              onToggle={() => {setBreakfastOpen(!breakfastOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
               authFetch={authFetch}
               checked={consumedMeals.breakfast}
               selectedDate={selectedDate}
@@ -224,7 +225,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 mealType={MealType.LUNCH}
               title="Lunch"
               isOpen={lunchOpen}
-              onToggle={() => setLunchOpen(!lunchOpen)}
+              onToggle={() => {setLunchOpen(!lunchOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
               authFetch={authFetch}
               checked={consumedMeals.lunch}
               selectedDate={selectedDate}
@@ -233,7 +234,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 mealType={MealType.DINNER}
               title="Dinner"
               isOpen={dinnerOpen}
-              onToggle={() => setDinnerOpen(!dinnerOpen)}
+              onToggle={() => {setDinnerOpen(!dinnerOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
               authFetch={authFetch}
               checked={consumedMeals.dinner}
               selectedDate={selectedDate}
@@ -242,7 +243,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 mealType={MealType.SNACKDESSERT}
               title="Snacks/Dessert"
               isOpen={snacksOpen}
-              onToggle={() => setSnacksOpen(!snacksOpen)}
+              onToggle={() => {setSnacksOpen(!snacksOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
               authFetch={authFetch}
               checked={consumedMeals.snackdessert}
               selectedDate={selectedDate}

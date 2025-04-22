@@ -15,6 +15,7 @@ interface StatusCardProps {
   authFetch: (url: string, options: any) => Promise<Response>;
   checked?: boolean;
   selectedDate?: Date;
+  onStatusChange?: () => void;
 }
 
 export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate }: StatusCardProps) {
@@ -113,6 +114,9 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
       setIsChecked(true);
       onToggle();
+      if (onStatusChange) {
+        onStatusChange();
+      }
     } catch (error) {
       console.error('Error skipping meal:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
