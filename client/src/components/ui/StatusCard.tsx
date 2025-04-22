@@ -94,14 +94,20 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
       if (!chatResp.ok) {
         const errorText = await chatResp.text();
-        throw new Error(`Failed to create chat: ${chatResp.status} ${errorText}`);
+        console.log('Failed to create chat:', {
+          status: chatResp.status,
+          error: errorText,
+          request: newChatRequest
+        });
+        return;
       }
 
       const chatData = await chatResp.json();
       console.log('Chat created:', chatData);
 
       if (!chatId) {
-        throw new Error('No chat ID received from server');
+        console.log('No chat ID received from server');
+        return;
       }
 
       // Log the skipped meal
