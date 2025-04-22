@@ -72,14 +72,18 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    
+    console.log('Skipping meal:', {mealType, selectedDate});
 
     try {
       // Create a new chat
+      const chatId = uuidv4();
       const newChatRequest = {
-        chatId: uuidv4(),
+        chatId,
         mealType: mealType
       };
 
+      console.log('Creating new chat:', newChatRequest);
       const chatResp = await authFetch('/api/chat/new', {
         method: 'POST',
         headers: { 
@@ -89,33 +93,41 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
       });
 
       if (!chatResp.ok) {
-        throw new Error(`Failed to create chat: ${chatResp.statusText}`);
+        const errorText = await chatResp.text();
+        throw new Error(`Failed to create chat: ${chatResp.status} ${errorText}`);
       }
 
       const chatData = await chatResp.json();
-      const chatId = chatData.chatId;
+      console.log('Chat created:', chatData);
 
       if (!chatId) {
         throw new Error('No chat ID received from server');
       }
 
       // Log the skipped meal
+      const consumeRequest = {
+        chatId,
+        mealType: mealType,
+        date: selectedDate?.toISOString() || new Date().toISOString(),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      };
+      console.log('Consuming meal:', consumeRequest);
+      
       const consumeResponse = await authFetch('/api/chat/consume', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          chatId,
-          mealType: mealType,
-          date: selectedDate?.toISOString() || new Date().toISOString(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-        })
+        body: JSON.stringify(consumeRequest)
       });
 
       if (!consumeResponse.ok) {
-        throw new Error(`Failed to log skipped meal: ${consumeResponse.statusText}`);
+        const errorText = await consumeResponse.text();
+        throw new Error(`Failed to log skipped meal: ${consumeResponse.status} ${errorText}`);
       }
+
+      const consumeData = await consumeResponse.json();
+      console.log('Meal consumed:', consumeData);
 
       setIsChecked(true);
       onToggle();
