@@ -163,7 +163,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             <img
               src="/tracking_icon.png"
               alt="Tracking"
-              className="absolute right-0 w-[72px] h-[48px] mt-[6px] cursor-pointer"
+              className="absolute right-0 w-[54px] h-[36px] mt-[6px] cursor-pointer"
               onClick={() => navigate('/tracking')}
             />
           </div>
@@ -182,7 +182,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               <button
                 key={i}
                 className={`w-full flex flex-col items-center rounded-lg p-2 ${
-                  date.toDateString() === selectedDate.toDateString() ? 'bg-blue-200' : 'bg-gray-100'
+                  date.toDateString() === selectedDate.toDateString() ? 'bg-[#AECEEC]' : 'bg-gray-100'
                 }`}
                 onClick={() => {
                   const newDate = new Date();
