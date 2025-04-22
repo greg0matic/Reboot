@@ -88,7 +88,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
       // Log the skipped meal
       const consumeRequest = {
-        chatId: chatId2,
+        chatId: chatId,
         mealType: mealType,
         date: selectedDate?.toISOString() || new Date().toISOString(),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
