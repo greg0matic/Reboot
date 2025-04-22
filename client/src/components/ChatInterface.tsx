@@ -188,6 +188,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 date: selectedDate,
                 timezone: timezone,
             };
+            
             const response = await authFetch('/api/chat/consume', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -195,19 +196,13 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             });
             
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || `Failed to log meal: ${response.status}`);
+                throw new Error(`Failed to log meal: ${response.status}`);
             }
             
-            const data = await response.json();
-            if (data.chatId) {
-                navigate("/");
-            } else {
-                throw new Error('Invalid response from server');
-            }
+            setIsLoading(false);
+            navigate("/");
         } catch (error) {
             console.error('Error logging meal:', error);
-        } finally {
             setIsLoading(false);
         }
     };
