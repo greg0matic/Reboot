@@ -41,14 +41,14 @@ interface NutritionMetrics {
 
 
 
-export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps) {
+export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Array<MealChatMessage>>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
-    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const [selectedDateState, setSelectedDateState] = useState<Date | null>(selectedDate);
     const [createChat, getChat] = useChatCache();
 
     useEffect(() => {
@@ -179,13 +179,13 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
     const handleLogClick = async () => {
         if (isLoading) return;
         setIsLoading(true);
-        
+
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        
+
         let req: ChatConsumeRequest = {
             chatId: chatId,
             mealType: mealType,
-            date: selectedDate,
+            date: selectedDateState,
             timezone: timezone,
         };
         await authFetch('/api/chat/consume', {
@@ -297,72 +297,12 @@ export function ChatInterface({mealType, authFetch, chatId}: ChatInterfaceProps)
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-2">
-                    <Dialog open={isLogDialogOpen} onOpenChange={setIsLogDialogOpen}>
-                        <DialogTrigger asChild>
-                            <button 
-                                className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
-                            >
-                                Log
-                            </button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>Select Date</DialogTitle>
-                            </DialogHeader>
-                            <div className="flex flex-col gap-3 py-4">
-                                <button 
-                                    onClick={() => {
-                                        handleLogSubmit(LogTimeType.today);
-                                    }} 
-                                    className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
-                                >
-                                    Today
-                                </button>
-                                <button 
-                                    onClick={() => {
-                                        handleLogSubmit(LogTimeType.yesterday);
-                                    }} 
-                                    className="w-full bg-black hover:bg-gray-900 text-white font-bold py-3 px-4 rounded"
-                                >
-                                    Yesterday
-                                </button>
-                                <button 
-                                    onClick={() => {
-                                        const dialogContent = document.querySelector('[role="dialog"]');
-                                        if (dialogContent) {
-                                            const calendar = dialogContent.querySelector('.custom-date');
-                                            if (calendar) {
-                                                calendar.classList.toggle('hidden');
-                                            }
-                                        }
-                                    }} 
-                                    className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded"
-                                >
-                                    Custom Date
-                                </button>
-                                <div className="custom-date hidden">
-                                    <Calendar 
-                                        mode="single"
-                                        selected={selectedDate}
-                                        onSelect={setSelectedDate}
-                                        className="rounded-md border"
-                                    />
-                                    <div className="flex justify-end mt-4">
-                                        <button 
-                                            onClick={() => handleLogSubmit(LogTimeType.calendar)}
-                                            className={`w-full font-bold py-3 px-4 rounded ${
-                                                selectedDate 
-                                                ? 'bg-black hover:bg-gray-900 text-white' 
-                                                : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
-                                            }`}
-                                        >
-                                            Log for Selected Date
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </DialogContent>
-                    </Dialog>
+                    <button 
+                        onClick={handleLogClick}
+                        className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                    >
+                        Log
+                    </button>
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
