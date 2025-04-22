@@ -178,23 +178,32 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
     const handleLogClick = async () => {
         if (isLoading) return;
-        setIsLoading(true);
+        try {
+            setIsLoading(true);
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-        let req: ChatConsumeRequest = {
-            chatId: chatId,
-            mealType: mealType,
-            date: selectedDateState,
-            timezone: timezone,
-        };
-        await authFetch('/api/chat/consume', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(req),
-        });
-        navigate("/");
-        setIsLogDialogOpen(false);
+            let req: ChatConsumeRequest = {
+                chatId: chatId,
+                mealType: mealType,
+                date: selectedDateState,
+                timezone: timezone,
+            };
+            const response = await authFetch('/api/chat/consume', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to log meal');
+            }
+            
+            navigate("/");
+        } catch (error) {
+            console.error('Error logging meal:', error);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const renderOptionBubbles = (message: Message) => {
