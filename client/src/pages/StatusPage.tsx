@@ -23,7 +23,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [selectedDate, setSelectedDate] = React.useState(new Date());
 
   // Consolidate weight and meal checks into single algorithm
-  // Update metrics when selected date changes
   React.useEffect(() => {
     const checkDailyMetrics = async () => {
       try {
@@ -76,7 +75,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkDailyMetrics();
-  }, [authFetch]);
+  }, [authFetch, selectedDate]); // Add selectedDate as dependency
 
   useEffect(() => {
     const fetchData = async () => {
@@ -172,7 +171,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             const isToday = i === 6;
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
-            
+
             const allItemsChecked = weightLoggedToday && 
               consumedMeals.breakfast && 
               consumedMeals.lunch && 
