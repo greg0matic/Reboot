@@ -72,7 +72,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    
+
     console.log('Skipping meal:', {mealType, selectedDate});
 
     try {
@@ -83,42 +83,54 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
         mealType: mealType
       };
 
-      console.log('Creating new chat:', newChatRequest);
-      const chatResp = await authFetch('/api/chat/new', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(newChatRequest)
-      });
-
-      if (!chatResp.ok) {
-        const errorText = await chatResp.text();
-        console.log('Failed to create chat:', {
-          status: chatResp.status,
-          error: errorText,
-          request: newChatRequest
-        });
+      console.log('Starting chat creation...');
+      let chatId2;
+      try {
+        chatId2 = createChat(authFetch, mealType, 'skip');
+        console.log('Chat ID generated:', chatId2);
+      } catch (error) {
+        console.log('Error creating chat:', error);
         return;
       }
 
-      const chatData = await chatResp.json();
-      console.log('Chat created:', chatData);
-      
-      if (!chatId) {
+      try {
+        const chatResp = await authFetch('/api/chat/new', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(newChatRequest)
+        });
+
+        if (!chatResp.ok) {
+          const errorText = await chatResp.text();
+          console.log('Failed to create chat:', {
+            status: chatResp.status,
+            error: errorText,
+            request: newChatRequest
+          });
+          return;
+        }
+      } catch (error) {
+        console.log('Error checking chat response:', error);
+        return;
+      }
+
+
+      if (!chatId2) {
         console.log('No chat ID received from server');
         return;
       }
 
       // Log the skipped meal
       const consumeRequest = {
-        chatId,
+        chatId: chatId2,
         mealType: mealType,
         date: selectedDate?.toISOString() || new Date().toISOString(),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       };
       console.log('Consuming meal:', consumeRequest);
-      
+
       const consumeResponse = await authFetch('/api/chat/consume', {
         method: 'POST',
         headers: { 
