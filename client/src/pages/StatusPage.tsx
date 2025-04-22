@@ -170,7 +170,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         </div>
 
         {/* Date Selector */}
-        <div className="grid grid-cols-7 gap-1 py-2 mb-6 w-full shadow-md rounded-lg bg-white">
+        <div className="grid grid-cols-7 gap-1 py-2 mb-6 w-full bg-white">
           {[...Array(7)].map((_, i) => {
             const date = new Date();
             date.setDate(date.getDate() - (6 - i));
@@ -183,7 +183,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 key={i}
                 className={`w-full flex flex-col items-center rounded-lg p-2 transition-all duration-200 ${
                   date.toDateString() === selectedDate.toDateString() 
-                    ? 'bg-[#AECEEC] transform -translate-y-1 shadow-md' 
+                    ? 'bg-[#AECEEC] transform -translate-y-2' 
                     : 'bg-gray-100 hover:bg-gray-200'
                 }`}
                 onClick={() => {
