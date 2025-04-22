@@ -75,22 +75,26 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
     try {
       // Create a new chat
+      const newChatRequest = {
+        chatId: uuidv4(),
+        mealType: mealType
+      };
+
       const chatResp = await authFetch('/api/chat/new', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          mealType: title.toLowerCase()
-        })
+        body: JSON.stringify(newChatRequest)
       });
 
       if (!chatResp.ok) {
-        const errorData = await chatResp.json();
-        throw new Error(`Failed to create chat: ${errorData.message || chatResp.statusText}`);
+        throw new Error(`Failed to create chat: ${chatResp.statusText}`);
       }
 
-      const { chatId } = await chatResp.json();
+      const chatData = await chatResp.json();
+      const chatId = chatData.chatId;
+
       if (!chatId) {
         throw new Error('No chat ID received from server');
       }
@@ -103,15 +107,14 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
         },
         body: JSON.stringify({
           chatId,
-          mealType: title.toLowerCase(),
-          mealName: "skipped",
-          date: selectedDate.toISOString()
+          mealType: mealType,
+          date: selectedDate?.toISOString() || new Date().toISOString(),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
         })
       });
 
       if (!consumeResponse.ok) {
-        const errorData = await consumeResponse.json();
-        throw new Error(`Failed to log skipped meal: ${errorData.error || consumeResponse.statusText}`);
+        throw new Error(`Failed to log skipped meal: ${consumeResponse.statusText}`);
       }
 
       setIsChecked(true);
