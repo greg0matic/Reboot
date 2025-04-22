@@ -18,20 +18,25 @@ export function expressApp() {
     }
   }));
   app.use((req, res, next) => {
-    res.set('Access-Control-Allow-Origin', 'https://localhost');
+    const origin = req.headers.origin || 'https://localhost';
+    res.set('Access-Control-Allow-Origin', origin);
     res.set('Access-Control-Allow-Credentials', 'true');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    
+    // Handle WebSocket upgrade headers
+    if (req.headers['upgrade'] === 'websocket') {
+      res.set('Connection', 'Upgrade');
+      res.set('Upgrade', 'websocket');
+    }
 
     if (req.method === 'OPTIONS') {
-      // Send response to OPTIONS requests
-      res.set('Access-Control-Allow-Methods', 'GET');
-      res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-      res.set('Access-Control-Max-Age', '3600');
-      res.status(204).send('');
+      res.status(204).end();
       return;
     }
 
     next();
-  })
+  });
   registerRoutes(app);
   return app;
 }

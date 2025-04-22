@@ -11,6 +11,42 @@ interface StatusPageProps {
 }
 
 export default function StatusPage({ handleSendMessage, onBack, authFetch}: StatusPageProps) {
+  const [dateChecks, setDateChecks] = React.useState<{[key: string]: boolean}>({});
+
+  React.useEffect(() => {
+    const checkDailyStatus = async (date: Date) => {
+      const startTime = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const endTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+
+      const [weightResponse, mealsResponse] = await Promise.all([
+        authFetch(`/api/weights?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`),
+        authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
+      ]);
+
+      const weights = await weightResponse.json();
+      const meals = await mealsResponse.json();
+      
+      const hasWeight = weights && weights.length > 0;
+      const hasBreakfast = meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
+      const hasLunch = meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
+      const hasDinner = meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
+      const hasSnacks = meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
+
+      return hasWeight && hasBreakfast && hasLunch && hasDinner && hasSnacks;
+    };
+
+    const checkAllDates = async () => {
+      const checks = {};
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - (6 - i));
+        checks[date.toDateString()] = await checkDailyStatus(date);
+      }
+      setDateChecks(checks);
+    };
+
+    checkAllDates();
+  }, [consumedMeals, weightLoggedToday, authFetch]);
   const navigate = useNavigate();
   const [weightOpen, setWeightOpen] = React.useState(false);
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
@@ -120,12 +156,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             />
             <img
               src="/reboot_logo.png"
-              alt="Y Logo"
+              alt="Reboot Logo"
               className="w-[72px] h-[72px] mt-[6px]"
             />
             <img
-              src="/notifications_icon.png"
-              alt="Notifications"
+              src="/tracking_icon.png"
+              alt="Tracking"
               className="absolute right-0 w-8 h-8 mt-[6px]"
             />
           </div>
@@ -139,12 +175,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             const isToday = i === 6;
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
-
-            const allItemsChecked = weightLoggedToday && 
-              consumedMeals.breakfast && 
-              consumedMeals.lunch && 
-              consumedMeals.dinner && 
-              consumedMeals.snackdessert;
 
             return (
               <button
@@ -161,8 +191,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 <div className="text-sm font-semibold">{dayName}</div>
                 <div className="text-xl font-bold">{dayNum}</div>
                 <img 
-                  src={allItemsChecked ? "/all_checked.png" : "/all_not_checked.png"}
-                  alt={allItemsChecked ? "checked" : "unchecked"}
+                  src={dateChecks[date.toDateString()] ? "/all_checked.png" : "/all_not_checked.png"}
+                  alt={dateChecks[date.toDateString()] ? "checked" : "unchecked"}
                   className="w-4 h-4 mt-1"
                 />
               </button>
