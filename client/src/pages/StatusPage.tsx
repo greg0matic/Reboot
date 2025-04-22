@@ -11,7 +11,17 @@ interface StatusPageProps {
 }
 
 export default function StatusPage({ handleSendMessage, onBack, authFetch}: StatusPageProps) {
+  const navigate = useNavigate();
   const [dateChecks, setDateChecks] = React.useState<{[key: string]: boolean}>({});
+  const [weightOpen, setWeightOpen] = React.useState(false);
+  const [breakfastOpen, setBreakfastOpen] = React.useState(false);
+  const [lunchOpen, setLunchOpen] = React.useState(false);
+  const [dinnerOpen, setDinnerOpen] = React.useState(false);
+  const [snacksOpen, setSnacksOpen] = React.useState(false);
+  const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
+  const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
+  const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
+  const [selectedDate, setSelectedDate] = React.useState(new Date());
 
   React.useEffect(() => {
     const checkDailyStatus = async (date: Date) => {
@@ -46,7 +56,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkAllDates();
-  }, [consumedMeals, weightLoggedToday, authFetch]);
+  }, [authFetch, selectedDate]);
   const navigate = useNavigate();
   const [weightOpen, setWeightOpen] = React.useState(false);
   const [breakfastOpen, setBreakfastOpen] = React.useState(false);
