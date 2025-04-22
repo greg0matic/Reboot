@@ -28,7 +28,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
     return !region.includes('US');
   });
   const [isDateDialogOpen, setIsDateDialogOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [localSelectedDate, setLocalSelectedDate] = useState<Date | undefined>(new Date());
 
   const unit = isMetric ? 'kg' : 'lbs';
 
@@ -165,8 +165,8 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
                 <div className="custom-date hidden">
                   <Calendar 
                     mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
+                    selected={localSelectedDate}
+                    onSelect={setLocalSelectedDate}
                     className="rounded-md border"
                   />
                   <div className="flex justify-end mt-4">
