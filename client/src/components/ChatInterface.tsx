@@ -195,10 +195,16 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             });
             
             if (!response.ok) {
-                throw new Error('Failed to log meal');
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || `Failed to log meal: ${response.status}`);
             }
             
-            navigate("/");
+            const data = await response.json();
+            if (data.chatId) {
+                navigate("/");
+            } else {
+                throw new Error('Invalid response from server');
+            }
         } catch (error) {
             console.error('Error logging meal:', error);
         } finally {
