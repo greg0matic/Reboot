@@ -67,7 +67,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
 
   const handleCreateMeal = (preset: string) => {
     const chatId = createChat(authFetch, mealType, preset);
-    navigate(`/meal/${mealType}/${chatId}`);
+    navigate(`/meal/${mealType}/${chatId}`, { state: { selectedDate } });
   }
 
   const handleSkipMeal = async (e: React.MouseEvent) => {
