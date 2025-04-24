@@ -22,6 +22,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
 
   React.useEffect(() => {
@@ -176,9 +177,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             alt="Previous Week"
             className="w-8 h-8 cursor-pointer"
             onClick={() => {
-              const newDate = new Date(selectedDate);
+              const newDate = new Date(endDate);
               newDate.setDate(newDate.getDate() - 7);
-              setSelectedDate(newDate);
+              setEndDate(newDate);
             }}
           />
           <img
@@ -186,18 +187,18 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             alt="Next Week"
             className="w-8 h-8 cursor-pointer"
             onClick={() => {
-              const newDate = new Date(selectedDate);
+              const newDate = new Date(endDate);
               newDate.setDate(newDate.getDate() + 7);
               const today = new Date();
               if (newDate <= today) {
-                setSelectedDate(newDate);
+                setEndDate(newDate);
               }
             }}
           />
         </div>
         <div className="grid grid-cols-7 gap-1 py-2 mb-6 w-full bg-white">
           {[...Array(7)].map((_, i) => {
-            const date = new Date(selectedDate);
+            const date = new Date(endDate);
             date.setDate(date.getDate() - (6 - i));
             const isToday = date.toDateString() === new Date().toDateString();
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
