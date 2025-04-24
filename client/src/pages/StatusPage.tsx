@@ -169,7 +169,31 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           </div>
         </div>
 
-        {/* Date Selector */}
+        {/* Date Navigation and Selector */}
+        <div className="flex items-center justify-between mb-2">
+          <img
+            src="/left_play.png"
+            alt="Previous Week"
+            className="w-8 h-8 cursor-pointer"
+            onClick={() => {
+              const newDate = new Date(selectedDate);
+              newDate.setDate(newDate.getDate() - 7);
+              setSelectedDate(newDate);
+            }}
+          />
+          <img
+            src="/right_play.png"
+            alt="Next Week"
+            className="w-8 h-8 cursor-pointer"
+            onClick={() => {
+              const newDate = new Date(selectedDate);
+              newDate.setDate(newDate.getDate() + 7);
+              if (newDate <= new Date()) {
+                setSelectedDate(newDate);
+              }
+            }}
+          />
+        </div>
         <div className="grid grid-cols-7 gap-1 py-2 mb-6 w-full bg-white">
           {[...Array(7)].map((_, i) => {
             const date = new Date();
