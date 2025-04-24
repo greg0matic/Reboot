@@ -188,7 +188,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             onClick={() => {
               const newDate = new Date(selectedDate);
               newDate.setDate(newDate.getDate() + 7);
-              if (newDate <= new Date()) {
+              const today = new Date();
+              if (newDate <= today) {
                 setSelectedDate(newDate);
               }
             }}
