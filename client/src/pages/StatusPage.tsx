@@ -151,8 +151,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         <div className="mb-4">
           <div className="relative flex justify-center">
             <img
-              src="/menu_icon.png"
-              alt="Menu"
+              src="/notifications_icon.png"
+              alt="Notifications"
               className="absolute left-0 w-8 h-8 mt-[6px]"
             />
             <img
@@ -183,7 +183,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 key={i}
                 className={`w-full flex flex-col items-center rounded-lg p-2 transition-all duration-200 ${
                   date.toDateString() === selectedDate.toDateString() 
-                    ? 'bg-[#AECEEC] transform -translate-y-2' 
+                    ? 'bg-[#AECEEC] transform translate-y-2 shadow-md' 
                     : 'bg-gray-100 hover:bg-gray-200'
                 }`}
                 onClick={() => {

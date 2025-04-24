@@ -107,7 +107,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
           </span>
         </div>
         <img 
-          src={isOpen ? '/close_icon.png' : '/open_icon.png'} 
+          src={'/close_icon.png'} 
           alt={isOpen ? 'Close' : 'Open'} 
           className="w-8 h-8"
         />
