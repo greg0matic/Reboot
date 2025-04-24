@@ -22,6 +22,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const [beforeSelectedDate, setBeforeSelectedDate] = React.useState(4); // Days before selected date
+  const [afterSelectedDate, setAfterSelectedDate] = React.useState(2); // Days after selected date
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
 
   React.useEffect(() => {
@@ -48,16 +50,16 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
 
     const checkAllDates = async () => {
       const checks = {};
-      for (let i = 6; i >= 0; i--) {
-        const date = new Date();
-        date.setDate(date.getDate() - (6 - i));
+      for (let i = beforeSelectedDate + afterSelectedDate; i >= 0; i--) {
+        const date = new Date(selectedDate);
+        date.setDate(date.getDate() - (beforeSelectedDate + afterSelectedDate) + i);
         checks[date.toDateString()] = await checkDailyStatus(date);
       }
       setDateChecks(checks);
     };
 
     checkAllDates();
-  }, [authFetch, selectedDate, updateTrigger]);
+  }, [authFetch, selectedDate, updateTrigger, beforeSelectedDate, afterSelectedDate]);
 
   // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
@@ -196,9 +198,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           />
         </div>
         <div className="grid grid-cols-7 gap-1 py-2 mb-6 w-full bg-white">
-          {[...Array(7)].map((_, i) => {
+          {[...Array(beforeSelectedDate + afterSelectedDate + 1)].map((_, i) => {
             const date = new Date(selectedDate);
-            date.setDate(date.getDate() - (6 - i));
+            date.setDate(date.getDate() - beforeSelectedDate + i);
             const isToday = date.toDateString() === new Date().toDateString();
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
