@@ -211,11 +211,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                     ? 'bg-[#AECEEC] transform translate-y-2 shadow-md' 
                     : 'bg-gray-100 hover:bg-gray-200'
                 }`}
-                onClick={() => {
-                  const newDate = new Date();
-                  newDate.setDate(newDate.getDate() - (6 - i));
-                  setSelectedDate(newDate);
-                }}
+                onClick={() => setSelectedDate(date)}
               >
                 <div className="text-sm font-semibold">{dayName}</div>
                 <div className="text-xl font-bold">{dayNum}</div>
