@@ -135,7 +135,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           </span>
         </div>
         <img 
-          src={isOpen ? '/close_icon.png' : '/open_icon.png'} 
+          src={'/close_icon.png'} 
           alt={isOpen ? 'Close' : 'Open'} 
           className="w-8 h-8"
         />
