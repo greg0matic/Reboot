@@ -50,7 +50,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     const checkAllDates = async () => {
       const checks = {};
       for (let i = 6; i >= 0; i--) {
-        const date = new Date();
+        const date = new Date(endDate);
         date.setDate(date.getDate() - (6 - i));
         checks[date.toDateString()] = await checkDailyStatus(date);
       }
@@ -58,7 +58,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkAllDates();
-  }, [authFetch, selectedDate, updateTrigger]);
+  }, [authFetch, endDate, updateTrigger]);
 
   // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
@@ -180,6 +180,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               const newDate = new Date(endDate);
               newDate.setDate(newDate.getDate() - 7);
               setEndDate(newDate);
+              const newSelectedDate = new Date(selectedDate);
+              newSelectedDate.setDate(newSelectedDate.getDate() - 7);
+              setSelectedDate(newSelectedDate);
             }}
           />
           <img
@@ -192,6 +195,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               const today = new Date();
               if (newDate <= today) {
                 setEndDate(newDate);
+                const newSelectedDate = new Date(selectedDate);
+                newSelectedDate.setDate(newSelectedDate.getDate() + 7);
+                setSelectedDate(newSelectedDate);
               }
             }}
           />
