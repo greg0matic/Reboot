@@ -149,7 +149,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     <div className="flex flex-col min-h-screen h-full bg-white">
       <div className="px-4 pt-4">
         {/* Header */}
-        <div className="mb-4">
+        <div className="mb-0">
           <div className="relative flex justify-center">
             <img
               src="/notifications_icon.png"
@@ -171,11 +171,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         </div>
 
         {/* Date Navigation and Selector */}
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between">
           <img
             src="/left_play.png"
             alt="Previous Week"
-            className="w-8 h-8 cursor-pointer"
+            className="w-8 cursor-pointer"
             onClick={() => {
               const newDate = new Date(endDate);
               newDate.setDate(newDate.getDate() - 7);
@@ -188,7 +188,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           <img
             src="/right_play.png"
             alt="Next Week"
-            className="w-8 h-8 cursor-pointer"
+            className="w-8 cursor-pointer"
             onClick={() => {
               const newDate = new Date(endDate);
               newDate.setDate(newDate.getDate() + 7);
