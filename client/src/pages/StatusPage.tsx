@@ -242,6 +242,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               checked={consumedMeals.lunch}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
+              calories={mealResponses?.find(m => m.mealType.toUpperCase() === 'LUNCH')?.calories}
             />
             <StatusCard
                 mealType={MealType.DINNER}
@@ -252,6 +253,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               checked={consumedMeals.dinner}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
+              calories={mealResponses?.find(m => m.mealType.toUpperCase() === 'DINNER')?.calories}
             />
             <StatusCard
                 mealType={MealType.SNACKDESSERT}
@@ -262,6 +264,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               checked={consumedMeals.snackdessert}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
+              calories={mealResponses?.find(m => m.mealType.toUpperCase() === 'SNACKDESSERT')?.calories}
             />
           </div>
         </div>
