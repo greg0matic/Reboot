@@ -20,7 +20,7 @@ interface WeightCardProps {
   weight?: number;
 }
 
-export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange }: WeightCardProps) {
+export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange, weight }: WeightCardProps) {
   const [inputWeight, setInputWeight] = useState('');
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [displayWeight, setDisplayWeight] = useState<number | undefined>(weight);
