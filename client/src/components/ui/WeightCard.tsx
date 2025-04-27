@@ -116,9 +116,14 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
               </span>
             </div>
             {displayWeight !== undefined && (
-              <span className="text-lg font-medium text-white">
-                {isMetric ? displayWeight.toFixed(1) : (displayWeight * 2.20462).toFixed(1)} {unit}
-              </span>
+              <div className="flex items-baseline">
+                <span className="text-2xl font-medium text-white">
+                  {isMetric ? displayWeight.toFixed(1) : (displayWeight * 2.20462).toFixed(1)}
+                </span>
+                <span className="ml-1 text-base font-semibold text-white">
+                  {unit}
+                </span>
+              </div>
             )}
           </div>
         )}
