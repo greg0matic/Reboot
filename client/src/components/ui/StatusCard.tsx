@@ -139,9 +139,14 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
               </span>
             </div>
             {calories !== undefined && (
-              <span className="text-lg font-medium text-white">
-                {Math.round(calories)} cal
-              </span>
+              <div className="flex items-baseline">
+                <span className="text-2xl font-medium text-white">
+                  {Math.round(calories)}
+                </span>
+                <span className="ml-1 text-base font-semibold text-white">
+                  cal
+                </span>
+              </div>
             )}
           </div>
         )}
