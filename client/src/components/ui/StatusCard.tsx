@@ -124,29 +124,48 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           : 'bg-black h-[48px]'
       }`}
     >
-      <div className="px-3 relative flex items-center justify-between h-[48px]">
-        <div className="flex items-center">
-          <img 
-            src={isLocallyChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
-            alt={isLocallyChecked ? "Checked" : "Unchecked"}
-            className="w-8 h-8"
-          />
-          <div className={`ml-2 flex-1 flex items-center justify-between pr-3 ${isOpen ? 'text-black' : 'text-white'}`}>
-            <span className="text-base font-semibold">
-              {title}
-            </span>
-            {!isOpen && calories !== undefined && (
-              <span className="text-lg font-medium">
+      <div className="px-3 relative flex items-center h-[48px]">
+        {/* Closed State */}
+        {!isOpen && (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center">
+              <img 
+                src={isLocallyChecked ? "/check_icon_white.png" : "/unchecked_icon.png"}
+                alt={isLocallyChecked ? "Checked" : "Unchecked"}
+                className="w-8 h-8"
+              />
+              <span className="ml-2 text-base font-semibold text-white">
+                {title}
+              </span>
+            </div>
+            {calories !== undefined && (
+              <span className="text-lg font-medium text-white">
                 {Math.round(calories)} cal
               </span>
             )}
           </div>
-        </div>
-        <img 
-          src={'/close_icon.png'} 
-          alt={isOpen ? 'Close' : 'Open'} 
-          className="w-8 h-8"
-        />
+        )}
+        
+        {/* Open State */}
+        {isOpen && (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center">
+              <img 
+                src={isLocallyChecked ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                alt={isLocallyChecked ? "Checked" : "Unchecked"}
+                className="w-8 h-8"
+              />
+              <span className="ml-2 text-base font-semibold text-black">
+                {title}
+              </span>
+            </div>
+            <img 
+              src="/close_icon.png" 
+              alt="Close"
+              className="w-8 h-8"
+            />
+          </div>
+        )}
       </div>
 
       {isOpen && isThinking && "Thinking...."}
