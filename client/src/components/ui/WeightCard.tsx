@@ -16,7 +16,8 @@ interface WeightCardProps {
   authFetch: (url: string, options: any) => Promise<Response>;
   checked?: boolean;
   selectedDate?: Date;
-  onStatusChange?: () => void; // Added onStatusChange prop
+  onStatusChange?: () => void;
+  weight?: number;
 }
 
 export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange }: WeightCardProps) {
@@ -102,9 +103,14 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
             alt={isLocallyChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
-          <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
-            Weight
-          </span>
+          <div className={`ml-2 flex items-center ${isOpen ? 'text-black' : 'text-white'}`}>
+            <span className="text-base font-semibold">Weight</span>
+            {!isOpen && weight && (
+              <span className="ml-2 text-sm">
+                ({isMetric ? weight.toFixed(1) : (weight * 2.20462).toFixed(1)} {unit})
+              </span>
+            )}
+          </div>
         </div>
         <img 
           src={'/close_icon.png'} 

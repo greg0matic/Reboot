@@ -238,11 +238,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           <div className="space-y-2">
             <WeightCard
               isOpen={weightOpen}
-              onToggle={() => {setWeightOpen(!weightOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
+              onToggle={() => {setWeightOpen(!weightOpen); setUpdateTrigger(updateTrigger + 1);}}
               authFetch={authFetch}
               checked={weightLoggedToday}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
+              weight={nutritionWeek?.dailyData?.[6]?.weight || undefined}
             />
             <StatusCard
               mealType={MealType.BREAKFAST}
