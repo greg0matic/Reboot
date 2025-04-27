@@ -267,6 +267,20 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               calories={mealResponses?.find(m => m.mealType.toUpperCase() === 'SNACKDESSERT')?.calories}
             />
           </div>
+
+          {/* Total Calories */}
+          <div className="flex justify-end mt-2">
+            <div className="flex items-baseline">
+              <span className="text-2xl font-medium text-black">
+                {Math.round(
+                  (mealResponses?.reduce((sum, meal) => sum + (meal?.calories || 0), 0)) || 0
+                )}
+              </span>
+              <span className="ml-1 text-base font-semibold text-black">
+                cal
+              </span>
+            </div>
+          </div>
         </div>
 
       </div>
