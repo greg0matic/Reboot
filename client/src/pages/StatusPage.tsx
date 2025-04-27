@@ -21,6 +21,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
+  const [weights, setWeights] = React.useState<{weight_kg: number}[]>([]);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
@@ -78,10 +79,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         if (!weightResponse.ok) {
           console.error('Weight fetch failed:', weightResponse.status);
           setWeightLoggedToday(false);
+          setWeights([]);
         } else {
           try {
-            const weights = await weightResponse.json();
-            setWeightLoggedToday(weights && weights.length > 0);
+            const weightsData = await weightResponse.json();
+            setWeights(weightsData);
+            setWeightLoggedToday(weightsData && weightsData.length > 0);
           } catch (error) {
             console.error('Error parsing weight response:', error);
             setWeightLoggedToday(false);
@@ -243,7 +246,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               checked={weightLoggedToday}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
-              weight={nutritionWeek?.dailyData?.[6]?.weight || undefined}
+              weight={weights?.[0]?.weight_kg}
             />
             <StatusCard
               mealType={MealType.BREAKFAST}
