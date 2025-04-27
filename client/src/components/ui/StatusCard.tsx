@@ -130,9 +130,16 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
             alt={isLocallyChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
-          <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
-            {title}
-          </span>
+          <div className={`ml-2 flex items-center ${isOpen ? 'text-black' : 'text-white'}`}>
+            <span className="text-base font-semibold">
+              {title}
+            </span>
+            {!isOpen && mealResponse && (
+              <span className="ml-2 text-sm">
+                ({Math.round(mealResponse.meals[0]?.calories || 0)} cal)
+              </span>
+            )}
+          </div>
         </div>
         <img 
           src={'/close_icon.png'} 
