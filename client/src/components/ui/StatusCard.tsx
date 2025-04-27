@@ -19,7 +19,7 @@ interface StatusCardProps {
   calories?: number;
 }
 
-export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate, onStatusChange }: StatusCardProps) {
+export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate, onStatusChange, calories }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isThinking, setIsThinking] = React.useState(false);
   const [mealResponse, setMealResponse] = React.useState<MealResponse|null>();
