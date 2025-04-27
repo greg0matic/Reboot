@@ -18,9 +18,9 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
   const [snacksOpen, setSnacksOpen] = React.useState(false);
-  const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
+  const [weights, setWeights] = React.useState<{weight_kg: number}[]>([]);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
@@ -78,10 +78,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         if (!weightResponse.ok) {
           console.error('Weight fetch failed:', weightResponse.status);
           setWeightLoggedToday(false);
+          setWeights([]);
         } else {
           try {
-            const weights = await weightResponse.json();
-            setWeightLoggedToday(weights && weights.length > 0);
+            const weightsData = await weightResponse.json();
+            setWeights(weightsData);
+            setWeightLoggedToday(weightsData && weightsData.length > 0);
           } catch (error) {
             console.error('Error parsing weight response:', error);
             setWeightLoggedToday(false);
@@ -115,34 +117,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     checkDailyMetrics();
   }, [authFetch, selectedDate, updateTrigger]); // Add selectedDate as dependency
 
-  useEffect(() => {
-    const fetchData = async () => {
-      // Get yesterday's date as the end date for current week
-      const today = new Date();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-      yesterday.setHours(23, 59, 59, 999);
-
-      // Current week data (8 days ago up to yesterday)
-      const endTime = yesterday;
-
-      const startTime = new Date(endTime);
-      startTime.setDate(startTime.getDate() - 6); 
-      startTime.setHours(0, 0, 0, 0);
-
-      console.log('Status Page Date Range:', {
-        start: startTime.toLocaleString(),
-        end: endTime.toLocaleString(),
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-      });
-
-      const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
-      const response = await data.json() as NutritionWeekResponse;
-      setNutritionWeek(response);
-    };
-
-    fetchData();
-  }, [authFetch]); // Add authFetch as dependency
+  
 
 
   return (
@@ -238,11 +213,12 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           <div className="space-y-2">
             <WeightCard
               isOpen={weightOpen}
-              onToggle={() => {setWeightOpen(!weightOpen); setUpdateTrigger(updateTrigger + 1);}} // Trigger redraw
+              onToggle={() => {setWeightOpen(!weightOpen); setUpdateTrigger(updateTrigger + 1);}}
               authFetch={authFetch}
               checked={weightLoggedToday}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
+              weight={weights?.[0]?.weight_kg}
             />
             <StatusCard
               mealType={MealType.BREAKFAST}
