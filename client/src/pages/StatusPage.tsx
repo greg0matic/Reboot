@@ -152,8 +152,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         <div className="mb-0">
           <div className="relative flex justify-center">
             <img
-              src="/notifications_icon.png"
-              alt="Notifications"
+              src="/menu_icon.png"
+              alt="Menu"
               className="absolute left-0 w-8 h-8 mt-[6px]"
             />
             <img
@@ -232,7 +232,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           })}
         </div>
 
-        {/* Meal Cards */}
+        {/* Cards */}
         <div className="mt-2">
 
           <div className="space-y-2">
