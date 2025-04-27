@@ -22,6 +22,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
 
   React.useEffect(() => {
@@ -49,7 +50,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     const checkAllDates = async () => {
       const checks = {};
       for (let i = 6; i >= 0; i--) {
-        const date = new Date();
+        const date = new Date(endDate);
         date.setDate(date.getDate() - (6 - i));
         checks[date.toDateString()] = await checkDailyStatus(date);
       }
@@ -57,7 +58,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     };
 
     checkAllDates();
-  }, [authFetch, selectedDate, updateTrigger]);
+  }, [authFetch, endDate, updateTrigger]);
 
   // Consolidate weight and meal checks into single algorithm
   React.useEffect(() => {
@@ -148,11 +149,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     <div className="flex flex-col min-h-screen h-full bg-white">
       <div className="px-4 pt-4">
         {/* Header */}
-        <div className="mb-4">
+        <div className="mb-0">
           <div className="relative flex justify-center">
             <img
-              src="/notifications_icon.png"
-              alt="Notifications"
+              src="/menu_icon.png"
+              alt="Menu"
               className="absolute left-0 w-8 h-8 mt-[6px]"
             />
             <img
@@ -169,12 +170,43 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           </div>
         </div>
 
-        {/* Date Selector */}
+        {/* Date Navigation and Selector */}
+        <div className="flex items-center justify-between">
+          <img
+            src="/left_play.png"
+            alt="Previous Week"
+            className="w-8 cursor-pointer"
+            onClick={() => {
+              const newDate = new Date(endDate);
+              newDate.setDate(newDate.getDate() - 7);
+              setEndDate(newDate);
+              const newSelectedDate = new Date(selectedDate);
+              newSelectedDate.setDate(newSelectedDate.getDate() - 7);
+              setSelectedDate(newSelectedDate);
+            }}
+          />
+          <img
+            src="/right_play.png"
+            alt="Next Week"
+            className="w-8 cursor-pointer"
+            onClick={() => {
+              const newDate = new Date(endDate);
+              newDate.setDate(newDate.getDate() + 7);
+              const today = new Date();
+              if (newDate <= today) {
+                setEndDate(newDate);
+                const newSelectedDate = new Date(selectedDate);
+                newSelectedDate.setDate(newSelectedDate.getDate() + 7);
+                setSelectedDate(newSelectedDate);
+              }
+            }}
+          />
+        </div>
         <div className="grid grid-cols-7 gap-1 py-2 mb-6 w-full bg-white">
           {[...Array(7)].map((_, i) => {
-            const date = new Date();
+            const date = new Date(endDate);
             date.setDate(date.getDate() - (6 - i));
-            const isToday = i === 6;
+            const isToday = date.toDateString() === new Date().toDateString();
             const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
             const dayNum = date.getDate();
 
@@ -186,11 +218,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                     ? 'bg-[#AECEEC] transform translate-y-2 shadow-md' 
                     : 'bg-gray-100 hover:bg-gray-200'
                 }`}
-                onClick={() => {
-                  const newDate = new Date();
-                  newDate.setDate(newDate.getDate() - (6 - i));
-                  setSelectedDate(newDate);
-                }}
+                onClick={() => setSelectedDate(date)}
               >
                 <div className="text-sm font-semibold">{dayName}</div>
                 <div className="text-xl font-bold">{dayNum}</div>
@@ -204,7 +232,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           })}
         </div>
 
-        {/* Meal Cards */}
+        {/* Cards */}
         <div className="mt-2">
 
           <div className="space-y-2">
