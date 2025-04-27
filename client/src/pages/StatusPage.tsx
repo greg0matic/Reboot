@@ -18,7 +18,6 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [lunchOpen, setLunchOpen] = React.useState(false);
   const [dinnerOpen, setDinnerOpen] = React.useState(false);
   const [snacksOpen, setSnacksOpen] = React.useState(false);
-  const [nutritionWeek, setNutritionWeek] = React.useState<NutritionWeekResponse>();
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [weights, setWeights] = React.useState<{weight_kg: number}[]>([]);
@@ -118,34 +117,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
     checkDailyMetrics();
   }, [authFetch, selectedDate, updateTrigger]); // Add selectedDate as dependency
 
-  useEffect(() => {
-    const fetchData = async () => {
-      // Get yesterday's date as the end date for current week
-      const today = new Date();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-      yesterday.setHours(23, 59, 59, 999);
-
-      // Current week data (8 days ago up to yesterday)
-      const endTime = yesterday;
-
-      const startTime = new Date(endTime);
-      startTime.setDate(startTime.getDate() - 6); 
-      startTime.setHours(0, 0, 0, 0);
-
-      console.log('Status Page Date Range:', {
-        start: startTime.toLocaleString(),
-        end: endTime.toLocaleString(),
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-      });
-
-      const data = await authFetch(`/api/nutrition/week?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`);
-      const response = await data.json() as NutritionWeekResponse;
-      setNutritionWeek(response);
-    };
-
-    fetchData();
-  }, [authFetch]); // Add authFetch as dependency
+  
 
 
   return (
