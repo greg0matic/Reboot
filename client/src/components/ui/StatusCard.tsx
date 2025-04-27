@@ -16,6 +16,7 @@ interface StatusCardProps {
   checked?: boolean;
   selectedDate?: Date;
   onStatusChange?: () => void;
+  calories?: number;
 }
 
 export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate, onStatusChange }: StatusCardProps) {

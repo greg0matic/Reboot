@@ -21,6 +21,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [consumedMeals, setConsumedMeals] = React.useState<{[key: string]: boolean}>({});
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [weights, setWeights] = React.useState<{weight_kg: number}[]>([]);
+  const [mealResponses, setMealResponses] = React.useState<any[]>([]);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
@@ -98,6 +99,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           try {
             const consumedMealsData = await mealsResponse.json();
             console.log('Consumed meals response data:', consumedMealsData);
+            setMealResponses(consumedMealsData);
             setConsumedMeals({
               breakfast: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
               lunch: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
@@ -229,6 +231,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
               checked={consumedMeals.breakfast}
               selectedDate={selectedDate}
               onStatusChange={() => setUpdateTrigger(prev => prev + 1)}
+              calories={mealResponses?.find(m => m.mealType.toUpperCase() === 'BREAKFAST')?.calories}
             />
             <StatusCard
                 mealType={MealType.LUNCH}
