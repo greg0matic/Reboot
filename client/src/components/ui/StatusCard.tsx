@@ -131,7 +131,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
             alt={isLocallyChecked ? "Checked" : "Unchecked"}
             className="w-8 h-8"
           />
-          <div className={`ml-2 flex items-center justify-between flex-1 ${isOpen ? 'text-black' : 'text-white'}`}>
+          <div className={`ml-2 flex-1 flex items-center justify-between pr-3 ${isOpen ? 'text-black' : 'text-white'}`}>
             <span className="text-base font-semibold">
               {title}
             </span>
