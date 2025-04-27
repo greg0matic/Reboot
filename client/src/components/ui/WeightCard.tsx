@@ -21,8 +21,9 @@ interface WeightCardProps {
 }
 
 export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange }: WeightCardProps) {
-  const [weight, setWeight] = useState('');
+  const [inputWeight, setInputWeight] = useState('');
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
+  const [displayWeight, setDisplayWeight] = useState<number | undefined>(weight);
   const [isMetric] = useState(() => {
     // Get user's locale region
     const region = new Intl.DateTimeFormat().resolvedOptions().locale;
@@ -44,15 +45,19 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
     setIsChecked(true);
   };
 
+  React.useEffect(() => {
+    setDisplayWeight(weight);
+  }, [weight]);
+
   const handleLogWeight = async () => {
-    if (!weight || isNaN(Number(weight))) {
+    if (!inputWeight || isNaN(Number(inputWeight))) {
       alert("Please enter a valid weight");
       return;
     }
 
     try {
       // Convert to kg if user input is in pounds
-      const weightKg = isMetric ? Number(weight) : Number(weight) * 0.45359237;
+      const weightKg = isMetric ? Number(inputWeight) : Number(inputWeight) * 0.45359237;
 
       // Use selectedDate if provided, otherwise use current date
       let date = selectedDate ? new Date(selectedDate) : new Date();
@@ -105,9 +110,9 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
           />
           <div className={`ml-2 flex items-center ${isOpen ? 'text-black' : 'text-white'}`}>
             <span className="text-base font-semibold">Weight</span>
-            {!isOpen && weight && (
+            {!isOpen && displayWeight !== undefined && (
               <span className="ml-2 text-sm">
-                ({isMetric ? weight.toFixed(1) : (weight * 2.20462).toFixed(1)} {unit})
+                ({isMetric ? displayWeight.toFixed(1) : (displayWeight * 2.20462).toFixed(1)} {unit})
               </span>
             )}
           </div>
@@ -122,8 +127,8 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
         <div onClick={(e) => e.stopPropagation()} className="px-3 pb-3">
           <input
             type="number"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
+            value={inputWeight}
+            onChange={(e) => setInputWeight(e.target.value)}
             placeholder={`Enter weight (${unit})`}
             className="w-full p-2 rounded-lg mb-2 border border-gray-200"
           />
