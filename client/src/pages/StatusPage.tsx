@@ -269,7 +269,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           </div>
 
           {/* Total Calories */}
-          <div className="flex justify-end mt-2">
+          <div className="px-3 flex justify-end mt-2">
             <div className="flex items-baseline">
               <span className="text-2xl font-medium text-black">
                 {Math.round(
