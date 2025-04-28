@@ -208,7 +208,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 throw new Error(`Failed to log meal: ${response.status}`);
             }
 
-            navigate("/");
+            navigate("/", { state: { selectedDate } });
         } catch (error) {
             console.error('Error logging meal:', error);
         } finally {
