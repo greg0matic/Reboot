@@ -20,7 +20,7 @@ interface WeightCardProps {
   weight?: number;
 }
 
-export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange }: WeightCardProps) {
+export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selectedDate, onStatusChange, weight }: WeightCardProps) {
   const [inputWeight, setInputWeight] = useState('');
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [displayWeight, setDisplayWeight] = useState<number | undefined>(weight);
@@ -101,27 +101,53 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
           : 'bg-black h-[48px]'
       }`}
     >
-      <div className="px-3 relative flex items-center justify-between h-[48px]">
-        <div className="flex items-center">
-          <img 
-            src={isLocallyChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
-            alt={isLocallyChecked ? "Checked" : "Unchecked"}
-            className="w-8 h-8"
-          />
-          <div className={`ml-2 flex items-center ${isOpen ? 'text-black' : 'text-white'}`}>
-            <span className="text-base font-semibold">Weight</span>
-            {!isOpen && displayWeight !== undefined && (
-              <span className="ml-2 text-sm">
-                ({isMetric ? displayWeight.toFixed(1) : (displayWeight * 2.20462).toFixed(1)} {unit})
+      <div className="px-3 relative flex items-center h-[48px]">
+        {/* Closed State */}
+        {!isOpen && (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center">
+              <img 
+                src={isLocallyChecked ? "/check_icon_white.png" : "/unchecked_icon.png"}
+                alt={isLocallyChecked ? "Checked" : "Unchecked"}
+                className="w-8 h-8"
+              />
+              <span className="ml-2 text-base font-semibold text-white">
+                Weight
               </span>
+            </div>
+            {displayWeight !== undefined && (
+              <div className="flex items-baseline">
+                <span className="text-2xl font-medium text-white">
+                  {isMetric ? displayWeight.toFixed(1) : (displayWeight * 2.20462).toFixed(1)}
+                </span>
+                <span className="ml-1 text-base font-semibold text-white">
+                  {unit}
+                </span>
+              </div>
             )}
           </div>
-        </div>
-        <img 
-          src={'/close_icon.png'} 
-          alt={isOpen ? 'Close' : 'Open'} 
-          className="w-8 h-8"
-        />
+        )}
+        
+        {/* Open State */}
+        {isOpen && (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center">
+              <img 
+                src={isLocallyChecked ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                alt={isLocallyChecked ? "Checked" : "Unchecked"}
+                className="w-8 h-8"
+              />
+              <span className="ml-2 text-base font-semibold text-black">
+                Weight
+              </span>
+            </div>
+            <img 
+              src="/close_icon.png" 
+              alt="Close"
+              className="w-8 h-8"
+            />
+          </div>
+        )}
       </div>
       {isOpen && (
         <div onClick={(e) => e.stopPropagation()} className="px-3 pb-3">

@@ -16,9 +16,10 @@ interface StatusCardProps {
   checked?: boolean;
   selectedDate?: Date;
   onStatusChange?: () => void;
+  calories?: number;
 }
 
-export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate, onStatusChange }: StatusCardProps) {
+export function StatusCard({ mealType, title, isOpen, onToggle, children, authFetch, checked = false, selectedDate, onStatusChange, calories }: StatusCardProps) {
   const [isLocallyChecked, setIsChecked] = React.useState(checked);
   const [isThinking, setIsThinking] = React.useState(false);
   const [mealResponse, setMealResponse] = React.useState<MealResponse|null>();
@@ -123,22 +124,53 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           : 'bg-black h-[48px]'
       }`}
     >
-      <div className="px-3 relative flex items-center justify-between h-[48px]">
-        <div className="flex items-center">
-          <img 
-            src={isLocallyChecked ? (isOpen ? "/checked_icon.png" : "/check_icon_white.png") : (isOpen ? "/unchecked_black_icon.png" : "/unchecked_icon.png")}
-            alt={isLocallyChecked ? "Checked" : "Unchecked"}
-            className="w-8 h-8"
-          />
-          <span className={`text-base font-semibold ml-2 ${isOpen ? 'text-black' : 'text-white'}`}>
-            {title}
-          </span>
-        </div>
-        <img 
-          src={'/close_icon.png'} 
-          alt={isOpen ? 'Close' : 'Open'} 
-          className="w-8 h-8"
-        />
+      <div className="px-3 relative flex items-center h-[48px]">
+        {/* Closed State */}
+        {!isOpen && (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center">
+              <img 
+                src={isLocallyChecked ? "/check_icon_white.png" : "/unchecked_icon.png"}
+                alt={isLocallyChecked ? "Checked" : "Unchecked"}
+                className="w-8 h-8"
+              />
+              <span className="ml-2 text-base font-semibold text-white">
+                {title}
+              </span>
+            </div>
+            {calories !== undefined && (
+              <div className="flex items-baseline">
+                <span className="text-2xl font-medium text-white">
+                  {Math.round(calories)}
+                </span>
+                <span className="ml-1 text-base font-semibold text-white">
+                  cal
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* Open State */}
+        {isOpen && (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center">
+              <img 
+                src={isLocallyChecked ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                alt={isLocallyChecked ? "Checked" : "Unchecked"}
+                className="w-8 h-8"
+              />
+              <span className="ml-2 text-base font-semibold text-black">
+                {title}
+              </span>
+            </div>
+            <img 
+              src="/close_icon.png" 
+              alt="Close"
+              className="w-8 h-8"
+            />
+          </div>
+        )}
       </div>
 
       {isOpen && isThinking && "Thinking...."}
