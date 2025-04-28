@@ -22,7 +22,13 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [weights, setWeights] = React.useState<{weight_kg: number}[]>([]);
   const [mealResponses, setMealResponses] = React.useState<any[]>([]);
-  const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const { state } = useLocation();
+  const [selectedDate, setSelectedDate] = React.useState(() => {
+    if (state?.selectedDate) {
+      return new Date(state.selectedDate);
+    }
+    return new Date();
+  });
   const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
 
