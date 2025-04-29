@@ -307,18 +307,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
            <div className="text-[10px] font-normal leading-tight text-left">average daily calories</div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[12px]   top-1 text-left">Fat Burned</div>
+          <div className="text-[12px]   top-1 text-left">Fat</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
           </div>
-           <div className="text-[10px] font-normal  text-left leading-tight">weight equivalent</div>
+           <div className="text-[10px] font-normal  text-left leading-tight">burned this week</div>
             <div className="text-[24px] font-bold text-left mt-3 mb-1">
             {Math.round(weeklyMetrics.deficit)}
           </div>
            <div className="text-[10px] font-normal leading-tight text-left">average calorie  deficit</div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[12px]  top-1 text-left">Weight Lost</div>
+          <div className="text-[12px]  top-1 text-left">Weight</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {formatWeight(weeklyMetrics.weightLost, isMetric)}
           </div>
