@@ -297,36 +297,42 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       <div className="flex justify-between mb-1 w-full h-[18vh]">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[12px] font-medium  top-1 text-left">Daily Calories</div>
-          <div className="text-[44px] font-bold text-left leading-none">
-            {Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg)}
+          <div className={`text-[44px] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
+            {Math.abs(Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg))}
           </div>
-          <div className="text-[10px] font-normal  text-left leading-tight">less than prev week</div>
+          <div className="text-[10px] font-normal text-left leading-tight">
+            {weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'more than prev week' : 'less than prev week'}
+          </div>
           <div className="text-[24px] font-bold text-left mt-3 mb-1">
             {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
-           <div className="text-[10px] font-normal leading-tight text-left">average daily calories</div>
+          <div className="text-[10px] font-normal leading-tight text-left">average daily calories</div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[12px]   top-1 text-left">Fat</div>
-          <div className="text-[44px] font-bold text-left leading-none">
-            {parseFloat(weeklyMetrics.fatBurn) > 0 ? parseFloat(weeklyMetrics.fatBurn) : 0}
+          <div className="text-[12px] top-1 text-left">Fat</div>
+          <div className={`text-[44px] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
+            {Math.abs(parseFloat(weeklyMetrics.fatBurn))}
           </div>
-           <div className="text-[10px] font-normal  text-left leading-tight">burned this week</div>
-            <div className="text-[24px] font-bold text-left mt-3 mb-1">
+          <div className="text-[10px] font-normal text-left leading-tight">
+            {parseFloat(weeklyMetrics.fatBurn) < 0 ? 'gained this week' : 'burned this week'}
+          </div>
+          <div className="text-[24px] font-bold text-left mt-3 mb-1">
             {Math.round(weeklyMetrics.deficit)}
           </div>
-           <div className="text-[10px] font-normal leading-tight text-left">average calorie  deficit</div>
+          <div className="text-[10px] font-normal leading-tight text-left">average calorie deficit</div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
-          <div className="text-[12px]  top-1 text-left">Weight</div>
-          <div className="text-[44px] font-bold text-left leading-none">
-            {formatWeight(weeklyMetrics.weightLost, isMetric)}
+          <div className="text-[12px] top-1 text-left">Weight</div>
+          <div className={`text-[44px] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
+            {formatWeight(Math.abs(weeklyMetrics.weightLost), isMetric)}
           </div>
-           <div className="text-[10px] font-normal  text-left leading-tight">lost this week</div>
-            <div className="text-[24px] font-bold text-left mt-3 mb-1">
-            {formatWeight(weeklyMetrics.totalWeightLost,isMetric)}
+          <div className="text-[10px] font-normal text-left leading-tight">
+            {weeklyMetrics.weightLost < 0 ? 'gained this week' : 'lost this week'}
           </div>
-           <div className="text-[10px] font-normal leading-tight text-left">total weight lost</div>
+          <div className="text-[24px] font-bold text-left mt-3 mb-1">
+            {formatWeight(weeklyMetrics.totalWeightLost, isMetric)}
+          </div>
+          <div className="text-[10px] font-normal leading-tight text-left">total weight lost</div>
         </div>
       </div>
 
