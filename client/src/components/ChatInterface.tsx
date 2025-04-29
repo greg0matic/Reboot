@@ -208,7 +208,9 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 throw new Error(`Failed to log meal: ${response.status}`);
             }
 
-            navigate("/");
+            // Convert selectedDate to proper Date object before passing
+            const dateToPass = selectedDate instanceof Date ? selectedDate : new Date(selectedDate);
+            navigate("/", { state: { selectedDate: dateToPass } });
         } catch (error) {
             console.error('Error logging meal:', error);
         } finally {

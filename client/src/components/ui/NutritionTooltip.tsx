@@ -62,17 +62,17 @@ export function NutritionTooltip({
       <p className="text-sm text-gray-700">
         <span className="font-medium">Weight:</span> {weight ? weight : '0'}{weightUnit}
       </p>
-      <p className="text-sm text-gray-700 flex items-center">
+      <p className="text-sm text-gray-700">
         <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#9575D9" }}></span>
-        <span className="font-medium">Protein: </span> {protein ? Math.round(protein) : '0'}g ({proteinPercent ? Math.round(proteinPercent) : '0'}%)
+        <span className="font-medium mr-2">Protein:</span>{protein ? Math.round(protein) : '0'}g ({proteinPercent ? Math.round(proteinPercent) : '0'}%)
       </p>
       <p className="text-sm text-gray-700 flex items-center">
         <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
-        <span className="font-medium">Carbs: </span> {carbs ? Math.round(carbs) : '0'}g ({carbsPercent ? Math.round(carbsPercent) : '0'}%)
+        <span className="font-medium mr-1">Carbs:</span>{carbs ? Math.round(carbs) : '0'}g ({carbsPercent ? Math.round(carbsPercent) : '0'}%)
       </p>
       <p className="text-sm text-gray-700 flex items-center">
         <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
-        <span className="font-medium">Fat: </span> {fat ? Math.round(fat) : '0'}g ({fatPercent ? Math.round(fatPercent) : '0'}%)
+        <span className="font-medium mr-1">Fat:</span>{fat ? Math.round(fat) : '0'}g ({fatPercent ? Math.round(fatPercent) : '0'}%)
       </p>
     </div>
   );

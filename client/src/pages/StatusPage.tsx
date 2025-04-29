@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useLocation} from "react-router-dom";
 import {StatusCard} from '@/components/ui/StatusCard';
 import {WeightCard} from '@/components/ui/WeightCard';
 import {MealType, NutritionWeekResponse} from "../../../shared/schema";
@@ -22,7 +22,13 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
   const [weightLoggedToday, setWeightLoggedToday] = React.useState(false);
   const [weights, setWeights] = React.useState<{weight_kg: number}[]>([]);
   const [mealResponses, setMealResponses] = React.useState<any[]>([]);
-  const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const { state } = useLocation();
+  const [selectedDate, setSelectedDate] = React.useState(() => {
+    if (state?.selectedDate) {
+      return new Date(state.selectedDate);
+    }
+    return new Date();
+  });
   const [endDate, setEndDate] = React.useState(new Date());
   const [updateTrigger, setUpdateTrigger] = React.useState(0); // Added state to trigger redraw
 
