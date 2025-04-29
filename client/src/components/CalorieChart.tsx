@@ -521,17 +521,17 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
               <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
               <p className="text-sm text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
-                <span className="font-medium">Protein:</span> {Math.round(data.find(d => d.day === activeDay)?.protein || 0)}g 
+                <span className="font-medium mr-1">Protein:</span>{Math.round(data.find(d => d.day === activeDay)?.protein || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.proteinPercent || 0)}%)
               </p>
               <p className="text-sm text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
-                <span className="font-medium">Fat:</span> {Math.round(data.find(d => d.day === activeDay)?.fat || 0)}g 
+                <span className="font-medium mr-1">Fat:</span>{Math.round(data.find(d => d.day === activeDay)?.fat || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.fatPercent || 0)}%)
               </p>
               <p className="text-sm text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
-                <span className="font-medium">Carbs:</span> {Math.round(data.find(d => d.day === activeDay)?.carbs || 0)}g 
+                <span className="font-medium mr-1">Carbs:</span>{Math.round(data.find(d => d.day === activeDay)?.carbs || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.carbsPercent || 0)}%)
               </p>
             </div>
