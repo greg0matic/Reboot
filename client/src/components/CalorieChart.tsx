@@ -479,8 +479,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="flex">
             {/* Left column: Calories, Deficit/Surplus, Weight */}
             <div className="flex-1 pr-2 border-r border-gray-200">
-              <p className="text-sm text-gray-700">
-                <span className="font-medium">Calories:</span> {data.find(d => d.day === activeDay)?.calories || 0}
+              <p className="text-sm text-gray-700 flex items-center">
+                <span className="font-medium mr-1">Calories:</span>{data.find(d => d.day === activeDay)?.calories || 0}
               </p>
 
               {(() => {
@@ -489,14 +489,14 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
                 if (deficit > 0) {
                   return (
-                    <p className="text-sm text-green-600">
-                      <span className="font-medium">Deficit:</span> {Math.round(deficit)} cal
+                    <p className="text-sm text-green-600 flex items-center">
+                      <span className="font-medium mr-1">Deficit:</span>{Math.round(deficit)} cal
                     </p>
                   );
                 } else if (deficit < 0) {
                   return (
-                    <p className="text-sm text-red-600">
-                      <span className="font-medium">Surplus:</span> {Math.abs(Math.round(deficit))} cal
+                    <p className="text-sm text-red-600 flex items-center">
+                      <span className="font-medium mr-1">Surplus:</span>{Math.abs(Math.round(deficit))} cal
                     </p>
                   );
                 }
@@ -507,8 +507,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const weight = data.find(d => d.day === activeDay)?.weight;
                 if (weight) {
                   return (
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Weight:</span> {formatWeight(weight, isMetric)} {weightUnit}
+                    <p className="text-sm text-gray-700 flex items-center">
+                      <span className="font-medium mr-1">Weight:</span>{formatWeight(weight, isMetric)} {weightUnit}
                     </p>
                   );
                 }
@@ -517,7 +517,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </div>
 
             {/* Right column: Macronutrients */}
-            <div className="flex-1 pl-2">
+            <div className="flex-1 pl-2 pr-2">
               <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
               <p className="text-sm text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>

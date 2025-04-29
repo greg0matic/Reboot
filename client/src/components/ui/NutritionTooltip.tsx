@@ -62,9 +62,10 @@ export function NutritionTooltip({
       <p className="text-sm text-gray-700">
         <span className="font-medium">Weight:</span> {weight ? weight : '0'}{weightUnit}
       </p>
+      
       <p className="text-sm text-gray-700">
         <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#9575D9" }}></span>
-        <span className="font-medium mr-2">Protein:</span>{protein ? Math.round(protein) : '0'}g ({proteinPercent ? Math.round(proteinPercent) : '0'}%)
+        <span className="font-medium mr-2">Protein</span>{protein ? Math.round(protein) : '0'}g ({proteinPercent ? Math.round(proteinPercent) : '0'}%)
       </p>
       <p className="text-sm text-gray-700 flex items-center">
         <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
