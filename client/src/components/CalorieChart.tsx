@@ -517,7 +517,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             </div>
 
             {/* Right column: Macronutrients */}
-            <div className="flex-1 pl-2">
+            <div className="flex-1 pl-2 pr-2">
               <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
               <p className="text-sm text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
