@@ -300,7 +300,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[44px] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg))}
           </div>
-          <div className="text-[10px] font-normal text-left leading-tight">
+          <div className={`text-[10px] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'more than prev week' : 'less than prev week'}
           </div>
           <div className="text-[24px] font-bold text-left mt-3 mb-1">
@@ -313,7 +313,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[44px] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(parseFloat(weeklyMetrics.fatBurn))}
           </div>
-          <div className="text-[10px] font-normal text-left leading-tight">
+          <div className={`text-[10px] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {parseFloat(weeklyMetrics.fatBurn) < 0 ? 'gained this week' : 'burned this week'}
           </div>
           <div className="text-[24px] font-bold text-left mt-3 mb-1">
@@ -326,7 +326,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[44px] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {formatWeight(Math.abs(weeklyMetrics.weightLost), isMetric)}
           </div>
-          <div className="text-[10px] font-normal text-left leading-tight">
+          <div className={`text-[10px] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.weightLost < 0 ? 'gained this week' : 'lost this week'}
           </div>
           <div className="text-[24px] font-bold text-left mt-3 mb-1">
