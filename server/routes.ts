@@ -26,6 +26,12 @@ import {and, desc, eq, gte, lte, sum} from "drizzle-orm";
 import {zodToJsonSchema} from "zod-to-json-schema";
 import assert from "node:assert/strict";
 import {authenticateJWT} from "./lib/auth";
+import openai from 'openai'; // Import openai library
+import ffmpeg from '@ffmpeg-installer/ffmpeg';
+import { spawn } from 'child_process';
+import fs from 'fs';
+import multer from 'multer';
+
 
 const {Pool} = pg;
 
@@ -35,6 +41,7 @@ const __dirname = path.dirname(__filename);
 
 export function registerRoutes(app: Express): void {
     app.use(express.json());
+    const upload = multer();
 
     // Set up EJS as the view engine
     app.set('view engine', 'ejs');
@@ -304,7 +311,7 @@ export function registerRoutes(app: Express): void {
       try {
         const start = new Date(req.query.startTime as string);
         const end = new Date(req.query.endTime as string);
-        
+
         const meals = await db.select()
           .from(consumedTable)
           .where(and(
@@ -312,7 +319,7 @@ export function registerRoutes(app: Express): void {
             gte(consumedTable.createdAt, start),
             lte(consumedTable.createdAt, end)
           ));
-        
+
         res.json(meals);
       } catch (error) {
         console.error('Error querying consumed meals:', error);
@@ -556,7 +563,7 @@ export function registerRoutes(app: Express): void {
       try {
         const start = new Date(req.query.startTime as string);
         const end = new Date(req.query.endTime as string);
-        
+
         const weights = await db.select()
           .from(weighTable)
           .where(and(
@@ -564,64 +571,60 @@ export function registerRoutes(app: Express): void {
             gte(weighTable.createdAt, start),
             lte(weighTable.createdAt, end)
           ));
-        
+
         res.json(weights);
       } catch (error) {
         console.error('Error querying weights:', error);
         res.status(500).json({ error: 'Failed to query weights' });
       }
     });
+
+    // Add the transcribe endpoint
+    app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
+        try {
+            const audioFile = req.file;
+            if (!audioFile) {
+                return res.status(400).json({ error: 'No audio file provided' });
+            }
+
+            // Save audio file temporarily
+            const tempPath = path.join(__dirname, 'temp.webm');
+            await fs.promises.writeFile(tempPath, audioFile.buffer);
+
+            // Convert to mp3 using ffmpeg
+            const outputPath = path.join(__dirname, 'temp.mp3');
+            await new Promise((resolve, reject) => {
+                const process = spawn(ffmpeg.path, [
+                    '-i', tempPath,
+                    '-vn',
+                    '-acodec', 'libmp3lame',
+                    '-ac', '1',
+                    '-ar', '16000',
+                    '-f', 'mp3',
+                    outputPath
+                ]);
+
+                process.on('close', resolve);
+                process.on('error', reject);
+            });
+
+            // Transcribe using OpenAI
+            const audioStream = fs.createReadStream(outputPath);
+            const transcript = await openai.audio.transcriptions.create({
+                file: audioStream,
+                model: "whisper-1",
+            });
+
+            // Cleanup temporary files
+            fs.unlinkSync(tempPath);
+            fs.unlinkSync(outputPath);
+
+            res.json({ text: transcript.text });
+        } catch (error) {
+            console.error('Transcription error:', error);
+            res.status(500).json({ error: 'Transcription failed' });
+        }
+    });
 }
 
-import ffmpeg from '@ffmpeg-installer/ffmpeg';
-import { spawn } from 'child_process';
-import fs from 'fs';
-import path from 'path';
-
-// Add this to your existing route definitions
-// Add the transcribe endpoint
-    app.post('/api/transcribe', async (req, res) => {
-  try {
-    const audioFile = req.files?.audio;
-    if (!audioFile) {
-      return res.status(400).json({ error: 'No audio file provided' });
-    }
-
-    // Save audio file temporarily
-    const tempPath = path.join(__dirname, 'temp.webm');
-    await fs.promises.writeFile(tempPath, audioFile.data);
-
-    // Convert to mp3 using ffmpeg
-    const outputPath = path.join(__dirname, 'temp.mp3');
-    await new Promise((resolve, reject) => {
-      const process = spawn(ffmpeg.path, [
-        '-i', tempPath,
-        '-vn',
-        '-acodec', 'libmp3lame',
-        '-ac', '1',
-        '-ar', '16000',
-        '-f', 'mp3',
-        outputPath
-      ]);
-
-      process.on('close', resolve);
-      process.on('error', reject);
-    });
-
-    // Transcribe using OpenAI
-    const audioStream = fs.createReadStream(outputPath);
-    const transcript = await openai.audio.transcriptions.create({
-      file: audioStream,
-      model: "whisper-1",
-    });
-
-    // Cleanup temporary files
-    fs.unlinkSync(tempPath);
-    fs.unlinkSync(outputPath);
-
-    res.json({ text: transcript.text });
-  } catch (error) {
-    console.error('Transcription error:', error);
-    res.status(500).json({ error: 'Transcription failed' });
-  }
-});
+import {exportLogsAsText, clearLogs} from "./lib/logs";
