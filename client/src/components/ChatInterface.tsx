@@ -195,14 +195,14 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 date: selectedDate,
                 timezone: timezone,
             };
-            
+
             console.log('Sending request:', req);
             const response = await authFetch('/api/chat/consume', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
-            
+
             console.log('Received response:', response.status);
             if (!response.ok) {
                 throw new Error(`Failed to log meal: ${response.status}`);
@@ -325,6 +325,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     >
                         Log
                     </button>
+                    <VoiceRecorder onTranscription={(text) => setInput(text)} />
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
@@ -358,3 +359,5 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
         </div>
     );
 }
+
+import { VoiceRecorder } from './VoiceRecorder';
