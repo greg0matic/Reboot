@@ -88,8 +88,8 @@ const App: React.FC = () => {
       <QueryClientProvider client={queryClient}>
         <HashRouter>
           <AppRoutes />
+          <Toaster />
         </HashRouter>
-        <Toaster />
       </QueryClientProvider>
     </ChatProvider>
   );
