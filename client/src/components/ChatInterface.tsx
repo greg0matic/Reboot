@@ -325,7 +325,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     >
                         Log
                     </button>
-                    <VoiceRecorder onTranscription={(text) => setInput(text)} />
+                    <VoiceRecorder onTranscription={(text) => {
+                      setInput(text);
+                      handleSubmit(new Event('submit') as React.FormEvent);
+                    }} />
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
