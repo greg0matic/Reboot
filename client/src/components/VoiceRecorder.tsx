@@ -28,6 +28,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
       setIsRecording(true);
     } catch (err) {
       console.error('Error accessing microphone:', err);
+      // Just log to console and continue silently
     }
   };
 
@@ -58,10 +59,8 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
           }
         } catch (err) {
           console.error('Error transcribing audio:', err);
-          // Notify user of error
-          if (window.confirm('Failed to transcribe audio. Would you like to try again?')) {
-            startRecording();
-          }
+          // Just log to console and continue
+          startRecording();
         }
 
         mediaStreamRef.current?.getTracks().forEach(track => track.stop());
