@@ -573,3 +573,54 @@ export function registerRoutes(app: Express): void {
     });
 }
 
+import ffmpeg from '@ffmpeg-installer/ffmpeg';
+import { spawn } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+
+// Add this to your existing route definitions
+app.post('/api/transcribe', async (req, res) => {
+  try {
+    const audioFile = req.files?.audio;
+    if (!audioFile) {
+      return res.status(400).json({ error: 'No audio file provided' });
+    }
+
+    // Save audio file temporarily
+    const tempPath = path.join(__dirname, 'temp.webm');
+    await fs.promises.writeFile(tempPath, audioFile.data);
+
+    // Convert to mp3 using ffmpeg
+    const outputPath = path.join(__dirname, 'temp.mp3');
+    await new Promise((resolve, reject) => {
+      const process = spawn(ffmpeg.path, [
+        '-i', tempPath,
+        '-vn',
+        '-acodec', 'libmp3lame',
+        '-ac', '1',
+        '-ar', '16000',
+        '-f', 'mp3',
+        outputPath
+      ]);
+
+      process.on('close', resolve);
+      process.on('error', reject);
+    });
+
+    // Transcribe using OpenAI
+    const audioStream = fs.createReadStream(outputPath);
+    const transcript = await openai.audio.transcriptions.create({
+      file: audioStream,
+      model: "whisper-1",
+    });
+
+    // Cleanup temporary files
+    fs.unlinkSync(tempPath);
+    fs.unlinkSync(outputPath);
+
+    res.json({ text: transcript.text });
+  } catch (error) {
+    console.error('Transcription error:', error);
+    res.status(500).json({ error: 'Transcription failed' });
+  }
+});

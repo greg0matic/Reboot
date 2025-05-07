@@ -195,14 +195,14 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 date: selectedDate,
                 timezone: timezone,
             };
-            
+
             console.log('Sending request:', req);
             const response = await authFetch('/api/chat/consume', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
-            
+
             console.log('Received response:', response.status);
             if (!response.ok) {
                 throw new Error(`Failed to log meal: ${response.status}`);
@@ -325,6 +325,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     >
                         Log
                     </button>
+                    <VoiceRecorder onTranscription={(text) => setInput(text)} />
                     <div className="relative bg-black rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
@@ -358,3 +359,30 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
         </div>
     );
 }
+
+// Placeholder component - needs implementation with OpenAI's Whisper API
+const VoiceRecorder = ({ onTranscription }) => {
+  const [isRecording, setIsRecording] = useState(false);
+  const [transcription, setTranscription] = useState('');
+
+  const startRecording = () => {
+    setIsRecording(true);
+    // Implement audio recording and transcription logic here using OpenAI's Whisper API
+    // ...
+  };
+
+  const stopRecording = () => {
+    setIsRecording(false);
+    // ... stop recording and send transcription to onTranscription
+    onTranscription(transcription);
+  };
+
+
+  return (
+    <div>
+      <button onClick={startRecording} disabled={isRecording}>Start Recording</button>
+      <button onClick={stopRecording} disabled={!isRecording}>Stop Recording</button>
+      <p>Transcription: {transcription}</p>
+    </div>
+  );
+};
