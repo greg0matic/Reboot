@@ -579,7 +579,8 @@ import fs from 'fs';
 import path from 'path';
 
 // Add this to your existing route definitions
-app.post('/api/transcribe', async (req, res) => {
+// Add the transcribe endpoint
+    app.post('/api/transcribe', async (req, res) => {
   try {
     const audioFile = req.files?.audio;
     if (!audioFile) {
