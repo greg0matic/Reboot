@@ -1,0 +1,34 @@
+client:536 WebSocket connection to 'wss://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev:24678/?token=eU0cjmwOZlhv' failed: 
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+client:560 [vite] server connection lost. Polling for restart...
+VoiceRecorder.tsx:27 RecordRTC version:  5.6.2
+VoiceRecorder.tsx:27 started recording audio stream.
+VoiceRecorder.tsx:27 Using recorderType: StereoAudioRecorder
+VoiceRecorder.tsx:27 StereoAudioRecorder is set to record number of channels: 2
+VoiceRecorder.tsx:27 [Deprecation] The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio-worklet)
+StereoAudioRecorder @ recordrtc.js?v=aa4727ff:1945
+initRecorder @ recordrtc.js?v=aa4727ff:51
+startRecording @ recordrtc.js?v=aa4727ff:36
+startRecording @ VoiceRecorder.tsx:27
+await in startRecording
+callCallback2 @ chunk-276SZO74.js?v=aa4727ff:3674
+invokeGuardedCallbackDev @ chunk-276SZO74.js?v=aa4727ff:3699
+invokeGuardedCallback @ chunk-276SZO74.js?v=aa4727ff:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-276SZO74.js?v=aa4727ff:3736
+executeDispatch @ chunk-276SZO74.js?v=aa4727ff:7014
+processDispatchQueueItemsInOrder @ chunk-276SZO74.js?v=aa4727ff:7034
+processDispatchQueue @ chunk-276SZO74.js?v=aa4727ff:7043
+dispatchEventsForPlugins @ chunk-276SZO74.js?v=aa4727ff:7051
+(anonymous) @ chunk-276SZO74.js?v=aa4727ff:7174
+batchedUpdates$1 @ chunk-276SZO74.js?v=aa4727ff:18913
+batchedUpdates @ chunk-276SZO74.js?v=aa4727ff:3579
+dispatchEventForPluginEventSystem @ chunk-276SZO74.js?v=aa4727ff:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-276SZO74.js?v=aa4727ff:5478
+dispatchEvent @ chunk-276SZO74.js?v=aa4727ff:5472
+dispatchDiscreteEvent @ chunk-276SZO74.js?v=aa4727ff:5449Understand this warning
+VoiceRecorder.tsx:27 Recorder state changed: recording
+VoiceRecorder.tsx:27 Initialized recorderType: StereoAudioRecorder for output-type: audio
+VoiceRecorder.tsx:36 Stopped recording audio stream.
+VoiceRecorder.tsx:36 Recorder state changed: stopped
+recordrtc.js?v=aa4727ff:109 audio/wav -> 934 KB
