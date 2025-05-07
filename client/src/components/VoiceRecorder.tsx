@@ -14,36 +14,47 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
   const mediaStreamRef = useRef<MediaStream>();
 
   const startRecording = async () => {
+    console.log('Starting recording process...');
     try {
+      console.log('Requesting microphone access...');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      console.log('Microphone access granted');
       mediaStreamRef.current = stream;
       
+      console.log('Initializing RecordRTC...');
       recorderRef.current = new RecordRTC(stream, {
         type: 'audio',
         mimeType: 'audio/webm',
         recorderType: RecordRTC.StereoAudioRecorder,
       });
       
+      console.log('Starting RecordRTC recording...');
       recorderRef.current.startRecording();
       setIsRecording(true);
+      console.log('Recording started successfully');
     } catch (err) {
       console.error('Error accessing microphone:', err);
-      // Just log to console and continue silently
     }
   };
 
   const stopRecording = () => {
+    console.log('Stopping recording...');
     if (recorderRef.current) {
       recorderRef.current.stopRecording(async () => {
+        console.log('Recording stopped, getting blob...');
         const blob = recorderRef.current!.getBlob();
+        console.log('Audio blob size:', blob.size, 'bytes');
+        
         const formData = new FormData();
         formData.append('audio', blob, 'recording.webm');
+        console.log('FormData prepared with audio blob');
 
         try {
+          console.log('Sending audio to transcription API...');
           const response = await fetch('/api/transcribe', {
             method: 'POST',
             body: formData,
-            timeout: 30000 // 30 second timeout
+            timeout: 30000
           });
           
           if (!response.ok) {
@@ -51,22 +62,26 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
             throw new Error(`Transcription failed: ${response.status}`);
           }
           
+          console.log('Parsing transcription response...');
           const data = await response.json();
           if (data.text) {
-            console.log('Received transcription:', data.text);
+            console.log('Transcription received:', data.text);
+            console.log('Sending transcription to chat interface...');
             onTranscription(data.text);
           } else {
             console.error('No transcription text in response:', data);
             throw new Error('No transcription text received');
           }
         } catch (err) {
-          console.error('Error transcribing audio:', err);
-          // Just log to console and continue
+          console.error('Error in transcription process:', err);
+          console.log('Restarting recording due to error...');
           startRecording();
         }
 
+        console.log('Cleaning up media tracks...');
         mediaStreamRef.current?.getTracks().forEach(track => track.stop());
         setIsRecording(false);
+        console.log('Recording cleanup complete');
       });
     }
   };
