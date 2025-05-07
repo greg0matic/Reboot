@@ -612,6 +612,7 @@ export function registerRoutes(app: Express): void {
             console.log('Starting FFmpeg conversion');
             await new Promise((resolve, reject) => {
                 const process = spawn(ffmpeg.path, [
+                    '-y',  // Force overwrite without prompting
                     '-i', tempPath,
                     '-vn',
                     '-acodec', 'libmp3lame',
