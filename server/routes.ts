@@ -626,14 +626,30 @@ export function registerRoutes(app: Express): void {
                 });
             });
 
-            console.log('Starting OpenAI transcription');
-            // Transcribe using OpenAI
+            console.log('Verifying MP3 file before OpenAI transcription...');
+            const stats = fs.statSync(outputPath);
+            console.log('MP3 file details:', {
+                size: stats.size,
+                path: outputPath,
+                exists: fs.existsSync(outputPath)
+            });
+
+            console.log('Creating read stream for OpenAI transcription...');
             const audioStream = fs.createReadStream(outputPath);
+            
+            console.log('Starting OpenAI transcription...');
             const transcript = await openai.audio.transcriptions.create({
                 file: audioStream,
                 model: "whisper-1",
+            }).catch(err => {
+                console.error('OpenAI transcription error:', err);
+                throw err;
             });
-            console.log('Transcription completed:', transcript.text);
+            
+            console.log('Transcription completed successfully:', {
+                text: transcript.text,
+                textLength: transcript.text.length
+            });
 
             // Cleanup temporary files
             fs.unlinkSync(tempPath);
