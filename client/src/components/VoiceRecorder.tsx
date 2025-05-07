@@ -43,10 +43,12 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
           const response = await fetch('/api/transcribe', {
             method: 'POST',
             body: formData,
+            timeout: 30000 // 30 second timeout
           });
           
           if (!response.ok) {
-            throw new Error('Transcription failed');
+            console.error('Transcription failed with status:', response.status);
+            throw new Error(`Transcription failed: ${response.status}`);
           }
           
           const data = await response.json();
