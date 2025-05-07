@@ -50,8 +50,10 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
           
           const data = await response.json();
           if (data.text) {
+            console.log('Received transcription:', data.text);
             onTranscription(data.text);
           } else {
+            console.error('No transcription text in response:', data);
             throw new Error('No transcription text received');
           }
         } catch (err) {
