@@ -50,7 +50,10 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
         console.log('FormData prepared with audio blob');
 
         try {
-          console.log('Sending audio to transcription API...', {
+          console.log('Preparing transcription request...');
+          
+          // Log FormData details
+          console.log('FormData contents:', {
             blobSize: blob.size,
             blobType: blob.type,
             formDataEntries: Array.from(formData.entries()).map(([key, value]) => ({
@@ -60,11 +63,17 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
             }))
           });
           
+          console.log('Initiating fetch request to /api/transcribe...');
           const response = await fetch('/api/transcribe', {
             method: 'POST',
             body: formData,
-            timeout: 60000 // Increased timeout
+            timeout: 60000
+          }).catch(error => {
+            console.error('Fetch request failed:', error);
+            throw error;
           });
+          
+          console.log('Fetch request completed, status:', response.status);
           console.log('Transcription API response status:', response.status);
           
           if (!response.ok) {

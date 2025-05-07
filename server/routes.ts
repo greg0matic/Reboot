@@ -583,9 +583,18 @@ export function registerRoutes(app: Express): void {
     });
 
     // Add the transcribe endpoint
-    app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
+    app.post('/api/transcribe', (req, res, next) => {
+        console.log('Raw transcription request received:', {
+            method: req.method,
+            path: req.path,
+            headers: req.headers,
+            contentType: req.headers['content-type'],
+            contentLength: req.headers['content-length']
+        });
+        next();
+    }, upload.single('audio'), async (req, res) => {
         try {
-            console.log('Transcription request received');
+            console.log('Transcription request received after multer');
             const audioFile = req.file;
             if (!audioFile) {
                 console.log('No audio file in request');
