@@ -44,8 +44,16 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
             body: formData,
           });
           
+          if (!response.ok) {
+            throw new Error('Transcription failed');
+          }
+          
           const data = await response.json();
-          onTranscription(data.text);
+          if (data.text) {
+            onTranscription(data.text);
+          } else {
+            throw new Error('No transcription text received');
+          }
         } catch (err) {
           console.error('Error transcribing audio:', err);
         }
