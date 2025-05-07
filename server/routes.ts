@@ -585,17 +585,22 @@ export function registerRoutes(app: Express): void {
     // Add the transcribe endpoint
     app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
         try {
+            console.log('Transcription request received');
             const audioFile = req.file;
             if (!audioFile) {
+                console.log('No audio file in request');
                 return res.status(400).json({ error: 'No audio file provided' });
             }
+            console.log('Audio file received, size:', audioFile.buffer.length, 'bytes');
 
             // Save audio file temporarily
             const tempPath = path.join(__dirname, 'temp.webm');
             await fs.promises.writeFile(tempPath, audioFile.buffer);
+            console.log('Saved temp WebM file:', tempPath);
 
             // Convert to mp3 using ffmpeg
             const outputPath = path.join(__dirname, 'temp.mp3');
+            console.log('Starting FFmpeg conversion');
             await new Promise((resolve, reject) => {
                 const process = spawn(ffmpeg.path, [
                     '-i', tempPath,
@@ -607,16 +612,28 @@ export function registerRoutes(app: Express): void {
                     outputPath
                 ]);
 
-                process.on('close', resolve);
-                process.on('error', reject);
+                process.stderr.on('data', (data) => {
+                    console.log('FFmpeg:', data.toString());
+                });
+
+                process.on('close', (code) => {
+                    console.log('FFmpeg conversion completed with code:', code);
+                    resolve(code);
+                });
+                process.on('error', (err) => {
+                    console.error('FFmpeg error:', err);
+                    reject(err);
+                });
             });
 
+            console.log('Starting OpenAI transcription');
             // Transcribe using OpenAI
             const audioStream = fs.createReadStream(outputPath);
             const transcript = await openai.audio.transcriptions.create({
                 file: audioStream,
                 model: "whisper-1",
             });
+            console.log('Transcription completed:', transcript.text);
 
             // Cleanup temporary files
             fs.unlinkSync(tempPath);
