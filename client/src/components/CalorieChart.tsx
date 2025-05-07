@@ -428,7 +428,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       {/* Independent Nutrition Tooltip */}
       <div className="w-full h-[17vh] shrink-0 px-2 mt-1 mb-3 overflow-hidden">
-        <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200 h-full">
+        <div className="bg-white p-3 rounded-lg border border-gray-200 h-full">
           <div className="flex justify-between items-center mb-2">
             <button 
               onClick={() => {
