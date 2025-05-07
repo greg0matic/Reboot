@@ -26,7 +26,10 @@ import {and, desc, eq, gte, lte, sum} from "drizzle-orm";
 import {zodToJsonSchema} from "zod-to-json-schema";
 import assert from "node:assert/strict";
 import {authenticateJWT} from "./lib/auth";
-import openai from 'openai'; // Import openai library
+import OpenAI from 'openai';
+const openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY
+});
 import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import { spawn } from 'child_process';
 import fs from 'fs';
