@@ -651,7 +651,7 @@ export function registerRoutes(app: Express): void {
             const transcript = await openai.audio.transcriptions.create({
                 file: audioStream,
                 model: "whisper-1",
-                prompt: "Convert this audio to text. The audio may contain descriptions of meals and food items.",
+                prompt: "Convert this audio to text. The audio may contain descriptions of meals, food items and quantities.",
             }).catch(err => {
                 console.error('OpenAI transcription error:', err);
                 throw err;
