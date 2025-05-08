@@ -118,7 +118,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
         <img 
           src="/microphone_black.png" 
           alt="Microphone" 
-          className="h-8 w-8"
+          className="h-8 w-auto object-contain"
         />
       )}
     </Button>
