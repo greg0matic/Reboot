@@ -646,16 +646,17 @@ export function registerRoutes(app: Express): void {
 
             console.log('Creating read stream for OpenAI transcription...');
             const audioStream = fs.createReadStream(outputPath);
-            
+
             console.log('Starting OpenAI transcription...');
             const transcript = await openai.audio.transcriptions.create({
                 file: audioStream,
                 model: "whisper-1",
+                prompt: "Convert this audio to text. The audio may contain descriptions of meals, food items and quantities.",
             }).catch(err => {
                 console.error('OpenAI transcription error:', err);
                 throw err;
             });
-            
+
             console.log('Transcription completed successfully:', {
                 text: transcript.text,
                 textLength: transcript.text.length
