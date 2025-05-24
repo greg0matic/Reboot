@@ -315,15 +315,15 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-2">
-                    
+
                     <VoiceRecorder onTranscription={(text) => {
                       console.log('Submitting transcribed text:', text);
                       setInput(text);
                       const event = new Event('submit');
                       handleSubmit(event as React.FormEvent);
                     }} />
-                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
-                        <form onSubmit={handleSubmit}>
+                    <div className="flex-grow relative">
+                        <form onSubmit={handleSubmit} className="w-full">
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
@@ -343,10 +343,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
                             >
                                 <img 
-                                src="/up_arrow.png" 
-                                alt="Send" 
-                                className="h-auto w-8"
-                            />
+                                    src="/up_arrow.png" 
+                                    alt="Send" 
+                                    className="h-auto w-8"
+                                />
                             </button>
                         </form>
                     </div>
