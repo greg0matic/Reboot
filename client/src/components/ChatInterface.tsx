@@ -331,13 +331,13 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                       const event = new Event('submit');
                       handleSubmit(event as React.FormEvent);
                     }} />
-                    <div className="relative bg-black rounded-xl shadow-sm flex-grow">
+                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="..."
-                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-white font-semibold"
+                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500"
                                 rows={1}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
