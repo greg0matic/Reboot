@@ -328,12 +328,13 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 value={input}
                                 onChange={(e) => {
                                     setInput(e.target.value);
-                                    e.target.style.height = 'auto';
-                                    e.target.style.height = e.target.scrollHeight + 'px';
+                                    e.target.style.height = '45px';
+                                    const scrollHeight = e.target.scrollHeight;
+                                    e.target.style.height = scrollHeight + 'px';
                                 }}
                                 placeholder="..."
                                 className="w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden"
-                                style={{ height: 'auto', minHeight: '45px' }}
+                                style={{ height: '45px' }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
                                         e.preventDefault();
