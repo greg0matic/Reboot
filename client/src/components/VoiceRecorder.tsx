@@ -110,9 +110,13 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
       onClick={isRecording ? stopRecording : startRecording}
       variant={isRecording ? "destructive" : "default"}
       size="icon"
-      className="h-12 w-12"
+      className={`h-12 w-12 ${isRecording ? 'bg-red-500' : 'bg-gray-200'}`}
     >
-      {isRecording ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+      <img 
+        src={isRecording ? "/microphone_white.png" : "/microphone_black.png"}
+        alt="Microphone" 
+        className="h-8 w-auto object-contain"
+      />
     </Button>
   );
 }
