@@ -346,8 +346,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     const scrollHeight = e.target.scrollHeight;
                                     e.target.style.height = `${scrollHeight}px`;
                                 }}
-                                placeholder={isRecording ? "︳︳︳" : ""}
-                                className={`w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden ${isRecording ? 'animate-[pulse_1s_ease-in-out_infinite]' : ''}`}
+                                placeholder={isRecording ? "• • •" : "..."}
+                                className={`w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden ${
+                                  isRecording ? 'relative [&::placeholder]:animate-[wave_1.5s_ease-in-out_infinite]' : ''
+                                }`}
                                 style={{ height: '45px', minHeight: '45px', resize: 'none' }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {

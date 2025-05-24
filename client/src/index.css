@@ -106,3 +106,10 @@
     transform: rotate(360deg);
   }
 }
+
+@keyframes wave {
+  0%, 100% { content: "• • •"; }
+  25% { content: "• • • •"; }
+  50% { content: "• • • • •"; }
+  75% { content: "• • • •"; }
+}
