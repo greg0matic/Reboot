@@ -319,8 +319,16 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     <VoiceRecorder onTranscription={(text) => {
                       console.log('Submitting transcribed text:', text);
                       setInput(text);
-                      const event = new Event('submit');
-                      handleSubmit(event as React.FormEvent);
+                      // Allow the state to update and component to re-render
+                      setTimeout(() => {
+                        const textarea = document.querySelector('textarea');
+                        if (textarea) {
+                          textarea.style.height = '45px';
+                          textarea.style.height = `${textarea.scrollHeight}px`;
+                        }
+                        const event = new Event('submit');
+                        handleSubmit(event as React.FormEvent);
+                      }, 0);
                     }} />
                     <div className="flex-grow relative">
                         <form onSubmit={handleSubmit} className="w-full">
