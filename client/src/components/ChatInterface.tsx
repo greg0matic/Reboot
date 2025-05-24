@@ -333,8 +333,8 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     e.target.style.height = scrollHeight + 'px';
                                 }}
                                 placeholder="..."
-                                className="w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden"
-                                style={{ height: '45px' }}
+                                className="w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500"
+                                style={{ height: '45px', minHeight: '45px', resize: 'none' }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
                                         e.preventDefault();
