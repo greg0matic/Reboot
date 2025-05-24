@@ -352,10 +352,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
                             >
                                 <img 
-                                    src="/message_send.png" 
-                                    alt="Send" 
-                                    className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
-                                />
+                                src="/up_arrow.png" 
+                                alt="Send" 
+                                className="h-auto w-8"
+                            />
                             </button>
                         </form>
                     </div>
