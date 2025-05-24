@@ -278,18 +278,8 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     };
     return (
         <div className="flex flex-col h-[100vh] bg-white">
-            <div className="bg-blue_component h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
-                <div className="h-12 w-12 flex items-center justify-center flex-shrink-0">
-                    <NavLink to="/">
-                        <img
-                            src={backButton}
-                            alt="Back Button"
-                            className="h-10 w-10 object-contain cursor-pointer"
-                        />
-                    </NavLink>
-                </div>
-
-                <div className="flex-1 cursor-pointer" onClick={() => setCurrentScreen('nutrition')}>
+            <div className="bg-blue_component h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0">
+                <div className="flex-1 cursor-pointer" onClick={() => navigate("/")}>
                     <NutritionMetrics metrics={{
                         calories: metrics.calories,
                         fat_g: metrics.fat,
@@ -297,10 +287,16 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         carbs_g: metrics.carbs
                     }}/>
                 </div>
+                <button 
+                    onClick={handleLogClick}
+                    className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                >
+                    Log
+                </button>
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <div className="h-full p-4 space-y-2">
+                <div className="h-full px-4 py-2 space-y-2">
                     {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading}/>}
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
@@ -319,25 +315,20 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-2">
-                    <button 
-                        onClick={handleLogClick}
-                        className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
-                    >
-                        Log
-                    </button>
+                    
                     <VoiceRecorder onTranscription={(text) => {
                       console.log('Submitting transcribed text:', text);
                       setInput(text);
                       const event = new Event('submit');
                       handleSubmit(event as React.FormEvent);
                     }} />
-                    <div className="relative bg-black rounded-xl shadow-sm flex-grow">
+                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
                         <form onSubmit={handleSubmit}>
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="..."
-                                className="w-full resize-none bg-black rounded-xl pl-4 pr-12 py-3 focus:outline-none border-0 text-white placeholder-white font-semibold"
+                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500"
                                 rows={1}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -352,10 +343,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
                             >
                                 <img 
-                                    src="/message_send.png" 
-                                    alt="Send" 
-                                    className={`h-auto w-8 transition-transform duration-1000 ${isLoading ? 'animate-spin' : ''}`}
-                                />
+                                src="/up_arrow.png" 
+                                alt="Send" 
+                                className="h-auto w-8"
+                            />
                             </button>
                         </form>
                     </div>
