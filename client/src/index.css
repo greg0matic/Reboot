@@ -108,8 +108,8 @@
 }
 
 @keyframes wave {
-  0%, 100% { content: "• • •"; }
-  25% { content: "• • • •"; }
-  50% { content: "• • • • •"; }
-  75% { content: "• • • •"; }
+  0%, 100% { content: "• • •"; opacity: 0.3; }
+  25% { content: "• • • •"; opacity: 0.6; }
+  50% { content: "• • • • •"; opacity: 1; }
+  75% { content: "• • • •"; opacity: 0.6; }
 }

@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import RecordRTC from 'recordrtc';
 import { Button } from '@/components/ui/button';
@@ -22,14 +21,14 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       console.log('Microphone access granted');
       mediaStreamRef.current = stream;
-      
+
       console.log('Initializing RecordRTC...');
       recorderRef.current = new RecordRTC(stream, {
         type: 'audio',
         mimeType: 'audio/webm',
         recorderType: RecordRTC.StereoAudioRecorder,
       });
-      
+
       console.log('Starting RecordRTC recording...');
       recorderRef.current.startRecording();
       setIsRecording(true);
@@ -47,14 +46,14 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
         console.log('Recording stopped, getting blob...');
         const blob = recorderRef.current!.getBlob();
         console.log('Audio blob size:', blob.size, 'bytes');
-        
+
         const formData = new FormData();
         formData.append('audio', blob, 'recording.webm');
         console.log('FormData prepared with audio blob');
 
         try {
           console.log('Preparing transcription request...');
-          
+
           // Log FormData details
           console.log('FormData contents:', {
             blobSize: blob.size,
@@ -65,7 +64,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
               size: value instanceof Blob ? value.size : null
             }))
           });
-          
+
           console.log('Initiating fetch request to /api/transcribe...');
           const response = await fetch('/api/transcribe', {
             method: 'POST',
@@ -75,15 +74,15 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
             console.error('Fetch request failed:', error);
             throw error;
           });
-          
+
           console.log('Fetch request completed, status:', response.status);
           console.log('Transcription API response status:', response.status);
-          
+
           if (!response.ok) {
             console.error('Transcription failed with status:', response.status);
             throw new Error(`Transcription failed: ${response.status}`);
           }
-          
+
           console.log('Parsing transcription response...');
           const data = await response.json();
           if (data.text) {
@@ -96,8 +95,6 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
           }
         } catch (err) {
           console.error('Error in transcription process:', err);
-          console.log('Restarting recording due to error...');
-          startRecording();
         }
 
         console.log('Cleaning up media tracks...');
