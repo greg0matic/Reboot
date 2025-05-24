@@ -45,6 +45,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     const [messages, setMessages] = useState<Array<MealChatMessage>>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isRecording, setIsRecording] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
@@ -316,9 +317,11 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-2">
 
-                    <VoiceRecorder onTranscription={(text) => {
-                      console.log('Submitting transcribed text:', text);
-                      setInput(text);
+                    <VoiceRecorder 
+                      onTranscription={(text) => {
+                        console.log('Submitting transcribed text:', text);
+                        setInput(text);
+                        setIsRecording(false);
                       // Allow the state to update and component to re-render
                       setTimeout(() => {
                         const textarea = document.querySelector('textarea');
@@ -329,7 +332,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         const event = new Event('submit');
                         handleSubmit(event as React.FormEvent);
                       }, 0);
-                    }} />
+                    }}
+                    onRecordingStart={() => setIsRecording(true)}
+                    onRecordingStop={() => setIsRecording(false)}
+                    />
                     <div className="flex-grow relative">
                         <form onSubmit={handleSubmit} className="w-full">
                             <textarea
@@ -340,8 +346,8 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     const scrollHeight = e.target.scrollHeight;
                                     e.target.style.height = `${scrollHeight}px`;
                                 }}
-                                placeholder="︳︳︳"
-                                className="w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden animate-pulse"
+                                placeholder={isRecording ? "︳︳︳" : ""}
+                                className={`w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden ${isRecording ? 'animate-[pulse_1s_ease-in-out_infinite]' : ''}`}
                                 style={{ height: '45px', minHeight: '45px', resize: 'none' }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {

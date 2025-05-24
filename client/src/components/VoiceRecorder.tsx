@@ -6,6 +6,8 @@ import { Mic, MicOff } from 'lucide-react';
 
 interface VoiceRecorderProps {
   onTranscription: (text: string) => void;
+  onRecordingStart?: () => void;
+  onRecordingStop?: () => void;
 }
 
 export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
@@ -31,6 +33,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
       console.log('Starting RecordRTC recording...');
       recorderRef.current.startRecording();
       setIsRecording(true);
+      onRecordingStart?.();
       console.log('Recording started successfully');
     } catch (err) {
       console.error('Error accessing microphone:', err);
@@ -100,6 +103,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
         console.log('Cleaning up media tracks...');
         mediaStreamRef.current?.getTracks().forEach(track => track.stop());
         setIsRecording(false);
+        onRecordingStop?.();
         console.log('Recording cleanup complete');
       });
     }
