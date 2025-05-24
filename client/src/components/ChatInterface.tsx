@@ -315,14 +315,14 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
             <div className="p-4 mt-auto flex-shrink-0">
                 <div className="flex gap-2">
-                    
+
                     <VoiceRecorder onTranscription={(text) => {
                       console.log('Submitting transcribed text:', text);
                       setInput(text);
                       const event = new Event('submit');
                       handleSubmit(event as React.FormEvent);
                     }} />
-                    <div className="relative bg-white rounded-xl shadow-sm flex-grow">
+                    
                         <form onSubmit={handleSubmit}>
                             <textarea
                                 value={input}
@@ -349,7 +349,6 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             />
                             </button>
                         </form>
-                    </div>
                 </div>
             </div>
         </div>
