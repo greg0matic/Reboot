@@ -326,10 +326,14 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         <form onSubmit={handleSubmit} className="w-full">
                             <textarea
                                 value={input}
-                                onChange={(e) => setInput(e.target.value)}
+                                onChange={(e) => {
+                                    setInput(e.target.value);
+                                    e.target.style.height = 'auto';
+                                    e.target.style.height = e.target.scrollHeight + 'px';
+                                }}
                                 placeholder="..."
-                                className="w-full resize-none bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500"
-                                rows={1}
+                                className="w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden"
+                                style={{ height: 'auto', minHeight: '45px' }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !e.shiftKey) {
                                         e.preventDefault();
