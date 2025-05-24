@@ -352,7 +352,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
                             >
                                 <img 
-                                src="/client/public/up_arrow.png" 
+                                src="/up_arrow.png" 
                                 alt="Send" 
                                 className="h-auto w-8"
                             />
