@@ -279,13 +279,6 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     return (
         <div className="flex flex-col h-[100vh] bg-white">
             <div className="bg-blue_component h-[90px] px-4 pt-6 shadow-sm flex items-center gap-4 flex-shrink-0">
-                <button 
-                onClick={handleLogClick}
-                className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
-            >
-                Log
-            </button>
-
                 <div className="flex-1 cursor-pointer" onClick={() => setCurrentScreen('nutrition')}>
                     <NutritionMetrics metrics={{
                         calories: metrics.calories,
@@ -294,6 +287,12 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         carbs_g: metrics.carbs
                     }}/>
                 </div>
+                <button 
+                    onClick={handleLogClick}
+                    className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                >
+                    Log
+                </button>
             </div>
 
             <div className="flex-1 overflow-y-auto">
