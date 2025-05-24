@@ -278,7 +278,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     };
     return (
         <div className="flex flex-col h-[100vh] bg-white">
-            <div className="bg-blue_component h-[90px] px-4 pt-4 shadow-sm flex items-center gap-4 flex-shrink-0">
+            <div className="bg-blue_component h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0">
                 <div className="flex-1 cursor-pointer" onClick={() => navigate("/")}>
                     <NutritionMetrics metrics={{
                         calories: metrics.calories,
@@ -296,7 +296,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <div className="h-full p-4 space-y-2">
+                <div className="h-full px-4 py-2 space-y-2">
                     {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading}/>}
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
