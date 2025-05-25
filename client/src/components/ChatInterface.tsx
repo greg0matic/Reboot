@@ -367,7 +367,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                               ) : (
                                 <>
                                   <button
-                                    onClick={() => setIsRecording(false)}
+                                    onClick={() => {
+                                      setIsRecording(false);
+                                      setInput(''); // Clear any existing transcription
+                                    }}
                                     className="p-1.5"
                                   >
                                     <img 

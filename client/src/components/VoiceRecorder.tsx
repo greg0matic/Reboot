@@ -99,11 +99,19 @@ export function VoiceRecorder({
     if (isRecording) {
       startRecording();
     } else {
-      if (recorderRef.current) {
-        stopRecording();
+      if (recorderRef.current && mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach(track => track.stop());
+        if (recorderRef.current.state !== 'stopped') {
+          recorderRef.current.stopRecording();
+        }
       }
     }
   }, [isRecording]);
+
+  // Return the stopRecording function so it can be called externally
+  return {
+    stopRecording
+  };
 
   return null;
 }
