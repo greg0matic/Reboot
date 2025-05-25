@@ -47,6 +47,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     const [isLoading, setIsLoading] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const voiceRecorderRef = useRef<VoiceRecorderRef>(null);
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
     const [selectedDateState, setSelectedDateState] = useState<Date | null>(selectedDate);
@@ -382,7 +383,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                   <button
                                     onClick={() => {
                                       setIsRecording(false);
-                                      stopRecording(true);
+                                      voiceRecorderRef.current?.stopRecording(true);
                                     }}
                                     className="p-1.5"
                                   >
@@ -395,6 +396,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 </>
                               )}
                               <VoiceRecorder 
+                                ref={voiceRecorderRef}
                                 onTranscription={(text, accepted) => {
                                   if (accepted) {
                                     console.log('Accepting transcribed text:', text);
@@ -423,4 +425,4 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     );
 }
 
-import { VoiceRecorder } from './VoiceRecorder';
+import { VoiceRecorder, VoiceRecorderRef } from './VoiceRecorder';

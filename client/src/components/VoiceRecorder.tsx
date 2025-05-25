@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useImperativeHandle, forwardRef } from 'react';
 import RecordRTC from 'recordrtc';
 
 interface VoiceRecorderProps {
-  onTranscription: (text: string) => void;
+  onTranscription: (text: string, accepted: boolean) => void;
   onRecordingStart?: () => void;
   onRecordingStop?: () => void;
   isRecording: boolean;
@@ -10,14 +10,18 @@ interface VoiceRecorderProps {
   onStopRecording: () => void;
 }
 
-export function VoiceRecorder({ 
+export interface VoiceRecorderRef {
+  stopRecording: (shouldTranscribe?: boolean) => void;
+}
+
+export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(({ 
   onTranscription, 
   onRecordingStart, 
   onRecordingStop,
   isRecording,
   onStartRecording,
   onStopRecording
-}: VoiceRecorderProps) {
+}, ref) => {
   const recorderRef = useRef<RecordRTC>();
   const mediaStreamRef = useRef<MediaStream>();
 
@@ -97,6 +101,12 @@ export function VoiceRecorder({
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    stopRecording: (shouldTranscribe: boolean = false) => {
+      stopRecording(shouldTranscribe);
+    }
+  }));
+
   React.useEffect(() => {
     if (isRecording) {
       startRecording();
@@ -111,4 +121,4 @@ export function VoiceRecorder({
   }, [isRecording]);
 
   return null;
-}
+});
