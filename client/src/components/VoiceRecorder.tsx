@@ -106,10 +106,25 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
     }
   };
 
+  if (isRecording) {
+    return (
+      <button
+        onClick={stopRecording}
+        className="p-1.5 voice-recorder-stop"
+      >
+        <img 
+          src="/microphone_white.png"
+          alt="Microphone" 
+          className="h-5 w-5"
+        />
+      </button>
+    );
+  }
+
   return (
     <button
       onClick={startRecording}
-      className="p-1.5 voice-recorder-stop"
+      className="p-1.5"
     >
       <img 
         src="/microphone_black.png"
