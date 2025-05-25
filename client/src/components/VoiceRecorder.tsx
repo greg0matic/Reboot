@@ -107,17 +107,15 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
   };
 
   return (
-    <Button
+    <button
       onClick={isRecording ? stopRecording : startRecording}
-      variant={isRecording ? "destructive" : "default"}
-      size="icon"
-      className={`h-12 w-12 ${isRecording ? 'bg-red-500' : 'bg-gray-200'}`}
+      className="flex items-center justify-center p-2 hover:bg-gray-100 rounded-full transition-colors"
     >
       <img 
         src={isRecording ? "/microphone_white.png" : "/microphone_black.png"}
         alt="Microphone" 
-        className="h-8 w-auto object-contain"
+        className={`h-5 w-5 ${isRecording ? 'animate-pulse' : ''}`}
       />
-    </Button>
+    </button>
   );
 }
