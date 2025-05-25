@@ -108,10 +108,5 @@ export function VoiceRecorder({
     }
   }, [isRecording]);
 
-  // Return the stopRecording function so it can be called externally
-  return {
-    stopRecording
-  };
-
   return null;
 }
