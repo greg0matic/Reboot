@@ -380,7 +380,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     />
                                   </button>
                                   <button
-                                    onClick={() => setIsRecording(false)}
+                                    onClick={() => {
+                                      // Keep the transcribed text and stop recording
+                                      setIsRecording(false);
+                                    }}
                                     className="p-1.5"
                                   >
                                     <img 

@@ -77,7 +77,10 @@ export function VoiceRecorder({
           const data = await response.json();
           if (data.text) {
             console.log('Transcription received:', data.text);
-            onTranscription(data.text);
+            // Only call onTranscription if recording is still active
+            if (isRecording) {
+              onTranscription(data.text);
+            }
           } else {
             console.error('No transcription text in response:', data);
             throw new Error('No transcription text received');
