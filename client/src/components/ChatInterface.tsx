@@ -381,8 +381,9 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                   </button>
                                   <button
                                     onClick={() => {
-                                      // Keep the transcribed text and stop recording
                                       setIsRecording(false);
+                                      // Keep the existing input text
+                                      // The transcript will be set via onTranscription callback
                                     }}
                                     className="p-1.5"
                                   >
