@@ -396,18 +396,18 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 </>
                               )}
                               <VoiceRecorder 
-                                onTranscription={(text) => {
-                                  console.log('Submitting transcribed text:', text);
-                                  setInput(text);
-                                  setTimeout(() => {
-                                    const textarea = document.querySelector('textarea');
-                                    if (textarea) {
-                                      textarea.style.height = '45px';
-                                      textarea.style.height = `${textarea.scrollHeight}px`;
-                                    }
-                                    const event = new Event('submit');
-                                    handleSubmit(event as React.FormEvent);
-                                  }, 0);
+                                onTranscription={(text, accepted) => {
+                                  if (accepted) {
+                                    console.log('Accepting transcribed text:', text);
+                                    setInput(text);
+                                    setTimeout(() => {
+                                      const textarea = document.querySelector('textarea');
+                                      if (textarea) {
+                                        textarea.style.height = '45px';
+                                        textarea.style.height = `${textarea.scrollHeight}px`;
+                                      }
+                                    }, 0);
+                                  }
                                 }}
                                 isRecording={isRecording}
                                 onStartRecording={() => {}}
