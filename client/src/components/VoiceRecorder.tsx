@@ -106,37 +106,6 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
     }
   };
 
-  if (isRecording) {
-    return (
-      <div className="flex gap-1">
-        <button
-          onClick={() => {
-            mediaStreamRef.current?.getTracks().forEach(track => track.stop());
-            setIsRecording(false);
-            onRecordingStop?.();
-          }}
-          className="p-1.5"
-        >
-          <img 
-            src="/erase.png"
-            alt="Erase" 
-            className="h-5 w-5"
-          />
-        </button>
-        <button
-          onClick={stopRecording}
-          className="p-1.5"
-        >
-          <img 
-            src="/accept.png"
-            alt="Accept" 
-            className="h-5 w-5"
-          />
-        </button>
-      </div>
-    );
-  }
-
   return (
     <button
       onClick={startRecording}

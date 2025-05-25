@@ -340,35 +340,65 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 }}
                             />
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                              <VoiceRecorder 
-                                onTranscription={(text) => {
-                                  console.log('Submitting transcribed text:', text);
-                                  setInput(text);
-                                  setIsRecording(false);
-                                  setTimeout(() => {
-                                    const textarea = document.querySelector('textarea');
-                                    if (textarea) {
-                                      textarea.style.height = '45px';
-                                      textarea.style.height = `${textarea.scrollHeight}px`;
-                                    }
-                                    const event = new Event('submit');
-                                    handleSubmit(event as React.FormEvent);
-                                  }, 0);
-                                }}
-                                onRecordingStart={() => setIsRecording(true)}
-                                onRecordingStop={() => setIsRecording(false)}
-                              />
-                              <button
-                                  type="submit"
-                                  disabled={isLoading}
-                                  className="p-1.5 rounded-lg disabled:opacity-50"
-                              >
-                                  <img 
+                              {isRecording ? (
+                                <div className="flex gap-1">
+                                  <button
+                                    onClick={() => setIsRecording(false)}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/erase.png"
+                                      alt="Erase" 
+                                      className="h-5 w-5"
+                                    />
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      // Will trigger onTranscription in VoiceRecorder
+                                      setIsRecording(false);
+                                    }}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/accept.png"
+                                      alt="Accept" 
+                                      className="h-5 w-5"
+                                    />
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <VoiceRecorder 
+                                    onTranscription={(text) => {
+                                      console.log('Submitting transcribed text:', text);
+                                      setInput(text);
+                                      setIsRecording(false);
+                                      setTimeout(() => {
+                                        const textarea = document.querySelector('textarea');
+                                        if (textarea) {
+                                          textarea.style.height = '45px';
+                                          textarea.style.height = `${textarea.scrollHeight}px`;
+                                        }
+                                        const event = new Event('submit');
+                                        handleSubmit(event as React.FormEvent);
+                                      }, 0);
+                                    }}
+                                    onRecordingStart={() => setIsRecording(true)}
+                                    onRecordingStop={() => setIsRecording(false)}
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={isLoading}
+                                    className="p-1.5 rounded-lg disabled:opacity-50"
+                                  >
+                                    <img 
                                       src="/up_arrow.png" 
                                       alt="Send" 
                                       className="h-auto w-8"
-                                  />
-                              </button>
+                                    />
+                                  </button>
+                                </>
+                              )}
                             </div>
                         </form>
                     </div>
