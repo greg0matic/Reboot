@@ -1,16 +1,23 @@
 import React, { useState, useRef } from 'react';
 import RecordRTC from 'recordrtc';
-import { Button } from '@/components/ui/button';
-import { Mic, MicOff } from 'lucide-react';
 
 interface VoiceRecorderProps {
   onTranscription: (text: string) => void;
   onRecordingStart?: () => void;
   onRecordingStop?: () => void;
+  isRecording: boolean;
+  onStartRecording: () => void;
+  onStopRecording: () => void;
 }
 
-export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
-  const [isRecording, setIsRecording] = useState(false);
+export function VoiceRecorder({ 
+  onTranscription, 
+  onRecordingStart, 
+  onRecordingStop,
+  isRecording,
+  onStartRecording,
+  onStopRecording
+}: VoiceRecorderProps) {
   const recorderRef = useRef<RecordRTC>();
   const mediaStreamRef = useRef<MediaStream>();
 
@@ -31,7 +38,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
 
       console.log('Starting RecordRTC recording...');
       recorderRef.current.startRecording();
-      setIsRecording(true);
+      onStartRecording();
       onRecordingStart?.();
       console.log('Recording started successfully');
     } catch (err) {
@@ -53,41 +60,23 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
 
         try {
           console.log('Preparing transcription request...');
-
-          // Log FormData details
-          console.log('FormData contents:', {
-            blobSize: blob.size,
-            blobType: blob.type,
-            formDataEntries: Array.from(formData.entries()).map(([key, value]) => ({
-              key,
-              type: value instanceof Blob ? 'Blob' : typeof value,
-              size: value instanceof Blob ? value.size : null
-            }))
-          });
-
           console.log('Initiating fetch request to /api/transcribe...');
           const response = await fetch('/api/transcribe', {
             method: 'POST',
             body: formData,
             timeout: 60000
-          }).catch(error => {
-            console.error('Fetch request failed:', error);
-            throw error;
           });
 
           console.log('Fetch request completed, status:', response.status);
-          console.log('Transcription API response status:', response.status);
 
           if (!response.ok) {
             console.error('Transcription failed with status:', response.status);
             throw new Error(`Transcription failed: ${response.status}`);
           }
 
-          console.log('Parsing transcription response...');
           const data = await response.json();
           if (data.text) {
             console.log('Transcription received:', data.text);
-            console.log('Sending transcription to chat interface...');
             onTranscription(data.text);
           } else {
             console.error('No transcription text in response:', data);
@@ -99,38 +88,22 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
 
         console.log('Cleaning up media tracks...');
         mediaStreamRef.current?.getTracks().forEach(track => track.stop());
-        setIsRecording(false);
+        onStopRecording();
         onRecordingStop?.();
         console.log('Recording cleanup complete');
       });
     }
   };
 
-  if (isRecording) {
-    return (
-      <button
-        onClick={stopRecording}
-        className="p-1.5 voice-recorder-stop"
-      >
-        <img 
-          src="/microphone_white.png"
-          alt="Microphone" 
-          className="h-5 w-5"
-        />
-      </button>
-    );
-  }
+  React.useEffect(() => {
+    if (isRecording) {
+      startRecording();
+    } else {
+      if (recorderRef.current) {
+        stopRecording();
+      }
+    }
+  }, [isRecording]);
 
-  return (
-    <button
-      onClick={startRecording}
-      className="p-1.5"
-    >
-      <img 
-        src="/microphone_black.png"
-        alt="Microphone" 
-        className="h-5 w-5"
-      />
-    </button>
-  );
+  return null;
 }

@@ -342,24 +342,16 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                               {!isRecording ? (
                                 <>
-                                  <VoiceRecorder 
-                                    onTranscription={(text) => {
-                                      console.log('Submitting transcribed text:', text);
-                                      setInput(text);
-                                      setIsRecording(false);
-                                      setTimeout(() => {
-                                        const textarea = document.querySelector('textarea');
-                                        if (textarea) {
-                                          textarea.style.height = '45px';
-                                          textarea.style.height = `${textarea.scrollHeight}px`;
-                                        }
-                                        const event = new Event('submit');
-                                        handleSubmit(event as React.FormEvent);
-                                      }, 0);
-                                    }}
-                                    onRecordingStart={() => setIsRecording(true)}
-                                    onRecordingStop={() => setIsRecording(false)}
-                                  />
+                                  <button
+                                    onClick={() => setIsRecording(true)}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/microphone_black.png"
+                                      alt="Start Recording" 
+                                      className="h-5 w-5"
+                                    />
+                                  </button>
                                   <button
                                     type="submit"
                                     disabled={isLoading}
@@ -385,12 +377,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     />
                                   </button>
                                   <button
-                                    onClick={() => {
-                                      const recorderButton = document.querySelector('.voice-recorder-stop');
-                                      if (recorderButton) {
-                                        recorderButton.click();
-                                      }
-                                    }}
+                                    onClick={() => setIsRecording(false)}
                                     className="p-1.5"
                                   >
                                     <img 
@@ -401,6 +388,26 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                   </button>
                                 </>
                               )}
+                              <VoiceRecorder 
+                                onTranscription={(text) => {
+                                  console.log('Submitting transcribed text:', text);
+                                  setInput(text);
+                                  setTimeout(() => {
+                                    const textarea = document.querySelector('textarea');
+                                    if (textarea) {
+                                      textarea.style.height = '45px';
+                                      textarea.style.height = `${textarea.scrollHeight}px`;
+                                    }
+                                    const event = new Event('submit');
+                                    handleSubmit(event as React.FormEvent);
+                                  }, 0);
+                                }}
+                                isRecording={isRecording}
+                                onStartRecording={() => {}}
+                                onStopRecording={() => {}}
+                                onRecordingStart={() => {}}
+                                onRecordingStop={() => {}}
+                              />
                             </div>
                         </form>
                     </div>
