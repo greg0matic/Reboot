@@ -105,7 +105,7 @@ export function VoiceRecorder({
       if (recorderRef.current && mediaStreamRef.current) {
         mediaStreamRef.current.getTracks().forEach(track => track.stop());
         if (recorderRef.current.state !== 'stopped') {
-          recorderRef.current.stopRecording();
+          stopRecording();
         }
       }
     }
