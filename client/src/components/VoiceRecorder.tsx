@@ -109,12 +109,12 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
   return (
     <button
       onClick={isRecording ? stopRecording : startRecording}
-      className="flex items-center justify-center p-2 hover:bg-gray-100 rounded-full transition-colors"
+      className="p-1.5"
     >
       <img 
         src={isRecording ? "/microphone_white.png" : "/microphone_black.png"}
         alt="Microphone" 
-        className={`h-5 w-5 ${isRecording ? 'animate-pulse' : ''}`}
+        className="h-5 w-5"
       />
     </button>
   );

@@ -318,26 +318,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 <div className="flex gap-2">
 
                     <div className="flex-grow relative">
-                        <form onSubmit={handleSubmit} className="w-full flex items-center gap-2">
-                          <VoiceRecorder 
-                            onTranscription={(text) => {
-                              console.log('Submitting transcribed text:', text);
-                              setInput(text);
-                              setIsRecording(false);
-                              // Allow the state to update and component to re-render
-                              setTimeout(() => {
-                                const textarea = document.querySelector('textarea');
-                                if (textarea) {
-                                  textarea.style.height = '45px';
-                                  textarea.style.height = `${textarea.scrollHeight}px`;
-                                }
-                                const event = new Event('submit');
-                                handleSubmit(event as React.FormEvent);
-                              }, 0);
-                            }}
-                            onRecordingStart={() => setIsRecording(true)}
-                            onRecordingStop={() => setIsRecording(false)}
-                          />
+                        <form onSubmit={handleSubmit} className="w-full">
                             <textarea
                                 value={input}
                                 onChange={(e) => {
@@ -358,17 +339,37 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     }
                                 }}
                             />
-                            <button
-                                type="submit"
-                                disabled={isLoading}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg disabled:opacity-50"
-                            >
-                                <img 
-                                    src="/up_arrow.png" 
-                                    alt="Send" 
-                                    className="h-auto w-8"
-                                />
-                            </button>
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                              <VoiceRecorder 
+                                onTranscription={(text) => {
+                                  console.log('Submitting transcribed text:', text);
+                                  setInput(text);
+                                  setIsRecording(false);
+                                  setTimeout(() => {
+                                    const textarea = document.querySelector('textarea');
+                                    if (textarea) {
+                                      textarea.style.height = '45px';
+                                      textarea.style.height = `${textarea.scrollHeight}px`;
+                                    }
+                                    const event = new Event('submit');
+                                    handleSubmit(event as React.FormEvent);
+                                  }, 0);
+                                }}
+                                onRecordingStart={() => setIsRecording(true)}
+                                onRecordingStop={() => setIsRecording(false)}
+                              />
+                              <button
+                                  type="submit"
+                                  disabled={isLoading}
+                                  className="p-1.5 rounded-lg disabled:opacity-50"
+                              >
+                                  <img 
+                                      src="/up_arrow.png" 
+                                      alt="Send" 
+                                      className="h-auto w-8"
+                                  />
+                              </button>
+                            </div>
                         </form>
                     </div>
                 </div>
