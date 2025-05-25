@@ -382,6 +382,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                   <button
                                     onClick={() => {
                                       setIsRecording(false);
+                                      stopRecording(true);
                                     }}
                                     className="p-1.5"
                                   >
