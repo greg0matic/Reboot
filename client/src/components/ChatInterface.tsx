@@ -369,7 +369,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                   <button
                                     onClick={() => {
                                       setIsRecording(false);
-                                      setInput(''); // Clear any existing transcription
+                                      setInput('');
                                     }}
                                     className="p-1.5"
                                   >
@@ -382,8 +382,6 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                   <button
                                     onClick={() => {
                                       setIsRecording(false);
-                                      // Keep the existing input text
-                                      // The transcript will be set via onTranscription callback
                                     }}
                                     className="p-1.5"
                                   >

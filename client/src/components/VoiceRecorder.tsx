@@ -46,7 +46,7 @@ export function VoiceRecorder({
     }
   };
 
-  const stopRecording = () => {
+  const stopRecording = (shouldTranscribe: boolean = false) => {
     console.log('Stopping recording...');
     if (recorderRef.current) {
       recorderRef.current.stopRecording(async () => {
@@ -54,36 +54,38 @@ export function VoiceRecorder({
         const blob = recorderRef.current!.getBlob();
         console.log('Audio blob size:', blob.size, 'bytes');
 
-        const formData = new FormData();
-        formData.append('audio', blob, 'recording.webm');
-        console.log('FormData prepared with audio blob');
+        if (shouldTranscribe) {
+          const formData = new FormData();
+          formData.append('audio', blob, 'recording.webm');
+          console.log('FormData prepared with audio blob');
 
-        try {
-          console.log('Preparing transcription request...');
-          console.log('Initiating fetch request to /api/transcribe...');
-          const response = await fetch('/api/transcribe', {
-            method: 'POST',
-            body: formData,
-            timeout: 60000
-          });
+          try {
+            console.log('Preparing transcription request...');
+            console.log('Initiating fetch request to /api/transcribe...');
+            const response = await fetch('/api/transcribe', {
+              method: 'POST',
+              body: formData,
+              timeout: 60000
+            });
 
-          console.log('Fetch request completed, status:', response.status);
+            console.log('Fetch request completed, status:', response.status);
 
-          if (!response.ok) {
-            console.error('Transcription failed with status:', response.status);
-            throw new Error(`Transcription failed: ${response.status}`);
+            if (!response.ok) {
+              console.error('Transcription failed with status:', response.status);
+              throw new Error(`Transcription failed: ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data.text) {
+              console.log('Transcription received:', data.text);
+              onTranscription(data.text, true);
+            } else {
+              console.error('No transcription text in response:', data);
+              throw new Error('No transcription text received');
+            }
+          } catch (err) {
+            console.error('Error in transcription process:', err);
           }
-
-          const data = await response.json();
-          if (data.text) {
-            console.log('Transcription received:', data.text);
-            onTranscription(data.text, isRecording);
-          } else {
-            console.error('No transcription text in response:', data);
-            throw new Error('No transcription text received');
-          }
-        } catch (err) {
-          console.error('Error in transcription process:', err);
         }
 
         console.log('Cleaning up media tracks...');
