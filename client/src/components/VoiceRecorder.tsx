@@ -109,7 +109,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
   return (
     <button
       onClick={startRecording}
-      className="p-1.5"
+      className="p-1.5 voice-recorder-stop"
     >
       <img 
         src="/microphone_black.png"

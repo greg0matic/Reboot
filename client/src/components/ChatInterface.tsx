@@ -340,33 +340,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 }}
                             />
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                              {isRecording ? (
-                                <div className="flex gap-1">
-                                  <button
-                                    onClick={() => setIsRecording(false)}
-                                    className="p-1.5"
-                                  >
-                                    <img 
-                                      src="/erase.png"
-                                      alt="Erase" 
-                                      className="h-5 w-5"
-                                    />
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      // Will trigger onTranscription in VoiceRecorder
-                                      setIsRecording(false);
-                                    }}
-                                    className="p-1.5"
-                                  >
-                                    <img 
-                                      src="/accept.png"
-                                      alt="Accept" 
-                                      className="h-5 w-5"
-                                    />
-                                  </button>
-                                </div>
-                              ) : (
+                              {!isRecording ? (
                                 <>
                                   <VoiceRecorder 
                                     onTranscription={(text) => {
@@ -395,6 +369,34 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                       src="/up_arrow.png" 
                                       alt="Send" 
                                       className="h-auto w-8"
+                                    />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    onClick={() => setIsRecording(false)}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/erase.png"
+                                      alt="Erase" 
+                                      className="h-5 w-5"
+                                    />
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      const recorderButton = document.querySelector('.voice-recorder-stop');
+                                      if (recorderButton) {
+                                        recorderButton.click();
+                                      }
+                                    }}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/accept.png"
+                                      alt="Accept" 
+                                      className="h-5 w-5"
                                     />
                                   </button>
                                 </>
