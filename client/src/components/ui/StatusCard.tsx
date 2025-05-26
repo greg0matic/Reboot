@@ -119,10 +119,10 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
     <div 
       onClick={onToggle}
       className={`w-full rounded-xl transition-all duration-300 cursor-pointer ${
-        isOpen 
-          ? 'bg-blue_component' 
-          : 'bg-black h-[48px]'
-      }`}
+        isLocallyChecked 
+          ? 'bg-gray-100' 
+          : 'bg-blue_component'
+      } ${!isOpen ? 'h-[48px]' : ''}`}
     >
       <div className="px-3 relative flex items-center h-[48px]">
         {/* Closed State */}
@@ -130,20 +130,20 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center">
               <img 
-                src={isLocallyChecked ? "/check_icon_white.png" : "/unchecked_icon.png"}
+                src={isLocallyChecked ? "/checked_icon.png" : "/unchecked_black_icon.png"}
                 alt={isLocallyChecked ? "Checked" : "Unchecked"}
                 className="w-8 h-8"
               />
-              <span className="ml-2 text-base font-semibold text-white">
+              <span className="ml-2 text-base font-semibold text-black">
                 {title}
               </span>
             </div>
             {calories !== undefined && (
               <div className="flex items-baseline">
-                <span className="text-2xl font-medium text-white">
+                <span className="text-2xl font-medium text-black">
                   {Math.round(calories)}
                 </span>
-                <span className="ml-1 text-base font-semibold text-white">
+                <span className="ml-1 text-base font-semibold text-black">
                   cal
                 </span>
               </div>
