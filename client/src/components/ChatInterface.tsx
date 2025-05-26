@@ -149,6 +149,14 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
         setIsLoading(true);
         setInput('');
+        
+        // Reset textarea height when input is cleared
+        setTimeout(() => {
+            const textarea = document.querySelector('textarea');
+            if (textarea) {
+                textarea.style.height = '45px';
+            }
+        }, 0);
 
         try {
             await onSendMessage(input);
