@@ -275,8 +275,8 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           </div>
 
           {/* Today's Total Calories Card */}
-          <div className="w-full rounded-xl border border-gray-300 bg-white p-3 mt-2">
-            <div className="flex items-center justify-between w-full">
+          <div className="w-full rounded-xl border border-gray-300 bg-white h-[48px] mt-2">
+            <div className="px-3 flex items-center justify-between w-full h-full">
               <span className="text-base font-semibold text-black">
                 Today
               </span>
