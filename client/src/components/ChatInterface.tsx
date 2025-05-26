@@ -328,7 +328,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     const scrollHeight = e.target.scrollHeight;
                                     e.target.style.height = `${scrollHeight}px`;
                                 }}
-                                placeholder={isRecording ? "• • •" : "..."}
+                                placeholder={isRecording ? "Listening" : "..."}
                                 className={`w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden ${
                                   isRecording ? 'relative [&::placeholder]:animate-[wave_1.5s_ease-in-out_infinite]' : ''
                                 }`}
@@ -340,23 +340,23 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     }
                                 }}
                             />
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0">
                               {!isRecording ? (
                                 <>
                                   <button
                                     onClick={() => setIsRecording(true)}
-                                    className="p-1.5"
+                                    className="p-1"
                                   >
                                     <img 
                                       src="/microphone_black.png"
                                       alt="Start Recording" 
-                                      className="h-5 w-5"
+                                      className="h-auto w-4"
                                     />
                                   </button>
                                   <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="p-1.5 rounded-lg disabled:opacity-50"
+                                    className="p-1 rounded-lg disabled:opacity-50"
                                   >
                                     <img 
                                       src="/up_arrow.png" 
