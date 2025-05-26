@@ -1,16 +1,27 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useImperativeHandle, forwardRef } from 'react';
 import RecordRTC from 'recordrtc';
-import { Button } from '@/components/ui/button';
-import { Mic, MicOff } from 'lucide-react';
 
 interface VoiceRecorderProps {
-  onTranscription: (text: string) => void;
+  onTranscription: (text: string, accepted: boolean) => void;
   onRecordingStart?: () => void;
   onRecordingStop?: () => void;
+  isRecording: boolean;
+  onStartRecording: () => void;
+  onStopRecording: () => void;
 }
 
-export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
-  const [isRecording, setIsRecording] = useState(false);
+export interface VoiceRecorderRef {
+  stopRecording: (shouldTranscribe?: boolean) => void;
+}
+
+export const VoiceRecorder = forwardRef<VoiceRecorderRef, VoiceRecorderProps>(({ 
+  onTranscription, 
+  onRecordingStart, 
+  onRecordingStop,
+  isRecording,
+  onStartRecording,
+  onStopRecording
+}, ref) => {
   const recorderRef = useRef<RecordRTC>();
   const mediaStreamRef = useRef<MediaStream>();
 
@@ -31,7 +42,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
 
       console.log('Starting RecordRTC recording...');
       recorderRef.current.startRecording();
-      setIsRecording(true);
+      onStartRecording();
       onRecordingStart?.();
       console.log('Recording started successfully');
     } catch (err) {
@@ -39,7 +50,7 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
     }
   };
 
-  const stopRecording = () => {
+  const stopRecording = (shouldTranscribe: boolean = false) => {
     console.log('Stopping recording...');
     if (recorderRef.current) {
       recorderRef.current.stopRecording(async () => {
@@ -47,75 +58,67 @@ export function VoiceRecorder({ onTranscription }: VoiceRecorderProps) {
         const blob = recorderRef.current!.getBlob();
         console.log('Audio blob size:', blob.size, 'bytes');
 
-        const formData = new FormData();
-        formData.append('audio', blob, 'recording.webm');
-        console.log('FormData prepared with audio blob');
+        if (shouldTranscribe) {
+          const formData = new FormData();
+          formData.append('audio', blob, 'recording.webm');
+          console.log('FormData prepared with audio blob');
 
-        try {
-          console.log('Preparing transcription request...');
+          try {
+            console.log('Preparing transcription request...');
+            console.log('Initiating fetch request to /api/transcribe...');
+            const response = await fetch('/api/transcribe', {
+              method: 'POST',
+              body: formData,
+              timeout: 60000
+            });
 
-          // Log FormData details
-          console.log('FormData contents:', {
-            blobSize: blob.size,
-            blobType: blob.type,
-            formDataEntries: Array.from(formData.entries()).map(([key, value]) => ({
-              key,
-              type: value instanceof Blob ? 'Blob' : typeof value,
-              size: value instanceof Blob ? value.size : null
-            }))
-          });
+            console.log('Fetch request completed, status:', response.status);
 
-          console.log('Initiating fetch request to /api/transcribe...');
-          const response = await fetch('/api/transcribe', {
-            method: 'POST',
-            body: formData,
-            timeout: 60000
-          }).catch(error => {
-            console.error('Fetch request failed:', error);
-            throw error;
-          });
+            if (!response.ok) {
+              console.error('Transcription failed with status:', response.status);
+              throw new Error(`Transcription failed: ${response.status}`);
+            }
 
-          console.log('Fetch request completed, status:', response.status);
-          console.log('Transcription API response status:', response.status);
-
-          if (!response.ok) {
-            console.error('Transcription failed with status:', response.status);
-            throw new Error(`Transcription failed: ${response.status}`);
+            const data = await response.json();
+            if (data.text) {
+              console.log('Transcription received:', data.text);
+              onTranscription(data.text, true);
+            } else {
+              console.error('No transcription text in response:', data);
+              throw new Error('No transcription text received');
+            }
+          } catch (err) {
+            console.error('Error in transcription process:', err);
           }
-
-          console.log('Parsing transcription response...');
-          const data = await response.json();
-          if (data.text) {
-            console.log('Transcription received:', data.text);
-            console.log('Sending transcription to chat interface...');
-            onTranscription(data.text);
-          } else {
-            console.error('No transcription text in response:', data);
-            throw new Error('No transcription text received');
-          }
-        } catch (err) {
-          console.error('Error in transcription process:', err);
         }
 
         console.log('Cleaning up media tracks...');
         mediaStreamRef.current?.getTracks().forEach(track => track.stop());
-        setIsRecording(false);
+        onStopRecording();
         onRecordingStop?.();
         console.log('Recording cleanup complete');
       });
     }
   };
 
-  return (
-    <button
-      onClick={isRecording ? stopRecording : startRecording}
-      className="p-1.5"
-    >
-      <img 
-        src={isRecording ? "/microphone_white.png" : "/microphone_black.png"}
-        alt="Microphone" 
-        className="h-5 w-5"
-      />
-    </button>
-  );
-}
+  useImperativeHandle(ref, () => ({
+    stopRecording: (shouldTranscribe: boolean = false) => {
+      stopRecording(shouldTranscribe);
+    }
+  }));
+
+  React.useEffect(() => {
+    if (isRecording) {
+      startRecording();
+    } else {
+      if (recorderRef.current && mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach(track => track.stop());
+        if (recorderRef.current.state !== 'stopped') {
+          stopRecording();
+        }
+      }
+    }
+  }, [isRecording]);
+
+  return null;
+});

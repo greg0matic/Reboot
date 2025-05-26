@@ -47,6 +47,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     const [isLoading, setIsLoading] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const voiceRecorderRef = useRef<VoiceRecorderRef>(null);
     const navigate = useNavigate();
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
     const [selectedDateState, setSelectedDateState] = useState<Date | null>(selectedDate);
@@ -327,7 +328,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     const scrollHeight = e.target.scrollHeight;
                                     e.target.style.height = `${scrollHeight}px`;
                                 }}
-                                placeholder={isRecording ? "• • •" : "..."}
+                                placeholder={isRecording ? "Listening" : "..."}
                                 className={`w-full bg-white rounded-xl pl-4 pr-12 py-3 focus:outline-none border border-gray-200 text-gray-900 placeholder-gray-500 overflow-hidden ${
                                   isRecording ? 'relative [&::placeholder]:animate-[wave_1.5s_ease-in-out_infinite]' : ''
                                 }`}
@@ -339,36 +340,82 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     }
                                 }}
                             />
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                              <VoiceRecorder 
-                                onTranscription={(text) => {
-                                  console.log('Submitting transcribed text:', text);
-                                  setInput(text);
-                                  setIsRecording(false);
-                                  setTimeout(() => {
-                                    const textarea = document.querySelector('textarea');
-                                    if (textarea) {
-                                      textarea.style.height = '45px';
-                                      textarea.style.height = `${textarea.scrollHeight}px`;
-                                    }
-                                    const event = new Event('submit');
-                                    handleSubmit(event as React.FormEvent);
-                                  }, 0);
-                                }}
-                                onRecordingStart={() => setIsRecording(true)}
-                                onRecordingStop={() => setIsRecording(false)}
-                              />
-                              <button
-                                  type="submit"
-                                  disabled={isLoading}
-                                  className="p-1.5 rounded-lg disabled:opacity-50"
-                              >
-                                  <img 
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0">
+                              {!isRecording ? (
+                                <>
+                                  <button
+                                    onClick={() => setIsRecording(true)}
+                                    className="p-1"
+                                  >
+                                    <img 
+                                      src="/microphone_black.png"
+                                      alt="Start Recording" 
+                                      className="h-auto w-4"
+                                    />
+                                  </button>
+                                  <button
+                                    type="submit"
+                                    disabled={isLoading}
+                                    className="p-1 rounded-lg disabled:opacity-50"
+                                  >
+                                    <img 
                                       src="/up_arrow.png" 
                                       alt="Send" 
                                       className="h-auto w-8"
-                                  />
-                              </button>
+                                    />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    onClick={() => {
+                                      setIsRecording(false);
+                                      setInput('');
+                                    }}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/erase.png"
+                                      alt="Erase" 
+                                      className="h-5 w-5"
+                                    />
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setIsRecording(false);
+                                      voiceRecorderRef.current?.stopRecording(true);
+                                    }}
+                                    className="p-1.5"
+                                  >
+                                    <img 
+                                      src="/accept.png"
+                                      alt="Accept" 
+                                      className="h-5 w-5"
+                                    />
+                                  </button>
+                                </>
+                              )}
+                              <VoiceRecorder 
+                                ref={voiceRecorderRef}
+                                onTranscription={(text, accepted) => {
+                                  if (accepted) {
+                                    console.log('Accepting transcribed text:', text);
+                                    setInput(text);
+                                    setTimeout(() => {
+                                      const textarea = document.querySelector('textarea');
+                                      if (textarea) {
+                                        textarea.style.height = '45px';
+                                        textarea.style.height = `${textarea.scrollHeight}px`;
+                                      }
+                                    }, 0);
+                                  }
+                                }}
+                                isRecording={isRecording}
+                                onStartRecording={() => {}}
+                                onStopRecording={() => {}}
+                                onRecordingStart={() => {}}
+                                onRecordingStop={() => {}}
+                              />
                             </div>
                         </form>
                     </div>
@@ -378,4 +425,4 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     );
 }
 
-import { VoiceRecorder } from './VoiceRecorder';
+import { VoiceRecorder, VoiceRecorderRef } from './VoiceRecorder';
