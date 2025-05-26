@@ -345,7 +345,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 <>
                                   <button
                                     onClick={() => setIsRecording(true)}
-                                    className="p-1"
+                                    className="p-0.5"
                                   >
                                     <img 
                                       src="/microphone_black.png"
