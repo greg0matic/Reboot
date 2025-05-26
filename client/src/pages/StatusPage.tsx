@@ -275,11 +275,22 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
           </div>
 
           {/* Today's Total Calories Card */}
-          <div className="w-full rounded-xl border border-gray-300 bg-white h-[48px] mt-2">
+          <div className={`w-full rounded-xl h-[48px] mt-2 ${
+            weightLoggedToday && consumedMeals.breakfast && consumedMeals.lunch && consumedMeals.dinner && consumedMeals.snackdessert
+              ? 'bg-gray-100' 
+              : 'bg-blue_component'
+          }`}>
             <div className="px-3 flex items-center justify-between w-full h-full">
-              <span className="text-base font-semibold text-black">
-                Today
-              </span>
+              <div className="flex items-center">
+                <img 
+                  src={weightLoggedToday && consumedMeals.breakfast && consumedMeals.lunch && consumedMeals.dinner && consumedMeals.snackdessert ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                  alt={weightLoggedToday && consumedMeals.breakfast && consumedMeals.lunch && consumedMeals.dinner && consumedMeals.snackdessert ? "Checked" : "Unchecked"}
+                  className="w-8 h-8"
+                />
+                <span className="ml-2 text-base font-semibold text-black">
+                  Today
+                </span>
+              </div>
               <div className="flex items-baseline">
                 <span className="text-2xl font-medium text-black">
                   {Math.round(
