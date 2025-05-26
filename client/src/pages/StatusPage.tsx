@@ -274,17 +274,22 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             />
           </div>
 
-          {/* Total Calories */}
-          <div className="px-3 flex justify-end mt-2">
-            <div className="flex items-baseline">
-              <span className="text-2xl font-medium text-black">
-                {Math.round(
-                  (mealResponses?.reduce((sum, meal) => sum + (meal?.calories || 0), 0)) || 0
-                )}
+          {/* Today's Total Calories Card */}
+          <div className="w-full rounded-xl border border-gray-300 bg-white p-3 mt-2">
+            <div className="flex items-center justify-between w-full">
+              <span className="text-base font-semibold text-black">
+                Today
               </span>
-              <span className="ml-1 text-base font-semibold text-black">
-                cal
-              </span>
+              <div className="flex items-baseline">
+                <span className="text-2xl font-medium text-black">
+                  {Math.round(
+                    (mealResponses?.reduce((sum, meal) => sum + (meal?.calories || 0), 0)) || 0
+                  )}
+                </span>
+                <span className="ml-1 text-base font-semibold text-black">
+                  cal
+                </span>
+              </div>
             </div>
           </div>
         </div>
