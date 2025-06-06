@@ -553,10 +553,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
-            {data.length > 0 ? 
-              Math.round(data.reduce((sum, day) => sum + day.protein, 0) / data.filter(d => d.calories > 0).length) : 
-              0
-            }<span className="text-[18px]">g</span>
+            {(() => {
+              const daysWithCalories = data.filter(d => d.calories > 0);
+              return daysWithCalories.length > 0 ? 
+                Math.round(data.reduce((sum, day) => sum + day.protein, 0) / daysWithCalories.length) : 
+                0;
+            })()}<span className="text-[18px]">g</span>
           </div>
           <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
@@ -573,10 +575,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
-            {data.length > 0 ? 
-              Math.round(data.reduce((sum, day) => sum + day.fat, 0) / data.filter(d => d.calories > 0).length) : 
-              0
-            }<span className="text-[18px]">g</span>
+            {(() => {
+              const daysWithCalories = data.filter(d => d.calories > 0);
+              return daysWithCalories.length > 0 ? 
+                Math.round(data.reduce((sum, day) => sum + day.fat, 0) / daysWithCalories.length) : 
+                0;
+            })()}<span className="text-[18px]">g</span>
           </div>
           <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
@@ -593,10 +597,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
-            {data.length > 0 ? 
-              Math.round(data.reduce((sum, day) => sum + day.carbs, 0) / data.filter(d => d.calories > 0).length) : 
-              0
-            }<span className="text-[18px]">g</span>
+            {(() => {
+              const daysWithCalories = data.filter(d => d.calories > 0);
+              return daysWithCalories.length > 0 ? 
+                Math.round(data.reduce((sum, day) => sum + day.carbs, 0) / daysWithCalories.length) : 
+                0;
+            })()}<span className="text-[18px]">g</span>
           </div>
           <div className="text-[10px] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
