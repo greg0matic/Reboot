@@ -549,7 +549,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalProteinCalories = daysWithCalories.reduce((sum, day) => sum + (day.protein * 4), 0);
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalProteinCalories / totalCalories) * 100) : 0;
-              })()
+              })() : 0
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
@@ -569,7 +569,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalFatCalories = daysWithCalories.reduce((sum, day) => sum + (day.fat * 9), 0);
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalFatCalories / totalCalories) * 100) : 0;
-              })()
+              })() : 0
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
@@ -589,7 +589,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCarbCalories = daysWithCalories.reduce((sum, day) => sum + (day.carbs * 4), 0);
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalCarbCalories / totalCalories) * 100) : 0;
-              })()
+              })() : 0
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
