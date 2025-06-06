@@ -99,7 +99,7 @@ export function WeightCard({ isOpen, onToggle, authFetch, checked = false, selec
         isLocallyChecked 
           ? 'bg-gray-100' 
           : 'bg-blue_component'
-      } ${!isOpen ? 'h-[48px]' : ''}`}
+      } ${!isOpen ? 'h-[48px]' : 'shadow-md'}`}
     >
       <div className="px-3 relative flex items-center h-[48px]">
         {/* Closed State */}

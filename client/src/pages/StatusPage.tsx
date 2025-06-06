@@ -134,11 +134,11 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         {/* Header */}
         <div className="mb-0">
           <div className="relative flex justify-center">
-            <img
+            {/* <img
               src="/menu_icon.png"
               alt="Menu"
               className="absolute left-0 w-8 h-8 mt-[6px]"
-            />
+            /> */}
             <img
               src="/reboot_logo.png"
               alt="Reboot Logo"
