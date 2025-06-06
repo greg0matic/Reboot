@@ -544,8 +544,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="text-[12px] font-medium  top-1 text-left">Protein</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
-              Math.round(data.reduce((sum, day) => sum + day.proteinPercent, 0) / data.filter(d => d.calories > 0).length) : 
-              0
+              (() => {
+                const daysWithCalories = data.filter(d => d.calories > 0);
+                const totalProteinCalories = daysWithCalories.reduce((sum, day) => sum + (day.protein * 4), 0);
+                const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
+                return totalCalories > 0 ? Math.round((totalProteinCalories / totalCalories) * 100) : 0;
+              })()
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
@@ -560,8 +564,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="text-[12px] top-1 text-left">Fat</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
-              Math.round(data.reduce((sum, day) => sum + day.fatPercent, 0) / data.filter(d => d.calories > 0).length) : 
-              0
+              (() => {
+                const daysWithCalories = data.filter(d => d.calories > 0);
+                const totalFatCalories = daysWithCalories.reduce((sum, day) => sum + (day.fat * 9), 0);
+                const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
+                return totalCalories > 0 ? Math.round((totalFatCalories / totalCalories) * 100) : 0;
+              })()
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
@@ -576,8 +584,12 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="text-[12px] top-1 text-left">Carbs</div>
           <div className="text-[44px] font-bold text-left leading-none">
             {data.length > 0 ? 
-              Math.round(data.reduce((sum, day) => sum + day.carbsPercent, 0) / data.filter(d => d.calories > 0).length) : 
-              0
+              (() => {
+                const daysWithCalories = data.filter(d => d.calories > 0);
+                const totalCarbCalories = daysWithCalories.reduce((sum, day) => sum + (day.carbs * 4), 0);
+                const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
+                return totalCalories > 0 ? Math.round((totalCarbCalories / totalCalories) * 100) : 0;
+              })()
             }<span className="text-[28px]">%</span>
           </div>
           <div className="text-[24px] font-semibold text-left leading-none mt-1">
