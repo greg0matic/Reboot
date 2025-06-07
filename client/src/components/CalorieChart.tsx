@@ -296,43 +296,43 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
     <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full h-[19vh]">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-[1vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
-          <div className="text-[clamp(0.6rem,2vw,0.75rem)] font-medium top-1 text-left">Daily Calories</div>
-          <div className={`text-[clamp(1.5rem,6vw,2.75rem)] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
+          <div className="text-[2vw] font-medium top-1 text-left">Daily Calories</div>
+          <div className={`text-[6vw] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg))}
           </div>
-          <div className={`text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[1.5vw] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'more than prev week' : 'less than prev week'}
           </div>
-          <div className="text-[clamp(1rem,4vw,1.5rem)] font-bold text-left mt-2 mb-1">
+          <div className="text-[4vw] font-bold text-left mt-2 mb-1">
             {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
-          <div className="text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal leading-tight text-left">average daily calories</div>
+          <div className="text-[1.5vw] font-normal leading-tight text-left">average daily calories</div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-[1vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
-          <div className="text-[clamp(0.6rem,2vw,0.75rem)] top-1 text-left">Fat</div>
-          <div className={`text-[clamp(1.5rem,6vw,2.75rem)] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
+          <div className="text-[2vw] top-1 text-left">Fat</div>
+          <div className={`text-[6vw] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(parseFloat(weeklyMetrics.fatBurn))}
           </div>
-          <div className={`text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[1.5vw] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {parseFloat(weeklyMetrics.fatBurn) < 0 ? 'gained this week' : 'burned this week'}
           </div>
-          <div className="text-[clamp(1rem,4vw,1.5rem)] font-bold text-left mt-2 mb-1">
+          <div className="text-[4vw] font-bold text-left mt-2 mb-1">
             {Math.round(weeklyMetrics.deficit)}
           </div>
-          <div className="text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal leading-tight text-left">average calorie deficit</div>
+          <div className="text-[1.5vw] font-normal leading-tight text-left">average calorie deficit</div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-[1vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
-          <div className="text-[clamp(0.6rem,2vw,0.75rem)] top-1 text-left">Weight</div>
-          <div className={`text-[clamp(1.5rem,6vw,2.75rem)] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
+          <div className="text-[2vw] top-1 text-left">Weight</div>
+          <div className={`text-[6vw] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {formatWeight(Math.abs(weeklyMetrics.weightLost), isMetric)}
           </div>
-          <div className={`text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[1.5vw] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.weightLost < 0 ? 'gained this week' : 'lost this week'}
           </div>
-          <div className="text-[clamp(1rem,4vw,1.5rem)] font-bold text-left mt-2 mb-1">
+          <div className="text-[4vw] font-bold text-left mt-2 mb-1">
             {formatWeight(weeklyMetrics.totalWeightLost, isMetric)}
           </div>
-          <div className="text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal leading-tight text-left">total weight lost</div>
+          <div className="text-[1.5vw] font-normal leading-tight text-left">total weight lost</div>
         </div>
       </div>
 
@@ -479,7 +479,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="flex">
             {/* Left column: Calories, Deficit/Surplus, Weight */}
             <div className="flex-1 pr-2 border-r border-gray-200">
-              <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-gray-700 flex items-center">
+              <p className="text-[2.2vw] text-gray-700 flex items-center">
                 <span className="font-medium mr-1">Calories:</span>{data.find(d => d.day === activeDay)?.calories || 0}
               </p>
 
@@ -489,13 +489,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
                 if (deficit > 0) {
                   return (
-                    <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-green-600 flex items-center">
+                    <p className="text-[2.2vw] text-green-600 flex items-center">
                       <span className="font-medium mr-1">Deficit:</span>{Math.round(deficit)} cal
                     </p>
                   );
                 } else if (deficit < 0) {
                   return (
-                    <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-red-600 flex items-center">
+                    <p className="text-[2.2vw] text-red-600 flex items-center">
                       <span className="font-medium mr-1">Surplus:</span>{Math.abs(Math.round(deficit))} cal
                     </p>
                   );
@@ -507,7 +507,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const weight = data.find(d => d.day === activeDay)?.weight;
                 if (weight) {
                   return (
-                    <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-gray-700 flex items-center">
+                    <p className="text-[2.2vw] text-gray-700 flex items-center">
                       <span className="font-medium mr-1">Weight:</span>{formatWeight(weight, isMetric)} {weightUnit}
                     </p>
                   );
@@ -518,18 +518,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
             {/* Right column: Macronutrients */}
             <div className="flex-1 pl-2 pr-2">
-              <p className="text-[clamp(0.6rem,2vw,0.75rem)] text-gray-500 mb-1">Macronutrients</p>
-              <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-gray-700 flex items-center">
+              <p className="text-[2vw] text-gray-500 mb-1">Macronutrients</p>
+              <p className="text-[2.2vw] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
                 <span className="font-medium mr-1">Protein:</span>{Math.round(data.find(d => d.day === activeDay)?.protein || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.proteinPercent || 0)}%)
               </p>
-              <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-gray-700 flex items-center">
+              <p className="text-[2.2vw] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
                 <span className="font-medium mr-1">Fat:</span>{Math.round(data.find(d => d.day === activeDay)?.fat || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.fatPercent || 0)}%)
               </p>
-              <p className="text-[clamp(0.75rem,2.2vw,0.875rem)] text-gray-700 flex items-center">
+              <p className="text-[2.2vw] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
                 <span className="font-medium mr-1">Carbs:</span>{Math.round(data.find(d => d.day === activeDay)?.carbs || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.carbsPercent || 0)}%)
@@ -541,8 +541,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
       <div className="flex justify-between mb-1 w-full h-[16vh]">
         <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-[1vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
-          <div className="text-[clamp(0.6rem,2vw,0.75rem)] font-medium top-1 text-left">Protein</div>
-          <div className="text-[clamp(1.5rem,6vw,2.75rem)] font-bold text-left leading-none">
+          <div className="text-[2vw] font-medium top-1 text-left">Protein</div>
+          <div className="text-[6vw] font-bold text-left leading-none">
             {data.length > 0 ? 
               (() => {
                 const daysWithCalories = data.filter(d => d.calories > 0);
@@ -550,21 +550,21 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalProteinCalories / totalCalories) * 100) : 0;
               })() : 0
-            }<span className="text-[clamp(0.6rem,2vw,0.75rem)]">%</span>
+            }<span className="text-[2vw]">%</span>
           </div>
-          <div className="text-[clamp(1rem,3.5vw,1.75rem)] font-semibold text-left leading-none mt-1">
+          <div className="text-[3.5vw] font-semibold text-left leading-none mt-1">
             {(() => {
               const daysWithCalories = data.filter(d => d.calories > 0);
               return daysWithCalories.length > 0 ? 
                 Math.round(data.reduce((sum, day) => sum + day.protein, 0) / daysWithCalories.length) : 
                 0;
-            })()}<span className="text-[clamp(0.6rem,2vw,0.75rem)]">g</span>
+            })()}<span className="text-[2vw]">g</span>
           </div>
-          <div className="text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal text-left leading-tight mt-1">daily average</div>
+          <div className="text-[1.5vw] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
         <div className="bg-[#F3AE99] backdrop-blur-sm rounded-lg px-[1vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
-          <div className="text-[clamp(0.6rem,2vw,0.75rem)] top-1 text-left">Fat</div>
-          <div className="text-[clamp(1.5rem,6vw,2.75rem)] font-bold text-left leading-none">
+          <div className="text-[2vw] top-1 text-left">Fat</div>
+          <div className="text-[6vw] font-bold text-left leading-none">
             {data.length > 0 ? 
               (() => {
                 const daysWithCalories = data.filter(d => d.calories > 0);
@@ -572,21 +572,21 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalFatCalories / totalCalories) * 100) : 0;
               })() : 0
-            }<span className="text-[clamp(0.6rem,2vw,0.75rem)]">%</span>
+            }<span className="text-[2vw]">%</span>
           </div>
-          <div className="text-[clamp(1rem,3.5vw,1.75rem)] font-semibold text-left leading-none mt-1">
+          <div className="text-[3.5vw] font-semibold text-left leading-none mt-1">
             {(() => {
               const daysWithCalories = data.filter(d => d.calories > 0);
               return daysWithCalories.length > 0 ? 
                 Math.round(data.reduce((sum, day) => sum + day.fat, 0) / daysWithCalories.length) : 
                 0;
-            })()}<span className="text-[clamp(0.6rem,2vw,0.75rem)]">g</span>
+            })()}<span className="text-[2vw]">g</span>
           </div>
-          <div className="text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal text-left leading-tight mt-1">daily average</div>
+          <div className="text-[1.5vw] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
         <div className="bg-[#D0D0D0] backdrop-blur-sm rounded-lg px-[1vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
-          <div className="text-[clamp(0.6rem,2vw,0.75rem)] top-1 text-left">Carbs</div>
-          <div className="text-[clamp(1.5rem,6vw,2.75rem)] font-bold text-left leading-none">
+          <div className="text-[2vw] top-1 text-left">Carbs</div>
+          <div className="text-[6vw] font-bold text-left leading-none">
             {data.length > 0 ? 
               (() => {
                 const daysWithCalories = data.filter(d => d.calories > 0);
@@ -594,17 +594,17 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalCarbCalories / totalCalories) * 100) : 0;
               })() : 0
-            }<span className="text-[clamp(0.6rem,2vw,0.75rem)]">%</span>
+            }<span className="text-[2vw]">%</span>
           </div>
-          <div className="text-[clamp(1rem,3.5vw,1.75rem)] font-semibold text-left leading-none mt-1">
+          <div className="text-[3.5vw] font-semibold text-left leading-none mt-1">
             {(() => {
               const daysWithCalories = data.filter(d => d.calories > 0);
               return daysWithCalories.length > 0 ? 
                 Math.round(data.reduce((sum, day) => sum + day.carbs, 0) / daysWithCalories.length) : 
                 0;
-            })()}<span className="text-[clamp(0.6rem,2vw,0.75rem)]">g</span>
+            })()}<span className="text-[2vw]">g</span>
           </div>
-          <div className="text-[clamp(0.5rem,1.5vw,0.625rem)] font-normal text-left leading-tight mt-1">daily average</div>
+          <div className="text-[1.5vw] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
       </div>
     </div>
