@@ -27,7 +27,7 @@ const kgToLbs = (kg: number): number => kg * 2.20462;
 const formatWeight = (weight: number | null, isMetric: boolean): string => {
   if (weight === null || weight === undefined) return '0';
   if (isMetric) {
-    return weight.toFixed(2); // 2 decimal places for kg
+    return weight.toFixed(1); // 1 decimal place for kg
   } else {
     return kgToLbs(weight).toFixed(1); // 1 decimal place for lbs
   }
