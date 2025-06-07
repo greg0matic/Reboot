@@ -203,8 +203,8 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         prevWeekData.dailyWeights[lastIndex] : 
         null;
 
-    const weightLost = (eightDaysAgoWeight - yesterdayWeight);
-    const totalWeightLost = (baselineWeight - yesterdayWeight);
+    const weightLost = (eightDaysAgoWeight && yesterdayWeight) ? (eightDaysAgoWeight - yesterdayWeight) : 0;
+    const totalWeightLost = (baselineWeight && yesterdayWeight) ? (baselineWeight - yesterdayWeight) : 0;
 
     return { 
       thisWeekAvg: avgThisWeek, 
