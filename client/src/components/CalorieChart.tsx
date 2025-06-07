@@ -550,15 +550,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalProteinCalories / totalCalories) * 100) : 0;
               })() : 0
-            }<span className="text-[1.125em]">%</span>
+            }<span className="text-[0.75em]">%</span>
           </div>
-          <div className="text-[1.5em] font-semibold text-left leading-none mt-1">
+          <div className="text-[1.75em] font-semibold text-left leading-none mt-1">
             {(() => {
               const daysWithCalories = data.filter(d => d.calories > 0);
               return daysWithCalories.length > 0 ? 
                 Math.round(data.reduce((sum, day) => sum + day.protein, 0) / daysWithCalories.length) : 
                 0;
-            })()}<span className="text-[1.75em]">g</span>
+            })()}<span className="text-[0.75em]">g</span>
           </div>
           <div className="text-[0.625em] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
@@ -572,15 +572,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalFatCalories / totalCalories) * 100) : 0;
               })() : 0
-            }<span className="text-[1.125em]">%</span>
+            }<span className="text-[0.75em]">%</span>
           </div>
-          <div className="text-[1.5em] font-semibold text-left leading-none mt-1">
+          <div className="text-[1.75em] font-semibold text-left leading-none mt-1">
             {(() => {
               const daysWithCalories = data.filter(d => d.calories > 0);
               return daysWithCalories.length > 0 ? 
                 Math.round(data.reduce((sum, day) => sum + day.fat, 0) / daysWithCalories.length) : 
                 0;
-            })()}<span className="text-[1.75em]">g</span>
+            })()}<span className="text-[0.75em]">g</span>
           </div>
           <div className="text-[0.625em] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
@@ -594,15 +594,15 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const totalCalories = daysWithCalories.reduce((sum, day) => sum + day.calories, 0);
                 return totalCalories > 0 ? Math.round((totalCarbCalories / totalCalories) * 100) : 0;
               })() : 0
-            }<span className="text-[1.125em]">%</span>
+            }<span className="text-[0.75em]">%</span>
           </div>
-          <div className="text-[1.5em] font-semibold text-left leading-none mt-1">
+          <div className="text-[1.75em] font-semibold text-left leading-none mt-1">
             {(() => {
               const daysWithCalories = data.filter(d => d.calories > 0);
               return daysWithCalories.length > 0 ? 
                 Math.round(data.reduce((sum, day) => sum + day.carbs, 0) / daysWithCalories.length) : 
                 0;
-            })()}<span className="text-[1.75em]">g</span>
+            })()}<span className="text-[0.75em]">g</span>
           </div>
           <div className="text-[0.625em] font-normal text-left leading-tight mt-1">daily average</div>
         </div>
