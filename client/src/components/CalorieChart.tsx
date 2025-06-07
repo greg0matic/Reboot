@@ -27,7 +27,7 @@ const kgToLbs = (kg: number): number => kg * 2.20462;
 const formatWeight = (weight: number | null, isMetric: boolean): string => {
   if (weight === null || weight === undefined) return '0';
   if (isMetric) {
-    return weight.toFixed(2); // 2 decimal places for kg
+    return weight.toFixed(1); // 1 decimal place for kg
   } else {
     return kgToLbs(weight).toFixed(1); // 1 decimal place for lbs
   }
@@ -295,9 +295,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
   return (
     <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
       <div className="flex justify-between mb-1 w-full h-[19vh]">
-        <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
+        <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-[4] relative mx-1">
           <div className="text-[3.5vw] font-medium top-1 text-left">Daily Calories</div>
-          <div className={`text-[9vw] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[12vw] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg))}
           </div>
           <div className={`text-[2.5vw] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
@@ -308,9 +308,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
           <div className="text-[2.5vw] font-normal leading-tight text-left">average daily calories</div>
         </div>
-        <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
+        <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-[3] relative mx-1">
           <div className="text-[3.5vw] top-1 text-left">Fat</div>
-          <div className={`text-[9vw] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[12vw] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(parseFloat(weeklyMetrics.fatBurn))}
           </div>
           <div className={`text-[2.5vw] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
@@ -321,9 +321,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           </div>
           <div className="text-[2.5vw] font-normal leading-tight text-left">average calorie deficit</div>
         </div>
-        <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
+        <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-[4] relative mx-1">
           <div className="text-[3.5vw] top-1 text-left">Weight</div>
-          <div className={`text-[9vw] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[12vw] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {formatWeight(Math.abs(weeklyMetrics.weightLost), isMetric)}
           </div>
           <div className={`text-[2.5vw] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
