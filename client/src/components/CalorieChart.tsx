@@ -441,7 +441,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             >
               {"<"}
             </button>
-            <div className="text-center font-semibold text-gray-900 text-[4vw]">
+            <div className="text-center font-semibold text-gray-900 text-[5vw]">
             {data.find(d => d.day === activeDay)?.day} - {
               (() => {
                 console.log("Active day:", activeDay);
@@ -479,7 +479,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="flex">
             {/* Left column: Calories, Deficit/Surplus, Weight */}
             <div className="flex-1 pr-2 border-r border-gray-200">
-              <p className="text-[3.5vw] text-gray-700 flex items-center">
+              <p className="text-[4vw] text-gray-700 flex items-center">
                 <span className="font-medium mr-1">Calories:</span>{data.find(d => d.day === activeDay)?.calories || 0}
               </p>
 
@@ -489,13 +489,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
                 if (deficit > 0) {
                   return (
-                    <p className="text-[3.5vw] text-green-600 flex items-center">
+                    <p className="text-[4vw] text-green-600 flex items-center">
                       <span className="font-medium mr-1">Deficit:</span>{Math.round(deficit)} cal
                     </p>
                   );
                 } else if (deficit < 0) {
                   return (
-                    <p className="text-[3.5vw] text-red-600 flex items-center">
+                    <p className="text-[4vw] text-red-600 flex items-center">
                       <span className="font-medium mr-1">Surplus:</span>{Math.abs(Math.round(deficit))} cal
                     </p>
                   );
@@ -507,7 +507,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const weight = data.find(d => d.day === activeDay)?.weight;
                 if (weight) {
                   return (
-                    <p className="text-[3.5vw] text-gray-700 flex items-center">
+                    <p className="text-[4vw] text-gray-700 flex items-center">
                       <span className="font-medium mr-1">Weight:</span>{formatWeight(weight, isMetric)} {weightUnit}
                     </p>
                   );
@@ -519,17 +519,17 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             {/* Right column: Macronutrients */}
             <div className="flex-1 pl-2 pr-2">
               <p className="text-[3vw] text-gray-500 mb-1">Macronutrients</p>
-              <p className="text-[3.5vw] text-gray-700 flex items-center">
+              <p className="text-[4vw] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
                 <span className="font-medium mr-1">Protein:</span>{Math.round(data.find(d => d.day === activeDay)?.protein || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.proteinPercent || 0)}%)
               </p>
-              <p className="text-[3.5vw] text-gray-700 flex items-center">
+              <p className="text-[4vw] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
                 <span className="font-medium mr-1">Fat:</span>{Math.round(data.find(d => d.day === activeDay)?.fat || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.fatPercent || 0)}%)
               </p>
-              <p className="text-[3.5vw] text-gray-700 flex items-center">
+              <p className="text-[4vw] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
                 <span className="font-medium mr-1">Carbs:</span>{Math.round(data.find(d => d.day === activeDay)?.carbs || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.carbsPercent || 0)}%)
