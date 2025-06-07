@@ -294,7 +294,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
   return (
     <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
-      <div className="flex justify-between mb-1 w-full h-[18vh]">
+      <div className="flex justify-between mb-1 w-full h-[19vh]">
         <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[0.75em] font-medium  top-1 text-left">Daily Calories</div>
           <div className={`text-[2.75em] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
@@ -303,7 +303,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[0.625em] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'more than prev week' : 'less than prev week'}
           </div>
-          <div className="text-[1.5em] font-bold text-left mt-3 mb-1">
+          <div className="text-[1.5em] font-bold text-left mt-2 mb-1">
             {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
           <div className="text-[0.625em] font-normal leading-tight text-left">average daily calories</div>
@@ -316,7 +316,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[0.625em] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {parseFloat(weeklyMetrics.fatBurn) < 0 ? 'gained this week' : 'burned this week'}
           </div>
-          <div className="text-[1.5em] font-bold text-left mt-3 mb-1">
+          <div className="text-[1.5em] font-bold text-left mt-2 mb-1">
             {Math.round(weeklyMetrics.deficit)}
           </div>
           <div className="text-[0.625em] font-normal leading-tight text-left">average calorie deficit</div>
@@ -329,7 +329,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[0.625em] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.weightLost < 0 ? 'gained this week' : 'lost this week'}
           </div>
-          <div className="text-[1.5em] font-bold text-left mt-3 mb-1">
+          <div className="text-[1.5em] font-bold text-left mt-2 mb-1">
             {formatWeight(weeklyMetrics.totalWeightLost, isMetric)}
           </div>
           <div className="text-[0.625em] font-normal leading-tight text-left">total weight lost</div>
@@ -427,9 +427,9 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       </div>
 
       {/* Independent Nutrition Tooltip */}
-      <div className="w-full h-[17vh] shrink-0 px-2 mt-1 mb-3 overflow-hidden">
-        <div className="bg-white p-3 rounded-lg border border-gray-200 h-full">
-          <div className="flex justify-between items-center mb-2">
+      <div className="w-full h-[18vh] shrink-0 px-2 mt-1 mb-3 overflow-hidden">
+        <div className="bg-white pt-2 pl-3 pr-3 rounded-lg border border-gray-200 h-full">
+          <div className="flex justify-between items-center mb-0.5">
             <button 
               onClick={() => {
                 const currentIndex = data.findIndex(d => d.day === activeDay);
@@ -479,7 +479,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className="flex">
             {/* Left column: Calories, Deficit/Surplus, Weight */}
             <div className="flex-1 pr-2 border-r border-gray-200">
-              <p className="text-sm text-gray-700 flex items-center">
+              <p className="text-[0.875em] text-gray-700 flex items-center">
                 <span className="font-medium mr-1">Calories:</span>{data.find(d => d.day === activeDay)?.calories || 0}
               </p>
 
@@ -489,13 +489,13 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
                 if (deficit > 0) {
                   return (
-                    <p className="text-sm text-green-600 flex items-center">
+                    <p className="text-[0.875em] text-green-600 flex items-center">
                       <span className="font-medium mr-1">Deficit:</span>{Math.round(deficit)} cal
                     </p>
                   );
                 } else if (deficit < 0) {
                   return (
-                    <p className="text-sm text-red-600 flex items-center">
+                    <p className="text-[0.875em] text-red-600 flex items-center">
                       <span className="font-medium mr-1">Surplus:</span>{Math.abs(Math.round(deficit))} cal
                     </p>
                   );
@@ -507,7 +507,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
                 const weight = data.find(d => d.day === activeDay)?.weight;
                 if (weight) {
                   return (
-                    <p className="text-sm text-gray-700 flex items-center">
+                    <p className="text-[0.875em] text-gray-700 flex items-center">
                       <span className="font-medium mr-1">Weight:</span>{formatWeight(weight, isMetric)} {weightUnit}
                     </p>
                   );
@@ -518,18 +518,18 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
 
             {/* Right column: Macronutrients */}
             <div className="flex-1 pl-2 pr-2">
-              <p className="text-xs text-gray-500 mb-1">Macronutrients</p>
-              <p className="text-sm text-gray-700 flex items-center">
+              <p className="text-[0.75em] text-gray-500 mb-1">Macronutrients</p>
+              <p className="text-[0.875em] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#22C55E" }}></span>
                 <span className="font-medium mr-1">Protein:</span>{Math.round(data.find(d => d.day === activeDay)?.protein || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.proteinPercent || 0)}%)
               </p>
-              <p className="text-sm text-gray-700 flex items-center">
+              <p className="text-[0.875em] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#F3AE99" }}></span>
                 <span className="font-medium mr-1">Fat:</span>{Math.round(data.find(d => d.day === activeDay)?.fat || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.fatPercent || 0)}%)
               </p>
-              <p className="text-sm text-gray-700 flex items-center">
+              <p className="text-[0.875em] text-gray-700 flex items-center">
                 <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: "#A4A4A4" }}></span>
                 <span className="font-medium mr-1">Carbs:</span>{Math.round(data.find(d => d.day === activeDay)?.carbs || 0)}g 
                 ({Math.round(data.find(d => d.day === activeDay)?.carbsPercent || 0)}%)
@@ -539,7 +539,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
         </div>
       </div>
 
-      <div className="flex justify-between mb-1 w-full h-[15vh]">
+      <div className="flex justify-between mb-1 w-full h-[16vh]">
         <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-3 py-2 text-black font-medium flex-1 relative mx-1">
           <div className="text-[0.75em] font-medium  top-1 text-left">Protein</div>
           <div className="text-[2.75em] font-bold text-left leading-none">
