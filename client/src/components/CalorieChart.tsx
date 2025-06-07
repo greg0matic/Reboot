@@ -441,7 +441,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
             >
               {"<"}
             </button>
-            <div className="text-center font-semibold text-gray-900">
+            <div className="text-center font-semibold text-gray-900 text-[4vw]">
             {data.find(d => d.day === activeDay)?.day} - {
               (() => {
                 console.log("Active day:", activeDay);
