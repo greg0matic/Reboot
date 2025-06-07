@@ -300,39 +300,39 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
           <div className={`text-[9vw] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(Math.round(weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg))}
           </div>
-          <div className={`text-[1.5vw] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[2.5vw] font-normal text-left leading-tight ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'more than prev week' : 'less than prev week'}
           </div>
-          <div className="text-[4vw] font-bold text-left mt-2 mb-1">
+          <div className="text-[7vw] font-bold text-left mt-2 mb-1">
             {Math.round(weeklyMetrics.thisWeekAvg)}
           </div>
-          <div className="text-[1.5vw] font-normal leading-tight text-left">average daily calories</div>
+          <div className="text-[2.5vw] font-normal leading-tight text-left">average daily calories</div>
         </div>
         <div className="bg-[#EDE1F5] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
           <div className="text-[3.5vw] top-1 text-left">Fat</div>
           <div className={`text-[9vw] font-bold text-left leading-none ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {Math.abs(parseFloat(weeklyMetrics.fatBurn))}
           </div>
-          <div className={`text-[1.5vw] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[2.5vw] font-normal text-left leading-tight ${parseFloat(weeklyMetrics.fatBurn) < 0 ? 'text-red-500' : ''}`}>
             {parseFloat(weeklyMetrics.fatBurn) < 0 ? 'gained this week' : 'burned this week'}
           </div>
-          <div className="text-[4vw] font-bold text-left mt-2 mb-1">
+          <div className="text-[7vw] font-bold text-left mt-2 mb-1">
             {Math.round(weeklyMetrics.deficit)}
           </div>
-          <div className="text-[1.5vw] font-normal leading-tight text-left">average calorie deficit</div>
+          <div className="text-[2.5vw] font-normal leading-tight text-left">average calorie deficit</div>
         </div>
         <div className="bg-[#D2E8EE] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
           <div className="text-[3.5vw] top-1 text-left">Weight</div>
           <div className={`text-[9vw] font-bold text-left leading-none ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {formatWeight(Math.abs(weeklyMetrics.weightLost), isMetric)}
           </div>
-          <div className={`text-[1.5vw] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
+          <div className={`text-[2.5vw] font-normal text-left leading-tight ${weeklyMetrics.weightLost < 0 ? 'text-red-500' : ''}`}>
             {weeklyMetrics.weightLost < 0 ? 'gained this week' : 'lost this week'}
           </div>
-          <div className="text-[4vw] font-bold text-left mt-2 mb-1">
+          <div className="text-[7vw] font-bold text-left mt-2 mb-1">
             {formatWeight(weeklyMetrics.totalWeightLost, isMetric)}
           </div>
-          <div className="text-[1.5vw] font-normal leading-tight text-left">total weight lost</div>
+          <div className="text-[2.5vw] font-normal leading-tight text-left">total weight lost</div>
         </div>
       </div>
 
