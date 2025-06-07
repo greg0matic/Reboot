@@ -50,7 +50,7 @@ export default function TrackingPage({authFetch}) {
               <ChevronLeft className="h-6 w-6 text-gray-600" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-gray-700 text-[1.25em]">
+              <span className="font-medium text-gray-700 text-[5vw]">
               {currentWeekStart.toLocaleDateString('en-US', { 
                 month: 'short', 
                 day: 'numeric' 
