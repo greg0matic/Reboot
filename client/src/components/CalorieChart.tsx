@@ -339,7 +339,7 @@ export function CalorieChart({ startDate, authFetch }: CalorieChartProps) {
       {/* top line chart: calories and weight */}
 
       {/* Chart container - now smaller to make room for separate tooltip */}
-      <div className="w-full h-[35vh] shrink-0 ">
+      <div className="w-full h-[35vh] shrink-0 mt-3 ">
         <ChartContainer 
           className="bg-transparent rounded-xl w-full h-full"
           config={{
