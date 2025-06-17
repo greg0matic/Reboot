@@ -394,8 +394,7 @@ export default function TrackingPage({authFetch}) {
           {/* Chart container */}
           <div className="w-full flex-1 mt-3 min-h-0">
             <ChartContainer 
-              className="bg-transparent rounded-xl w-full h-full"
-              style={{ aspectRatio: 'auto' }}
+              className="bg-transparent rounded-xl w-full h-full !aspect-none"
               config={{
                 calories: {
                   theme: {
@@ -406,7 +405,7 @@ export default function TrackingPage({authFetch}) {
               }}
             >
                 <div className="h-full">
-                <ResponsiveContainer>
+                <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart 
                   data={data}
                   margin={{ left: -10, right: 10, top: 10, bottom: -10}}
