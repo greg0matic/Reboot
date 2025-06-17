@@ -154,7 +154,7 @@ export default function TrackingPage({authFetch}) {
 
       if (response.ok && prevResponse.ok) {
         const currentWeekData = await response.json();
-        const prevWeekData = await response.json();
+        const prevWeekData = await prevResponse.json();
 
         // Store complete week data responses
         setWeekData(currentWeekData);
@@ -417,7 +417,14 @@ export default function TrackingPage({authFetch}) {
                     }
                   }}
                 >
-                  <XAxis dataKey="day" padding={{ left: 25, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
+                  <XAxis 
+                    dataKey="day" 
+                    padding={{ left: 25, right: 0 }} 
+                    tick={{ fill: '#374151', fontSize: 12 }} 
+                    stroke="#9CA3AF" 
+                    axisLine={{ stroke: '#E5E7EB' }}
+                    tickLine={{ stroke: '#E5E7EB' }}
+                  />
                   <YAxis 
                     yAxisId="calories"
                     width={0} 
@@ -438,8 +445,8 @@ export default function TrackingPage({authFetch}) {
                     dataKey="weight" 
                     fill="#D2E8EE"
                     barSize={30}
-                    stroke={(data: any) => (data && data.day === activeDay) ? "#0F9ED5" : "#D2E8EE"}
-                    strokeWidth={6}
+                    stroke="#0F9ED5"
+                    strokeWidth={0}
                   >
                     <LabelList 
                       dataKey="weight" 
@@ -456,14 +463,15 @@ export default function TrackingPage({authFetch}) {
                     stroke="#E5E7EB"
                     strokeWidth={4}
                     dot={(props) => {
-                      const isActive = props.payload.day === activeDay;
+                      const isActive = props.payload && props.payload.day === activeDay;
                       return (
                         <circle
+                          key={`dot-${props.payload?.day || props.index || Math.random()}`}
                           cx={props.cx}
                           cy={props.cy}
-                          r={isActive ? 12 : 8}
+                          r={isActive ? 8 : 6}
                           stroke="#0F9ED5"
-                          strokeWidth={isActive ? 6 : 4}
+                          strokeWidth={isActive ? 3 : 2}
                           fill="white"
                         />
                       );
