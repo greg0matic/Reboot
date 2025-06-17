@@ -394,7 +394,7 @@ export default function TrackingPage({authFetch}) {
           {/* Chart container */}
           <div className="w-full flex-1 mt-3 min-h-0">
             <ChartContainer 
-              className="bg-transparent rounded-xl w-full h-full"
+              className="bg-transparent rounded-xl w-full h-full !aspect-auto"
               config={{
                 calories: {
                   theme: {
