@@ -349,7 +349,7 @@ export default function TrackingPage({authFetch}) {
 
         {/* Chart content - moved from CalorieChart */}
         <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
-          <div className="flex justify-between mb-1 w-full h-[19vh]">
+          <div className="flex justify-between mb-1 w-full">
             <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-[4] relative mx-1">
               <div className="text-[3.5vw] font-medium top-1 text-left">Daily Calories</div>
               <div className={`text-[12vw] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
@@ -392,7 +392,7 @@ export default function TrackingPage({authFetch}) {
           </div>
 
           {/* Chart container */}
-          <div className="w-full h-[35vh] shrink-0 mt-3 ">
+          <div className="w-full flex-1 mt-3 min-h-0">
             <ChartContainer 
               className="bg-transparent rounded-xl w-full h-full"
               config={{
@@ -484,7 +484,7 @@ export default function TrackingPage({authFetch}) {
           </div>
 
           {/* Independent Nutrition Tooltip */}
-          <div className="w-full h-[18vh] shrink-0 px-2 mt-1 mb-3 overflow-hidden">
+          <div className="w-full flex px-2 mt-1 mb-3 overflow-hidden">
             <div className="bg-white pt-2 pl-3 pr-3 rounded-lg border border-gray-200 h-full">
               <div className="flex justify-between items-center mb-0.5">
                 <button 
@@ -596,7 +596,7 @@ export default function TrackingPage({authFetch}) {
             </div>
           </div>
 
-          <div className="flex justify-between mb-1 w-full h-[16vh]">
+          <div className="flex justify-between mb-1 w-full">
             <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
               <div className="text-[3.5vw] font-medium top-1 text-left">Protein</div>
               <div className="text-[12vw] font-bold text-left leading-none">
