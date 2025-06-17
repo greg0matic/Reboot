@@ -484,8 +484,8 @@ export default function TrackingPage({authFetch}) {
           </div>
 
           {/* Independent Nutrition Tooltip */}
-          <div className="w-full flex px-2 mt-1 mb-3 overflow-hidden">
-            <div className="bg-white pt-2 pl-3 pr-3 rounded-lg border border-gray-200 h-full">
+          <div className="w-full px-2 mt-1 mb-3 overflow-hidden">
+            <div className="bg-white pt-2 pl-3 pr-3 rounded-lg border border-gray-200 w-full">
               <div className="flex justify-between items-center mb-0.5">
                 <button 
                   onClick={() => {
