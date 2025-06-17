@@ -393,18 +393,18 @@ export default function TrackingPage({authFetch}) {
 
           {/* Chart container */}
           <div className="w-full flex-1 mt-3 min-h-0">
-            <div className="bg-transparent rounded-xl w-full h-full" style={{ aspectRatio: 'auto' }}>
-              <ChartContainer 
-                className="w-full h-full"
-                config={{
-                  calories: {
-                    theme: {
-                      light: "#0EA5E9",
-                      dark: "#38BDF8"
-                    }
+            <ChartContainer 
+              className="bg-transparent rounded-xl w-full h-full"
+              style={{ aspectRatio: 'auto' }}
+              config={{
+                calories: {
+                  theme: {
+                    light: "#0EA5E9",
+                    dark: "#38BDF8"
                   }
-                }}
-              >
+                }
+              }}
+            >
                 <div className="h-full">
                 <ResponsiveContainer>
                 <ComposedChart 
@@ -482,7 +482,6 @@ export default function TrackingPage({authFetch}) {
                 </ResponsiveContainer>
                 </div>
               </ChartContainer>
-            </div>
           </div>
 
           {/* Independent Nutrition Tooltip */}
