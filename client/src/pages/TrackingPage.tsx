@@ -293,43 +293,33 @@ export default function TrackingPage({authFetch}) {
     <div style={containerStyle} className="flex flex-col min-h-screen overflow-hidden">
       <div className="flex flex-col flex-1 pl-4 pr-4 pb-1 gap-0 overflow-hidden">
         <div className="flex flex-col gap-4 shrink-0 h-[7vh]">
-          <div className="flex items-center rounded-lg mr-4">
-            <div className="h-10 w-10 flex items-center justify-center">
-              <img
-                src={backButton}
-                alt="Back Button"
-                className="h-8 w-8 object-contain cursor-pointer"
-                onClick={() => navigate('/')}
-              />
+          <div className="flex items-center justify-center gap-3 p-2">
+            <button 
+              onClick={() => navigateWeek('prev')}
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <ChevronLeft className="h-6 w-6 text-gray-600" />
+            </button>
+            <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
+              <span className="font-medium text-gray-700 text-[5vw]">
+              {currentWeekStart.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+              })} - {
+                new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
+                  .toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                  })
+              }
+              </span>
             </div>
-            <div className="flex-1 flex items-center justify-center gap-3 p-2">
-              <button 
-                onClick={() => navigateWeek('prev')}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <ChevronLeft className="h-6 w-6 text-gray-600" />
-              </button>
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-gray-700 text-[5vw]">
-                {currentWeekStart.toLocaleDateString('en-US', { 
-                  month: 'short', 
-                  day: 'numeric' 
-                })} - {
-                  new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
-                    .toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric' 
-                    })
-                }
-                </span>
-              </div>
-              <button 
-                onClick={() => navigateWeek('next')}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <ChevronRight className="h-6 w-6 text-gray-600" />
-              </button>
-            </div>
+            <button 
+              onClick={() => navigateWeek('next')}
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <ChevronRight className="h-6 w-6 text-gray-600" />
+            </button>
           </div>
         </div>
 
