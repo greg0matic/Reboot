@@ -65,11 +65,9 @@ export default function TrackingPage({authFetch}) {
 
   // Chart-related state
   const [data, setData] = useState<ChartData[]>([]);
-  const [containerWidth, setContainerWidth] = useState(0);
   const [weekData, setWeekData] = useState<NutritionWeekResponse | null>(null);
   const [prevWeekData, setPrevWeekData] = useState<NutritionWeekResponse | null>(null);
   const [activeDay, setActiveDay] = useState<string>('');
-  const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem();
   const weightUnit = isMetric ? 'kg' : 'lbs';
 
@@ -88,18 +86,6 @@ export default function TrackingPage({authFetch}) {
   const navigate = (path: string) => {
     window.location.href = path;
   };
-
-  useEffect(() => {
-    const updateWidth = () => {
-      if (containerRef.current) {
-        setContainerWidth(containerRef.current.offsetWidth);
-      }
-    };
-
-    updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
-  }, []);
 
   // Helper function to create date range for a week
   const createWeekDateRange = (startDate: Date) => {
@@ -348,7 +334,7 @@ export default function TrackingPage({authFetch}) {
         </div>
 
         {/* Chart content - moved from CalorieChart */}
-        <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
+        <div className="flex flex-col h-full gap-0 flex-1 min-h-0">
           <div className="flex justify-between mb-1 w-full">
             <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-[4] relative mx-1">
               <div className="text-[3.5vw] font-medium top-1 text-left">Daily Calories</div>
@@ -392,98 +378,91 @@ export default function TrackingPage({authFetch}) {
           </div>
 
           {/* Chart container */}
-          <div className="w-full flex-1 mt-3 min-h-0">
-            <div className="bg-transparent rounded-xl w-full h-full" style={{ aspectRatio: 'auto' }}>
-              <ChartContainer 
-                className="w-full h-full"
-                config={{
-                  calories: {
-                    theme: {
-                      light: "#0EA5E9",
-                      dark: "#38BDF8"
-                    }
+            <ChartContainer
+                style={{flexGrow: 1, display: "flex"}}
+              className="w-full h-full"
+              config={{
+                calories: {
+                  theme: {
+                    light: "#0EA5E9",
+                    dark: "#38BDF8"
+                  }
+                }
+              }}
+            >
+              <ComposedChart
+                data={data}
+                margin={{ left: -10, right: 10, top: 10, bottom: -10}}
+                onClick={(event) => {
+                  if (event && event.activePayload && event.activePayload.length > 0) {
+                    const clickedData = event.activePayload[0].payload;
+                    const day = clickedData.day;
+                    setActiveDay(day);
                   }
                 }}
               >
-                <div className="h-full">
-                <ResponsiveContainer>
-                <ComposedChart 
-                  data={data}
-                  margin={{ left: -10, right: 10, top: 10, bottom: -10}}
-                  onClick={(event) => {
-                    if (event && event.activePayload && event.activePayload.length > 0) {
-                      const clickedData = event.activePayload[0].payload;
-                      const day = clickedData.day;
-                      setActiveDay(day);
-                    }
-                  }}
+                <XAxis
+                  dataKey="day"
+                  padding={{ left: 25, right: 0 }}
+                  tick={{ fill: '#374151', fontSize: 12 }}
+                  stroke="#9CA3AF"
+                  axisLine={{ stroke: '#E5E7EB' }}
+                  tickLine={{ stroke: '#E5E7EB' }}
+                />
+                <YAxis
+                  yAxisId="calories"
+                  width={0}
+                  axisLine={{ stroke: 'white' }}
+                  tickLine={{ stroke: 'white' }}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
+                <YAxis
+                  yAxisId="weight"
+                  orientation="right"
+                  width={0}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
+                <Bar
+                  yAxisId="weight"
+                  dataKey="weight"
+                  fill="#D2E8EE"
+                  barSize={30}
+                  stroke="#0F9ED5"
+                  strokeWidth={0}
                 >
-                  <XAxis 
-                    dataKey="day" 
-                    padding={{ left: 25, right: 0 }} 
-                    tick={{ fill: '#374151', fontSize: 12 }} 
-                    stroke="#9CA3AF" 
-                    axisLine={{ stroke: '#E5E7EB' }}
-                    tickLine={{ stroke: '#E5E7EB' }}
+                  <LabelList
+                    dataKey="weight"
+                    position="top"
+                    fill="font-medium"
+                    fontSize="0.75em"
+                    formatter={(value) => formatWeight(value, isMetric)}
                   />
-                  <YAxis 
-                    yAxisId="calories"
-                    width={0} 
-                    axisLine={{ stroke: 'white' }}
-                    tickLine={{ stroke: 'white' }}
-                    domain={['auto', 'auto']}
-                    hide={true}
-                  />
-                  <YAxis 
-                    yAxisId="weight"
-                    orientation="right"
-                    width={0}
-                    domain={['auto', 'auto']}
-                    hide={true}
-                  />
-                  <Bar 
-                    yAxisId="weight" 
-                    dataKey="weight" 
-                    fill="#D2E8EE"
-                    barSize={30}
-                    stroke="#0F9ED5"
-                    strokeWidth={0}
-                  >
-                    <LabelList 
-                      dataKey="weight" 
-                      position="top" 
-                      fill="font-medium" 
-                      fontSize="0.75em"
-                      formatter={(value) => formatWeight(value, isMetric)}
-                    />
-                  </Bar>
-                  <Line 
-                    yAxisId="calories"
-                    type="monotone" 
-                    dataKey="calories" 
-                    stroke="#E5E7EB"
-                    strokeWidth={4}
-                    dot={(props) => {
-                      const isActive = props.payload && props.payload.day === activeDay;
-                      return (
-                        <circle
-                          key={`dot-${props.payload?.day || props.index || Math.random()}`}
-                          cx={props.cx}
-                          cy={props.cy}
-                          r={isActive ? 8 : 6}
-                          stroke="#0F9ED5"
-                          strokeWidth={isActive ? 3 : 2}
-                          fill="white"
-                        />
-                      );
-                    }}
-                  />
-                </ComposedChart>
-                </ResponsiveContainer>
-                </div>
-              </ChartContainer>
-            </div>
-          </div>
+                </Bar>
+                <Line
+                  yAxisId="calories"
+                  type="monotone"
+                  dataKey="calories"
+                  stroke="#E5E7EB"
+                  strokeWidth={4}
+                  dot={(props) => {
+                    const isActive = props.payload && props.payload.day === activeDay;
+                    return (
+                      <circle
+                        key={`dot-${props.payload?.day || props.index || Math.random()}`}
+                        cx={props.cx}
+                        cy={props.cy}
+                        r={isActive ? 8 : 6}
+                        stroke="#0F9ED5"
+                        strokeWidth={isActive ? 3 : 2}
+                        fill="white"
+                      />
+                    );
+                  }}
+                />
+              </ComposedChart>
+            </ChartContainer>
 
           {/* Independent Nutrition Tooltip */}
           <div className="w-full px-2 mt-1 mb-3 overflow-hidden">
