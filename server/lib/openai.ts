@@ -37,10 +37,10 @@ export async function chatMeal({messages}: { messages: Array<ChatCompletionMessa
     return MealComponentSchema.parse(parsedContent);
 }
 
-export async function chatMealSuggestion(mealType: MealType): Promise<MealResponse> {
+export async function chatMealSuggestion(mealType: MealType, memory: string): Promise<MealResponse> {
     const messages = [{
         role: 'system',
-        content: mealSuggestionSystemPrompt(mealType)
+        content: mealSuggestionSystemPrompt(mealType, memory)
     }];
 
     const start = process.hrtime.bigint();
