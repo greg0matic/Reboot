@@ -64,7 +64,7 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                         <img 
                                             src="/expand.png" 
                                             alt="Expand" 
-                                            className="w-8 h-auto"
+                                            className="w-8 h-auto mt-1"
                                         />
                                     </div>
                                     <span className="text-xs text-gray-700">
