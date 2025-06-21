@@ -192,14 +192,14 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                             
                             {isMetricsExpanded && (
-                                <div className="mt-3 bg-white/70 rounded-lg p-3 text-sm">
+                                <div className="mt-3 bg-transparent rounded-lg p-3 text-xs">
                                     {isLoadingSnapshot ? (
                                         <div className="font-medium text-gray-900 mb-2 text-center py-2">
                                             Researching {meal.name}...
                                         </div>
                                     ) : snapshotData ? (
                                         <>
-                                            <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
+                                            <div className="text-gray-700 mb-2">{snapshotData.snapshot}</div>
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
