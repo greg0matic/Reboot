@@ -59,7 +59,14 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                         <div className="bg-blue_component rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col">
-                                    <h3 className="font-semibold text-gray-900">{meal.name}</h3>
+                                    <div className="flex justify-between items-center">
+                                        <h3 className="font-semibold text-gray-900">{meal.name}</h3>
+                                        <img 
+                                            src="/expand.png" 
+                                            alt="Expand" 
+                                            className="w-8 h-auto"
+                                        />
+                                    </div>
                                     <span className="text-xs text-gray-700">
                                         {meal.portion_size} [{meal.measured_size}]
                                     </span>
