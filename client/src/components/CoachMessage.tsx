@@ -144,9 +144,15 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                 </div>
                             </div>
                             
-                            {snapshotData && isMetricsExpanded && (
+                            {isMetricsExpanded && (
                                 <div className="mt-3 bg-white/70 rounded-lg p-3 text-sm">
-                                    <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
+                                    {isLoadingSnapshot ? (
+                                        <div className="font-medium text-gray-900 mb-2 text-center py-2">
+                                            Researching {meal.name}...
+                                        </div>
+                                    ) : snapshotData ? (
+                                        <>
+                                            <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
@@ -272,6 +278,8 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         />
                                         {isSnapshotExpanded ? 'Show Less' : 'Show More'}
                                     </button>
+                                        </>
+                                    ) : null}
                                 </div>
                             )}
                         </div>
