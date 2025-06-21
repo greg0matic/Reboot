@@ -2,6 +2,19 @@ import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
 import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse, BadgeExplanationRequest, BadgeExplanationResponse} from "../../../shared/schema";
 
+// Simple markdown renderer for badge explanations
+function renderMarkdown(text: string) {
+    return text
+        // Bold text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        // Bullet points
+        .replace(/^- (.*$)/gim, '<li>$1</li>')
+        // Wrap consecutive list items in ul tags
+        .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+        // Line breaks
+        .replace(/\n/g, '<br/>');
+}
+
 interface CoachInterfaceProps {
     message: MealComponent;
     handleOptionClick: any;
@@ -211,7 +224,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     
                                     {badgeExplanation && (
                                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700">
-                                            <div className="whitespace-pre-wrap">{badgeExplanation}</div>
+                                            <div 
+                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-1 [&>li]:mb-1"
+                                                dangerouslySetInnerHTML={{ __html: renderMarkdown(badgeExplanation) }}
+                                            />
                                         </div>
                                     )}
                                     
