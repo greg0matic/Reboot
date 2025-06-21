@@ -3,7 +3,7 @@ import {createServer, type Server} from "http";
 import path from 'path';
 import {fileURLToPath} from 'url';
 import pg from 'pg';
-import {chatMeal, chatMealSuggestion} from "./lib/openai";
+import {chatMeal, chatMealSuggestion, chatSnapshot} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
@@ -16,6 +16,8 @@ import {
     NewChatRequest,
     NewChatRequestSchema, NewChatResponse,
     NutritionWeekResponse,
+    SnapshotRequest,
+    SnapshotRequestSchema,
     WeighRequest,
     WeighRequestSchema
 } from "../shared/schema";
@@ -506,6 +508,24 @@ export function registerRoutes(app: Express): void {
         const memory = await getMemoryByUserId(req.user.sub);
         let response = await chatMealSuggestion(body.mealType, memory);
         res.json(response);
+    });
+
+    app.post('/api/snapshot', authenticateJWT, async (req, res) => {
+        let body: SnapshotRequest;
+        try {
+            body = SnapshotRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400).json({ error: 'Invalid request body' });
+            return;
+        }
+
+        try {
+            const response = await chatSnapshot(body.foodItem);
+            res.json(response);
+        } catch (error) {
+            console.error('Snapshot API error:', error);
+            res.status(500).json({ error: 'Failed to generate food snapshot' });
+        }
     });
 
 
