@@ -65,11 +65,9 @@ export default function TrackingPage({authFetch}) {
 
   // Chart-related state
   const [data, setData] = useState<ChartData[]>([]);
-  const [containerWidth, setContainerWidth] = useState(0);
   const [weekData, setWeekData] = useState<NutritionWeekResponse | null>(null);
   const [prevWeekData, setPrevWeekData] = useState<NutritionWeekResponse | null>(null);
   const [activeDay, setActiveDay] = useState<string>('');
-  const containerRef = useRef<HTMLDivElement>(null);
   const isMetric = useMetricSystem();
   const weightUnit = isMetric ? 'kg' : 'lbs';
 
@@ -88,18 +86,6 @@ export default function TrackingPage({authFetch}) {
   const navigate = (path: string) => {
     window.location.href = path;
   };
-
-  useEffect(() => {
-    const updateWidth = () => {
-      if (containerRef.current) {
-        setContainerWidth(containerRef.current.offsetWidth);
-      }
-    };
-
-    updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
-  }, []);
 
   // Helper function to create date range for a week
   const createWeekDateRange = (startDate: Date) => {
@@ -154,7 +140,7 @@ export default function TrackingPage({authFetch}) {
 
       if (response.ok && prevResponse.ok) {
         const currentWeekData = await response.json();
-        const prevWeekData = await response.json();
+        const prevWeekData = await prevResponse.json();
 
         // Store complete week data responses
         setWeekData(currentWeekData);
@@ -304,52 +290,42 @@ export default function TrackingPage({authFetch}) {
   };
 
   return (
-    <div style={containerStyle} className="overflow-hidden">
-      <div className="flex flex-col min-h-screen pl-4 pr-4 pb-1 gap-0 overflow-hidden">
+    <div style={containerStyle} className="flex flex-col min-h-screen overflow-hidden">
+      <div className="flex flex-col flex-1 pl-4 pr-4 pb-1 gap-0 overflow-hidden">
         <div className="flex flex-col gap-4 shrink-0 h-[7vh]">
-          <div className="flex items-center rounded-lg mr-4">
-            <div className="h-10 w-10 flex items-center justify-center">
-              <img
-                src={backButton}
-                alt="Back Button"
-                className="h-8 w-8 object-contain cursor-pointer"
-                onClick={() => navigate('/')}
-              />
+          <div className="flex items-center justify-center gap-3 p-2">
+            <button 
+              onClick={() => navigateWeek('prev')}
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <ChevronLeft className="h-6 w-6 text-gray-600" />
+            </button>
+            <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
+              <span className="font-medium text-gray-700 text-[5vw]">
+              {currentWeekStart.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+              })} - {
+                new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
+                  .toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                  })
+              }
+              </span>
             </div>
-            <div className="flex-1 flex items-center justify-center gap-3 p-2">
-              <button 
-                onClick={() => navigateWeek('prev')}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <ChevronLeft className="h-6 w-6 text-gray-600" />
-              </button>
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-gray-700 text-[5vw]">
-                {currentWeekStart.toLocaleDateString('en-US', { 
-                  month: 'short', 
-                  day: 'numeric' 
-                })} - {
-                  new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
-                    .toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric' 
-                    })
-                }
-                </span>
-              </div>
-              <button 
-                onClick={() => navigateWeek('next')}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <ChevronRight className="h-6 w-6 text-gray-600" />
-              </button>
-            </div>
+            <button 
+              onClick={() => navigateWeek('next')}
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <ChevronRight className="h-6 w-6 text-gray-600" />
+            </button>
           </div>
         </div>
 
         {/* Chart content - moved from CalorieChart */}
-        <div className="flex flex-col h-full gap-0 flex-1 min-h-0" ref={containerRef}>
-          <div className="flex justify-between mb-1 w-full h-[19vh]">
+        <div className="flex flex-col h-full gap-0 flex-1 min-h-0">
+          <div className="flex justify-between mb-1 w-full">
             <div className="bg-[#AECEEC] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-[4] relative mx-1">
               <div className="text-[3.5vw] font-medium top-1 text-left">Daily Calories</div>
               <div className={`text-[12vw] font-bold text-left leading-none ${weeklyMetrics.prevWeekAvg - weeklyMetrics.thisWeekAvg < 0 ? 'text-red-500' : ''}`}>
@@ -392,9 +368,9 @@ export default function TrackingPage({authFetch}) {
           </div>
 
           {/* Chart container */}
-          <div className="w-full h-[35vh] shrink-0 mt-3 ">
-            <ChartContainer 
-              className="bg-transparent rounded-xl w-full h-full"
+            <ChartContainer
+                style={{flexGrow: 1, display: "flex"}}
+              className="w-full h-full"
               config={{
                 calories: {
                   theme: {
@@ -404,80 +380,83 @@ export default function TrackingPage({authFetch}) {
                 }
               }}
             >
-              <div className="h-full">
-                <ResponsiveContainer>
-                <ComposedChart 
-                  data={data}
-                  margin={{ left: -10, right: 10, top: 10, bottom: -10}}
-                  onClick={(event) => {
-                    if (event && event.activePayload && event.activePayload.length > 0) {
-                      const clickedData = event.activePayload[0].payload;
-                      const day = clickedData.day;
-                      setActiveDay(day);
-                    }
-                  }}
+              <ComposedChart
+                data={data}
+                margin={{ left: -10, right: 10, top: 10, bottom: -10}}
+                onClick={(event) => {
+                  if (event && event.activePayload && event.activePayload.length > 0) {
+                    const clickedData = event.activePayload[0].payload;
+                    const day = clickedData.day;
+                    setActiveDay(day);
+                  }
+                }}
+              >
+                <XAxis
+                  dataKey="day"
+                  padding={{ left: 25, right: 0 }}
+                  tick={{ fill: '#374151', fontSize: 12 }}
+                  stroke="#9CA3AF"
+                  axisLine={{ stroke: '#E5E7EB' }}
+                  tickLine={{ stroke: '#E5E7EB' }}
+                />
+                <YAxis
+                  yAxisId="calories"
+                  width={0}
+                  axisLine={{ stroke: 'white' }}
+                  tickLine={{ stroke: 'white' }}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
+                <YAxis
+                  yAxisId="weight"
+                  orientation="right"
+                  width={0}
+                  domain={['auto', 'auto']}
+                  hide={true}
+                />
+                <Bar
+                  yAxisId="weight"
+                  dataKey="weight"
+                  fill="#D2E8EE"
+                  barSize={30}
+                  stroke="#0F9ED5"
+                  strokeWidth={0}
                 >
-                  <XAxis dataKey="day" padding={{ left: 25, right: 0 }} tick={<text style={{ fill: 'white' }} />} stroke="white" />
-                  <YAxis 
-                    yAxisId="calories"
-                    width={0} 
-                    axisLine={{ stroke: 'white' }}
-                    tickLine={{ stroke: 'white' }}
-                    domain={['auto', 'auto']}
-                    hide={true}
+                  <LabelList
+                    dataKey="weight"
+                    position="top"
+                    fill="font-medium"
+                    fontSize="0.75em"
+                    formatter={(value) => formatWeight(value, isMetric)}
                   />
-                  <YAxis 
-                    yAxisId="weight"
-                    orientation="right"
-                    width={0}
-                    domain={['auto', 'auto']}
-                    hide={true}
-                  />
-                  <Bar 
-                    yAxisId="weight" 
-                    dataKey="weight" 
-                    fill="#D2E8EE"
-                    barSize={30}
-                    stroke={(data: any) => (data && data.day === activeDay) ? "#0F9ED5" : "#D2E8EE"}
-                    strokeWidth={6}
-                  >
-                    <LabelList 
-                      dataKey="weight" 
-                      position="top" 
-                      fill="font-medium" 
-                      fontSize="0.75em"
-                      formatter={(value) => formatWeight(value, isMetric)}
-                    />
-                  </Bar>
-                  <Line 
-                    yAxisId="calories"
-                    type="monotone" 
-                    dataKey="calories" 
-                    stroke="#E5E7EB"
-                    strokeWidth={4}
-                    dot={(props) => {
-                      const isActive = props.payload.day === activeDay;
-                      return (
-                        <circle
-                          cx={props.cx}
-                          cy={props.cy}
-                          r={isActive ? 12 : 8}
-                          stroke="#0F9ED5"
-                          strokeWidth={isActive ? 6 : 4}
-                          fill="white"
-                        />
-                      );
-                    }}
-                  />
-                </ComposedChart>
-                </ResponsiveContainer>
-              </div>
+                </Bar>
+                <Line
+                  yAxisId="calories"
+                  type="monotone"
+                  dataKey="calories"
+                  stroke="#E5E7EB"
+                  strokeWidth={4}
+                  dot={(props) => {
+                    const isActive = props.payload && props.payload.day === activeDay;
+                    return (
+                      <circle
+                        key={`dot-${props.payload?.day || props.index || Math.random()}`}
+                        cx={props.cx}
+                        cy={props.cy}
+                        r={isActive ? 8 : 6}
+                        stroke="#0F9ED5"
+                        strokeWidth={isActive ? 3 : 2}
+                        fill="white"
+                      />
+                    );
+                  }}
+                />
+              </ComposedChart>
             </ChartContainer>
-          </div>
 
           {/* Independent Nutrition Tooltip */}
-          <div className="w-full h-[18vh] shrink-0 px-2 mt-1 mb-3 overflow-hidden">
-            <div className="bg-white pt-2 pl-3 pr-3 rounded-lg border border-gray-200 h-full">
+          <div className="w-full px-2 mt-1 mb-3 overflow-hidden">
+            <div className="bg-white pt-2 pl-3 pr-3 rounded-lg border border-gray-200 w-full">
               <div className="flex justify-between items-center mb-0.5">
                 <button 
                   onClick={() => {
@@ -588,7 +567,7 @@ export default function TrackingPage({authFetch}) {
             </div>
           </div>
 
-          <div className="flex justify-between mb-1 w-full h-[16vh]">
+          <div className="flex justify-between mb-1 w-full">
             <div className="bg-[#7DE89A] backdrop-blur-sm rounded-lg px-[2vw] py-[0.5vh] text-black font-medium flex-1 relative mx-1">
               <div className="text-[3.5vw] font-medium top-1 text-left">Protein</div>
               <div className="text-[12vw] font-bold text-left leading-none">

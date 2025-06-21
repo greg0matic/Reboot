@@ -1,1 +1,3 @@
 Suggest 2-3 meals for the meal <%= mealType %> and the number of calories.
+
+<%=memory%>

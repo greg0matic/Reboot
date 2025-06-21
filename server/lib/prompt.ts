@@ -22,10 +22,11 @@ export function initialMealMessage(mealType: string) {
     return `You could help me plan ${mealType}. Respond with: What are you thinking about for ${mealType}? And present me with several options including some low-calorie options.`;
 }
 
-export function mealSuggestionSystemPrompt(mealType: string) {
+export function mealSuggestionSystemPrompt(mealType: string, memory: string) {
     const filepath = resolve(__dirname, "meal_suggestion_system.prompt.txt");
     const template = readFileSync(filepath, 'utf8');
     return ejs.render(template, {
         mealType: mealType,
+        memory: memory,
     });
 }

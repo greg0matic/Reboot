@@ -20,8 +20,8 @@ import {
     WeighRequestSchema
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
-import {db} from "../db";
-import {chatTable, consumedTable, messageTable, weighTable} from "../db/schema"
+import {db, getMemoryByUserId} from "../db";
+import {chatTable, consumedTable, memoryTable, messageTable, weighTable} from "../db/schema"
 import {and, desc, eq, gte, lte, sum} from "drizzle-orm";
 import {zodToJsonSchema} from "zod-to-json-schema";
 import assert from "node:assert/strict";
@@ -503,7 +503,8 @@ export function registerRoutes(app: Express): void {
             return;
         }
 
-        let response = await chatMealSuggestion(body.mealType);
+        const memory = await getMemoryByUserId(req.user.sub);
+        let response = await chatMealSuggestion(body.mealType, memory);
         res.json(response);
     });
 
