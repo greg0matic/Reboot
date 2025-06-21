@@ -1,6 +1,19 @@
 import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
-import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse} from "../../../shared/schema";
+import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse, BadgeExplanationRequest, BadgeExplanationResponse} from "../../../shared/schema";
+
+// Simple markdown renderer for badge explanations
+function renderMarkdown(text: string) {
+    return text
+        // Bold text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        // Bullet points
+        .replace(/^- (.*$)/gim, '<li>$1</li>')
+        // Wrap consecutive list items in ul tags
+        .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+        // Line breaks
+        .replace(/\n/g, '<br/>');
+}
 
 interface CoachInterfaceProps {
     message: MealComponent;
@@ -57,6 +70,8 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
     const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
     const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
+    const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
@@ -84,6 +99,38 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
             console.error('Error fetching snapshot:', error);
         } finally {
             setIsLoadingSnapshot(false);
+        }
+    };
+
+    const handleBadgeClick = async (badge: string) => {
+        if (!authFetch || !chatId || !meal.name || isLoadingBadgeExplanation) return;
+        
+        setIsLoadingBadgeExplanation(true);
+        setBadgeExplanation(null);
+        
+        try {
+            const req: BadgeExplanationRequest = {
+                chatId: chatId,
+                foodItem: meal.name,
+                badge: badge
+            };
+            
+            const response = await authFetch('/api/badge-explanation', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Badge explanation request failed: ${response.status}`);
+            }
+            
+            const data: BadgeExplanationResponse = await response.json();
+            setBadgeExplanation(data.explanation);
+        } catch (error) {
+            console.error('Error fetching badge explanation:', error);
+        } finally {
+            setIsLoadingBadgeExplanation(false);
         }
     };
 
@@ -157,10 +204,30 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
                                             {snapshotData.badges.map((badge, index) => (
-                                                <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                                                <button
+                                                    key={index}
+                                                    onClick={() => handleBadgeClick(badge)}
+                                                    disabled={isLoadingBadgeExplanation}
+                                                    className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full hover:bg-blue-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                >
                                                     {badge}
-                                                </span>
+                                                </button>
                                             ))}
+                                        </div>
+                                    )}
+                                    
+                                    {isLoadingBadgeExplanation && (
+                                        <div className="text-xs text-gray-600 mb-2 italic">
+                                            Loading explanation...
+                                        </div>
+                                    )}
+                                    
+                                    {badgeExplanation && (
+                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700">
+                                            <div 
+                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-1 [&>li]:mb-1"
+                                                dangerouslySetInnerHTML={{ __html: renderMarkdown(badgeExplanation) }}
+                                            />
                                         </div>
                                     )}
                                     

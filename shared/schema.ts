@@ -243,3 +243,17 @@ export const SnapshotRequestSchema = z.object({
 });
 
 export type SnapshotRequest = z.infer<typeof SnapshotRequestSchema>;
+
+export const BadgeExplanationRequestSchema = z.object({
+  chatId: z.string(),
+  foodItem: z.string(),
+  badge: z.string(),
+});
+
+export type BadgeExplanationRequest = z.infer<typeof BadgeExplanationRequestSchema>;
+
+export const BadgeExplanationResponseSchema = z.object({
+  explanation: z.string().describe("Formatted explanation of why the food has this badge"),
+});
+
+export type BadgeExplanationResponse = z.infer<typeof BadgeExplanationResponseSchema>;
