@@ -1,11 +1,13 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
-import {MealComponent, MealBubbleAnswerSchema} from "../../../shared/schema";
+import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse} from "../../../shared/schema";
 
 interface CoachInterfaceProps {
     message: MealComponent;
     handleOptionClick: any;
     isLoading: boolean;
+    authFetch?: any;
+    chatId?: string;
 }
 
 function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick, isLoading: boolean) {
@@ -47,10 +49,41 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
 }
 
 
-export function CoachMessage({message, handleOptionClick, isLoading}: CoachInterfaceProps) {
+export function CoachMessage({message, handleOptionClick, isLoading, authFetch, chatId}: CoachInterfaceProps) {
 
     const meal = message.user_response.component_metrics;
     const metrics = message.user_response.component_metrics.nutritional_metrics;
+    const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
+    const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
+
+    const handleExpandClick = async () => {
+        if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
+        
+        setIsLoadingSnapshot(true);
+        try {
+            const req: SnapshotRequest = {
+                chatId: chatId,
+                foodItem: meal.name
+            };
+            
+            const response = await authFetch('/api/snapshot', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Snapshot request failed: ${response.status}`);
+            }
+            
+            const data: SnapshotResponse = await response.json();
+            setSnapshotData(data);
+        } catch (error) {
+            console.error('Error fetching snapshot:', error);
+        } finally {
+            setIsLoadingSnapshot(false);
+        }
+    };
 
     return (
         <div className="flex justify-start gap-2">
@@ -61,11 +94,17 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                 <div className="flex flex-col">
                                     <div className="flex justify-between items-center">
                                         <h3 className="font-semibold text-gray-900">{meal.name}</h3>
-                                        <img 
-                                            src="/expand.png" 
-                                            alt="Expand" 
-                                            className="w-8 h-auto mt-1"
-                                        />
+                                        <button 
+                                            onClick={handleExpandClick}
+                                            disabled={isLoadingSnapshot}
+                                            className="p-1 hover:bg-white/50 rounded transition-colors disabled:opacity-50"
+                                        >
+                                            <img 
+                                                src="/expand.png" 
+                                                alt="Expand" 
+                                                className="w-6 h-auto"
+                                            />
+                                        </button>
                                     </div>
                                     <span className="text-xs text-gray-700">
                                         {meal.portion_size} [{meal.measured_size}]
@@ -97,6 +136,33 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                     <div className="text-xs text-gray-500">carbs</div>
                                 </div>
                             </div>
+                            
+                            {snapshotData && (
+                                <div className="mt-3 bg-white/70 rounded-lg p-3 text-sm">
+                                    <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
+                                    
+                                    {snapshotData.badges.length > 0 && (
+                                        <div className="flex flex-wrap gap-1 mb-2">
+                                            {snapshotData.badges.map((badge, index) => (
+                                                <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                                                    {badge}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                    
+                                    {snapshotData.considerations_table.length > 0 && (
+                                        <div className="mt-2">
+                                            <div className="text-xs font-medium text-gray-700 mb-1">Key Considerations:</div>
+                                            {snapshotData.considerations_table.map((item, index) => (
+                                                <div key={index} className="text-xs text-gray-600 mb-1">
+                                                    <span className="font-medium">{item.category}:</span> {item.notes}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
 
