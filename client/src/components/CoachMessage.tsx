@@ -1,11 +1,13 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
-import {MealComponent, MealBubbleAnswerSchema} from "../../../shared/schema";
+import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse} from "../../../shared/schema";
 
 interface CoachInterfaceProps {
     message: MealComponent;
     handleOptionClick: any;
     isLoading: boolean;
+    authFetch?: any;
+    chatId?: string;
 }
 
 function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick, isLoading: boolean) {
@@ -47,10 +49,43 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
 }
 
 
-export function CoachMessage({message, handleOptionClick, isLoading}: CoachInterfaceProps) {
+export function CoachMessage({message, handleOptionClick, isLoading, authFetch, chatId}: CoachInterfaceProps) {
 
     const meal = message.user_response.component_metrics;
     const metrics = message.user_response.component_metrics.nutritional_metrics;
+    const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
+    const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
+    const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
+    const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
+
+    const handleExpandClick = async () => {
+        if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
+        
+        setIsLoadingSnapshot(true);
+        try {
+            const req: SnapshotRequest = {
+                chatId: chatId,
+                foodItem: meal.name
+            };
+            
+            const response = await authFetch('/api/snapshot', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Snapshot request failed: ${response.status}`);
+            }
+            
+            const data: SnapshotResponse = await response.json();
+            setSnapshotData(data);
+        } catch (error) {
+            console.error('Error fetching snapshot:', error);
+        } finally {
+            setIsLoadingSnapshot(false);
+        }
+    };
 
     return (
         <div className="flex justify-start gap-2">
@@ -61,11 +96,22 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                 <div className="flex flex-col">
                                     <div className="flex justify-between items-center">
                                         <h3 className="font-semibold text-gray-900">{meal.name}</h3>
-                                        <img 
-                                            src="/expand.png" 
-                                            alt="Expand" 
-                                            className="w-8 h-auto mt-1"
-                                        />
+                                        <button 
+                                            onClick={() => {
+                                                if (!snapshotData && !isLoadingSnapshot) {
+                                                    handleExpandClick();
+                                                }
+                                                setIsMetricsExpanded(!isMetricsExpanded);
+                                            }}
+                                            disabled={isLoadingSnapshot}
+                                            className="p-1 hover:bg-white/50 rounded transition-colors disabled:opacity-50"
+                                        >
+                                            <img 
+                                                src="/expand.png" 
+                                                alt="Expand" 
+                                                className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                            />
+                                        </button>
                                     </div>
                                     <span className="text-xs text-gray-700">
                                         {meal.portion_size} [{meal.measured_size}]
@@ -97,6 +143,145 @@ export function CoachMessage({message, handleOptionClick, isLoading}: CoachInter
                                     <div className="text-xs text-gray-500">carbs</div>
                                 </div>
                             </div>
+                            
+                            {isMetricsExpanded && (
+                                <div className="mt-3 bg-white/70 rounded-lg p-3 text-sm">
+                                    {isLoadingSnapshot ? (
+                                        <div className="font-medium text-gray-900 mb-2 text-center py-2">
+                                            Researching {meal.name}...
+                                        </div>
+                                    ) : snapshotData ? (
+                                        <>
+                                            <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
+                                    
+                                    {snapshotData.badges.length > 0 && (
+                                        <div className="flex flex-wrap gap-1 mb-2">
+                                            {snapshotData.badges.map((badge, index) => (
+                                                <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                                                    {badge}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                    
+                                    {snapshotData.considerations_table.length > 0 && (
+                                        <div className="mt-2">
+                                            <div className="text-xs font-medium text-gray-700 mb-1">Key Considerations:</div>
+                                            {snapshotData.considerations_table.map((item, index) => (
+                                                <div key={index} className="text-xs text-gray-600 mb-1">
+                                                    <span className="font-medium">{item.category}:</span> {item.notes}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {isSnapshotExpanded && (
+                                        <div className="mt-3 space-y-3">
+                                            {/* Nutritional Profile */}
+                                            {snapshotData.nutritional_profile && (
+                                                <div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Nutritional Profile:</div>
+                                                    <div className="space-y-1">
+                                                        {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
+                                                            <div key={index} className="text-xs text-gray-600">
+                                                                <span className="font-medium">{macro.label}:</span> {macro.value}
+                                                            </div>
+                                                        ))}
+                                                        {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => (
+                                                            <div key={index} className="text-xs text-gray-600">
+                                                                <span className="font-medium">{detail.label}:</span> {detail.value}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Processing */}
+                                            {snapshotData.processing && (
+                                                <div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Processing:</div>
+                                                    <div className="text-xs text-gray-600 mb-1">{snapshotData.processing.summary}</div>
+                                                    {snapshotData.processing.added_ingredients.length > 0 && (
+                                                        <div className="text-xs text-gray-600">
+                                                            <span className="font-medium">Added ingredients:</span> {snapshotData.processing.added_ingredients.join(', ')}
+                                                        </div>
+                                                    )}
+                                                    {snapshotData.processing.questionable_chemicals.length > 0 && (
+                                                        <div className="text-xs text-gray-600">
+                                                            <span className="font-medium">Questionable chemicals:</span> {snapshotData.processing.questionable_chemicals.join(', ')}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {/* Other Considerations */}
+                                            {snapshotData.other_considerations && (
+                                                <div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Other Considerations:</div>
+                                                    <div className="space-y-1">
+                                                        <div className="text-xs text-gray-600">
+                                                            <span className="font-medium">Glycemic Index:</span> {snapshotData.other_considerations.glycemic_index}
+                                                        </div>
+                                                        <div className="text-xs text-gray-600">
+                                                            <span className="font-medium">Sustainability:</span> {snapshotData.other_considerations.sustainability}
+                                                        </div>
+                                                        <div className="text-xs text-gray-600">
+                                                            <span className="font-medium">Organic Options:</span> {snapshotData.other_considerations.organic_options}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Positives */}
+                                            {snapshotData.positives.length > 0 && (
+                                                <div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Positives:</div>
+                                                    <ul className="list-disc list-inside text-xs text-gray-600 space-y-0.5">
+                                                        {snapshotData.positives.map((positive, index) => (
+                                                            <li key={index}>{positive}</li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {/* Watch For */}
+                                            {snapshotData.watch_for.length > 0 && (
+                                                <div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Watch For:</div>
+                                                    <ul className="list-disc list-inside text-xs text-gray-600 space-y-0.5">
+                                                        {snapshotData.watch_for.map((warning, index) => (
+                                                            <li key={index}>{warning}</li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {/* Coaching Insight */}
+                                            {snapshotData.coaching_insight && (
+                                                <div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Coaching Insight:</div>
+                                                    <div className="text-xs text-gray-600 italic">{snapshotData.coaching_insight}</div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Expand/Collapse Button */}
+                                    <button
+                                        onClick={() => setIsSnapshotExpanded(!isSnapshotExpanded)}
+                                        className="w-full mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
+                                    >
+                                        <img 
+                                            src="/expand.png" 
+                                            alt={isSnapshotExpanded ? "Collapse" : "Expand"} 
+                                            className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
+                                        />
+                                        {isSnapshotExpanded ? 'Show Less' : 'Show More'}
+                                    </button>
+                                        </>
+                                    ) : null}
+                                </div>
+                            )}
                         </div>
                     )}
 

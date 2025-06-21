@@ -307,7 +307,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
             <div className="flex-1 overflow-y-auto">
                 <div className="h-full px-4 py-2 space-y-2">
-                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading}/>}
+                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading} authFetch={authFetch} chatId={chatId}/>}
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
                             return (
@@ -316,7 +316,9 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         }
                         return <CoachMessage key={i} message={message.mealComponent}
                                            handleOptionClick={handleOptionClick}
-                                           isLoading={isLoading}/>
+                                           isLoading={isLoading}
+                                           authFetch={authFetch}
+                                           chatId={chatId}/>
                     })}
                     {isLoading && <TypingIndicator className=''/>}
                     <div ref={messagesEndRef}/>
