@@ -56,6 +56,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
     const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
     const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
+    const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
@@ -96,14 +97,19 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     <div className="flex justify-between items-center">
                                         <h3 className="font-semibold text-gray-900">{meal.name}</h3>
                                         <button 
-                                            onClick={handleExpandClick}
+                                            onClick={() => {
+                                                if (!snapshotData && !isLoadingSnapshot) {
+                                                    handleExpandClick();
+                                                }
+                                                setIsMetricsExpanded(!isMetricsExpanded);
+                                            }}
                                             disabled={isLoadingSnapshot}
                                             className="p-1 hover:bg-white/50 rounded transition-colors disabled:opacity-50"
                                         >
                                             <img 
                                                 src="/expand.png" 
                                                 alt="Expand" 
-                                                className="w-6 h-auto"
+                                                className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
                                             />
                                         </button>
                                     </div>
@@ -138,7 +144,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                 </div>
                             </div>
                             
-                            {snapshotData && (
+                            {snapshotData && isMetricsExpanded && (
                                 <div className="mt-3 bg-white/70 rounded-lg p-3 text-sm">
                                     <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
                                     
