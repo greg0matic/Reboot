@@ -7,7 +7,7 @@ import {chatMeal, chatMealSuggestion, chatSnapshot} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
-    ChatConsumeRequestSchema, MealChatMessage,
+    ChatConsumeRequestSchema,
     ChatPostRequest,
     ChatPostRequestSchema,
     MealComponent,
@@ -17,7 +17,7 @@ import {
     NewChatRequestSchema, NewChatResponse,
     NutritionWeekResponse,
     SnapshotRequest,
-    SnapshotRequestSchema,
+    SnapshotRequestSchema, BadgeExplanationRequestSchema,
     WeighRequest,
     WeighRequestSchema
 } from "../shared/schema";
@@ -36,6 +36,7 @@ import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import { spawn } from 'child_process';
 import fs from 'fs';
 import multer from 'multer';
+import {explainBadge} from "./lib/openai";
 
 
 const {Pool} = pg;
@@ -525,6 +526,30 @@ export function registerRoutes(app: Express): void {
         } catch (error) {
             console.error('Snapshot API error:', error);
             res.status(500).json({ error: 'Failed to generate food snapshot' });
+        }
+    });
+
+    // Snapshot endpoint
+    app.post('/api/snapshot', async (req, res) => {
+        try {
+            const requestData = SnapshotRequestSchema.parse(req.body);
+            const snapshot = await chatSnapshot(requestData.foodItem);
+            res.json(snapshot);
+        } catch (error) {
+            console.error('Snapshot error:', error);
+            res.status(500).json({ error: 'Failed to generate snapshot' });
+        }
+    });
+
+    // Badge explanation endpoint
+    app.post('/api/badge-explanation', async (req, res) => {
+        try {
+            const requestData = BadgeExplanationRequestSchema.parse(req.body);
+            const explanation = await explainBadge(requestData.foodItem, requestData.badge);
+            res.json(explanation);
+        } catch (error) {
+            console.error('Badge explanation error:', error);
+            res.status(500).json({ error: 'Failed to generate badge explanation' });
         }
     });
 

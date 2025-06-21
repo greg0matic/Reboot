@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, MealType, SnapshotResponse, SnapshotResponseSchema} from "../../shared/schema";
+import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponseSchema} from "../../shared/schema";
 import {inspect} from "util"
 import {mealSuggestionSystemPrompt, systemPrompt, temperature} from "./prompt";
 
