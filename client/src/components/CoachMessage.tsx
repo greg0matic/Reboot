@@ -138,7 +138,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
                 {metrics && meal.portion_size !== '0' && (
-                        <div className="bg-blue_component rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                        <div className="bg-[#bcd4e6] rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col">
                                     <div className="flex justify-between items-center">
@@ -192,14 +192,14 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                             
                             {isMetricsExpanded && (
-                                <div className="mt-3 bg-white/70 rounded-lg p-3 text-sm">
+                                <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                     {isLoadingSnapshot ? (
                                         <div className="font-medium text-gray-900 mb-2 text-center py-2">
                                             Researching {meal.name}...
                                         </div>
                                     ) : snapshotData ? (
                                         <>
-                                            <div className="font-medium text-gray-900 mb-2">{snapshotData.snapshot}</div>
+                                            <div className="text-gray-700 mb-2">{snapshotData.snapshot}</div>
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
