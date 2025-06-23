@@ -239,9 +239,19 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     )}
 
                                     {badgeExplanation && (
-                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700">
+                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700 relative">
+                                            <button
+                                                onClick={() => setBadgeExplanation(null)}
+                                                className="absolute top-2 right-2 p-1 rounded transition-colors hover:bg-blue-100"
+                                            >
+                                                <img 
+                                                    src="/close_icon.png" 
+                                                    alt="Close"
+                                                    className="w-4 h-4"
+                                                />
+                                            </button>
                                             <div 
-                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-1 [&>li]:mb-1"
+                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-1 [&>li]:mb-1 pr-6"
                                                 dangerouslySetInnerHTML={{ __html: renderMarkdown(badgeExplanation) }}
                                             />
                                         </div>
