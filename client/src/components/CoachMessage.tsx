@@ -73,6 +73,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
     const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
     const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
 
     const handleExpandClick = async () => {
@@ -109,6 +110,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
         setIsLoadingBadgeExplanation(true);
         setBadgeExplanation(null);
+        setClickedBadge(badge);
 
         try {
             const req: BadgeExplanationRequest = {
@@ -239,10 +241,33 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     )}
 
                                     {badgeExplanation && (
-                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700 relative">
+                                        <div className={cn(
+                                            "rounded-lg p-3 mb-2 text-xs text-gray-700 relative",
+                                            (() => {
+                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                                const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+                                                
+                                                return isNegativeBadge 
+                                                    ? "bg-red-50 border border-red-200" 
+                                                    : "bg-blue-50 border border-blue-200";
+                                            })()
+                                        )}>
                                             <button
-                                                onClick={() => setBadgeExplanation(null)}
-                                                className="absolute top-2 right-2 p-1 rounded transition-colors hover:bg-blue-100"
+                                                onClick={() => {
+                                                    setBadgeExplanation(null);
+                                                    setClickedBadge(null);
+                                                }}
+                                                className={cn(
+                                                    "absolute top-2 right-2 p-1 rounded transition-colors",
+                                                    (() => {
+                                                        const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                                        const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+                                                        
+                                                        return isNegativeBadge 
+                                                            ? "hover:bg-red-100" 
+                                                            : "hover:bg-blue-100";
+                                                    })()
+                                                )}
                                             >
                                                 <img 
                                                     src="/close_icon.png" 
