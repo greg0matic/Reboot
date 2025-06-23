@@ -241,22 +241,71 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         </div>
                                     )}
                                     
-                                    {snapshotData.considerations_table.length > 0 && (
+                                    {(snapshotData.considerations_table.length > 0 || snapshotData.processing || snapshotData.other_considerations) && (
                                         <div className="mt-2">
                                             <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
                                             <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                 <table className="w-full text-xs">
                                                     <tbody>
-                                                        {snapshotData.considerations_table.map((item, index) => (
-                                                            <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        {snapshotData.processing && (
+                                                            <tr className="bg-white">
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    {item.category}
+                                                                    Processing
                                                                 </td>
                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                    {item.notes}
+                                                                    {snapshotData.processing.summary}
                                                                 </td>
                                                             </tr>
-                                                        ))}
+                                                        )}
+                                                        {snapshotData.other_considerations?.glycemic_index && (
+                                                            <tr className={snapshotData.processing ? "bg-gray-50" : "bg-white"}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    Glycemic Index
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {snapshotData.other_considerations.glycemic_index}
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                        {snapshotData.other_considerations?.sustainability && (
+                                                            <tr className={(snapshotData.processing && snapshotData.other_considerations?.glycemic_index) || (!snapshotData.processing && !snapshotData.other_considerations?.glycemic_index) ? "bg-white" : "bg-gray-50"}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    Sustainability
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {snapshotData.other_considerations.sustainability}
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                        {snapshotData.other_considerations?.organic_options && (
+                                                            <tr className="bg-gray-50">
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    Organic Options
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {snapshotData.other_considerations.organic_options}
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                        {snapshotData.considerations_table.map((item, index) => {
+                                                            const additionalRows = [
+                                                                snapshotData.processing,
+                                                                snapshotData.other_considerations?.glycemic_index,
+                                                                snapshotData.other_considerations?.sustainability,
+                                                                snapshotData.other_considerations?.organic_options
+                                                            ].filter(Boolean).length;
+                                                            const adjustedIndex = additionalRows + index;
+                                                            return (
+                                                                <tr key={index} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                        {item.category}
+                                                                    </td>
+                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                        {item.notes}
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -302,63 +351,22 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 </div>
                                             )}
 
-                                            {/* Processing */}
-                                            {snapshotData.processing && (
+                                            {/* Processing Details */}
+                                            {snapshotData.processing && (snapshotData.processing.added_ingredients.length > 0 || snapshotData.processing.questionable_chemicals.length > 0) && (
                                                 <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Processing:</div>
-                                                    <div className="text-xs text-gray-600 mb-1">{snapshotData.processing.summary}</div>
-                                                    {snapshotData.processing.added_ingredients.length > 0 && (
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Added ingredients:</span> {snapshotData.processing.added_ingredients.join(', ')}
-                                                        </div>
-                                                    )}
-                                                    {snapshotData.processing.questionable_chemicals.length > 0 && (
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Questionable chemicals:</span> {snapshotData.processing.questionable_chemicals.join(', ')}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-
-                                            {/* Other Considerations */}
-                                            {snapshotData.other_considerations && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Other Considerations:</div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-1">Processing Details:</div>
                                                     <div className="space-y-1">
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Glycemic Index:</span> {snapshotData.other_considerations.glycemic_index}
-                                                        </div>
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Sustainability:</span> {snapshotData.other_considerations.sustainability}
-                                                        </div>
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Organic Options:</span> {snapshotData.other_considerations.organic_options}
-                                                        </div>
+                                                        {snapshotData.processing.added_ingredients.length > 0 && (
+                                                            <div className="text-xs text-gray-600">
+                                                                <span className="font-medium">Added ingredients:</span> {snapshotData.processing.added_ingredients.join(', ')}
+                                                            </div>
+                                                        )}
+                                                        {snapshotData.processing.questionable_chemicals.length > 0 && (
+                                                            <div className="text-xs text-gray-600">
+                                                                <span className="font-medium">Questionable chemicals:</span> {snapshotData.processing.questionable_chemicals.join(', ')}
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                </div>
-                                            )}
-
-                                            {/* Positives */}
-                                            {snapshotData.positives.length > 0 && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Positives:</div>
-                                                    <ul className="list-disc list-inside text-xs text-gray-600 space-y-0.5">
-                                                        {snapshotData.positives.map((positive, index) => (
-                                                            <li key={index}>{positive}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            )}
-
-                                            {/* Watch For */}
-                                            {snapshotData.watch_for.length > 0 && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Watch For:</div>
-                                                    <ul className="list-disc list-inside text-xs text-gray-600 space-y-0.5">
-                                                        {snapshotData.watch_for.map((warning, index) => (
-                                                            <li key={index}>{warning}</li>
-                                                        ))}
-                                                    </ul>
                                                 </div>
                                             )}
 
