@@ -203,16 +203,26 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
-                                            {snapshotData.badges.map((badge, index) => (
-                                                <button
-                                                    key={index}
-                                                    onClick={() => handleBadgeClick(badge)}
-                                                    disabled={isLoadingBadgeExplanation}
-                                                    className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full hover:bg-blue-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                                >
-                                                    {badge}
-                                                </button>
-                                            ))}
+                                            {snapshotData.badges.map((badge, index) => {
+                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense"];
+                                                const isNegative = negativeBadges.includes(badge);
+                                                
+                                                return (
+                                                    <button
+                                                        key={index}
+                                                        onClick={() => handleBadgeClick(badge)}
+                                                        disabled={isLoadingBadgeExplanation}
+                                                        className={cn(
+                                                            "inline-flex px-2 py-1 rounded-lg shadow-sm transition-colors duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
+                                                            isNegative
+                                                                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                                                : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+                                                        )}
+                                                    >
+                                                        {badge}
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
                                     )}
                                     
