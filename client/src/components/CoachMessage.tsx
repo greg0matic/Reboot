@@ -151,7 +151,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 setIsMetricsExpanded(!isMetricsExpanded);
                                             }}
                                             disabled={isLoadingSnapshot}
-                                            className="p-1 hover:bg-white/50 rounded transition-colors disabled:opacity-50"
+                                            className="p-1 rounded transition-colors disabled:opacity-50"
                                         >
                                             <img 
                                                 src="/expand.png" 
@@ -203,16 +203,26 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
-                                            {snapshotData.badges.map((badge, index) => (
-                                                <button
-                                                    key={index}
-                                                    onClick={() => handleBadgeClick(badge)}
-                                                    disabled={isLoadingBadgeExplanation}
-                                                    className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full hover:bg-blue-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                                >
-                                                    {badge}
-                                                </button>
-                                            ))}
+                                            {snapshotData.badges.map((badge, index) => {
+                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense"];
+                                                const isNegative = negativeBadges.includes(badge);
+                                                
+                                                return (
+                                                    <button
+                                                        key={index}
+                                                        onClick={() => handleBadgeClick(badge)}
+                                                        disabled={isLoadingBadgeExplanation}
+                                                        className={cn(
+                                                            "inline-flex px-2 py-1 rounded-lg shadow-sm transition-colors duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
+                                                            isNegative
+                                                                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                                                : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+                                                        )}
+                                                    >
+                                                        {badge}
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
                                     )}
                                     
@@ -233,12 +243,23 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     
                                     {snapshotData.considerations_table.length > 0 && (
                                         <div className="mt-2">
-                                            <div className="text-xs font-medium text-gray-700 mb-1">Key Considerations:</div>
-                                            {snapshotData.considerations_table.map((item, index) => (
-                                                <div key={index} className="text-xs text-gray-600 mb-1">
-                                                    <span className="font-medium">{item.category}:</span> {item.notes}
-                                                </div>
-                                            ))}
+                                            <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
+                                            <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                                <table className="w-full text-xs">
+                                                    <tbody>
+                                                        {snapshotData.considerations_table.map((item, index) => (
+                                                            <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    {item.category}
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {item.notes}
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     )}
 
@@ -247,18 +268,36 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             {/* Nutritional Profile */}
                                             {snapshotData.nutritional_profile && (
                                                 <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Nutritional Profile:</div>
-                                                    <div className="space-y-1">
-                                                        {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
-                                                            <div key={index} className="text-xs text-gray-600">
-                                                                <span className="font-medium">{macro.label}:</span> {macro.value}
-                                                            </div>
-                                                        ))}
-                                                        {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => (
-                                                            <div key={index} className="text-xs text-gray-600">
-                                                                <span className="font-medium">{detail.label}:</span> {detail.value}
-                                                            </div>
-                                                        ))}
+                                                    <div className="text-xs font-medium text-gray-700 mb-2">Nutritional Profile:</div>
+                                                    <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                                        <table className="w-full text-xs">
+                                                            <tbody>
+                                                                {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
+                                                                    <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                            {macro.label}
+                                                                        </td>
+                                                                        <td className="px-3 py-2 text-gray-600">
+                                                                            {macro.value}
+                                                                        </td>
+                                                                    </tr>
+                                                                ))}
+                                                                {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => {
+                                                                    const totalStandardMacros = snapshotData.nutritional_profile.standard_macros.length;
+                                                                    const adjustedIndex = totalStandardMacros + index;
+                                                                    return (
+                                                                        <tr key={`detail-${index}`} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                            <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                {detail.label}
+                                                                            </td>
+                                                                            <td className="px-3 py-2 text-gray-600">
+                                                                                {detail.value}
+                                                                            </td>
+                                                                        </tr>
+                                                                    );
+                                                                })}
+                                                            </tbody>
+                                                        </table>
                                                     </div>
                                                 </div>
                                             )}
