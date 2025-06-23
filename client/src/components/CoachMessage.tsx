@@ -369,7 +369,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             alt={isSnapshotExpanded ? "Collapse" : "Expand"} 
                                             className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
                                         />
-                                        {isSnapshotExpanded ? 'Show Less' : 'Show More'}
+                                        {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
                                     </button>
                                         </>
                                     ) : null}
