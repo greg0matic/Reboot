@@ -268,18 +268,36 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             {/* Nutritional Profile */}
                                             {snapshotData.nutritional_profile && (
                                                 <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Nutritional Profile:</div>
-                                                    <div className="space-y-1">
-                                                        {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
-                                                            <div key={index} className="text-xs text-gray-600">
-                                                                <span className="font-medium">{macro.label}:</span> {macro.value}
-                                                            </div>
-                                                        ))}
-                                                        {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => (
-                                                            <div key={index} className="text-xs text-gray-600">
-                                                                <span className="font-medium">{detail.label}:</span> {detail.value}
-                                                            </div>
-                                                        ))}
+                                                    <div className="text-xs font-medium text-gray-700 mb-2">Nutritional Profile:</div>
+                                                    <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                                        <table className="w-full text-xs">
+                                                            <tbody>
+                                                                {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
+                                                                    <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                            {macro.label}
+                                                                        </td>
+                                                                        <td className="px-3 py-2 text-gray-600">
+                                                                            {macro.value}
+                                                                        </td>
+                                                                    </tr>
+                                                                ))}
+                                                                {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => {
+                                                                    const totalStandardMacros = snapshotData.nutritional_profile.standard_macros.length;
+                                                                    const adjustedIndex = totalStandardMacros + index;
+                                                                    return (
+                                                                        <tr key={`detail-${index}`} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                            <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                {detail.label}
+                                                                            </td>
+                                                                            <td className="px-3 py-2 text-gray-600">
+                                                                                {detail.value}
+                                                                            </td>
+                                                                        </tr>
+                                                                    );
+                                                                })}
+                                                            </tbody>
+                                                        </table>
                                                     </div>
                                                 </div>
                                             )}
