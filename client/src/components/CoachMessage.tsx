@@ -200,10 +200,6 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     ) : snapshotData ? (
                                         <>
                                             <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
-                                            
-                                            {snapshotData.coaching_insight && (
-                                                <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
-                                            )}
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
@@ -228,6 +224,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 );
                                             })}
                                         </div>
+                                    )}
+                                    
+                                    {snapshotData.coaching_insight && (
+                                        <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
                                     )}
                                     
                                     {isLoadingBadgeExplanation && (
