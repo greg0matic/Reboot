@@ -12,7 +12,7 @@ function renderMarkdown(text: string) {
         // Bullet points
         .replace(/^- (.*$)/gim, '<li>$1</li>')
         // Wrap consecutive list items in ul tags
-        .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+        .replace(/(<li>.*?<\/li>(?:\s*<li>.*?<\/li>)*)/gs, '<ul>$1</ul>')
         // Line breaks (only single newlines now)
         .replace(/\n/g, '<br/>');
 }
@@ -251,7 +251,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 />
                                             </button>
                                             <div 
-                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-0 [&>li]:mb-0 pr-6"
+                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
                                                 dangerouslySetInnerHTML={{ __html: renderMarkdown(badgeExplanation) }}
                                             />
                                         </div>
