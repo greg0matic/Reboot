@@ -200,6 +200,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     ) : snapshotData ? (
                                         <>
                                             <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
+                                            
+                                            {snapshotData.coaching_insight && (
+                                                <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
+                                            )}
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
@@ -351,32 +355,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 </div>
                                             )}
 
-                                            {/* Processing Details */}
-                                            {snapshotData.processing && (snapshotData.processing.added_ingredients.length > 0 || snapshotData.processing.questionable_chemicals.length > 0) && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Processing Details:</div>
-                                                    <div className="space-y-1">
-                                                        {snapshotData.processing.added_ingredients.length > 0 && (
-                                                            <div className="text-xs text-gray-600">
-                                                                <span className="font-medium">Added ingredients:</span> {snapshotData.processing.added_ingredients.join(', ')}
-                                                            </div>
-                                                        )}
-                                                        {snapshotData.processing.questionable_chemicals.length > 0 && (
-                                                            <div className="text-xs text-gray-600">
-                                                                <span className="font-medium">Questionable chemicals:</span> {snapshotData.processing.questionable_chemicals.join(', ')}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Coaching Insight */}
-                                            {snapshotData.coaching_insight && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Coaching Insight:</div>
-                                                    <div className="text-xs text-gray-600 italic">{snapshotData.coaching_insight}</div>
-                                                </div>
-                                            )}
+                                            
                                         </div>
                                     )}
 
