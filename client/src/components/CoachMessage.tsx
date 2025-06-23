@@ -251,8 +251,21 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                 <table className="w-full text-xs">
                                                     <tbody>
+                                                        {/* Macro Role first if it exists */}
+                                                        {snapshotData.considerations_table
+                                                            .filter(item => item.category.toLowerCase().includes('macro'))
+                                                            .map((item, index) => (
+                                                                <tr key={`macro-${index}`} className="bg-white">
+                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                        {item.category}
+                                                                    </td>
+                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                        {item.notes}
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
                                                         {snapshotData.processing && (
-                                                            <tr className="bg-white">
+                                                            <tr className={snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')) ? "bg-gray-50" : "bg-white"}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                                                     Processing
                                                                 </td>
@@ -262,7 +275,13 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                             </tr>
                                                         )}
                                                         {snapshotData.other_considerations?.glycemic_index && (
-                                                            <tr className={snapshotData.processing ? "bg-gray-50" : "bg-white"}>
+                                                            <tr className={(() => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing
+                                                                ].filter(Boolean).length;
+                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
+                                                            })()}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                                                     Glycemic Index
                                                                 </td>
@@ -271,8 +290,46 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 </td>
                                                             </tr>
                                                         )}
+                                                        {/* Other considerations excluding Positives, Limitations, and macro role */}
+                                                        {snapshotData.considerations_table
+                                                            .filter(item => 
+                                                                !item.category.toLowerCase().includes('macro') &&
+                                                                !item.category.toLowerCase().includes('positive') &&
+                                                                !item.category.toLowerCase().includes('limitation')
+                                                            )
+                                                            .map((item, index) => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing,
+                                                                    snapshotData.other_considerations?.glycemic_index
+                                                                ].filter(Boolean).length;
+                                                                const adjustedIndex = previousRows + index;
+                                                                return (
+                                                                    <tr key={index} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                            {item.category}
+                                                                        </td>
+                                                                        <td className="px-3 py-2 text-gray-600">
+                                                                            {item.notes}
+                                                                        </td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                        {/* Sustainability and Organic at the bottom */}
                                                         {snapshotData.other_considerations?.sustainability && (
-                                                            <tr className={(snapshotData.processing && snapshotData.other_considerations?.glycemic_index) || (!snapshotData.processing && !snapshotData.other_considerations?.glycemic_index) ? "bg-white" : "bg-gray-50"}>
+                                                            <tr className={(() => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing,
+                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('positive') &&
+                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                    )
+                                                                ].filter(Boolean).length;
+                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
+                                                            })()}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                                                     Sustainability
                                                                 </td>
@@ -282,7 +339,20 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                             </tr>
                                                         )}
                                                         {snapshotData.other_considerations?.organic_options && (
-                                                            <tr className="bg-gray-50">
+                                                            <tr className={(() => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing,
+                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('positive') &&
+                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                    ),
+                                                                    snapshotData.other_considerations?.sustainability
+                                                                ].filter(Boolean).length;
+                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
+                                                            })()}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                                                     Organic Options
                                                                 </td>
@@ -291,25 +361,6 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 </td>
                                                             </tr>
                                                         )}
-                                                        {snapshotData.considerations_table.map((item, index) => {
-                                                            const additionalRows = [
-                                                                snapshotData.processing,
-                                                                snapshotData.other_considerations?.glycemic_index,
-                                                                snapshotData.other_considerations?.sustainability,
-                                                                snapshotData.other_considerations?.organic_options
-                                                            ].filter(Boolean).length;
-                                                            const adjustedIndex = additionalRows + index;
-                                                            return (
-                                                                <tr key={index} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                        {item.category}
-                                                                    </td>
-                                                                    <td className="px-3 py-2 text-gray-600">
-                                                                        {item.notes}
-                                                                    </td>
-                                                                </tr>
-                                                            );
-                                                        })}
                                                     </tbody>
                                                 </table>
                                             </div>
