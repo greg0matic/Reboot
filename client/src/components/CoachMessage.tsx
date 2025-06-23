@@ -204,7 +204,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
                                             {snapshotData.badges.map((badge, index) => {
-                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense"];
+                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                 const isNegative = negativeBadges.includes(badge);
                                                 
                                                 return (
