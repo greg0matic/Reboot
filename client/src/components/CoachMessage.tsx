@@ -217,7 +217,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                         className={cn(
                                                             "inline-flex px-2 py-1 rounded-lg shadow-sm transition-colors duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
                                                             isNegative
-                                                                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                                                ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200 border border-red-200"
                                                                 : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
                                                         )}
                                                     >
