@@ -192,6 +192,7 @@ export const SnapshotResponseSchema = z.object({
       "Ultra-Processed",
       "Filler Food",
       "Calorie Dense",
+      "Hard to Stop"
     ])
   ).max(5).describe("Up to 5 highlight tags summarizing key attributes."),
   
