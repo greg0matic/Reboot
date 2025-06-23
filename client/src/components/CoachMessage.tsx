@@ -75,24 +75,24 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
-        
+
         setIsLoadingSnapshot(true);
         try {
             const req: SnapshotRequest = {
                 chatId: chatId,
                 foodItem: meal.name
             };
-            
+
             const response = await authFetch('/api/snapshot', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
-            
+
             if (!response.ok) {
                 throw new Error(`Snapshot request failed: ${response.status}`);
             }
-            
+
             const data: SnapshotResponse = await response.json();
             setSnapshotData(data);
         } catch (error) {
@@ -104,27 +104,27 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
     const handleBadgeClick = async (badge: string) => {
         if (!authFetch || !chatId || !meal.name || isLoadingBadgeExplanation) return;
-        
+
         setIsLoadingBadgeExplanation(true);
         setBadgeExplanation(null);
-        
+
         try {
             const req: BadgeExplanationRequest = {
                 chatId: chatId,
                 foodItem: meal.name,
                 badge: badge
             };
-            
+
             const response = await authFetch('/api/badge-explanation', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
-            
+
             if (!response.ok) {
                 throw new Error(`Badge explanation request failed: ${response.status}`);
             }
-            
+
             const data: BadgeExplanationResponse = await response.json();
             setBadgeExplanation(data.explanation);
         } catch (error) {
@@ -190,7 +190,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     <div className="text-xs text-gray-500">carbs</div>
                                 </div>
                             </div>
-                            
+
                             {isMetricsExpanded && (
                                 <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                     {isLoadingSnapshot ? (
@@ -200,13 +200,13 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     ) : snapshotData ? (
                                         <>
                                             <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
-                                    
+
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
                                             {snapshotData.badges.map((badge, index) => {
                                                 const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                 const isNegative = negativeBadges.includes(badge);
-                                                
+
                                                 return (
                                                     <button
                                                         key={index}
@@ -225,17 +225,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             })}
                                         </div>
                                     )}
-                                    
+
                                     {snapshotData.coaching_insight && (
                                         <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
                                     )}
-                                    
+
                                     {isLoadingBadgeExplanation && (
                                         <div className="text-xs text-gray-500 mb-2 italic">
                                             Researching explanation ...
                                         </div>
                                     )}
-                                    
+
                                     {badgeExplanation && (
                                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700">
                                             <div 
@@ -244,7 +244,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             />
                                         </div>
                                     )}
-                                    
+
                                     {(snapshotData.considerations_table.length > 0 || snapshotData.processing || snapshotData.other_considerations) && (
                                         <div className="mt-2">
                                             <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
@@ -379,33 +379,33 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 {(() => {
                                                                     let rowIndex = 0;
                                                                     const allItems = [...snapshotData.nutritional_profile.standard_macros, ...snapshotData.nutritional_profile.macronutrient_details];
-                                                                    
+
                                                                     // Group items by category
                                                                     const basicItems = allItems.filter(item => 
                                                                         ['Calories', 'Protein'].includes(item.label)
                                                                     );
-                                                                    
+
                                                                     const fatItems = allItems.filter(item => 
                                                                         item.label.toLowerCase().includes('fat')
                                                                     );
-                                                                    
+
                                                                     const carbItems = allItems.filter(item => 
                                                                         ['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
                                                                     );
-                                                                    
+
                                                                     const vitaminMineralItems = allItems.filter(item => 
                                                                         !['Calories', 'Protein'].includes(item.label) &&
                                                                         !item.label.toLowerCase().includes('fat') &&
                                                                         !['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
                                                                     );
-                                                                    
+
                                                                     const sections = [];
-                                                                    
+
                                                                     // Basic items (Calories, Protein)
                                                                     basicItems.forEach(item => {
                                                                         sections.push(
                                                                             <tr key={`basic-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                     {item.label}
                                                                                 </td>
                                                                                 <td className="px-3 py-2 text-gray-600">
@@ -415,17 +415,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                         );
                                                                         rowIndex++;
                                                                     });
-                                                                    
+
                                                                     // Fat section
                                                                     if (fatItems.length > 0) {
                                                                         const totalFat = fatItems.find(item => item.label === 'Total Fat');
                                                                         const subFats = fatItems.filter(item => item.label !== 'Total Fat');
-                                                                        
+
                                                                         // Total Fat header
                                                                         if (totalFat) {
                                                                             sections.push(
                                                                                 <tr key="total-fat" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                         {totalFat.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
@@ -435,12 +435,12 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             );
                                                                             rowIndex++;
                                                                         }
-                                                                        
+
                                                                         // Sub fat types
                                                                         subFats.forEach(item => {
                                                                             sections.push(
                                                                                 <tr key={`fat-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/3 pl-6">
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
                                                                                         {item.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
@@ -451,17 +451,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             rowIndex++;
                                                                         });
                                                                     }
-                                                                    
+
                                                                     // Carbs section
                                                                     if (carbItems.length > 0) {
                                                                         const totalCarbs = carbItems.find(item => item.label === 'Total Carbs');
                                                                         const subCarbs = carbItems.filter(item => item.label !== 'Total Carbs');
-                                                                        
+
                                                                         // Total Carbs header
                                                                         if (totalCarbs) {
                                                                             sections.push(
                                                                                 <tr key="total-carbs" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                         {totalCarbs.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
@@ -471,12 +471,12 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             );
                                                                             rowIndex++;
                                                                         }
-                                                                        
+
                                                                         // Sub carb types
                                                                         subCarbs.forEach(item => {
                                                                             sections.push(
                                                                                 <tr key={`carb-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/3 pl-6">
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
                                                                                         {item.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
@@ -487,27 +487,27 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             rowIndex++;
                                                                         });
                                                                     }
-                                                                    
+
                                                                     // Vitamins & Minerals section
                                                                     if (vitaminMineralItems.length > 0) {
                                                                         // Section header
                                                                         sections.push(
                                                                             <tr key="vitamins-minerals-header" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                     Vitamins & Minerals
                                                                                 </td>
                                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                                    
+
                                                                                 </td>
                                                                             </tr>
                                                                         );
                                                                         rowIndex++;
-                                                                        
+
                                                                         // Individual vitamins and minerals
                                                                         vitaminMineralItems.forEach(item => {
                                                                             sections.push(
                                                                                 <tr key={`vitamin-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/3 pl-6">
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
                                                                                         {item.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
@@ -518,7 +518,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             rowIndex++;
                                                                         });
                                                                     }
-                                                                    
+
                                                                     return sections;
                                                                 })()}
                                                             </tbody>
@@ -527,7 +527,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 </div>
                                             )}
 
-                                            
+
                                         </div>
                                     )}
 
@@ -552,7 +552,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                 {message.user_response && (
                     <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-[#E5E7EB]">
-                        
+
                         <div className="space-y-2">
                             <div className="whitespace-pre-wrap text-gray-900">
                                 <div>{message.user_response.confirmation_response}</div>
