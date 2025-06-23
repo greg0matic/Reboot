@@ -5,13 +5,15 @@ import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse
 // Simple markdown renderer for badge explanations
 function renderMarkdown(text: string) {
     return text
+        // Remove multiple consecutive newlines (blank lines)
+        .replace(/\n\s*\n/g, '\n')
         // Bold text
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         // Bullet points
         .replace(/^- (.*$)/gim, '<li>$1</li>')
         // Wrap consecutive list items in ul tags
         .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
-        // Line breaks
+        // Line breaks (only single newlines now)
         .replace(/\n/g, '<br/>');
 }
 
