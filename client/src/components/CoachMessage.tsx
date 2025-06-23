@@ -243,12 +243,23 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     
                                     {snapshotData.considerations_table.length > 0 && (
                                         <div className="mt-2">
-                                            <div className="text-xs font-medium text-gray-700 mb-1">Key Considerations:</div>
-                                            {snapshotData.considerations_table.map((item, index) => (
-                                                <div key={index} className="text-xs text-gray-600 mb-1">
-                                                    <span className="font-medium">{item.category}:</span> {item.notes}
-                                                </div>
-                                            ))}
+                                            <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
+                                            <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                                <table className="w-full text-xs">
+                                                    <tbody>
+                                                        {snapshotData.considerations_table.map((item, index) => (
+                                                            <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    {item.category}
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {item.notes}
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     )}
 
