@@ -376,30 +376,151 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                     <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                         <table className="w-full text-xs">
                                                             <tbody>
-                                                                {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
-                                                                    <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                            {macro.label}
-                                                                        </td>
-                                                                        <td className="px-3 py-2 text-gray-600">
-                                                                            {macro.value}
-                                                                        </td>
-                                                                    </tr>
-                                                                ))}
-                                                                {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => {
-                                                                    const totalStandardMacros = snapshotData.nutritional_profile.standard_macros.length;
-                                                                    const adjustedIndex = totalStandardMacros + index;
-                                                                    return (
-                                                                        <tr key={`detail-${index}`} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                            <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                                {detail.label}
-                                                                            </td>
-                                                                            <td className="px-3 py-2 text-gray-600">
-                                                                                {detail.value}
-                                                                            </td>
-                                                                        </tr>
+                                                                {(() => {
+                                                                    let rowIndex = 0;
+                                                                    const allItems = [...snapshotData.nutritional_profile.standard_macros, ...snapshotData.nutritional_profile.macronutrient_details];
+                                                                    
+                                                                    // Group items by category
+                                                                    const basicItems = allItems.filter(item => 
+                                                                        ['Calories', 'Protein'].includes(item.label)
                                                                     );
-                                                                })}
+                                                                    
+                                                                    const fatItems = allItems.filter(item => 
+                                                                        item.label.toLowerCase().includes('fat')
+                                                                    );
+                                                                    
+                                                                    const carbItems = allItems.filter(item => 
+                                                                        ['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                    );
+                                                                    
+                                                                    const vitaminMineralItems = allItems.filter(item => 
+                                                                        !['Calories', 'Protein'].includes(item.label) &&
+                                                                        !item.label.toLowerCase().includes('fat') &&
+                                                                        !['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                    );
+                                                                    
+                                                                    const sections = [];
+                                                                    
+                                                                    // Basic items (Calories, Protein)
+                                                                    basicItems.forEach(item => {
+                                                                        sections.push(
+                                                                            <tr key={`basic-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                    {item.label}
+                                                                                </td>
+                                                                                <td className="px-3 py-2 text-gray-600">
+                                                                                    {item.value}
+                                                                                </td>
+                                                                            </tr>
+                                                                        );
+                                                                        rowIndex++;
+                                                                    });
+                                                                    
+                                                                    // Fat section
+                                                                    if (fatItems.length > 0) {
+                                                                        const totalFat = fatItems.find(item => item.label === 'Total Fat');
+                                                                        const subFats = fatItems.filter(item => item.label !== 'Total Fat');
+                                                                        
+                                                                        // Total Fat header
+                                                                        if (totalFat) {
+                                                                            sections.push(
+                                                                                <tr key="total-fat" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                        {totalFat.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {totalFat.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        }
+                                                                        
+                                                                        // Sub fat types
+                                                                        subFats.forEach(item => {
+                                                                            sections.push(
+                                                                                <tr key={`fat-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/3 pl-6">
+                                                                                        {item.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {item.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        });
+                                                                    }
+                                                                    
+                                                                    // Carbs section
+                                                                    if (carbItems.length > 0) {
+                                                                        const totalCarbs = carbItems.find(item => item.label === 'Total Carbs');
+                                                                        const subCarbs = carbItems.filter(item => item.label !== 'Total Carbs');
+                                                                        
+                                                                        // Total Carbs header
+                                                                        if (totalCarbs) {
+                                                                            sections.push(
+                                                                                <tr key="total-carbs" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                        {totalCarbs.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {totalCarbs.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        }
+                                                                        
+                                                                        // Sub carb types
+                                                                        subCarbs.forEach(item => {
+                                                                            sections.push(
+                                                                                <tr key={`carb-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/3 pl-6">
+                                                                                        {item.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {item.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        });
+                                                                    }
+                                                                    
+                                                                    // Vitamins & Minerals section
+                                                                    if (vitaminMineralItems.length > 0) {
+                                                                        // Section header
+                                                                        sections.push(
+                                                                            <tr key="vitamins-minerals-header" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                                    Vitamins & Minerals
+                                                                                </td>
+                                                                                <td className="px-3 py-2 text-gray-600">
+                                                                                    
+                                                                                </td>
+                                                                            </tr>
+                                                                        );
+                                                                        rowIndex++;
+                                                                        
+                                                                        // Individual vitamins and minerals
+                                                                        vitaminMineralItems.forEach(item => {
+                                                                            sections.push(
+                                                                                <tr key={`vitamin-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/3 pl-6">
+                                                                                        {item.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {item.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        });
+                                                                    }
+                                                                    
+                                                                    return sections;
+                                                                })()}
                                                             </tbody>
                                                         </table>
                                                     </div>
