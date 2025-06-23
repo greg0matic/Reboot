@@ -151,7 +151,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 setIsMetricsExpanded(!isMetricsExpanded);
                                             }}
                                             disabled={isLoadingSnapshot}
-                                            className="p-1 hover:bg-gray-200/50 rounded transition-colors disabled:opacity-50"
+                                            className="p-1 rounded transition-colors disabled:opacity-50"
                                         >
                                             <img 
                                                 src="/expand.png" 
