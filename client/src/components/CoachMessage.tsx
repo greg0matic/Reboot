@@ -138,7 +138,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
                 {metrics && meal.portion_size !== '0' && (
-                        <div className="bg-[#ff0000] rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                        <div className="bg-[#f0f8ff] rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col">
                                     <div className="flex justify-between items-center">
@@ -194,12 +194,12 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             {isMetricsExpanded && (
                                 <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                     {isLoadingSnapshot ? (
-                                        <div className="font-medium text-gray-900 mb-2 text-center py-2">
-                                            Researching {meal.name}...
+                                        <div className="text-gray-700 mb-1 py-2">
+                                            Researching {meal.name} ...
                                         </div>
                                     ) : snapshotData ? (
                                         <>
-                                            <div className="text-gray-700 mb-2">{snapshotData.snapshot}</div>
+                                            <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
                                     
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
@@ -217,8 +217,8 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     )}
                                     
                                     {isLoadingBadgeExplanation && (
-                                        <div className="text-xs text-gray-600 mb-2 italic">
-                                            Loading explanation...
+                                        <div className="text-xs text-gray-500 mb-2 italic">
+                                            Researching explanation ...
                                         </div>
                                     )}
                                     
