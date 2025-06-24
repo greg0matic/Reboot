@@ -414,7 +414,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                         <span className="text-xs text-gray-500 font-normal">
                                                             {snapshotData.nutritional_profile.serving_size.portion_size} ({snapshotData.nutritional_profile.serving_size.measured_size})
                                                         </span>
-                                                    </div></div>
+                                                    </div>
                                                     <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                         <table className="w-full text-xs">
                                                             <tbody>
@@ -550,7 +550,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             sections.push(
                                                                                 <tr key={`vitamin-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
-                                                                                        {item.label}
+                                                                                        {item.label} ({item.daily_value})
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
                                                                                         {item.value}
