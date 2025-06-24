@@ -320,7 +320,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
                                                             })()}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    Glycemic Index
+                                                                    Glycemic Impact
                                                                 </td>
                                                                 <td className="px-3 py-2 text-gray-600">
                                                                     {snapshotData.other_considerations.glycemic_index}
