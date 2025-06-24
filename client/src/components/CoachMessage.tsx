@@ -445,13 +445,27 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                                     // Basic items (Calories, Protein)
                                                                     basicItems.forEach(item => {
+                                                                        let displayValue = item.value;
+                                                                        
+                                                                        // Add calorie percentage for protein
+                                                                        if (item.label === 'Protein') {
+                                                                            const caloriesItem = allItems.find(i => i.label === 'Calories');
+                                                                            if (caloriesItem) {
+                                                                                const totalCalories = parseFloat(caloriesItem.value.replace(/[^\d.]/g, ''));
+                                                                                const proteinGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+                                                                                const proteinCalories = proteinGrams * 4;
+                                                                                const percentage = totalCalories > 0 ? Math.round((proteinCalories / totalCalories) * 100) : 0;
+                                                                                displayValue = `${item.value} (${percentage}%)`;
+                                                                            }
+                                                                        }
+                                                                        
                                                                         sections.push(
                                                                             <tr key={`basic-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                     {item.label}
                                                                                 </td>
                                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                                    {item.value}
+                                                                                    {displayValue}
                                                                                 </td>
                                                                             </tr>
                                                                         );
@@ -465,13 +479,25 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                                         // Total Fat header
                                                                         if (totalFat) {
+                                                                            let displayValue = totalFat.value;
+                                                                            
+                                                                            // Add calorie percentage for total fat
+                                                                            const caloriesItem = allItems.find(i => i.label === 'Calories');
+                                                                            if (caloriesItem) {
+                                                                                const totalCalories = parseFloat(caloriesItem.value.replace(/[^\d.]/g, ''));
+                                                                                const fatGrams = parseFloat(totalFat.value.replace(/[^\d.]/g, ''));
+                                                                                const fatCalories = fatGrams * 9;
+                                                                                const percentage = totalCalories > 0 ? Math.round((fatCalories / totalCalories) * 100) : 0;
+                                                                                displayValue = `${totalFat.value} (${percentage}%)`;
+                                                                            }
+                                                                            
                                                                             sections.push(
                                                                                 <tr key="total-fat" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                         {totalFat.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
-                                                                                        {totalFat.value}
+                                                                                        {displayValue}
                                                                                     </td>
                                                                                 </tr>
                                                                             );
@@ -501,13 +527,25 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                                         // Total Carbs header
                                                                         if (totalCarbs) {
+                                                                            let displayValue = totalCarbs.value;
+                                                                            
+                                                                            // Add calorie percentage for total carbs
+                                                                            const caloriesItem = allItems.find(i => i.label === 'Calories');
+                                                                            if (caloriesItem) {
+                                                                                const totalCalories = parseFloat(caloriesItem.value.replace(/[^\d.]/g, ''));
+                                                                                const carbGrams = parseFloat(totalCarbs.value.replace(/[^\d.]/g, ''));
+                                                                                const carbCalories = carbGrams * 4;
+                                                                                const percentage = totalCalories > 0 ? Math.round((carbCalories / totalCalories) * 100) : 0;
+                                                                                displayValue = `${totalCarbs.value} (${percentage}%)`;
+                                                                            }
+                                                                            
                                                                             sections.push(
                                                                                 <tr key="total-carbs" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                         {totalCarbs.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
-                                                                                        {totalCarbs.value}
+                                                                                        {displayValue}
                                                                                     </td>
                                                                                 </tr>
                                                                             );
