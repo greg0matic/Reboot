@@ -409,7 +409,12 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             {/* Nutritional Profile */}
                                             {snapshotData.nutritional_profile && (
                                                 <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-2">Nutritional Profile:</div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-2 flex justify-between items-center">
+                                                        <span>Nutritional Profile:</span>
+                                                        <span className="text-xs text-gray-500 font-normal">
+                                                            {snapshotData.nutritional_profile.serving_size.portion_size} ({snapshotData.nutritional_profile.serving_size.measured_size})
+                                                        </span>
+                                                    </div></div>
                                                     <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                         <table className="w-full text-xs">
                                                             <tbody>
