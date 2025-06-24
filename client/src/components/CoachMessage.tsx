@@ -550,10 +550,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             sections.push(
                                                                                 <tr key={`vitamin-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
-                                                                                        {item.label} ({item.daily_value})
+                                                                                        {item.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
-                                                                                        {item.value}
+                                                                                        {item.value} ({item.daily_value})
                                                                                     </td>
                                                                                 </tr>
                                                                             );
