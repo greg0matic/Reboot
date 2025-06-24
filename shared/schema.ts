@@ -232,7 +232,7 @@ export const SnapshotResponseSchema = z.object({
   }),
   
   other_considerations: z.object({
-    glycemic_index: z.string(),
+    glycemic_impact: z.string(),
     sustainability: z.string(),
     organic_options: z.string(),
   }),

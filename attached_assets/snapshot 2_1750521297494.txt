@@ -32,7 +32,7 @@ Respond using the JSON schema.
  - List any chemicals that are questionable.
 
 #Other Considerations:
- - Glycemic index (e.g. for bananas: "51-62 moderate") amd load (e.g. 12-15 moderate). And explain why.
+ - Glycemic impact: Index (e.g. for bananas: "51-62 moderate") amd load (e.g. 12-15 moderate). And explain why.
  - Sustainability. Include sourcing regions.
  - Organic options.
 
