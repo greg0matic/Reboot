@@ -246,7 +246,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             (() => {
                                                 const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                 const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
-                                                
+
                                                 return isNegativeBadge 
                                                     ? "bg-red-50 border border-red-200" 
                                                     : "bg-blue-50 border border-blue-200";
@@ -262,7 +262,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                     (() => {
                                                         const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                         const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
-                                                        
+
                                                         return isNegativeBadge 
                                                             ? "hover:bg-red-100" 
                                                             : "hover:bg-blue-100";
@@ -446,19 +446,27 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                     // Basic items (Calories, Protein)
                                                                     basicItems.forEach(item => {
                                                                         let displayValue = item.value;
-                                                                        
+
                                                                         // Add calorie percentage for protein
                                                                         if (item.label === 'Protein') {
-                                                                            const caloriesItem = allItems.find(i => i.label === 'Calories');
-                                                                            if (caloriesItem) {
-                                                                                const totalCalories = parseFloat(caloriesItem.value.replace(/[^\d.]/g, ''));
-                                                                                const proteinGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+                                                                            const proteinGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+                                                                            const fatItem = allItems.find(i => i.label === 'Total Fat');
+                                                                            const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                                            if (fatItem && carbsItem) {
+                                                                                const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                                                const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+
                                                                                 const proteinCalories = proteinGrams * 4;
-                                                                                const percentage = totalCalories > 0 ? Math.round((proteinCalories / totalCalories) * 100) : 0;
+                                                                                const fatCalories = fatGrams * 9;
+                                                                                const carbCalories = carbGrams * 4;
+                                                                                const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                const percentage = totalCalculatedCalories > 0 ? Math.round((proteinCalories / totalCalculatedCalories) * 100) : 0;
                                                                                 displayValue = `${item.value} (${percentage}%)`;
                                                                             }
                                                                         }
-                                                                        
+
                                                                         sections.push(
                                                                             <tr key={`basic-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
@@ -480,17 +488,25 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                         // Total Fat header
                                                                         if (totalFat) {
                                                                             let displayValue = totalFat.value;
-                                                                            
+
                                                                             // Add calorie percentage for total fat
-                                                                            const caloriesItem = allItems.find(i => i.label === 'Calories');
-                                                                            if (caloriesItem) {
-                                                                                const totalCalories = parseFloat(caloriesItem.value.replace(/[^\d.]/g, ''));
+                                                                            const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                                            const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                                            if (proteinItem && carbsItem) {
+                                                                                const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                                                const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
                                                                                 const fatGrams = parseFloat(totalFat.value.replace(/[^\d.]/g, ''));
+
+                                                                                const proteinCalories = proteinGrams * 4;
                                                                                 const fatCalories = fatGrams * 9;
-                                                                                const percentage = totalCalories > 0 ? Math.round((fatCalories / totalCalories) * 100) : 0;
+                                                                                const carbCalories = carbGrams * 4;
+                                                                                const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                const percentage = totalCalculatedCalories > 0 ? Math.round((fatCalories / totalCalculatedCalories) * 100) : 0;
                                                                                 displayValue = `${totalFat.value} (${percentage}%)`;
                                                                             }
-                                                                            
+
                                                                             sections.push(
                                                                                 <tr key="total-fat" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
@@ -528,17 +544,25 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                         // Total Carbs header
                                                                         if (totalCarbs) {
                                                                             let displayValue = totalCarbs.value;
-                                                                            
+
                                                                             // Add calorie percentage for total carbs
-                                                                            const caloriesItem = allItems.find(i => i.label === 'Calories');
-                                                                            if (caloriesItem) {
-                                                                                const totalCalories = parseFloat(caloriesItem.value.replace(/[^\d.]/g, ''));
+                                                                            const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                                            const fatItem = allItems.find(i => i.label === 'Total Fat');
+
+                                                                            if (proteinItem && fatItem) {
+                                                                                const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                                                const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
                                                                                 const carbGrams = parseFloat(totalCarbs.value.replace(/[^\d.]/g, ''));
+
+                                                                                const proteinCalories = proteinGrams * 4;
+                                                                                const fatCalories = fatGrams * 9;
                                                                                 const carbCalories = carbGrams * 4;
-                                                                                const percentage = totalCalories > 0 ? Math.round((carbCalories / totalCalories) * 100) : 0;
+                                                                                const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                const percentage = totalCalculatedCalories > 0 ? Math.round((carbCalories / totalCalculatedCalories) * 100) : 0;
                                                                                 displayValue = `${totalCarbs.value} (${percentage}%)`;
                                                                             }
-                                                                            
+
                                                                             sections.push(
                                                                                 <tr key="total-carbs" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
