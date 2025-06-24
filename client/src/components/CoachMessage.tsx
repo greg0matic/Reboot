@@ -5,13 +5,15 @@ import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse
 // Simple markdown renderer for badge explanations
 function renderMarkdown(text: string) {
     return text
+        // Remove multiple consecutive newlines (blank lines)
+        .replace(/\n\s*\n/g, '\n')
         // Bold text
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         // Bullet points
         .replace(/^- (.*$)/gim, '<li>$1</li>')
         // Wrap consecutive list items in ul tags
-        .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
-        // Line breaks
+        .replace(/(<li>.*?<\/li>(?:\s*<li>.*?<\/li>)*)/gs, '<ul>$1</ul>')
+        // Line breaks (only single newlines now)
         .replace(/\n/g, '<br/>');
 }
 
@@ -71,28 +73,29 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
     const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
     const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
-        
+
         setIsLoadingSnapshot(true);
         try {
             const req: SnapshotRequest = {
                 chatId: chatId,
                 foodItem: meal.name
             };
-            
+
             const response = await authFetch('/api/snapshot', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
-            
+
             if (!response.ok) {
                 throw new Error(`Snapshot request failed: ${response.status}`);
             }
-            
+
             const data: SnapshotResponse = await response.json();
             setSnapshotData(data);
         } catch (error) {
@@ -104,27 +107,28 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
     const handleBadgeClick = async (badge: string) => {
         if (!authFetch || !chatId || !meal.name || isLoadingBadgeExplanation) return;
-        
+
         setIsLoadingBadgeExplanation(true);
         setBadgeExplanation(null);
-        
+        setClickedBadge(badge);
+
         try {
             const req: BadgeExplanationRequest = {
                 chatId: chatId,
                 foodItem: meal.name,
                 badge: badge
             };
-            
+
             const response = await authFetch('/api/badge-explanation', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(req),
             });
-            
+
             if (!response.ok) {
                 throw new Error(`Badge explanation request failed: ${response.status}`);
             }
-            
+
             const data: BadgeExplanationResponse = await response.json();
             setBadgeExplanation(data.explanation);
         } catch (error) {
@@ -190,7 +194,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     <div className="text-xs text-gray-500">carbs</div>
                                 </div>
                             </div>
-                            
+
                             {isMetricsExpanded && (
                                 <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                     {isLoadingSnapshot ? (
@@ -200,13 +204,13 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     ) : snapshotData ? (
                                         <>
                                             <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
-                                    
+
                                     {snapshotData.badges.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mb-2">
                                             {snapshotData.badges.map((badge, index) => {
-                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense"];
+                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                 const isNegative = negativeBadges.includes(badge);
-                                                
+
                                                 return (
                                                     <button
                                                         key={index}
@@ -225,38 +229,175 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             })}
                                         </div>
                                     )}
-                                    
+
+                                    {snapshotData.coaching_insight && (
+                                        <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
+                                    )}
+
                                     {isLoadingBadgeExplanation && (
                                         <div className="text-xs text-gray-500 mb-2 italic">
                                             Researching explanation ...
                                         </div>
                                     )}
-                                    
+
                                     {badgeExplanation && (
-                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-gray-700">
+                                        <div className={cn(
+                                            "rounded-lg p-3 mb-2 text-xs text-gray-700 relative",
+                                            (() => {
+                                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                                const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+                                                
+                                                return isNegativeBadge 
+                                                    ? "bg-red-50 border border-red-200" 
+                                                    : "bg-blue-50 border border-blue-200";
+                                            })()
+                                        )}>
+                                            <button
+                                                onClick={() => {
+                                                    setBadgeExplanation(null);
+                                                    setClickedBadge(null);
+                                                }}
+                                                className={cn(
+                                                    "absolute top-2 right-2 p-1 rounded transition-colors",
+                                                    (() => {
+                                                        const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                                        const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+                                                        
+                                                        return isNegativeBadge 
+                                                            ? "hover:bg-red-100" 
+                                                            : "hover:bg-blue-100";
+                                                    })()
+                                                )}
+                                            >
+                                                <img 
+                                                    src="/close_icon.png" 
+                                                    alt="Close"
+                                                    className="w-4 h-4"
+                                                />
+                                            </button>
                                             <div 
-                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-1 [&>li]:mb-1"
+                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
                                                 dangerouslySetInnerHTML={{ __html: renderMarkdown(badgeExplanation) }}
                                             />
                                         </div>
                                     )}
-                                    
-                                    {snapshotData.considerations_table.length > 0 && (
+
+                                    {(snapshotData.considerations_table.length > 0 || snapshotData.processing || snapshotData.other_considerations) && (
                                         <div className="mt-2">
                                             <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
                                             <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                 <table className="w-full text-xs">
                                                     <tbody>
-                                                        {snapshotData.considerations_table.map((item, index) => (
-                                                            <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        {/* Macro Role first if it exists */}
+                                                        {snapshotData.considerations_table
+                                                            .filter(item => item.category.toLowerCase().includes('macro'))
+                                                            .map((item, index) => (
+                                                                <tr key={`macro-${index}`} className="bg-white">
+                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                        {item.category}
+                                                                    </td>
+                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                        {item.notes}
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        {snapshotData.processing && (
+                                                            <tr className={snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')) ? "bg-gray-50" : "bg-white"}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    {item.category}
+                                                                    Processing
                                                                 </td>
                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                    {item.notes}
+                                                                    {snapshotData.processing.summary}
                                                                 </td>
                                                             </tr>
-                                                        ))}
+                                                        )}
+                                                        {snapshotData.other_considerations?.glycemic_index && (
+                                                            <tr className={(() => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing
+                                                                ].filter(Boolean).length;
+                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
+                                                            })()}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    Glycemic Index
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {snapshotData.other_considerations.glycemic_index}
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                        {/* Other considerations excluding Positives, Limitations, and macro role */}
+                                                        {snapshotData.considerations_table
+                                                            .filter(item => 
+                                                                !item.category.toLowerCase().includes('macro') &&
+                                                                !item.category.toLowerCase().includes('positive') &&
+                                                                !item.category.toLowerCase().includes('limitation')
+                                                            )
+                                                            .map((item, index) => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing,
+                                                                    snapshotData.other_considerations?.glycemic_index
+                                                                ].filter(Boolean).length;
+                                                                const adjustedIndex = previousRows + index;
+                                                                return (
+                                                                    <tr key={index} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                            {item.category}
+                                                                        </td>
+                                                                        <td className="px-3 py-2 text-gray-600">
+                                                                            {item.notes}
+                                                                        </td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                        {/* Sustainability and Organic at the bottom */}
+                                                        {snapshotData.other_considerations?.sustainability && (
+                                                            <tr className={(() => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing,
+                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('positive') &&
+                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                    )
+                                                                ].filter(Boolean).length;
+                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
+                                                            })()}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    Sustainability
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {snapshotData.other_considerations.sustainability}
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                        {snapshotData.other_considerations?.organic_options && (
+                                                            <tr className={(() => {
+                                                                const previousRows = [
+                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
+                                                                    snapshotData.processing,
+                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('positive') &&
+                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                    ),
+                                                                    snapshotData.other_considerations?.sustainability
+                                                                ].filter(Boolean).length;
+                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
+                                                            })()}>
+                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                                                    Organic Options
+                                                                </td>
+                                                                <td className="px-3 py-2 text-gray-600">
+                                                                    {snapshotData.other_considerations.organic_options}
+                                                                </td>
+                                                            </tr>
+                                                        )}
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -272,103 +413,158 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                     <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                         <table className="w-full text-xs">
                                                             <tbody>
-                                                                {snapshotData.nutritional_profile.standard_macros.map((macro, index) => (
-                                                                    <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                            {macro.label}
-                                                                        </td>
-                                                                        <td className="px-3 py-2 text-gray-600">
-                                                                            {macro.value}
-                                                                        </td>
-                                                                    </tr>
-                                                                ))}
-                                                                {snapshotData.nutritional_profile.macronutrient_details.map((detail, index) => {
-                                                                    const totalStandardMacros = snapshotData.nutritional_profile.standard_macros.length;
-                                                                    const adjustedIndex = totalStandardMacros + index;
-                                                                    return (
-                                                                        <tr key={`detail-${index}`} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                            <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                                {detail.label}
-                                                                            </td>
-                                                                            <td className="px-3 py-2 text-gray-600">
-                                                                                {detail.value}
-                                                                            </td>
-                                                                        </tr>
+                                                                {(() => {
+                                                                    let rowIndex = 0;
+                                                                    const allItems = [...snapshotData.nutritional_profile.standard_macros, ...snapshotData.nutritional_profile.macronutrient_details];
+
+                                                                    // Group items by category
+                                                                    const basicItems = allItems.filter(item => 
+                                                                        ['Calories', 'Protein'].includes(item.label)
                                                                     );
-                                                                })}
+
+                                                                    const fatItems = allItems.filter(item => 
+                                                                        item.label.toLowerCase().includes('fat')
+                                                                    );
+
+                                                                    const carbItems = allItems.filter(item => 
+                                                                        ['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                    );
+
+                                                                    const vitaminMineralItems = allItems.filter(item => 
+                                                                        !['Calories', 'Protein'].includes(item.label) &&
+                                                                        !item.label.toLowerCase().includes('fat') &&
+                                                                        !['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                    );
+
+                                                                    const sections = [];
+
+                                                                    // Basic items (Calories, Protein)
+                                                                    basicItems.forEach(item => {
+                                                                        sections.push(
+                                                                            <tr key={`basic-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                                                    {item.label}
+                                                                                </td>
+                                                                                <td className="px-3 py-2 text-gray-600">
+                                                                                    {item.value}
+                                                                                </td>
+                                                                            </tr>
+                                                                        );
+                                                                        rowIndex++;
+                                                                    });
+
+                                                                    // Fat section
+                                                                    if (fatItems.length > 0) {
+                                                                        const totalFat = fatItems.find(item => item.label === 'Total Fat');
+                                                                        const subFats = fatItems.filter(item => item.label !== 'Total Fat');
+
+                                                                        // Total Fat header
+                                                                        if (totalFat) {
+                                                                            sections.push(
+                                                                                <tr key="total-fat" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                                                        {totalFat.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {totalFat.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        }
+
+                                                                        // Sub fat types
+                                                                        subFats.forEach(item => {
+                                                                            sections.push(
+                                                                                <tr key={`fat-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
+                                                                                        {item.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {item.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        });
+                                                                    }
+
+                                                                    // Carbs section
+                                                                    if (carbItems.length > 0) {
+                                                                        const totalCarbs = carbItems.find(item => item.label === 'Total Carbs');
+                                                                        const subCarbs = carbItems.filter(item => item.label !== 'Total Carbs');
+
+                                                                        // Total Carbs header
+                                                                        if (totalCarbs) {
+                                                                            sections.push(
+                                                                                <tr key="total-carbs" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                                                        {totalCarbs.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {totalCarbs.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        }
+
+                                                                        // Sub carb types
+                                                                        subCarbs.forEach(item => {
+                                                                            sections.push(
+                                                                                <tr key={`carb-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
+                                                                                        {item.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {item.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        });
+                                                                    }
+
+                                                                    // Vitamins & Minerals section
+                                                                    if (vitaminMineralItems.length > 0) {
+                                                                        // Section header
+                                                                        sections.push(
+                                                                            <tr key="vitamins-minerals-header" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                                                    Vitamins & Minerals
+                                                                                </td>
+                                                                                <td className="px-3 py-2 text-gray-600">
+
+                                                                                </td>
+                                                                            </tr>
+                                                                        );
+                                                                        rowIndex++;
+
+                                                                        // Individual vitamins and minerals
+                                                                        vitaminMineralItems.forEach(item => {
+                                                                            sections.push(
+                                                                                <tr key={`vitamin-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
+                                                                                        {item.label}
+                                                                                    </td>
+                                                                                    <td className="px-3 py-2 text-gray-600">
+                                                                                        {item.value}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            );
+                                                                            rowIndex++;
+                                                                        });
+                                                                    }
+
+                                                                    return sections;
+                                                                })()}
                                                             </tbody>
                                                         </table>
                                                     </div>
                                                 </div>
                                             )}
 
-                                            {/* Processing */}
-                                            {snapshotData.processing && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Processing:</div>
-                                                    <div className="text-xs text-gray-600 mb-1">{snapshotData.processing.summary}</div>
-                                                    {snapshotData.processing.added_ingredients.length > 0 && (
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Added ingredients:</span> {snapshotData.processing.added_ingredients.join(', ')}
-                                                        </div>
-                                                    )}
-                                                    {snapshotData.processing.questionable_chemicals.length > 0 && (
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Questionable chemicals:</span> {snapshotData.processing.questionable_chemicals.join(', ')}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
 
-                                            {/* Other Considerations */}
-                                            {snapshotData.other_considerations && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Other Considerations:</div>
-                                                    <div className="space-y-1">
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Glycemic Index:</span> {snapshotData.other_considerations.glycemic_index}
-                                                        </div>
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Sustainability:</span> {snapshotData.other_considerations.sustainability}
-                                                        </div>
-                                                        <div className="text-xs text-gray-600">
-                                                            <span className="font-medium">Organic Options:</span> {snapshotData.other_considerations.organic_options}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Positives */}
-                                            {snapshotData.positives.length > 0 && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Positives:</div>
-                                                    <ul className="list-disc list-inside text-xs text-gray-600 space-y-0.5">
-                                                        {snapshotData.positives.map((positive, index) => (
-                                                            <li key={index}>{positive}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            )}
-
-                                            {/* Watch For */}
-                                            {snapshotData.watch_for.length > 0 && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Watch For:</div>
-                                                    <ul className="list-disc list-inside text-xs text-gray-600 space-y-0.5">
-                                                        {snapshotData.watch_for.map((warning, index) => (
-                                                            <li key={index}>{warning}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            )}
-
-                                            {/* Coaching Insight */}
-                                            {snapshotData.coaching_insight && (
-                                                <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-1">Coaching Insight:</div>
-                                                    <div className="text-xs text-gray-600 italic">{snapshotData.coaching_insight}</div>
-                                                </div>
-                                            )}
                                         </div>
                                     )}
 
@@ -382,7 +578,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             alt={isSnapshotExpanded ? "Collapse" : "Expand"} 
                                             className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
                                         />
-                                        {isSnapshotExpanded ? 'Show Less' : 'Show More'}
+                                        {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
                                     </button>
                                         </>
                                     ) : null}
@@ -393,7 +589,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                 {message.user_response && (
                     <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-[#E5E7EB]">
-                        
+
                         <div className="space-y-2">
                             <div className="whitespace-pre-wrap text-gray-900">
                                 <div>{message.user_response.confirmation_response}</div>
