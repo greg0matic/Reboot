@@ -204,6 +204,10 @@ export const SnapshotResponseSchema = z.object({
   ).describe("Table listing key insights like calories, macronutrient role, HELP nutrients, positives, and limitations."),
   
   nutritional_profile: z.object({
+    serving_size: z.object({
+        portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
+        measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
+      }),
     standard_macros: z.array(
       z.object({
         label: z.string(),
@@ -215,6 +219,7 @@ export const SnapshotResponseSchema = z.object({
       z.object({
         label: z.string(),
         value: z.string(),
+        daily_value: z.string(),
       })
     ).describe("Material amino acids, vitamins, minerals (e.g., leucine, folate, magnesium, omega-3s, potassium, taurine)."),
   }),
