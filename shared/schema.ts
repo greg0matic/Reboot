@@ -175,7 +175,7 @@ export type MealResponse = z.infer<typeof MealResponseSchema>;
 // Snapshot API Schema
 import { z } from "zod";
 
-export const ApiResponseSchema = z.object({
+export const SnapshotResponseSchema = z.object({
   snapshot: z.string().describe("Brief summary of the food and its role in health, performance, and longevity."),
   badges: z.array(
     z.enum([
