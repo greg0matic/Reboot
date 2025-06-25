@@ -165,7 +165,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         </button>
                                     </div>
                                     <span className="text-xs text-gray-700">
-                                        {meal.portion_size} [{meal.measured_size}]
+                                        {meal.portion_size} ({meal.measured_size})
                                     </span>
                                 </div>
                             </div>
@@ -246,7 +246,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             (() => {
                                                 const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                 const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
-                                                
+
                                                 return isNegativeBadge 
                                                     ? "bg-red-50 border border-red-200" 
                                                     : "bg-blue-50 border border-blue-200";
@@ -262,7 +262,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                     (() => {
                                                         const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                                                         const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
-                                                        
+
                                                         return isNegativeBadge 
                                                             ? "hover:bg-red-100" 
                                                             : "hover:bg-blue-100";
@@ -311,7 +311,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 </td>
                                                             </tr>
                                                         )}
-                                                        {snapshotData.other_considerations?.glycemic_index && (
+                                                        {snapshotData.other_considerations?.glycemic_impact && (
                                                             <tr className={(() => {
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
@@ -320,10 +320,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
                                                             })()}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    Glycemic Index
+                                                                    Glycemic Impact
                                                                 </td>
                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                    {snapshotData.other_considerations.glycemic_index}
+                                                                    {snapshotData.other_considerations.glycemic_impact}
                                                                 </td>
                                                             </tr>
                                                         )}
@@ -338,7 +338,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
                                                                     snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_index
+                                                                    snapshotData.other_considerations?.glycemic_impact
                                                                 ].filter(Boolean).length;
                                                                 const adjustedIndex = previousRows + index;
                                                                 return (
@@ -358,11 +358,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
                                                                     snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    snapshotData.other_considerations?.glycemic_impact,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        (item.category.toLowerCase().includes('help') || item.category.toLowerCase().includes('positive'))
+                                                                    ),
                                                                     ...snapshotData.considerations_table.filter(item => 
                                                                         !item.category.toLowerCase().includes('macro') &&
                                                                         !item.category.toLowerCase().includes('positive') &&
-                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        !item.category.toLowerCase().includes('help')
                                                                     )
                                                                 ].filter(Boolean).length;
                                                                 return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
@@ -380,11 +386,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
                                                                     snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    snapshotData.other_considerations?.glycemic_impact,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        (item.category.toLowerCase().includes('help') || item.category.toLowerCase().includes('positive'))
+                                                                    ),
                                                                     ...snapshotData.considerations_table.filter(item => 
                                                                         !item.category.toLowerCase().includes('macro') &&
                                                                         !item.category.toLowerCase().includes('positive') &&
-                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        !item.category.toLowerCase().includes('help')
                                                                     ),
                                                                     snapshotData.other_considerations?.sustainability
                                                                 ].filter(Boolean).length;
@@ -409,7 +421,12 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             {/* Nutritional Profile */}
                                             {snapshotData.nutritional_profile && (
                                                 <div>
-                                                    <div className="text-xs font-medium text-gray-700 mb-2">Nutritional Profile:</div>
+                                                    <div className="text-xs font-medium text-gray-700 mb-2 flex justify-between items-center">
+                                                        <span>Nutritional Profile:</span>
+                                                        <span className="text-xs text-gray-500 font-normal">
+                                                            {snapshotData.nutritional_profile.serving_size.portion_size} ({snapshotData.nutritional_profile.serving_size.measured_size})
+                                                        </span>
+                                                    </div>
                                                     <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                         <table className="w-full text-xs">
                                                             <tbody>
@@ -440,13 +457,35 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                                     // Basic items (Calories, Protein)
                                                                     basicItems.forEach(item => {
+                                                                        let displayValue = item.value;
+
+                                                                        // Add calorie percentage for protein
+                                                                        if (item.label === 'Protein') {
+                                                                            const proteinGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+                                                                            const fatItem = allItems.find(i => i.label === 'Total Fat');
+                                                                            const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                                            if (fatItem && carbsItem) {
+                                                                                const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                                                const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+
+                                                                                const proteinCalories = proteinGrams * 4;
+                                                                                const fatCalories = fatGrams * 9;
+                                                                                const carbCalories = carbGrams * 4;
+                                                                                const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                const percentage = totalCalculatedCalories > 0 ? Math.round((proteinCalories / totalCalculatedCalories) * 100) : 0;
+                                                                                displayValue = `${item.value} (${percentage}%)`;
+                                                                            }
+                                                                        }
+
                                                                         sections.push(
                                                                             <tr key={`basic-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                     {item.label}
                                                                                 </td>
                                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                                    {item.value}
+                                                                                    {displayValue}
                                                                                 </td>
                                                                             </tr>
                                                                         );
@@ -460,13 +499,33 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                                         // Total Fat header
                                                                         if (totalFat) {
+                                                                            let displayValue = totalFat.value;
+
+                                                                            // Add calorie percentage for total fat
+                                                                            const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                                            const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                                            if (proteinItem && carbsItem) {
+                                                                                const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                                                const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+                                                                                const fatGrams = parseFloat(totalFat.value.replace(/[^\d.]/g, ''));
+
+                                                                                const proteinCalories = proteinGrams * 4;
+                                                                                const fatCalories = fatGrams * 9;
+                                                                                const carbCalories = carbGrams * 4;
+                                                                                const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                const percentage = totalCalculatedCalories > 0 ? Math.round((fatCalories / totalCalculatedCalories) * 100) : 0;
+                                                                                displayValue = `${totalFat.value} (${percentage}%)`;
+                                                                            }
+
                                                                             sections.push(
                                                                                 <tr key="total-fat" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                         {totalFat.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
-                                                                                        {totalFat.value}
+                                                                                        {displayValue}
                                                                                     </td>
                                                                                 </tr>
                                                                             );
@@ -496,13 +555,33 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                                         // Total Carbs header
                                                                         if (totalCarbs) {
+                                                                            let displayValue = totalCarbs.value;
+
+                                                                            // Add calorie percentage for total carbs
+                                                                            const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                                            const fatItem = allItems.find(i => i.label === 'Total Fat');
+
+                                                                            if (proteinItem && fatItem) {
+                                                                                const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                                                const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                                                const carbGrams = parseFloat(totalCarbs.value.replace(/[^\d.]/g, ''));
+
+                                                                                const proteinCalories = proteinGrams * 4;
+                                                                                const fatCalories = fatGrams * 9;
+                                                                                const carbCalories = carbGrams * 4;
+                                                                                const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                const percentage = totalCalculatedCalories > 0 ? Math.round((carbCalories / totalCalculatedCalories) * 100) : 0;
+                                                                                displayValue = `${totalCarbs.value} (${percentage}%)`;
+                                                                            }
+
                                                                             sections.push(
                                                                                 <tr key="total-carbs" className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                                         {totalCarbs.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
-                                                                                        {totalCarbs.value}
+                                                                                        {displayValue}
                                                                                     </td>
                                                                                 </tr>
                                                                             );
@@ -548,7 +627,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                                         {item.label}
                                                                                     </td>
                                                                                     <td className="px-3 py-2 text-gray-600">
-                                                                                        {item.value}
+                                                                                        {item.value} ({item.daily_value})
                                                                                     </td>
                                                                                 </tr>
                                                                             );
