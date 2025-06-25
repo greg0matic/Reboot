@@ -173,9 +173,10 @@ export const MealResponseSchema = z.object({
 export type MealResponse = z.infer<typeof MealResponseSchema>;
 
 // Snapshot API Schema
-export const SnapshotResponseSchema = z.object({
+import { z } from "zod";
+
+export const ApiResponseSchema = z.object({
   snapshot: z.string().describe("Brief summary of the food and its role in health, performance, and longevity."),
-  
   badges: z.array(
     z.enum([
       "Nutrient Dense",
@@ -196,50 +197,33 @@ export const SnapshotResponseSchema = z.object({
       "Hard to Stop"
     ])
   ).max(5).describe("Up to 5 highlight tags summarizing key attributes."),
-  
   considerations_table: z.array(
     z.object({
       category: z.string(),
       notes: z.string(),
+      is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance.")
     })
-  ).describe("Table listing key insights like calories, macronutrient role, HELP nutrients, positives, and limitations."),
-  
+  ).describe("Table listing insights like Macronutrient Role, Processing, Glycemic Impact, Calories, HELP Nutrients, Sustainability, and Organic Options."),
   nutritional_profile: z.object({
     serving_size: z.object({
-        portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
-        measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
-      }),
+      portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
+      measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
+    }),
     standard_macros: z.array(
       z.object({
         label: z.string(),
-        value: z.string(),
+        value: z.string()
       })
     ).describe("Standard nutritional facts label: calories, protein, total fat, saturated fat, polyunsaturated fat, monounsaturated fat, total carbs, fiber, total sugars, added sugar."),
-    
     macronutrient_details: z.array(
       z.object({
         label: z.string(),
         value: z.string(),
-        daily_value: z.string(),
+        daily_value: z.string()
       })
-    ).describe("Material amino acids, vitamins, minerals (e.g., leucine, folate, magnesium, omega-3s, potassium, taurine)."),
-  }),
-  
-  processing: z.object({
-    summary: z.string(),
-    added_ingredients: z.array(z.string()),
-    questionable_chemicals: z.array(z.string()),
-  }),
-  
-  other_considerations: z.object({
-    glycemic_impact: z.string(),
-    sustainability: z.string(),
-    organic_options: z.string(),
-  }),
-  
-  positives: z.array(z.string()).describe("List of benefits—nutritional, behavioral, or practical."),
-  watch_for: z.array(z.string()).describe("Cautions or common pitfalls in usage or understanding."),
-  coaching_insight: z.string().describe("Short insight to promote smarter thinking or usage habits."),
+    ).describe("Material amino acids, vitamins, minerals (e.g., leucine, folate, magnesium, omega-3s, potassium, taurine).")
+  }).describe("Contains serving size plus two tables: one with standard macros (e.g. protein) and one with detailed macro highlights (e.g., omega-3s) for a standard serving size."),
+  coaching_insight: z.string().describe("Short insight to promote smarter thinking or usage habits.")
 });
 
 export type SnapshotResponse = z.infer<typeof SnapshotResponseSchema>;
