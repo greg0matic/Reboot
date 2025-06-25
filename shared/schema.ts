@@ -175,7 +175,7 @@ export type MealResponse = z.infer<typeof MealResponseSchema>;
 // Snapshot API Schema
 import { z } from "zod";
 
-const ConsiderationItem = (category: string) =>
+const NoteItem = (category: string) =>
   z.object({
     category: z.literal(category),
     notes: z.string(),
@@ -204,15 +204,15 @@ export const SnapshotResponseSchema = z.object({
       "Hard to Stop"
     ])
   ).max(5).describe("Up to 5 highlight tags summarizing key attributes."),
-  considerations_table: z.tuple([
-    ConsiderationItem("Macronutrient Role"),
-    ConsiderationItem("Processing"),
-    ConsiderationItem("Glycemic Impact"),
-    ConsiderationItem("Calories"),
-    ConsiderationItem("HELP Nutrients"),
-    ConsiderationItem("Sustainability"),
-    ConsiderationItem("Organic Options")
-  ]).describe("Table listing 7 fixed considerations."),
+  notes_table: z.tuple([
+    NoteItem("Macronutrient Role"),
+    NoteItem("Processing"),
+    NoteItem("Glycemic Impact"),
+    NoteItem("Calories"),
+    NoteItem("HELP Nutrients"),
+    NoteItem("Sustainability"),
+    NoteItem("Organic Options")
+  ]).describe("Table listing 7 fixed notes."),
   nutritional_profile: z.object({
     serving_size: z.object({
       portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
