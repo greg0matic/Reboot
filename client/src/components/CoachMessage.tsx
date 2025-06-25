@@ -311,7 +311,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 </td>
                                                             </tr>
                                                         )}
-                                                        {snapshotData.other_considerations?.glycemic_index && (
+                                                        {snapshotData.other_considerations?.glycemic_impact && (
                                                             <tr className={(() => {
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
@@ -323,7 +323,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                     Glycemic Impact
                                                                 </td>
                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                    {snapshotData.other_considerations.glycemic_index}
+                                                                    {snapshotData.other_considerations.glycemic_impact}
                                                                 </td>
                                                             </tr>
                                                         )}
@@ -338,7 +338,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
                                                                     snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_index
+                                                                    snapshotData.other_considerations?.glycemic_impact
                                                                 ].filter(Boolean).length;
                                                                 const adjustedIndex = previousRows + index;
                                                                 return (
@@ -380,7 +380,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
                                                                     snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    snapshotData.other_considerations?.glycemic_impact,
                                                                     ...snapshotData.considerations_table.filter(item => 
                                                                         !item.category.toLowerCase().includes('macro') &&
                                                                         !item.category.toLowerCase().includes('positive') &&
