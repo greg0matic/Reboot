@@ -358,11 +358,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 const previousRows = [
                                                                     snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
                                                                     snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_index,
+                                                                    snapshotData.other_considerations?.glycemic_impact,
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        (item.category.toLowerCase().includes('help') || item.category.toLowerCase().includes('positive'))
+                                                                    ),
                                                                     ...snapshotData.considerations_table.filter(item => 
                                                                         !item.category.toLowerCase().includes('macro') &&
                                                                         !item.category.toLowerCase().includes('positive') &&
-                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        !item.category.toLowerCase().includes('help')
                                                                     )
                                                                 ].filter(Boolean).length;
                                                                 return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
@@ -383,8 +389,14 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                     snapshotData.other_considerations?.glycemic_impact,
                                                                     ...snapshotData.considerations_table.filter(item => 
                                                                         !item.category.toLowerCase().includes('macro') &&
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        (item.category.toLowerCase().includes('help') || item.category.toLowerCase().includes('positive'))
+                                                                    ),
+                                                                    ...snapshotData.considerations_table.filter(item => 
+                                                                        !item.category.toLowerCase().includes('macro') &&
                                                                         !item.category.toLowerCase().includes('positive') &&
-                                                                        !item.category.toLowerCase().includes('limitation')
+                                                                        !item.category.toLowerCase().includes('limitation') &&
+                                                                        !item.category.toLowerCase().includes('help')
                                                                     ),
                                                                     snapshotData.other_considerations?.sustainability
                                                                 ].filter(Boolean).length;
