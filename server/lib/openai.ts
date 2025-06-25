@@ -164,6 +164,6 @@ Hard to Stop: hyper-palatable texture, easy to eat fast, no portion control, sen
     console.log(`badge explanation completions.create [${elapsed}ms]`)
     console.log("Food item:", foodItem, "Badge:", badge);
     console.log("Response:", explanation);
-    
+
     return { explanation };
 }
