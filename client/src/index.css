@@ -124,6 +124,11 @@
   }
 }
 
+/* Ensure animation works with positioned elements */
+[style*="animation"][style*="travelDots"] {
+  position: absolute !important;
+}
+
 @keyframes wave {
   0%, 100% { content: "• • •"; opacity: 0.3; }
   25% { content: "• • • •"; opacity: 0.6; }
