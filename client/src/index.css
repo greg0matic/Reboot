@@ -107,6 +107,23 @@
   }
 }
 
+@keyframes travelDots {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
 @keyframes wave {
   0%, 100% { content: "• • •"; opacity: 0.3; }
   25% { content: "• • • •"; opacity: 0.6; }

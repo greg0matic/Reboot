@@ -75,11 +75,20 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
     const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
+    const [loadingPhase, setLoadingPhase] = useState<string>('Researching');
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
 
         setIsLoadingSnapshot(true);
+        setLoadingPhase('Researching');
+
+        // Phase timing based on typical 8-10 second response time
+        const phaseTimers = [
+            setTimeout(() => setLoadingPhase('Thinking'), 3000),
+            setTimeout(() => setLoadingPhase('Writing'), 6500)
+        ];
+
         try {
             const req: SnapshotRequest = {
                 chatId: chatId,
@@ -101,7 +110,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         } catch (error) {
             console.error('Error fetching snapshot:', error);
         } finally {
+            // Clear any remaining phase timers
+            phaseTimers.forEach(timer => clearTimeout(timer));
             setIsLoadingSnapshot(false);
+            setLoadingPhase('Researching'); // Reset for next time
         }
     };
 
@@ -198,8 +210,57 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             {isMetricsExpanded && (
                                 <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                     {isLoadingSnapshot ? (
-                                        <div className="text-gray-700 mb-1 py-2">
-                                            Researching {meal.name} ...
+                                        <div className="text-blue-600 mb-1 py-2 relative overflow-hidden">
+                                            <div className="flex items-center">
+                                                <span className="mr-2">{loadingPhase}</span>
+                                                <div className="flex space-x-1">
+                                                    <div 
+                                                        className="w-1 h-1 bg-blue-600 rounded-full animate-pulse"
+                                                        style={{
+                                                            animationDelay: '0ms',
+                                                            animationDuration: '800ms'
+                                                        }}
+                                                    />
+                                                    <div 
+                                                        className="w-1 h-1 bg-blue-600 rounded-full animate-pulse"
+                                                        style={{
+                                                            animationDelay: '200ms',
+                                                            animationDuration: '800ms'
+                                                        }}
+                                                    />
+                                                    <div 
+                                                        className="w-1 h-1 bg-blue-600 rounded-full animate-pulse"
+                                                        style={{
+                                                            animationDelay: '400ms',
+                                                            animationDuration: '800ms'
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                            {/* Traveling dots animation */}
+                                            <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+                                                <div 
+                                                    className="w-1 h-1 bg-blue-400 rounded-full absolute top-1/2 transform -translate-y-1/2"
+                                                    style={{
+                                                        animation: 'travelDots 2.4s ease-in-out infinite',
+                                                        animationDelay: '0ms'
+                                                    }}
+                                                />
+                                                <div 
+                                                    className="w-1 h-1 bg-blue-400 rounded-full absolute top-1/2 transform -translate-y-1/2"
+                                                    style={{
+                                                        animation: 'travelDots 2.4s ease-in-out infinite',
+                                                        animationDelay: '400ms'
+                                                    }}
+                                                />
+                                                <div 
+                                                    className="w-1 h-1 bg-blue-400 rounded-full absolute top-1/2 transform -translate-y-1/2"
+                                                    style={{
+                                                        animation: 'travelDots 2.4s ease-in-out infinite',
+                                                        animationDelay: '800ms'
+                                                    }}
+                                                />
+                                            </div>
                                         </div>
                                     ) : snapshotData ? (
                                         <>
