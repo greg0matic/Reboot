@@ -241,7 +241,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                     {isLoadingBadgeExplanation && (
                                         <LoadingAnimation 
-                                            phases={['Researching explanation']}
+                                            phases={['Researching', 'Thinking', 'Writing']}
                                             totalDuration={5000}
                                             textColor="text-gray-500"
                                             className="text-xs mb-2 italic"
