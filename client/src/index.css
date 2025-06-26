@@ -130,3 +130,13 @@
   50% { content: "• • • • •"; opacity: 1; }
   75% { content: "• • • •"; opacity: 0.6; }
 }
+
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Reduce line break spacing in badge explanations */
+.badge-explanation br {
+  line-height: 0.5;
+  margin: 0.25em 0;
+}
