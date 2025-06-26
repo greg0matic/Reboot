@@ -354,8 +354,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                                                     {item.category}
                                                                 </td>
-                                                                <td className="px-3 py-2 text-gray-600">
-                                                                    {item.notes}
+                                                                <td className="px-3 py-2 text-gray-600 relative">
+                                                                    <div className={item.is_positive ? "pr-8" : ""}>
+                                                                        {item.notes}
+                                                                    </div>
+                                                                    {item.is_positive && (
+                                                                        <img 
+                                                                            src="/check_positive.png" 
+                                                                            alt="Positive"
+                                                                            className="absolute top-2 right-2 w-6 h-6"
+                                                                        />
+                                                                    )}
                                                                 </td>
                                                             </tr>
                                                         ))}
