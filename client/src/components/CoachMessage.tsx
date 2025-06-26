@@ -66,8 +66,8 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
 
 export function CoachMessage({message, handleOptionClick, isLoading, authFetch, chatId}: CoachInterfaceProps) {
 
-    const meal = message.user_response.component_metrics;
-    const metrics = message.user_response.component_metrics.nutritional_metrics;
+    const meal = message.user_response?.component_metrics || {};
+    const metrics = message.user_response?.component_metrics?.nutritional_metrics;
     const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
     const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
     const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
@@ -83,7 +83,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         try {
             const req: SnapshotRequest = {
                 chatId: chatId,
-                foodItem: meal.name
+                foodItem: meal.name || ''
             };
 
             const response = await authFetch('/api/snapshot', {
@@ -115,7 +115,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         try {
             const req: BadgeExplanationRequest = {
                 chatId: chatId,
-                foodItem: meal.name,
+                foodItem: meal.name || '',
                 badge: badge
             };
 
@@ -141,7 +141,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     return (
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
-                {metrics && meal.portion_size !== '0' && (
+                {metrics && meal.portion_size && meal.portion_size !== '0' && (
                         <div className="bg-[#f0f8ff] rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
                             <div className="mb-1">
                                 <div className="flex flex-col">
