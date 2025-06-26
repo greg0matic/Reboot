@@ -9,10 +9,10 @@ Respond using the JSON schema.
 #Snapshot: Briefly describe the food and its overall character in a health and performance context.Focus on what the food is leaving why important to the selection of badges.
   - Example: “Almonds are a high-fat, high-protein snack loaded with fiber and vitamin E. They’re one of the most efficient plant-based foods for keeping hunger in check.”
 
-#Notes_Table: Provide brief perspectives on the following 7 topics:
+#Notes_Table: Provide brief notes on the following 7 topics. Don't use the food name as this will be in the title of the table.
  - Macronutrient Role.
  - Processing: Describe the degree of processing and highlight added ingredients (especially added fats and sugars), preservative and other chemicals.
- - Glycemic impact: Report glycemic index (GI) and load (GL) and why. For example: "Bananas are low to moderate GI and moderate due to ~25g of net carbs".
+ - Glycemic impact: Report glycemic index (GI) and load (GL) and why. 
  - Calories: Describe calorie density in context of role.
  - HELP Nutrients: Report on nutrients that are essential to health, longevity and performance and are typically deficient in modern (esp. western) diets: Protein, Leucine, Omega-3 (EPA/DHA), Magnesium, Potassium, Choline, Creatine, Vitamin D, Vitamin K2 (MK-7) and zinc.
  - Sustainability.
