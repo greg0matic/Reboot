@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 
 interface LoadingAnimationProps {
@@ -42,56 +41,33 @@ export function LoadingAnimation({
   if (phases.length === 0) return null;
 
   return (
-    <div className={`${textColor} mb-1 py-2 relative overflow-hidden ${className}`}>
+    <div className={`${textColor} mb-1 py-2 relative ${className}`}>
       <div className="flex items-center">
         <span className="mr-2">{phases[currentPhase]}</span>
-        <div className="flex space-x-1">
+        {/* Container for traveling dots that start after the text */}
+        <div className="flex-1 relative h-4 overflow-hidden">
           <div 
-            className={`w-1 h-1 ${textColor.replace('text-', 'bg-')} rounded-full animate-pulse`}
+            className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
             style={{
-              animationDelay: '0ms',
-              animationDuration: '800ms'
+              animation: 'travelDotsFromStart 2.4s ease-in-out infinite',
+              animationDelay: '0ms'
             }}
           />
           <div 
-            className={`w-1 h-1 ${textColor.replace('text-', 'bg-')} rounded-full animate-pulse`}
+            className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
             style={{
-              animationDelay: '200ms',
-              animationDuration: '800ms'
+              animation: 'travelDotsFromStart 2.4s ease-in-out infinite',
+              animationDelay: '400ms'
             }}
           />
           <div 
-            className={`w-1 h-1 ${textColor.replace('text-', 'bg-')} rounded-full animate-pulse`}
+            className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
             style={{
-              animationDelay: '400ms',
-              animationDuration: '800ms'
+              animation: 'travelDotsFromStart 2.4s ease-in-out infinite',
+              animationDelay: '800ms'
             }}
           />
         </div>
-      </div>
-      {/* Traveling dots animation */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-        <div 
-          className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
-          style={{
-            animation: 'travelDots 2.4s ease-in-out infinite',
-            animationDelay: '0ms'
-          }}
-        />
-        <div 
-          className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
-          style={{
-            animation: 'travelDots 2.4s ease-in-out infinite',
-            animationDelay: '400ms'
-          }}
-        />
-        <div 
-          className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
-          style={{
-            animation: 'travelDots 2.4s ease-in-out infinite',
-            animationDelay: '800ms'
-          }}
-        />
       </div>
     </div>
   );

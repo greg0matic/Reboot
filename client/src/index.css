@@ -107,7 +107,7 @@
   }
 }
 
-@keyframes travelDots {
+@keyframes travelDotsFromStart {
   0% {
     left: 0%;
     opacity: 0;
@@ -122,11 +122,6 @@
     left: 100%;
     opacity: 0;
   }
-}
-
-/* Ensure animation works with positioned elements */
-[style*="animation"][style*="travelDots"] {
-  position: absolute !important;
 }
 
 @keyframes wave {
