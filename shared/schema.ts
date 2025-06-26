@@ -204,15 +204,21 @@ export const SnapshotResponseSchema = z.object({
       "Hard to Stop"
     ])
   ).max(5).describe("Up to 5 highlight tags summarizing key attributes."),
-  notes_table: z.tuple([
-    NoteItem("Macronutrient Role"),
-    NoteItem("Processing"),
-    NoteItem("Glycemic Impact"),
-    NoteItem("Calories"),
-    NoteItem("HELP Nutrients"),
-    NoteItem("Sustainability"),
-    NoteItem("Organic Options")
-  ]).describe("Table listing 7 fixed notes."),
+  notes_table: z.array(
+    z.object({
+      category: z.enum([
+        "Macronutrient Role",
+        "Processing", 
+        "Glycemic Impact",
+        "Calories",
+        "HELP Nutrients",
+        "Sustainability",
+        "Organic Options"
+      ]),
+      notes: z.string(),
+      is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance.")
+    })
+  ).length(7).describe("Table listing 7 fixed notes in order: Macronutrient Role, Processing, Glycemic Impact, Calories, HELP Nutrients, Sustainability, Organic Options."),
   nutritional_profile: z.object({
     serving_size: z.object({
       portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
