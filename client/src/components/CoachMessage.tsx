@@ -282,134 +282,22 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         </div>
                                     )}
 
-                                    {(snapshotData.considerations_table.length > 0 || snapshotData.processing || snapshotData.other_considerations) && (
+                                    {snapshotData.notes_table.length > 0 && (
                                         <div className="mt-2">
                                             <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
                                             <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                                 <table className="w-full text-xs">
                                                     <tbody>
-                                                        {/* Macro Role first if it exists */}
-                                                        {snapshotData.considerations_table
-                                                            .filter(item => item.category.toLowerCase().includes('macro'))
-                                                            .map((item, index) => (
-                                                                <tr key={`macro-${index}`} className="bg-white">
-                                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                        {item.category}
-                                                                    </td>
-                                                                    <td className="px-3 py-2 text-gray-600">
-                                                                        {item.notes}
-                                                                    </td>
-                                                                </tr>
-                                                            ))}
-                                                        {snapshotData.processing && (
-                                                            <tr className={snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')) ? "bg-gray-50" : "bg-white"}>
+                                                        {snapshotData.notes_table.map((item, index) => (
+                                                            <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    Processing
+                                                                    {item.category}
                                                                 </td>
                                                                 <td className="px-3 py-2 text-gray-600">
-                                                                    {snapshotData.processing.summary}
+                                                                    {item.notes}
                                                                 </td>
                                                             </tr>
-                                                        )}
-                                                        {snapshotData.other_considerations?.glycemic_impact && (
-                                                            <tr className={(() => {
-                                                                const previousRows = [
-                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
-                                                                    snapshotData.processing
-                                                                ].filter(Boolean).length;
-                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
-                                                            })()}>
-                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    Glycemic Impact
-                                                                </td>
-                                                                <td className="px-3 py-2 text-gray-600">
-                                                                    {snapshotData.other_considerations.glycemic_impact}
-                                                                </td>
-                                                            </tr>
-                                                        )}
-                                                        {/* Other considerations excluding Positives, Limitations, and macro role */}
-                                                        {snapshotData.considerations_table
-                                                            .filter(item => 
-                                                                !item.category.toLowerCase().includes('macro') &&
-                                                                !item.category.toLowerCase().includes('positive') &&
-                                                                !item.category.toLowerCase().includes('limitation')
-                                                            )
-                                                            .map((item, index) => {
-                                                                const previousRows = [
-                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
-                                                                    snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_impact
-                                                                ].filter(Boolean).length;
-                                                                const adjustedIndex = previousRows + index;
-                                                                return (
-                                                                    <tr key={index} className={adjustedIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                            {item.category}
-                                                                        </td>
-                                                                        <td className="px-3 py-2 text-gray-600">
-                                                                            {item.notes}
-                                                                        </td>
-                                                                    </tr>
-                                                                );
-                                                            })}
-                                                        {/* Sustainability and Organic at the bottom */}
-                                                        {snapshotData.other_considerations?.sustainability && (
-                                                            <tr className={(() => {
-                                                                const previousRows = [
-                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
-                                                                    snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_impact,
-                                                                    ...snapshotData.considerations_table.filter(item => 
-                                                                        !item.category.toLowerCase().includes('macro') &&
-                                                                        !item.category.toLowerCase().includes('limitation') &&
-                                                                        (item.category.toLowerCase().includes('help') || item.category.toLowerCase().includes('positive'))
-                                                                    ),
-                                                                    ...snapshotData.considerations_table.filter(item => 
-                                                                        !item.category.toLowerCase().includes('macro') &&
-                                                                        !item.category.toLowerCase().includes('positive') &&
-                                                                        !item.category.toLowerCase().includes('limitation') &&
-                                                                        !item.category.toLowerCase().includes('help')
-                                                                    )
-                                                                ].filter(Boolean).length;
-                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
-                                                            })()}>
-                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    Sustainability
-                                                                </td>
-                                                                <td className="px-3 py-2 text-gray-600">
-                                                                    {snapshotData.other_considerations.sustainability}
-                                                                </td>
-                                                            </tr>
-                                                        )}
-                                                        {snapshotData.other_considerations?.organic_options && (
-                                                            <tr className={(() => {
-                                                                const previousRows = [
-                                                                    snapshotData.considerations_table.some(item => item.category.toLowerCase().includes('macro')),
-                                                                    snapshotData.processing,
-                                                                    snapshotData.other_considerations?.glycemic_impact,
-                                                                    ...snapshotData.considerations_table.filter(item => 
-                                                                        !item.category.toLowerCase().includes('macro') &&
-                                                                        !item.category.toLowerCase().includes('limitation') &&
-                                                                        (item.category.toLowerCase().includes('help') || item.category.toLowerCase().includes('positive'))
-                                                                    ),
-                                                                    ...snapshotData.considerations_table.filter(item => 
-                                                                        !item.category.toLowerCase().includes('macro') &&
-                                                                        !item.category.toLowerCase().includes('positive') &&
-                                                                        !item.category.toLowerCase().includes('limitation') &&
-                                                                        !item.category.toLowerCase().includes('help')
-                                                                    ),
-                                                                    snapshotData.other_considerations?.sustainability
-                                                                ].filter(Boolean).length;
-                                                                return previousRows % 2 === 0 ? "bg-white" : "bg-gray-50";
-                                                            })()}>
-                                                                <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
-                                                                    Organic Options
-                                                                </td>
-                                                                <td className="px-3 py-2 text-gray-600">
-                                                                    {snapshotData.other_considerations.organic_options}
-                                                                </td>
-                                                            </tr>
-                                                        )}
+                                                        ))}
                                                     </tbody>
                                                 </table>
                                             </div>
