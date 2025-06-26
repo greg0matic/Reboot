@@ -45,23 +45,23 @@ export function LoadingAnimation({
       <div className="flex items-center">
         <span className="mr-2">{phases[currentPhase]}</span>
         {/* Container for traveling dots that start after the text */}
-        <div className="flex-1 relative h-4 overflow-hidden">
+        <div className="flex-1 relative h-4">
           <div 
-            className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
+            className={`w-2 h-2 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
             style={{
               animation: 'travelDotsFromStart 2.4s ease-in-out infinite',
               animationDelay: '0ms'
             }}
           />
           <div 
-            className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
+            className={`w-2 h-2 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
             style={{
               animation: 'travelDotsFromStart 2.4s ease-in-out infinite',
               animationDelay: '400ms'
             }}
           />
           <div 
-            className={`w-1 h-1 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
+            className={`w-2 h-2 ${textColor.replace('text-', 'bg-').replace('-600', '-400')} rounded-full absolute top-1/2 transform -translate-y-1/2`}
             style={{
               animation: 'travelDotsFromStart 2.4s ease-in-out infinite',
               animationDelay: '800ms'
