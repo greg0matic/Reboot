@@ -337,7 +337,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 />
                                             </button>
                                             <div 
-                                                className="badge-explanation [&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
+                                                className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
                                                 dangerouslySetInnerHTML={{ __html: renderMarkdown(badgeExplanation) }}
                                             />
                                         </div>
