@@ -19,11 +19,9 @@ Respond using the JSON schema.
   - What to Include:
     1. **Macro composition**
      - Is it mostly protein, fat, or carbs?
-     - Is it balanced or skewed?
     2. **Quality of each macronutrient**
      - Fat: Is it monounsaturated, polyunsaturated, saturated?
      - Carbs: Are they mostly sugar or mostly fiber?
-     - Protein: Is it complete? Substantial?
     3. **Behavioral insights**
      - High protein = good for muscle/satiety
      - High sugar = fast energy but may spike blood sugar
