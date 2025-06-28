@@ -13,7 +13,23 @@ Respond using the JSON schema.
 - Do not include the food name in any note — it will be used as the table title, so repeating it is unnecessary and wastes space.
 - Each note should be self-contained, brief, and relevant.
 - Topics:
-  1. Macronutrients: Give the user a **clear, behaviorally useful interpretation** of the food’s macronutrient makeup — focused on **protein value, fat quality, and carbohydrate type**. This section should help the user understand how the food contributes to (or detracts from) goals like satiety, energy, muscle building, or weight loss. Avoid passive, neutral language like "used for energy" and generic textbook summaries.Prioritize **what it means** over **what it contains**.
+  1. Macronutrients: Give the user a **clear, behaviorally useful interpretation** of the food’s macronutrient makeup — focused on **protein value, fat quality, and carbohydrate type**. 
+   - This section should help the user understand how the food contributes to (or detracts from) goals like satiety, energy, muscle building, or weight loss. 
+   - Avoid passive, neutral language like "used for energy" and generic textbook summaries.Prioritize **what it means** over **what it contains**.
+  - What to Include:
+    1. **Macro composition**
+     - Is it mostly protein, fat, or carbs?
+     - Is it balanced or skewed?
+    2. **Quality of each macronutrient**
+     - Fat: Is it monounsaturated, polyunsaturated, saturated?
+     - Carbs: Are they mostly sugar or mostly fiber?
+     - Protein: Is it complete? Substantial?
+    3. **Behavioral insights**
+     - High protein = good for muscle/satiety
+     - High sugar = fast energy but may spike blood sugar
+     - Fat + fiber = helps with fullness and metabolic stability
+     - Low protein + high carbs = short-lived energy, low satiety
+
   2. Processing – Note the degree of processing. Call out any added fats, sugars, preservatives, or chemicals.
   3. Glycemic Impact – Report GI and GL (approximate or range) and explain why (e.g. presence of fiber, starch type, ripeness).
   4. Calories – Comment on calorie density in the context of how filling, efficient, or indulgent it is.
