@@ -24,5 +24,5 @@ export const queryClient = new QueryClient({
 });
 
 export const api = axios.create({
-  baseURL: 'http://0.0.0.0:5000'
+  baseURL: '/api'
 });
