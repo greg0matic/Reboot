@@ -3,7 +3,7 @@ import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponseSchema} from "../../shared/schema";
 import {inspect} from "util"
-import {mealSuggestionSystemPrompt, systemPrompt, temperature} from "./prompt";
+import {mealSuggestionSystemPrompt, systemPrompt, snapshotSystemPrompt, temperature} from "./prompt";
 
 export const MODEL_VERSION = "gpt-4o";  
 
@@ -61,7 +61,7 @@ export async function chatMealSuggestion(mealType: MealType, memory: string): Pr
 }
 
 export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> {
-    const systemPromptContent = systemPrompt();
+    const systemPromptContent = snapshotSystemPrompt();
     console.log('=== SNAPSHOT SYSTEM PROMPT ===');
     console.log(systemPromptContent);
     console.log('=== END SYSTEM PROMPT ===');

@@ -30,3 +30,8 @@ export function mealSuggestionSystemPrompt(mealType: string, memory: string) {
         memory: memory,
     });
 }
+
+export function snapshotSystemPrompt() {
+    const filepath = resolve(__dirname, "snapshot.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}
