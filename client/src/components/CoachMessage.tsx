@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
 import {MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse, BadgeExplanationRequest, BadgeExplanationResponse} from "../../../shared/schema";
+import {LoadingAnimation} from './ui/LoadingAnimation';
 
 // Simple markdown renderer for badge explanations
 function renderMarkdown(text: string) {
@@ -75,11 +76,13 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
     const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
+    
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
 
         setIsLoadingSnapshot(true);
+
         try {
             const req: SnapshotRequest = {
                 chatId: chatId,
@@ -198,9 +201,11 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             {isMetricsExpanded && (
                                 <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                     {isLoadingSnapshot ? (
-                                        <div className="text-gray-700 mb-1 py-2">
-                                            Researching {meal.name} ...
-                                        </div>
+                                        <LoadingAnimation 
+                                            phases={['Researching', 'Thinking', 'Writing']}
+                                            totalDuration={8000}
+                                            textColor="text-blue-600"
+                                        />
                                     ) : snapshotData ? (
                                         <>
                                             <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
@@ -235,9 +240,12 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     )}
 
                                     {isLoadingBadgeExplanation && (
-                                        <div className="text-xs text-gray-500 mb-2 italic">
-                                            Researching explanation ...
-                                        </div>
+                                        <LoadingAnimation 
+                                            phases={['Researching', 'Thinking', 'Writing']}
+                                            totalDuration={5000}
+                                            textColor="text-gray-500"
+                                            className="text-xs mb-2 italic"
+                                        />
                                     )}
 
                                     {badgeExplanation && (
@@ -293,8 +301,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                                                     {item.category}
                                                                 </td>
-                                                                <td className="px-3 py-2 text-gray-600">
-                                                                    {item.notes}
+                                                                <td className="px-3 py-2 text-gray-600 relative">
+                                                                    <div className={item.is_positive ? "pr-8" : ""}>
+                                                                        {item.notes}
+                                                                    </div>
+                                                                    {item.is_positive && (
+                                                                        <img 
+                                                                            src="/check_positive.png" 
+                                                                            alt="Positive"
+                                                                            className="absolute top-2 right-2 w-6 h-6"
+                                                                        />
+                                                                    )}
                                                                 </td>
                                                             </tr>
                                                         ))}
