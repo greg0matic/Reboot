@@ -62,9 +62,6 @@ export async function chatMealSuggestion(mealType: MealType, memory: string): Pr
 
 export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> {
     const systemPromptContent = snapshotSystemPrompt();
-    console.log('=== SNAPSHOT SYSTEM PROMPT ===');
-    console.log(systemPromptContent);
-    console.log('=== END SYSTEM PROMPT ===');
     
     const messages = [{
         role: 'system',
@@ -85,10 +82,6 @@ export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> 
 
     const parsedContent = JSON.parse(completion.choices[0].message.content);
 
-    // Debug log
-    console.log(`snapshot completions.create [${elapsed}ms]`)
-    console.log("Food item:", foodItem);
-    console.log("Response:", parsedContent);
     return SnapshotResponseSchema.parse(parsedContent);
 }
 
