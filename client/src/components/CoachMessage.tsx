@@ -76,7 +76,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
     const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
-    
+
 
     const handleExpandClick = async () => {
         if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
@@ -355,7 +355,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                     const vitaminMineralItems = allItems.filter(item => 
                                                                         !['Calories', 'Protein'].includes(item.label) &&
                                                                         !item.label.toLowerCase().includes('fat') &&
-                                                                        !['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                        !['Total Carbs', 'Fiber', 'Net Carbs', 'Total Sugars', 'Added Sugars'].includes(item.label)
                                                                     );
 
                                                                     const sections = [];
