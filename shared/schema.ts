@@ -182,6 +182,20 @@ const NoteItem = (category: string) =>
     is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance.")
   });
 
+const StandardMacroLabelEnum = z.enum([
+  "Calories",
+  "Protein", 
+  "Total Fat",
+  "Saturated Fat",
+  "Polyunsaturated Fat",
+  "Monounsaturated Fat",
+  "Total Carbs",
+  "Fiber",
+  "Net Carbs",
+  "Total Sugars",
+  "Added Sugars"
+]);
+
 export const SnapshotResponseSchema = z.object({
   snapshot: z.string().describe("Brief summary of the food and its role in health, performance, and longevity."),
   badges: z.array(
@@ -224,12 +238,52 @@ export const SnapshotResponseSchema = z.object({
       portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
       measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
     }),
-    standard_macros: z.array(
+    standard_macros: z.tuple([
       z.object({
-        label: z.string(),
+        label: z.literal("Calories"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Protein"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Total Fat"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Saturated Fat"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Polyunsaturated Fat"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Monounsaturated Fat"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Total Carbs"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Fiber"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Net Carbs"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Total Sugars"),
+        value: z.string(),
+      }),
+      z.object({
+        label: z.literal("Added Sugars"),
         value: z.string(),
       })
-    ).describe("Standard macronutrient breakdown"),
+    ]).describe("Standard macronutrient breakdown in exact order: Calories, Protein, Total Fat, Saturated Fat, Polyunsaturated Fat, Monounsaturated Fat, Total Carbs, Fiber, Net Carbs, Total Sugars, Added Sugars"),
     macronutrient_details: z.array(
       z.object({
         label: z.string(),
