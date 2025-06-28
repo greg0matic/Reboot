@@ -202,11 +202,8 @@ const NutrientEfficiencyMetricSchema = z.object({
 });
 
 const NutrientEfficiencySchema = z.object({
-  protein_per_calorie: NutrientEfficiencyMetricSchema,
-  fiber_per_calorie: NutrientEfficiencyMetricSchema,
-  omega3_per_calorie: NutrientEfficiencyMetricSchema,
-  antioxidants_per_calorie: NutrientEfficiencyMetricSchema,
-  micronutrient_density: NutrientEfficiencyMetricSchema
+  calorie_density: NutrientEfficiencyMetricSchema,
+  protein_efficiency: NutrientEfficiencyMetricSchema
 });
 
 export const SnapshotResponseSchema = z.object({
