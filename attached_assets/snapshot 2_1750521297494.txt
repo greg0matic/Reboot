@@ -13,7 +13,7 @@ Respond using the JSON schema.
 - Do not include the food name in any note — it will be used as the table title, so repeating it is unnecessary and wastes space.
 - Each note should be self-contained, brief, and relevant.
 - Topics:
-  1. Macronutrient Role – Describe the main role(s) of its macronutrients (e.g. fat for satiety, carbs for energy, protein for repair). Example for bananas: "Primarily a source of carbohydrates, particularily natural sugars and dietary fiber, making them excellent for quick energy."
+  1. Macronutrients: Give the user a **clear, behaviorally useful interpretation** of the food’s macronutrient makeup — focused on **protein value, fat quality, and carbohydrate type**. This section should help the user understand how the food contributes to (or detracts from) goals like satiety, energy, muscle building, or weight loss. Avoid passive, neutral language like "used for energy" and generic textbook summaries.Prioritize **what it means** over **what it contains**.
   2. Processing – Note the degree of processing. Call out any added fats, sugars, preservatives, or chemicals.
   3. Glycemic Impact – Report GI and GL (approximate or range) and explain why (e.g. presence of fiber, starch type, ripeness).
   4. Calories – Comment on calorie density in the context of how filling, efficient, or indulgent it is.
@@ -29,7 +29,7 @@ Respond using the JSON schema.
  - Break cards into good carbs and sugars.
  - Include macronutrient detail that's materially important (e.g., note saturated fat for coconut, omega-3s for salmon, etc.).
 
-#Coaching Insight: Wrap up with a reflective, educational insight that teaches users how to think better about this food.
+#Coaching Insight: Wrap up with a reflective, educational insight that teaches users how to think better about this food in the contect of weight loss, health, longevity and performance.
   - Explain how the brain reacts to this food and why.
   - 2–3 sentences max.
   - Focus on pattern recognition, swaps, or mindset shifts.

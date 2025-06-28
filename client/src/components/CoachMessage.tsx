@@ -349,7 +349,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                     );
 
                                                                     const carbItems = allItems.filter(item => 
-                                                                        ['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                        ['Total Carbs', 'Fiber', 'Net Carbs', 'Total Sugars', 'Added Sugars'].includes(item.label)
                                                                     );
 
                                                                     const vitaminMineralItems = allItems.filter(item => 
@@ -493,15 +493,42 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                             rowIndex++;
                                                                         }
 
-                                                                        // Sub carb types
+                                                                        // Sub carb types with emphasis on net carbs and total sugars
                                                                         subCarbs.forEach(item => {
+                                                                            let displayValue = item.value;
+                                                                            let isEmphasized = false;
+
+                                                                            // Add percentage for Net Carbs and Total Sugars
+                                                                            if (item.label === 'Net Carbs' || item.label === 'Total Sugars') {
+                                                                                const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                                                const fatItem = allItems.find(i => i.label === 'Total Fat');
+                                                                                const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                                                if (proteinItem && fatItem && carbsItem) {
+                                                                                    const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                                                    const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                                                    const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+                                                                                    const itemGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+
+                                                                                    const proteinCalories = proteinGrams * 4;
+                                                                                    const fatCalories = fatGrams * 9;
+                                                                                    const carbCalories = carbGrams * 4;
+                                                                                    const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                                                    const itemCalories = itemGrams * 4; // Carbs are 4 calories per gram
+                                                                                    const percentage = totalCalculatedCalories > 0 ? Math.round((itemCalories / totalCalculatedCalories) * 100) : 0;
+                                                                                    displayValue = `${item.value} (${percentage}%)`;
+                                                                                    isEmphasized = true;
+                                                                                }
+                                                                            }
+
                                                                             sections.push(
                                                                                 <tr key={`carb-${item.label}`} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                                                                    <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
+                                                                                    <td className={`px-3 py-2 border-r border-gray-200 w-1/2 pl-6 ${isEmphasized ? 'font-medium text-gray-700' : 'text-gray-600'}`}>
                                                                                         {item.label}
                                                                                     </td>
-                                                                                    <td className="px-3 py-2 text-gray-600">
-                                                                                        {item.value}
+                                                                                    <td className={`px-3 py-2 ${isEmphasized ? 'font-medium text-gray-700' : 'text-gray-600'}`}>
+                                                                                        {displayValue}
                                                                                     </td>
                                                                                 </tr>
                                                                             );
