@@ -3,7 +3,7 @@ import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponseSchema} from "../../shared/schema";
 import {inspect} from "util"
-import {mealSuggestionSystemPrompt, systemPrompt, temperature} from "./prompt";
+import {mealSuggestionSystemPrompt, systemPrompt, snapshotSystemPrompt, temperature} from "./prompt";
 
 export const MODEL_VERSION = "gpt-4o";  
 
@@ -61,35 +61,11 @@ export async function chatMealSuggestion(mealType: MealType, memory: string): Pr
 }
 
 export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> {
-    const systemPrompt = `You are a nutrition expert providing detailed food analysis. Analyze the given food item and provide comprehensive nutritional information, health insights, and practical guidance.
-
-    Focus on:
-    - Nutritional density and macronutrient profile
-    - Health benefits and potential concerns
-    - Processing level and ingredient quality
-    - Practical usage recommendations
-    - Context for optimal consumption
-
-    IMPORTANT: For the standard_macros array, you MUST provide exactly 11 items in this exact order:
-    1. Calories
-    2. Protein
-    3. Total Fat
-    4. Saturated Fat
-    5. Polyunsaturated Fat
-    6. Monounsaturated Fat
-    7. Total Carbs
-    8. Fiber
-    9. Net Carbs
-    10. Total Sugars
-    11. Added Sugars
-
-    Use approximate values if exact data isn't available, but maintain this exact structure and order.
-
-    Be accurate, evidence-based, and practical in your analysis.`;
-
+    const systemPromptContent = snapshotSystemPrompt();
+    
     const messages = [{
         role: 'system',
-        content: systemPrompt
+        content: systemPromptContent
     }, {
         role: 'user',
         content: `Analyze this food item: ${foodItem}`
@@ -106,10 +82,6 @@ export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> 
 
     const parsedContent = JSON.parse(completion.choices[0].message.content);
 
-    // Debug log
-    console.log(`snapshot completions.create [${elapsed}ms]`)
-    console.log("Food item:", foodItem);
-    console.log("Response:", parsedContent);
     return SnapshotResponseSchema.parse(parsedContent);
 }
 
