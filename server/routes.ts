@@ -529,20 +529,8 @@ export function registerRoutes(app: Express): void {
         }
     });
 
-    // Snapshot endpoint
-    app.post('/api/snapshot', async (req, res) => {
-        try {
-            const requestData = SnapshotRequestSchema.parse(req.body);
-            const snapshot = await chatSnapshot(requestData.foodItem);
-            res.json(snapshot);
-        } catch (error) {
-            console.error('Snapshot error:', error);
-            res.status(500).json({ error: 'Failed to generate snapshot' });
-        }
-    });
-
     // Badge explanation endpoint
-    app.post('/api/badge-explanation', async (req, res) => {
+    app.post('/api/badge-explanation', authenticateJWT, async (req, res) => {
         try {
             const requestData = BadgeExplanationRequestSchema.parse(req.body);
             const explanation = await explainBadge(requestData.foodItem, requestData.badge);
