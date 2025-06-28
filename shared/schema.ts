@@ -221,7 +221,7 @@ export const SnapshotResponseSchema = z.object({
   notes_table: z.array(
     z.object({
       category: z.enum([
-        "Macronutrient Role",
+        "Macros",
         "Processing", 
         "Glycemic Impact",
         "Calories",
