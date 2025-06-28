@@ -349,7 +349,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                                     );
 
                                                                     const carbItems = allItems.filter(item => 
-                                                                        ['Total Carbs', 'Fiber', 'Total Sugars', 'Added Sugar'].includes(item.label)
+                                                                        ['Total Carbs', 'Fiber', 'Net Carbs', 'Total Sugars', 'Added Sugars'].includes(item.label)
                                                                     );
 
                                                                     const vitaminMineralItems = allItems.filter(item => 
