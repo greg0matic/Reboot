@@ -224,12 +224,52 @@ export const SnapshotResponseSchema = z.object({
       portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
       measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
     }),
-    standard_macros: z.array(
-      z.object({
-        label: z.string(),
-        value: z.string()
-      })
-    ).describe("Standard nutritional facts label."),
+      standardMacros = z.tuple([
+        z.object({
+          label: z.literal("calories"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("protein"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("total fat"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("saturated fat"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("polyunsaturated fat"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("monounsaturated fat"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("total carbs"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("fiber"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("net carbs"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("total sugars"),
+          value: z.string(),
+        }),
+        z.object({
+          label: z.literal("added sugars"),
+          value: z.string(),
+        }),
+      ]),
     macronutrient_details: z.array(
       z.object({
         label: z.string(),
