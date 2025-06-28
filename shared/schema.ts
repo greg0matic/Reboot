@@ -238,52 +238,12 @@ export const SnapshotResponseSchema = z.object({
       portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
       measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
     }),
-    standard_macros: z.tuple([
+    standard_macros: z.array(
       z.object({
-        label: z.literal("Calories"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Protein"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Total Fat"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Saturated Fat"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Polyunsaturated Fat"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Monounsaturated Fat"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Total Carbs"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Fiber"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Net Carbs"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Total Sugars"),
-        value: z.string(),
-      }),
-      z.object({
-        label: z.literal("Added Sugars"),
+        label: StandardMacroLabelEnum,
         value: z.string(),
       })
-    ]).describe("Standard macronutrient breakdown in exact order: Calories, Protein, Total Fat, Saturated Fat, Polyunsaturated Fat, Monounsaturated Fat, Total Carbs, Fiber, Net Carbs, Total Sugars, Added Sugars"),
+    ).length(11).describe("Standard macronutrient breakdown with exactly 11 items in order: Calories, Protein, Total Fat, Saturated Fat, Polyunsaturated Fat, Monounsaturated Fat, Total Carbs, Fiber, Net Carbs, Total Sugars, Added Sugars"),
     macronutrient_details: z.array(
       z.object({
         label: z.string(),
