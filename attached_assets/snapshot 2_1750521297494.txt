@@ -18,7 +18,7 @@ Respond using the JSON schema.
    - Avoid passive, neutral language like "used for energy" and generic textbook summaries.Prioritize **what it means** over **what it contains**.
   - What to Include:
     1. **Macro composition**
-     - Is it mostly protein, fat, or carbs?
+     - Call out foods that are mostly protein (good) or mostly carbs (probably not good)
     2. **Quality of each macronutrient**
      - Fat: Is it monounsaturated, polyunsaturated, saturated?
      - Carbs: Are they mostly sugar or mostly fiber?
