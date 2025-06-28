@@ -196,6 +196,19 @@ const StandardMacroLabelEnum = z.enum([
   "Added Sugars"
 ]);
 
+const NutrientEfficiencyMetricSchema = z.object({
+  number: z.string().describe("Numerical value for the nutrient efficiency metric"),
+  relative_rating: z.string().describe("Relative rating description for the nutrient efficiency metric")
+});
+
+const NutrientEfficiencySchema = z.object({
+  protein_per_calorie: NutrientEfficiencyMetricSchema,
+  fiber_per_calorie: NutrientEfficiencyMetricSchema,
+  omega3_per_calorie: NutrientEfficiencyMetricSchema,
+  antioxidants_per_calorie: NutrientEfficiencyMetricSchema,
+  micronutrient_density: NutrientEfficiencyMetricSchema
+});
+
 export const SnapshotResponseSchema = z.object({
   snapshot: z.string().describe("Brief summary of the food and its role in health, performance, and longevity."),
   badges: z.array(
@@ -252,6 +265,7 @@ export const SnapshotResponseSchema = z.object({
       })
     ).describe("Material amino acids, vitamins, minerals.")
   }).describe("Contains serving size plus two tables: one with standard macros and one with macro highlights."),
+  nutrient_efficiency: NutrientEfficiencySchema.describe("Nutrient efficiency metrics with numerical values and relative ratings"),
   coaching_insight: z.string().describe("Short insight to promote smarter thinking or usage habits.")
 });
 
