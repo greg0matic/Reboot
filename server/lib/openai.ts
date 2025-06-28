@@ -61,9 +61,14 @@ export async function chatMealSuggestion(mealType: MealType, memory: string): Pr
 }
 
 export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> {
+    const systemPromptContent = systemPrompt();
+    console.log('=== SNAPSHOT SYSTEM PROMPT ===');
+    console.log(systemPromptContent);
+    console.log('=== END SYSTEM PROMPT ===');
+    
     const messages = [{
         role: 'system',
-        content: systemPrompt()
+        content: systemPromptContent
     }, {
         role: 'user',
         content: `Analyze this food item: ${foodItem}`
