@@ -5,7 +5,7 @@ import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, Sn
 import {inspect} from "util"
 import {mealSuggestionSystemPrompt, systemPrompt, snapshotSystemPrompt, temperature} from "./prompt";
 
-export const MODEL_VERSION = "gpt-4o";  
+export const MODEL_VERSION = "gpt-4.1";  
 
 const openai = new OpenAI();
 

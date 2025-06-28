@@ -10,6 +10,10 @@ Respond using the JSON schema.
 #Snapshot: Briefly describe the food and its overall character in a health and performance context.Focus on what the food is leaving why important to the selection of badges.
   - Example: "Almonds are a high-fat, high-protein snack loaded with fiber and vitamin E. They're one of the most efficient plant-based foods for keeping hunger in check."
 
+#Nutrient Efficiency: Define and calculate two key metrics:
+- Calorie Density = Calories / Grams of Food (Optimal range for weight loss: < 1.5 cal/g).
+- Protein Efficiency = Calories / Grams of Protein (Optimal range: 5.0 – 7.5 cal/g protein).
+
 #Notes_Table: Provide concise, food-specific notes across the following 7 topics.
 - Do not include the food name in any note — it will be used as the table title, so repeating it is unnecessary and wastes space.
 - Each note should be self-contained, brief, and relevant.
@@ -19,7 +23,7 @@ Respond using the JSON schema.
    - Avoid passive, neutral language like "used for energy" and generic textbook summaries.Prioritize **what it means** over **what it contains**.
   - What to Include:
     1. **Macro composition**
-     - Is it mostly protein, fat, or carbs?
+     - Call out foods that are mostly protein (good) or mostly carbs (probably not good)
     2. **Quality of each macronutrient**
      - Fat: Is it monounsaturated, polyunsaturated, saturated?
      - Carbs: Are they mostly sugar or mostly fiber?
