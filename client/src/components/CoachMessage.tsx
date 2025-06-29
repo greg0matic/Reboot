@@ -207,8 +207,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                             textColor="text-blue-600"
                                         />
                                     ) : snapshotData ? (
-                                        <>
-
+                                        <div>
                                     {/* Nutrient Efficiency Cards */}
                                     {snapshotData?.nutrient_efficiency && (
                                         <div className="grid grid-cols-2 gap-2 mb-2">
@@ -591,9 +590,6 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 </div>
                                             )}
 
-
-
-
                                     {/* Expand/Collapse Button */}
                                     <button
                                         onClick={() => setIsSnapshotExpanded(!isSnapshotExpanded)}
@@ -607,7 +603,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
                                     </button>
                                         </div>
-                                        </>
+                                        </div>
                                     ) : null}
                                 </div>
                             )}
