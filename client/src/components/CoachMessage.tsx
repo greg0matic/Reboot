@@ -606,7 +606,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         />
                                         {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
                                     </button>
-                                    </div>
+                                        </div>
                                         </>
                                     ) : null}
                                 </div>
