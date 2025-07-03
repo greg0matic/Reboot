@@ -579,26 +579,27 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                     {/* Expand/Collapse Button */}
                                     <div className="flex justify-center">
-                                         <button
-                                        onClick={() => {
-                                             if (!snapshotData && !isLoadingSnapshot) {
-                                                 handleExpandClick();
-                                             }
-                                             setIsMetricsExpanded(!isMetricsExpanded);
-                                         }}
-                                         disabled={isLoadingSnapshot}
-                                         className="w-auto mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
-                                     >
-                                         <img 
-                                             src="/expand.png" 
-                                             alt={isMetricsExpanded ? "Collapse" : "Expand"} 
-                                             className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
-                                         />
-                                         {isMetricsExpanded ? 'Show Less' : 'Full Nutritional Analysis'}
-                                     </button>
+                                        <button
+                                            onClick={() => {
+                                                if (!snapshotData && !isLoadingSnapshot) {
+                                                    handleExpandClick();
+                                                }
+                                                setIsMetricsExpanded(!isMetricsExpanded);
+                                            }}
+                                            disabled={isLoadingSnapshot}
+                                            className="w-auto mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
+                                        >
+                                            <img 
+                                                src="/expand.png" 
+                                                alt={isMetricsExpanded ? "Collapse" : "Expand"} 
+                                                className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                            />
+                                            {isMetricsExpanded ? 'Show Less' : 'Full Nutritional Analysis'}
+                                        </button>
                                     </div>
-                               
-                                </div>
+                                </>
+                            ) : null}
+                        </div>
                             )}
                         </div>
                     )}
