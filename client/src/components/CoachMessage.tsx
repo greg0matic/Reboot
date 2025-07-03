@@ -150,22 +150,6 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                 <div className="flex flex-col">
                                     <div className="flex justify-between items-center">
                                         <h3 className="font-semibold text-gray-900">{meal.name}</h3>
-                                        <button 
-                                            onClick={() => {
-                                                if (!snapshotData && !isLoadingSnapshot) {
-                                                    handleExpandClick();
-                                                }
-                                                setIsMetricsExpanded(!isMetricsExpanded);
-                                            }}
-                                            disabled={isLoadingSnapshot}
-                                            className="p-1 rounded transition-colors disabled:opacity-50"
-                                        >
-                                            <img 
-                                                src="/expand.png" 
-                                                alt="Expand" 
-                                                className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
-                                            />
-                                        </button>
                                     </div>
                                     <span className="text-xs text-gray-700">
                                         {meal.portion_size} ({meal.measured_size})
@@ -594,19 +578,26 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     )}
 
                                     {/* Expand/Collapse Button */}
-                                    <button
-                                        onClick={() => setIsSnapshotExpanded(!isSnapshotExpanded)}
-                                        className="w-full mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
-                                    >
-                                        <img 
-                                            src="/expand.png" 
-                                            alt={isSnapshotExpanded ? "Collapse" : "Expand"} 
-                                            className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
-                                        />
-                                        {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
-                                    </button>
-                                        </>
-                                    ) : null}
+                                    <div className="flex justify-center">
+                                         <button
+                                        onClick={() => {
+                                             if (!snapshotData && !isLoadingSnapshot) {
+                                                 handleExpandClick();
+                                             }
+                                             setIsMetricsExpanded(!isMetricsExpanded);
+                                         }}
+                                         disabled={isLoadingSnapshot}
+                                         className="w-auto mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
+                                     >
+                                         <img 
+                                             src="/expand.png" 
+                                             alt={isMetricsExpanded ? "Collapse" : "Expand"} 
+                                             className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                         />
+                                         {isMetricsExpanded ? 'Show Less' : 'Full Nutritional Analysis'}
+                                     </button>
+                                    </div>
+                               
                                 </div>
                             )}
                         </div>
