@@ -3,7 +3,8 @@ import { MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotRespons
 import { LoadingAnimation } from './LoadingAnimation';
 
 // Function to render markdown text
-function renderMarkdown(text: string) {
+function renderMarkdown(text: string | undefined) {
+    if (!text) return '';
     return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 }
 
@@ -21,7 +22,7 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
             {answers.map((answer, index) => (
                 <button
                     key={index}
-                    onClick={() => handleOptionClick(answer.answer)}
+                    onClick={() => handleOptionClick(answer.option)}
                     disabled={isLoading}
                     className={`px-3 py-2 rounded-full text-sm font-medium transition-colors ${
                         isLoading 
@@ -29,7 +30,7 @@ function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptio
                             : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
                     }`}
                 >
-                    {answer.answer}
+                    {answer.option}
                 </button>
             ))}
         </div>
@@ -117,7 +118,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                     <div className="prose prose-sm max-w-none">
                         <div 
                             className="text-gray-700 leading-relaxed"
-                            dangerouslySetInnerHTML={{ __html: renderMarkdown(message.message) }}
+                            dangerouslySetInnerHTML={{ __html: renderMarkdown(message.user_response?.confirmation_response) }}
                         />
                     </div>
 
