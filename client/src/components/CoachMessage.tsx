@@ -9,13 +9,13 @@ function renderMarkdown(text: string) {
 
 interface CoachInterfaceProps {
     message: MealComponent;
-    handleOptionClick: any;
+    handleOptionClick: (option: string) => void;
     isLoading: boolean;
     authFetch?: any;
     chatId?: string;
 }
 
-function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick: any, isLoading: boolean) {
+function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick: (option: string) => void, isLoading: boolean) {
     return (
         <div className="flex flex-wrap gap-2 mt-3">
             {answers.map((answer, index) => (
@@ -63,6 +63,8 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                 if (response.ok) {
                     const data: SnapshotResponse = await response.json();
                     setSnapshotData(data);
+                } else {
+                    console.error('Snapshot API error:', response.status, response.statusText);
                 }
             } catch (error) {
                 console.error('Error fetching snapshot:', error);
@@ -92,6 +94,8 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                 if (response.ok) {
                     const data: BadgeExplanationResponse = await response.json();
                     setBadgeExplanationData(data);
+                } else {
+                    console.error('Badge explanation API error:', response.status, response.statusText);
                 }
             } catch (error) {
                 console.error('Error fetching badge explanation:', error);
