@@ -597,7 +597,6 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                          {isMetricsExpanded ? 'Show Less' : 'Full Nutritional Analysis'}
                                      </button>
                                     </div>
-                               
                                 </div>
                             )}
                         </div>
