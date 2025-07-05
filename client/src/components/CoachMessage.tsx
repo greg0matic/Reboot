@@ -147,6 +147,13 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         </div>
 
+                        {/* Confirmation response inside meal metrics card */}
+                        {message.user_response && (
+                            <div className="mt-3 text-gray-900 text-sm">
+                                {message.user_response.confirmation_response}
+                            </div>
+                        )}
+
                         {isMetricsExpanded && (
                             <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                 {isLoadingSnapshot && (
@@ -164,9 +171,9 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                     </div>
                 )}
 
-                {message.user_response && (
+                {/* Show regular response card only when there are no meal metrics */}
+                {message.user_response && (!metrics || !meal.portion_size || meal.portion_size === '0') && (
                     <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-[#E5E7EB]">
-
                         <div className="space-y-2">
                             <div className="whitespace-pre-wrap text-gray-900">
                                 <div>{message.user_response.confirmation_response}</div>
@@ -176,6 +183,19 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         {message.user_response.next_question_answers.next_question}
                                     </div>
                                 )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Show next question in separate card when meal metrics exist */}
+                {message.user_response && metrics && meal.portion_size && meal.portion_size !== '0' && message.user_response.next_question_answers && (
+                    <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-[#E5E7EB]">
+                        <div className="space-y-2">
+                            <div className="whitespace-pre-wrap text-gray-900">
+                                <div className="text-sm text-gray-600">
+                                    {message.user_response.next_question_answers.next_question}
+                                </div>
                             </div>
                         </div>
                     </div>
