@@ -1,0 +1,485 @@
+import React, {useState} from 'react';
+import {cn} from '@/lib/utils';
+import {BadgeExplanationRequest, BadgeExplanationResponse, SnapshotResponse} from "../../../shared/schema";
+import {LoadingAnimation} from './ui/LoadingAnimation';
+
+// Simple markdown renderer for badge explanations
+function renderMarkdown(text: string) {
+    return text
+        // Remove multiple consecutive newlines (blank lines)
+        .replace(/\n\s*\n/g, '\n')
+        // Bold text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        // Bullet points
+        .replace(/^- (.*$)/gim, '<li>$1</li>')
+        // Wrap consecutive list items in ul tags
+        .replace(/(<li>.*?<\/li>(?:\s*<li>.*?<\/li>)*)/gs, '<ul>$1</ul>')
+        // Line breaks (only single newlines now)
+        .replace(/\n/g, '<br/>');
+}
+
+interface SnapshotProps {
+    snapshot: SnapshotResponse;
+    chatId: string;
+    mealName: string;
+    authFetch?: any;
+}
+
+export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps) {
+    const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [clickedBadge, setClickedBadge] = useState<string | null>(null);
+    const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
+    const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
+
+    const snapshotData = snapshot;
+
+
+    const handleBadgeClick = async (badge: string) => {
+        if (isLoadingBadgeExplanation) return;
+
+        setIsLoadingBadgeExplanation(true);
+        setBadgeExplanation(null);
+        setClickedBadge(badge);
+
+        try {
+            const req: BadgeExplanationRequest = {
+                chatId: chatId,
+                foodItem: mealName,
+                badge: badge
+            };
+
+            const response = await authFetch('/api/badge-explanation', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Badge explanation request failed: ${response.status}`);
+            }
+
+            const data: BadgeExplanationResponse = await response.json();
+            setBadgeExplanation(data.explanation);
+        } catch (error) {
+            console.error('Error fetching badge explanation:', error);
+        } finally {
+            setIsLoadingBadgeExplanation(false);
+        }
+    };
+
+
+    return (
+        <>
+            <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
+
+            {snapshotData.badges.length > 0 && (
+                <div className="flex flex-wrap gap-1 mb-2">
+                    {snapshotData.badges.map((badge, index) => {
+                        const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                        const isNegative = negativeBadges.includes(badge);
+
+                        return (
+                            <button
+                                key={index}
+                                onClick={() => handleBadgeClick(badge)}
+                                disabled={isLoadingBadgeExplanation}
+                                className={cn(
+                                    "inline-flex px-2 py-1 rounded-lg shadow-sm transition-colors duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
+                                    isNegative
+                                        ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                        : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+                                )}
+                            >
+                                {badge}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            {snapshotData.coaching_insight && (
+                <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
+            )}
+
+            {isLoadingBadgeExplanation && (
+                <LoadingAnimation
+                    phases={['Researching', 'Thinking', 'Writing']}
+                    totalDuration={5000}
+                    textColor="text-gray-500"
+                    className="text-xs mb-2 italic"
+                />
+            )}
+
+            {badgeExplanation && (
+                <div className={cn(
+                    "rounded-lg p-3 mb-2 text-xs text-gray-700 relative",
+                    (() => {
+                        const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                        const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+
+                        return isNegativeBadge
+                            ? "bg-red-50 border border-red-200"
+                            : "bg-blue-50 border border-blue-200";
+                    })()
+                )}>
+                    <button
+                        onClick={() => {
+                            setBadgeExplanation(null);
+                            setClickedBadge(null);
+                        }}
+                        className={cn(
+                            "absolute top-2 right-2 p-1 rounded transition-colors",
+                            (() => {
+                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+
+                                return isNegativeBadge
+                                    ? "hover:bg-red-100"
+                                    : "hover:bg-blue-100";
+                            })()
+                        )}
+                    >
+                        <img
+                            src="/close_icon.png"
+                            alt="Close"
+                            className="w-4 h-4"
+                        />
+                    </button>
+                    <div
+                        className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
+                        dangerouslySetInnerHTML={{__html: renderMarkdown(badgeExplanation)}}
+                    />
+                </div>
+            )}
+
+            {snapshotData.notes_table.length > 0 && (
+                <div className="mt-2">
+                    <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
+                    <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                        <table className="w-full text-xs">
+                            <tbody>
+                            {snapshotData.notes_table.map((item, index) => (
+                                <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
+                                        {item.category}
+                                    </td>
+                                    <td className="px-3 py-2 text-gray-600 relative">
+                                        <div className={item.is_positive ? "pr-8" : ""}>
+                                            {item.notes}
+                                        </div>
+                                        {item.is_positive && (
+                                            <img
+                                                src="/check_positive.png"
+                                                alt="Positive"
+                                                className="absolute top-2 right-2 w-6 h-6"
+                                            />
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
+            {isSnapshotExpanded && (
+                <div className="mt-3 space-y-3">
+                    {/* Nutritional Profile */}
+                    {snapshotData.nutritional_profile && (
+                        <div>
+                            <div className="text-xs font-medium text-gray-700 mb-2 flex justify-between items-center">
+                                <span>Nutritional Profile:</span>
+                                <span className="text-xs text-gray-500 font-normal">
+                                                            {snapshotData.nutritional_profile.serving_size.portion_size} ({snapshotData.nutritional_profile.serving_size.measured_size})
+                                                        </span>
+                            </div>
+                            <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                <table className="w-full text-xs">
+                                    <tbody>
+                                    {(() => {
+                                        let rowIndex = 0;
+                                        const allItems = [...snapshotData.nutritional_profile.standard_macros, ...snapshotData.nutritional_profile.macronutrient_details];
+
+                                        // Group items by category
+                                        const basicItems = allItems.filter(item =>
+                                            ['Calories', 'Protein'].includes(item.label)
+                                        );
+
+                                        const fatItems = allItems.filter(item =>
+                                            item.label.toLowerCase().includes('fat')
+                                        );
+
+                                        const carbItems = allItems.filter(item =>
+                                            ['Total Carbs', 'Fiber', 'Net Carbs', 'Total Sugars', 'Added Sugars'].includes(item.label)
+                                        );
+
+                                        const vitaminMineralItems = allItems.filter(item =>
+                                            !['Calories', 'Protein'].includes(item.label) &&
+                                            !item.label.toLowerCase().includes('fat') &&
+                                            !['Total Carbs', 'Fiber', 'Net Carbs', 'Total Sugars', 'Added Sugars'].includes(item.label)
+                                        );
+
+                                        const sections = [];
+
+                                        // Basic items (Calories, Protein)
+                                        basicItems.forEach(item => {
+                                            let displayValue = item.value;
+
+                                            // Add calorie percentage for protein
+                                            if (item.label === 'Protein') {
+                                                const proteinGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+                                                const fatItem = allItems.find(i => i.label === 'Total Fat');
+                                                const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                if (fatItem && carbsItem) {
+                                                    const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                    const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+
+                                                    const proteinCalories = proteinGrams * 4;
+                                                    const fatCalories = fatGrams * 9;
+                                                    const carbCalories = carbGrams * 4;
+                                                    const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                    const percentage = totalCalculatedCalories > 0 ? Math.round((proteinCalories / totalCalculatedCalories) * 100) : 0;
+                                                    displayValue = `${item.value} (${percentage}%)`;
+                                                }
+                                            }
+
+                                            sections.push(
+                                                <tr key={`basic-${item.label}`}
+                                                    className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                        {item.label}
+                                                    </td>
+                                                    <td className="px-3 py-2 text-gray-600">
+                                                        {displayValue}
+                                                    </td>
+                                                </tr>
+                                            );
+                                            rowIndex++;
+                                        });
+
+                                        // Fat section
+                                        if (fatItems.length > 0) {
+                                            const totalFat = fatItems.find(item => item.label === 'Total Fat');
+                                            const subFats = fatItems.filter(item => item.label !== 'Total Fat');
+
+                                            // Total Fat header
+                                            if (totalFat) {
+                                                let displayValue = totalFat.value;
+
+                                                // Add calorie percentage for total fat
+                                                const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                if (proteinItem && carbsItem) {
+                                                    const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                    const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+                                                    const fatGrams = parseFloat(totalFat.value.replace(/[^\d.]/g, ''));
+
+                                                    const proteinCalories = proteinGrams * 4;
+                                                    const fatCalories = fatGrams * 9;
+                                                    const carbCalories = carbGrams * 4;
+                                                    const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                    const percentage = totalCalculatedCalories > 0 ? Math.round((fatCalories / totalCalculatedCalories) * 100) : 0;
+                                                    displayValue = `${totalFat.value} (${percentage}%)`;
+                                                }
+
+                                                sections.push(
+                                                    <tr key="total-fat"
+                                                        className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                            {totalFat.label}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-gray-600">
+                                                            {displayValue}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                                rowIndex++;
+                                            }
+
+                                            // Sub fat types
+                                            subFats.forEach(item => {
+                                                sections.push(
+                                                    <tr key={`fat-${item.label}`}
+                                                        className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
+                                                            {item.label}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-gray-600">
+                                                            {item.value}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                                rowIndex++;
+                                            });
+                                        }
+
+                                        // Carbs section
+                                        if (carbItems.length > 0) {
+                                            const totalCarbs = carbItems.find(item => item.label === 'Total Carbs');
+                                            const subCarbs = carbItems.filter(item => item.label !== 'Total Carbs');
+
+                                            // Total Carbs header
+                                            if (totalCarbs) {
+                                                let displayValue = totalCarbs.value;
+
+                                                // Add calorie percentage for total carbs
+                                                const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                const fatItem = allItems.find(i => i.label === 'Total Fat');
+
+                                                if (proteinItem && fatItem) {
+                                                    const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                    const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                    const carbGrams = parseFloat(totalCarbs.value.replace(/[^\d.]/g, ''));
+
+                                                    const proteinCalories = proteinGrams * 4;
+                                                    const fatCalories = fatGrams * 9;
+                                                    const carbCalories = carbGrams * 4;
+                                                    const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                    const percentage = totalCalculatedCalories > 0 ? Math.round((carbCalories / totalCalculatedCalories) * 100) : 0;
+                                                    displayValue = `${totalCarbs.value} (${percentage}%)`;
+                                                }
+
+                                                sections.push(
+                                                    <tr key="total-carbs"
+                                                        className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                            {totalCarbs.label}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-gray-600">
+                                                            {displayValue}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                                rowIndex++;
+                                            }
+
+                                            // Sub carb types with emphasis on net carbs and total sugars
+                                            subCarbs.forEach(item => {
+                                                let displayValue = item.value;
+                                                let isEmphasized = false;
+
+                                                // Add percentage for Net Carbs and Total Sugars
+                                                if (item.label === 'Net Carbs' || item.label === 'Total Sugars') {
+                                                    const proteinItem = allItems.find(i => i.label === 'Protein');
+                                                    const fatItem = allItems.find(i => i.label === 'Total Fat');
+                                                    const carbsItem = allItems.find(i => i.label === 'Total Carbs');
+
+                                                    if (proteinItem && fatItem && carbsItem) {
+                                                        const proteinGrams = parseFloat(proteinItem.value.replace(/[^\d.]/g, ''));
+                                                        const fatGrams = parseFloat(fatItem.value.replace(/[^\d.]/g, ''));
+                                                        const carbGrams = parseFloat(carbsItem.value.replace(/[^\d.]/g, ''));
+                                                        const itemGrams = parseFloat(item.value.replace(/[^\d.]/g, ''));
+
+                                                        const proteinCalories = proteinGrams * 4;
+                                                        const fatCalories = fatGrams * 9;
+                                                        const carbCalories = carbGrams * 4;
+                                                        const totalCalculatedCalories = proteinCalories + fatCalories + carbCalories;
+
+                                                        const itemCalories = itemGrams * 4; // Carbs are 4 calories per gram
+                                                        const percentage = totalCalculatedCalories > 0 ? Math.round((itemCalories / totalCalculatedCalories) * 100) : 0;
+                                                        displayValue = `${item.value} (${percentage}%)`;
+                                                        isEmphasized = true;
+                                                    }
+                                                }
+
+                                                sections.push(
+                                                    <tr key={`carb-${item.label}`}
+                                                        className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        <td className={`px-3 py-2 border-r border-gray-200 w-1/2 pl-6 ${isEmphasized ? 'font-medium text-gray-700' : 'text-gray-600'}`}>
+                                                            {item.label}
+                                                        </td>
+                                                        <td className={`px-3 py-2 ${isEmphasized ? 'font-medium text-gray-700' : 'text-gray-600'}`}>
+                                                            {displayValue}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                                rowIndex++;
+                                            });
+                                        }
+
+                                        // Vitamins & Minerals section
+                                        if (vitaminMineralItems.length > 0) {
+                                            // Section header
+                                            sections.push(
+                                                <tr key="vitamins-minerals-header"
+                                                    className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                    <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                        Vitamins & Minerals
+                                                    </td>
+                                                    <td className="px-3 py-2 text-gray-600">
+
+                                                    </td>
+                                                </tr>
+                                            );
+                                            rowIndex++;
+
+                                            // Individual vitamins and minerals
+                                            vitaminMineralItems.forEach(item => {
+                                                sections.push(
+                                                    <tr key={`vitamin-${item.label}`}
+                                                        className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
+                                                            {item.label}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-gray-600">
+                                                            {item.value} ({item.daily_value})
+                                                        </td>
+                                                    </tr>
+                                                );
+                                                rowIndex++;
+                                            });
+                                        }
+
+                                        return sections;
+                                    })()}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
+
+
+                </div>
+            )}
+
+            {/* Nutrient Efficiency Cards */}
+            {snapshotData?.nutrient_efficiency && (
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
+                        <div className="text-xs font-medium text-gray-700 mb-2">Calorie Density</div>
+                        <div
+                            className="font-bold text-2xl text-gray-900">{snapshotData.nutrient_efficiency.calorie_density.number}</div>
+                        <div
+                            className="text-xs text-gray-600 mt-1">{snapshotData.nutrient_efficiency.calorie_density.relative_rating}</div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
+                        <div className="text-xs font-medium text-gray-700 mb-2">Protein Efficiency</div>
+                        <div
+                            className="font-bold text-2xl text-gray-900">{snapshotData.nutrient_efficiency.protein_efficiency.number}</div>
+                        <div
+                            className="text-xs text-gray-600 mt-1">{snapshotData.nutrient_efficiency.protein_efficiency.relative_rating}</div>
+                    </div>
+                </div>
+            )}
+
+            {/* Expand/Collapse Button */}
+            <button
+                onClick={() => setIsSnapshotExpanded(!isSnapshotExpanded)}
+                className="w-full mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
+            >
+                <img
+                    src="/expand.png"
+                    alt={isSnapshotExpanded ? "Collapse" : "Expand"}
+                    className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
+                />
+                {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
+            </button>
+        </>
+    )
+}

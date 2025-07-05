@@ -1,313 +1,186 @@
-import React, { useState, useEffect } from 'react';
-import { MealComponent, MealBubbleAnswerSchema, SnapshotRequest, SnapshotResponse, BadgeExplanationRequest, BadgeExplanationResponse } from '../../../shared/schema';
-import { LoadingAnimation } from './LoadingAnimation';
-
-// Function to render markdown text
-function renderMarkdown(text: string | undefined) {
-    if (!text) return '';
-    return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-}
+import React, {useState} from 'react';
+import {cn} from '@/lib/utils';
+import {MealBubbleAnswerSchema, MealComponent, SnapshotRequest, SnapshotResponse} from "../../../shared/schema";
+import {LoadingAnimation} from './ui/LoadingAnimation';
+import {Snapshot} from "@/components/Snapshot";
 
 interface CoachInterfaceProps {
     message: MealComponent;
-    handleOptionClick: (option: string) => void;
+    handleOptionClick: any;
     isLoading: boolean;
     authFetch?: any;
     chatId?: string;
 }
 
-function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick: (option: string) => void, isLoading: boolean) {
+function renderOptionBubbles(answers: Array<MealBubbleAnswerSchema>, handleOptionClick, isLoading: boolean) {
     return (
-        <div className="flex flex-wrap gap-2 mt-3">
-            {answers.map((answer, index) => (
-                <button
-                    key={index}
-                    onClick={() => handleOptionClick(answer.option)}
-                    disabled={isLoading}
-                    className={`px-3 py-2 rounded-full text-sm font-medium transition-colors ${
-                        isLoading 
-                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-                            : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
-                    }`}
-                >
-                    {answer.option}
-                </button>
-            ))}
+        <div className="flex flex-wrap justify-end gap-2 mt-2">
+            {answers.map((answer, index) => {
+                // Extract calories from parentheses for all answers
+                const calories = answers.map(a => {
+                    return a.calories;
+                });
+
+                // Find max calories
+                const maxCalories = Math.max(...calories);
+
+                // Check if current answer has max calories
+                const currentCalories = calories[index];
+                const isHighestCalorie = currentCalories === maxCalories && currentCalories > 0;
+
+                return (
+                    <button
+                        key={`answer-${index}`}
+                        onClick={() => handleOptionClick(typeof answer === 'string' ? answer : answer.option)}
+                        disabled={isLoading}
+                        className={cn(
+                            "inline-flex px-4 py-2 rounded-lg shadow-sm transition-colors duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
+                            answer.option === "None"
+                                ? "bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300"
+                                : isHighestCalorie
+                                    ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                    : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
+                        )}
+                    >
+                        {answer.option === "None" || answer.calories === -1 ? answer.option : `${answer.option} (${answer.calories})`}
+                    </button>
+                );
+            })}
         </div>
     );
 }
 
+
 export function CoachMessage({message, handleOptionClick, isLoading, authFetch, chatId}: CoachInterfaceProps) {
-    const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
-    const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
+
+    const meal = message.user_response?.component_metrics || {};
+    const metrics = message.user_response?.component_metrics?.nutritional_metrics;
     const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
-    const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
-    const [badgeExplanationData, setBadgeExplanationData] = useState<BadgeExplanationResponse | null>(null);
+    const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
+    const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
+
 
     const handleExpandClick = async () => {
-        if (message.meal_metrics && !snapshotData && !isLoadingSnapshot) {
-            setIsLoadingSnapshot(true);
-            try {
-                const req: SnapshotRequest = {
-                    chatId: chatId || '',
-                    meal_metrics: message.meal_metrics
-                };
-                
-                const response = await authFetch('/api/snapshot', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(req),
-                });
+        if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
 
-                if (response.ok) {
-                    const data: SnapshotResponse = await response.json();
-                    setSnapshotData(data);
-                } else {
-                    console.error('Snapshot API error:', response.status, response.statusText);
-                }
-            } catch (error) {
-                console.error('Error fetching snapshot:', error);
-            } finally {
-                setIsLoadingSnapshot(false);
+        setIsLoadingSnapshot(true);
+
+        try {
+            const req: SnapshotRequest = {
+                chatId: chatId,
+                foodItem: meal.name || ''
+            };
+
+            const response = await authFetch('/api/snapshot', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Snapshot request failed: ${response.status}`);
             }
-        }
-    };
 
-    const handleBadgeExplanationClick = async () => {
-        if (message.badges && !badgeExplanationData && !isLoadingBadgeExplanation) {
-            setIsLoadingBadgeExplanation(true);
-            try {
-                const req: BadgeExplanationRequest = {
-                    chatId: chatId || '',
-                    badges: message.badges
-                };
-                
-                const response = await authFetch('/api/badge-explanation', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(req),
-                });
-
-                if (response.ok) {
-                    const data: BadgeExplanationResponse = await response.json();
-                    setBadgeExplanationData(data);
-                } else {
-                    console.error('Badge explanation API error:', response.status, response.statusText);
-                }
-            } catch (error) {
-                console.error('Error fetching badge explanation:', error);
-            } finally {
-                setIsLoadingBadgeExplanation(false);
-            }
+            const data: SnapshotResponse = await response.json();
+            setSnapshotData(data);
+        } catch (error) {
+            console.error('Error fetching snapshot:', error);
+        } finally {
+            setIsLoadingSnapshot(false);
         }
     };
 
     return (
-        <div className="rounded-xl px-4 py-3 shadow-sm bg-white">
-            <div className="flex items-start gap-3">
-                <div className="flex-shrink-0">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                        <span className="text-blue-600 font-medium text-sm">C</span>
-                    </div>
-                </div>
-                <div className="flex-1">
-                    <div className="prose prose-sm max-w-none">
-                        <div 
-                            className="text-gray-700 leading-relaxed"
-                            dangerouslySetInnerHTML={{ __html: renderMarkdown(message.user_response?.confirmation_response) }}
-                        />
-                    </div>
-
-                    {message.badges && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            {message.badges.map((badge, index) => (
-                                <span
-                                    key={index}
-                                    className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700"
-                                >
-                                    {badge}
-                                </span>
-                            ))}
-                            <button
-                                onClick={handleBadgeExplanationClick}
-                                disabled={isLoadingBadgeExplanation}
-                                className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
-                            >
-                                {isLoadingBadgeExplanation ? '...' : 'Why?'}
-                            </button>
-                        </div>
-                    )}
-
-                    {isLoadingBadgeExplanation && (
-                        <div className="mt-3">
-                            <LoadingAnimation 
-                                phases={['Analyzing', 'Thinking', 'Writing']}
-                                totalDuration={8000}
-                                textColor="text-blue-600"
-                            />
-                        </div>
-                    )}
-
-                    {badgeExplanationData && (
-                        <div className="mt-3 bg-blue-50 rounded-lg p-3">
-                            <div className="text-sm text-blue-800">
-                                {badgeExplanationData.explanation}
-                            </div>
-                        </div>
-                    )}
-
-                    {message.meal_metrics && (
-                        <div className="mt-3 bg-gray-50 rounded-lg p-3">
-                            <div className="grid grid-cols-4 gap-4 text-center">
-                                <div>
-                                    <div className="text-lg font-bold text-gray-800">
-                                        {message.meal_metrics.calories}
-                                    </div>
-                                    <div className="text-xs text-gray-500">calories</div>
-                                </div>
-                                <div>
-                                    <div className="text-lg font-bold text-gray-800">
-                                        {message.meal_metrics.protein}g
-                                    </div>
-                                    <div className="text-xs text-gray-500">protein</div>
-                                </div>
-                                <div>
-                                    <div className="text-lg font-bold text-gray-800">
-                                        {message.meal_metrics.total_fat}g
-                                    </div>
-                                    <div className="text-xs text-gray-500">fat</div>
-                                </div>
-                                <div>
-                                    <div className="text-lg font-bold text-gray-800">
-                                        {message.meal_metrics.total_carbs}g
-                                    </div>
-                                    <div className="text-xs text-gray-500">carbs</div>
-                                </div>
-                            </div>
-
-                            {isMetricsExpanded && (
-                                <div className="mt-3 bg-transparent rounded-lg p-0 text-xs">
-                                    {isLoadingSnapshot ? (
-                                        <LoadingAnimation 
-                                            phases={['Researching', 'Thinking', 'Writing']}
-                                            totalDuration={8000}
-                                            textColor="text-blue-600"
+        <div className="flex justify-start gap-2">
+            <div className="flex flex-col items-start w-[95%]">
+                {metrics && meal.portion_size && meal.portion_size !== '0' && (
+                    <div className="bg-[#f0f8ff] rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                        <div className="mb-1">
+                            <div className="flex flex-col">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="font-semibold text-gray-900">{meal.name}</h3>
+                                    <button
+                                        onClick={() => {
+                                            if (!snapshotData && !isLoadingSnapshot) {
+                                                handleExpandClick();
+                                            }
+                                            setIsMetricsExpanded(!isMetricsExpanded);
+                                        }}
+                                        disabled={isLoadingSnapshot}
+                                        className="p-1 rounded transition-colors disabled:opacity-50"
+                                    >
+                                        <img
+                                            src="/expand.png"
+                                            alt="Expand"
+                                            className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
                                         />
-                                    ) : snapshotData ? (
-                                        <div>
-                                            {snapshotData.nutrient_efficiency && (
-                                                <div className="grid grid-cols-2 gap-2 mt-2">
-                                                    <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                                        <div className="text-xs font-medium text-gray-700 mb-2">Calorie Density</div>
-                                                        <div className="font-bold text-2xl text-gray-900">{snapshotData.nutrient_efficiency.calorie_density.number}</div>
-                                                        <div className="text-xs text-gray-600 mt-1">{snapshotData.nutrient_efficiency.calorie_density.relative_rating}</div>
-                                                        <div className="text-xs text-gray-500 mt-1">{snapshotData.nutrient_efficiency.calorie_density.description}</div>
-                                                    </div>
-                                                    <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                                        <div className="text-xs font-medium text-gray-700 mb-2">Nutrient Density</div>
-                                                        <div className="font-bold text-2xl text-gray-900">{snapshotData.nutrient_efficiency.nutrient_density.number}</div>
-                                                        <div className="text-xs text-gray-600 mt-1">{snapshotData.nutrient_efficiency.nutrient_density.relative_rating}</div>
-                                                        <div className="text-xs text-gray-500 mt-1">{snapshotData.nutrient_efficiency.nutrient_density.description}</div>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {snapshotData.key_nutrients && (
-                                                <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-                                                    <div className="text-xs font-medium text-gray-700 mb-2">Key Nutrients</div>
-                                                    <div className="grid grid-cols-1 gap-2">
-                                                        {snapshotData.key_nutrients.map((nutrient, index) => (
-                                                            <div key={index} className="flex justify-between items-center">
-                                                                <span className="text-xs text-gray-600">{nutrient.label}</span>
-                                                                <div className="text-right">
-                                                                    <span className="text-xs font-medium text-gray-900">{nutrient.value}</span>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {snapshotData.nutrition_facts && (
-                                                <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-                                                    <div className="text-xs font-bold text-gray-900 mb-2">Nutrition Facts</div>
-                                                    <div className="border-b-2 border-gray-900 mb-2"></div>
-                                                    
-                                                    <div className="space-y-1">
-                                                        {snapshotData.nutrition_facts.map((fact, index) => (
-                                                            <div key={index} className="flex justify-between items-center">
-                                                                <span className="text-xs text-gray-900 font-medium">{fact.label}</span>
-                                                                <span className="text-xs text-gray-900 font-bold">{fact.value}</span>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {snapshotData.nutrition_table && (
-                                                <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-                                                    <div className="text-xs font-bold text-gray-900 mb-2">Detailed Nutrition</div>
-                                                    <div className="overflow-x-auto">
-                                                        <table className="w-full text-xs">
-                                                            <thead>
-                                                                <tr className="border-b border-gray-200">
-                                                                    <th className="text-left font-medium text-gray-700 py-1">Nutrient</th>
-                                                                    <th className="text-right font-medium text-gray-700 py-1">Amount</th>
-                                                                    <th className="text-right font-medium text-gray-700 py-1">% DV</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {snapshotData.nutrition_table.map((row, index) => (
-                                                                    <tr key={index} className="border-b border-gray-100">
-                                                                        <td className="py-1 text-gray-900">{row.nutrient}</td>
-                                                                        <td className="py-1 text-right text-gray-900">{row.amount}</td>
-                                                                        <td className="py-1 text-right text-gray-900">{row.daily_value || '-'}</td>
-                                                                    </tr>
-                                                                ))}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ) : (
-                                        <div className="text-gray-500 text-center py-2">No data available</div>
-                                    )}
-
-                                    <div className="flex justify-center mt-3">
-                                        <button
-                                            onClick={() => {
-                                                if (!snapshotData && !isLoadingSnapshot) {
-                                                    handleExpandClick();
-                                                }
-                                                setIsMetricsExpanded(!isMetricsExpanded);
-                                            }}
-                                            className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
-                                        >
-                                            {isMetricsExpanded ? 'Show Less' : 'Show More'}
-                                        </button>
-                                    </div>
+                                    </button>
                                 </div>
-                            )}
-                        </div>
-                    )}
-
-                    {message.user_response && (
-                        <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-gray-100">
-                            <div className="space-y-2">
-                                <div className="text-sm text-gray-700">
-                                    <strong>Your Response:</strong> {message.user_response}
-                                </div>
+                                <span className="text-xs text-gray-700">
+                                        {meal.portion_size} ({meal.measured_size})
+                                    </span>
                             </div>
                         </div>
-                    )}
+                        <div className="grid grid-cols-4 gap-2 mt-2 text-center">
+                            <div className="bg-white rounded-lg p-2">
+                                <div
+                                    className="font-semibold text-gray-900">{Math.round(metrics.calories)}</div>
+                                <div className="text-xs text-gray-500">cal</div>
+                            </div>
+                            <div className="bg-white rounded-lg p-2">
+                                <div
+                                    className="font-semibold text-gray-900">{Math.round(metrics.fat_g)}g
+                                </div>
+                                <div className="text-xs text-gray-500">fat</div>
+                            </div>
+                            <div className="bg-white rounded-lg p-2">
+                                <div
+                                    className="font-semibold text-gray-900">{Math.round(metrics.protein_g)}g
+                                </div>
+                                <div className="text-xs text-gray-500">protein</div>
+                            </div>
+                            <div className="bg-white rounded-lg p-2">
+                                <div
+                                    className="font-semibold text-gray-900">{Math.round(metrics.carbs_g)}g
+                                </div>
+                                <div className="text-xs text-gray-500">carbs</div>
+                            </div>
+                        </div>
 
-                    {message.user_options && renderOptionBubbles(message.user_options, handleOptionClick, isLoading)}
-                </div>
+                        {isMetricsExpanded && (
+                            <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
+                                {isLoadingSnapshot && (
+                                    <LoadingAnimation
+                                        phases={['Researching', 'Thinking', 'Writing']}
+                                        totalDuration={8000}
+                                        textColor="text-blue-600"
+                                    />
+                                )}
+
+                                {snapshotData && <Snapshot snapshot={snapshotData} chatId={chatId} authFetch={authFetch}
+                                                           mealName={meal.name}/>}
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {message.user_response && (
+                    <div className="rounded-xl px-4 py-2 shadow-sm mt-2 bg-[#E5E7EB]">
+
+                        <div className="space-y-2">
+                            <div className="whitespace-pre-wrap text-gray-900">
+                                <div>{message.user_response.confirmation_response}</div>
+                                {message.user_response.next_question_answers && (
+                                    <div
+                                        className="text-sm text-gray-600 border-t border-gray-100 mt-2 pt-2">
+                                        {message.user_response.next_question_answers.next_question}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+                {renderOptionBubbles(message.user_response.next_question_answers.bubble_answers, handleOptionClick, isLoading)}
             </div>
         </div>
     );
