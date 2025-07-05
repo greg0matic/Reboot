@@ -253,8 +253,8 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         )}
 
-                        {/* Expand button at bottom middle */}
-                        <div className="flex justify-center mt-3">
+                        {/* Expand button at bottom right */}
+                        <div className="flex justify-end">
                             <button
                                 onClick={() => {
                                     if (!snapshotData && !isLoadingSnapshot) {
@@ -263,13 +263,14 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     setIsMetricsExpanded(!isMetricsExpanded);
                                 }}
                                 disabled={isLoadingSnapshot}
-                                className="p-1 rounded transition-colors disabled:opacity-50"
+                                className="py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
                             >
                                 <img
                                     src="/expand.png"
-                                    alt="Expand"
-                                    className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                    alt={isMetricsExpanded ? "Collapse" : "Expand"}
+                                    className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
                                 />
+                                {isMetricsExpanded ? 'Show Less' : 'More'}
                             </button>
                         </div>
 
