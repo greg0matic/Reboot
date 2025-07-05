@@ -193,42 +193,8 @@ export const MealResponseSchema = z.object({
 
 export type MealResponse = z.infer<typeof MealResponseSchema>;
 
-// Snapshot API Schema
-import { z } from "zod";
-
-const NoteItem = (category: string) =>
-  z.object({
-    category: z.literal(category),
-    notes: z.string(),
-    is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance.")
-  });
-
-const StandardMacroLabelEnum = z.enum([
-  "Calories",
-  "Protein", 
-  "Total Fat",
-  "Saturated Fat",
-  "Polyunsaturated Fat",
-  "Monounsaturated Fat",
-  "Total Carbs",
-  "Fiber",
-  "Net Carbs",
-  "Total Sugars",
-  "Added Sugars"
-]);
-
-const NutrientEfficiencyMetricSchema = z.object({
-  number: z.string().describe("Numerical value for the nutrient efficiency metric"),
-  relative_rating: z.string().describe("Relative rating description for the nutrient efficiency metric")
-});
-
-const NutrientEfficiencySchema = z.object({
-  calorie_density: NutrientEfficiencyMetricSchema,
-  protein_efficiency: NutrientEfficiencyMetricSchema
-});
-
+// Snapshot API Schema - streamlined to only include what we actually use
 export const SnapshotResponseSchema = z.object({
-  snapshot: z.string().describe("Brief summary of the food and its role in health, performance, and longevity."),
   notes_table: z.array(
     z.object({
       category: z.enum([
@@ -243,30 +209,8 @@ export const SnapshotResponseSchema = z.object({
       notes: z.string(),
       is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance.")
     })
-  ).length(7).describe("Table listing 7 fixed notes in order: Macronutrient Role, Processing, Glycemic Impact, Calories, HELP Nutrients, Sustainability, Organic Options."),
-  nutritional_profile: z.object({
-    serving_size: z.object({
-      portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
-      measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
-    }),
-    standard_macros: z.array(
-      z.object({
-        label: StandardMacroLabelEnum,
-        value: z.string(),
-      })
-    ).length(11).describe("Standard macronutrient breakdown with exactly 11 items in order: Calories, Protein, Total Fat, Saturated Fat, Polyunsaturated Fat, Monounsaturated Fat, Total Carbs, Fiber, Net Carbs, Total Sugars, Added Sugars"),
-    macronutrient_details: z.array(
-      z.object({
-        label: z.string(),
-        value: z.string(),
-        daily_value: z.string()
-      })
-    ).describe("Material amino acids, vitamins, minerals.")
-  }).describe("Contains serving size plus two tables: one with standard macros and one with macro highlights."),
-  nutrient_efficiency: NutrientEfficiencySchema.describe("Nutrient efficiency metrics with numerical values and relative ratings"),
-  coaching_insight: z.string().describe("Short insight to promote smarter thinking or usage habits.")
+  ).length(7).describe("Table listing 7 fixed notes in order: Macronutrient Role, Processing, Glycemic Impact, Calories, HELP Nutrients, Sustainability, Organic Options.")
 });
-
 
 export type SnapshotResponse = z.infer<typeof SnapshotResponseSchema>;
 
@@ -297,6 +241,20 @@ export const NutritionalProfileRequestSchema = z.object({
 });
 
 export type NutritionalProfileRequest = z.infer<typeof NutritionalProfileRequestSchema>;
+
+const StandardMacroLabelEnum = z.enum([
+  "Calories",
+  "Protein", 
+  "Total Fat",
+  "Saturated Fat",
+  "Polyunsaturated Fat",
+  "Monounsaturated Fat",
+  "Total Carbs",
+  "Fiber",
+  "Net Carbs",
+  "Total Sugars",
+  "Added Sugars"
+]);
 
 export const NutritionalProfileResponseSchema = z.object({
   nutritional_profile: z.object({
