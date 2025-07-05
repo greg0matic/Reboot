@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
-import {BadgeExplanationRequest, BadgeExplanationResponse, NutritionalProfileResponse, SnapshotRequest, SnapshotResponse, MealBubbleAnswerSchema, MealComponent, SnapshotRequest, SnapshotResponse, BadgeExplanationRequest, BadgeExplanationResponse} from "../../../shared/schema";
+import {BadgeExplanationRequest, BadgeExplanationResponse, NutritionalProfileResponse, SnapshotRequest, SnapshotResponse, MealBubbleAnswerSchema, MealComponent} from "../../../shared/schema";
 import {LoadingAnimation} from './ui/LoadingAnimation';
 import {Snapshot} from "@/components/Snapshot";
 
