@@ -33,8 +33,29 @@ const MealMetricsSchema = z.object({
         .describe("Volume and weight. Default value is '0'."),
     description: z.string()
         .describe("String providing details about the component. Default value is '0'"),
-    nutritional_metrics: MealMetricsNumericalSchema
+    nutritional_metrics: MealMetricsNumericalSchema,
+    badges: z.array(
+        z.enum([
+            "Nutrient Dense",
+            "High Protein",
+            "Protein Efficient", 
+            "Brain Health",
+            "Heart Friendly",
+            "Anti-Inflammatory",
+            "Longevity Food",
+            "Microbiome Booster",
+            "Satiety Promoter",
+            "Blood Sugar Friendly",
+            "Portion Matters",
+            "Sugar Bomb",
+            "Ultra-Processed",
+            "Filler Food",
+            "Calorie Dense",
+            "Hard to Stop"
+        ])
+    ).max(5).describe("Up to 5 highlight tags summarizing key attributes.").optional()
 }).required();
+export type MealMetrics = z.infer<typeof MealMetricsSchema>;
 
 const MealClassificationItemSchema = z.object({
     component_name: z.string()
@@ -208,26 +229,6 @@ const NutrientEfficiencySchema = z.object({
 
 export const SnapshotResponseSchema = z.object({
   snapshot: z.string().describe("Brief summary of the food and its role in health, performance, and longevity."),
-  badges: z.array(
-    z.enum([
-      "Nutrient Dense",
-      "High Protein",
-      "Protein Efficient",
-      "Brain Health",
-      "Heart Friendly",
-      "Anti-Inflammatory",
-      "Longevity Food",
-      "Microbiome Booster",
-      "Satiety Promoter",
-      "Blood Sugar Friendly",
-      "Portion Matters",
-      "Sugar Bomb",
-      "Ultra-Processed",
-      "Filler Food",
-      "Calorie Dense",
-      "Hard to Stop"
-    ])
-  ).max(5).describe("Up to 5 highlight tags summarizing key attributes."),
   notes_table: z.array(
     z.object({
       category: z.enum([
