@@ -147,6 +147,30 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         </div>
 
+                        {/* Badges display below meal metrics */}
+                        {meal.badges && meal.badges.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-1">
+                                {meal.badges.map((badge, index) => {
+                                    const negativeBadges = ["Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop", "Portion Matters"];
+                                    const isNegative = negativeBadges.includes(badge);
+                                    
+                                    return (
+                                        <div
+                                            key={index}
+                                            className={cn(
+                                                "inline-flex px-2 py-1 rounded-lg shadow-sm text-xs text-gray-900",
+                                                isNegative
+                                                    ? "bg-gradient-to-r from-red-50 to-red-100"
+                                                    : "bg-gradient-to-r from-blue-50 to-blue-100"
+                                            )}
+                                        >
+                                            {badge}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+
                         {/* Confirmation response inside meal metrics card */}
                         {message.user_response && (
                             <div className="mt-3 text-gray-900 text-sm">
