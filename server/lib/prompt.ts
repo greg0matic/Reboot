@@ -40,3 +40,8 @@ export function nutritionalProfileSystemPrompt() {
     const filepath = resolve(__dirname, "nutritional_profile.prompt.txt");
     return readFileSync(filepath, 'utf8');
 }
+
+export function badgeExplanationSystemPrompt() {
+    const filepath = resolve(__dirname, "badge_explanation.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}
