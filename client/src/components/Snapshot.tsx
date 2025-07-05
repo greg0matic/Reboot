@@ -184,12 +184,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                 </div>
             )}
 
-            {isSnapshotExpanded && (
-                <div className="mt-3 space-y-3">
-
-
-                </div>
-            )}
+            
 
             {/* Nutritional Profile Section */}
             {nutritionalProfileData && (
@@ -473,18 +468,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                 </div>
             )}
 
-            {/* Expand/Collapse Button */}
-            <button
-                onClick={() => setIsSnapshotExpanded(!isSnapshotExpanded)}
-                className="w-full mt-3 py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center gap-1"
-            >
-                <img
-                    src="/expand.png"
-                    alt={isSnapshotExpanded ? "Collapse" : "Expand"}
-                    className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
-                />
-                {isSnapshotExpanded ? 'Show Less' : 'Full Nutritional Profile'}
-            </button>
+            
 
             {/* Full Nutritional Profile Button */}
             {!nutritionalProfileData && (
