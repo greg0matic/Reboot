@@ -177,43 +177,23 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         </div>
 
-                        {/* Full Nutritional Profile button under meal metrics */}
-                        <div className="flex justify-end mt-2">
-                            <button
-                                onClick={() => {
-                                    if (!snapshotData && !isLoadingSnapshot) {
-                                        handleExpandClick();
-                                    }
-                                    setIsMetricsExpanded(!isMetricsExpanded);
-                                }}
-                                disabled={isLoadingSnapshot}
-                                className="py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
-                            >
-                                <img
-                                    src="/expand.png"
-                                    alt={isMetricsExpanded ? "Collapse" : "Expand"}
-                                    className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
-                                />
-                                {isMetricsExpanded ? 'Show Less' : 'Full Nutritional Profile'}
-                            </button>
-                        </div>
-
-                        {/* Badges display below Full Nutritional Profile button */}
+                        {/* Badges display below meal metrics */}
                         {meal.badges && meal.badges.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
+                            <div className="mt-3 flex flex-wrap gap-1">
                                 {meal.badges.map((badge, index) => {
-                                    const isNegativeBadge = ['Portion Matters', 'Sugar Bomb', 'Ultra-Processed', 'Filler Food', 'Calorie Dense', 'Hard to Stop'].includes(badge);
+                                    const negativeBadges = ["Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop", "Portion Matters"];
+                                    const isNegative = negativeBadges.includes(badge);
+                                    
                                     return (
                                         <button
                                             key={index}
                                             onClick={() => handleBadgeClick(badge)}
                                             disabled={isLoadingBadgeExplanation}
                                             className={cn(
-                                                "px-2 py-1 text-xs rounded-full transition-all duration-200 hover:scale-105 active:scale-95",
-                                                isNegativeBadge
-                                                    ? "bg-red-100 text-red-800 hover:bg-red-200"
-                                                    : "bg-blue-100 text-blue-800 hover:bg-blue-200",
-                                                isLoadingBadgeExplanation ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+                                                "inline-flex px-2 py-1 rounded-lg shadow-sm text-xs text-gray-900 transition-colors cursor-pointer disabled:opacity-50",
+                                                isNegative
+                                                    ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                                    : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
                                             )}
                                         >
                                             {badge}
@@ -273,6 +253,26 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         )}
 
+                        {/* Expand button at bottom right */}
+                        <div className="flex justify-end">
+                            <button
+                                onClick={() => {
+                                    if (!snapshotData && !isLoadingSnapshot) {
+                                        handleExpandClick();
+                                    }
+                                    setIsMetricsExpanded(!isMetricsExpanded);
+                                }}
+                                disabled={isLoadingSnapshot}
+                                className="py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
+                            >
+                                <img
+                                    src="/expand.png"
+                                    alt={isMetricsExpanded ? "Collapse" : "Expand"}
+                                    className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                />
+                                {isMetricsExpanded ? 'Show Less' : 'More'}
+                            </button>
+                        </div>
 
                         {isMetricsExpanded && (
                             <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
