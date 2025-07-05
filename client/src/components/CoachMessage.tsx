@@ -592,19 +592,10 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </button>
                         </div>
 
-                        {(isLoadingSnapshot || isSnapshotExpanded) && (
+                        {isSnapshotExpanded && snapshotData && (
                             <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
-                                {isLoadingSnapshot && (
-                                    <LoadingAnimation
-                                        phases={['Thinking']}
-                                        totalDuration={5000}
-                                        textColor="text-gray-500"
-                                        className="text-xs mb-2 italic"
-                                    />
-                                )}
-
-                                {snapshotData && isSnapshotExpanded && <Snapshot snapshot={snapshotData} chatId={chatId} authFetch={authFetch}
-                                                           mealName={meal.name}/>}
+                                <Snapshot snapshot={snapshotData} chatId={chatId} authFetch={authFetch}
+                                                           mealName={meal.name}/>
                             </div>
                         )}
                     </div>
