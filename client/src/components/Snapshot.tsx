@@ -132,14 +132,14 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                                             <img
                                                 src="/check_positive.png"
                                                 alt="Positive"
-                                                className="absolute top-2 right-2 w-6 h-6 opacity-60"
+                                                className="absolute top-2 right-2 w-6 h-6 opacity-40"
                                             />
                                         )}
                                         {item.strength_rating === 'negative' && (
                                             <img
                                                 src="/check_negative.png"
                                                 alt="Negative"
-                                                className="absolute top-2 right-2 w-6 h-6 opacity-60"
+                                                className="absolute top-2 right-2 w-6 h-6 opacity-40"
                                             />
                                         )}
                                         {item.strength_rating === 'strong_negative' && (
