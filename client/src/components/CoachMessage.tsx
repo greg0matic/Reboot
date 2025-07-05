@@ -193,7 +193,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     <h3 className="font-semibold text-gray-900">{meal.name}</h3>
                                 </div>
                                 <span className="text-xs text-gray-700">
-                                        {meal.portion_size} ({meal.measured_size})
+                                        {meal.portion_size} - {meal.measured_size}
                                     </span>
                             </div>
                         </div>
