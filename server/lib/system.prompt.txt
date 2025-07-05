@@ -113,6 +113,7 @@ Follow these two steps (Classification, User Response) responding with the JSON 
    - Always provide a measured size using standard weights and volumes. 
    - Ensure that the measured size for "specific combined" is consistent with how nutritional estimates are calculated.
    - Estimate nutritional metrics (calories, grams of fat, protein, and carbs) only for specific components.
+    - Provide a list of 3-5 badges (from the list) that highlight the foods benefits and negatives: High Protein, Protein Efficient, Brain Health, Heart Friendly, Anti-Inflammatory, Longevity Food, Microbiome Booster, Satiety Promoter, Blood Sugar Friendly, Portion Matters, Sugar Bomb, Ultra-Processed, Filler Food, Hard to Stop.
 
 3. **Next Question**
    - Ask a single open-ended question.
