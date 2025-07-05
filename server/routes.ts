@@ -3,7 +3,7 @@ import {createServer, type Server} from "http";
 import path from 'path';
 import {fileURLToPath} from 'url';
 import pg from 'pg';
-import {chatMeal, chatMealSuggestion, chatSnapshot} from "./lib/openai";
+import {chatMeal, chatMealSuggestion, chatSnapshot, explainBadge, chatNutritionalProfile} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
@@ -526,6 +526,21 @@ export function registerRoutes(app: Express): void {
         } catch (error) {
             console.error('Snapshot API error:', error);
             res.status(500).json({ error: 'Failed to generate food snapshot' });
+        }
+    });
+
+    app.post('/api/nutritional-profile', authenticateJWT, async (req, res) => {
+        try {
+            const requestData = req.body as NutritionalProfileRequest;
+            console.log('Nutritional profile request:', requestData);
+
+            const nutritionalProfile = await chatNutritionalProfile(requestData.foodItem);
+
+            const response: NutritionalProfileResponse = nutritionalProfile;
+            res.json(response);
+        } catch (error) {
+            console.error('Error generating nutritional profile:', error);
+            res.status(500).json({ error: 'Failed to generate nutritional profile' });
         }
     });
 

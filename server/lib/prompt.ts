@@ -35,3 +35,8 @@ export function snapshotSystemPrompt() {
     const filepath = resolve(__dirname, "snapshot.prompt.txt");
     return readFileSync(filepath, 'utf8');
 }
+
+export function nutritionalProfileSystemPrompt() {
+    const filepath = resolve(__dirname, "nutritional_profile.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}

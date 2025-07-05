@@ -1,9 +1,9 @@
 import OpenAI from "openai";
 import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponseSchema} from "../../shared/schema";
+import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponseSchema, NutritionalProfileResponse, NutritionalProfileResponseSchema} from "../../shared/schema";
 import {inspect} from "util"
-import {mealSuggestionSystemPrompt, systemPrompt, snapshotSystemPrompt, temperature} from "./prompt";
+import {mealSuggestionSystemPrompt, systemPrompt, snapshotSystemPrompt, nutritionalProfileSystemPrompt, temperature} from "./prompt";
 
 export const MODEL_VERSION = "gpt-4.1";  
 
@@ -160,4 +160,36 @@ Hard to Stop: hyper-palatable texture, easy to eat fast, no portion control, sen
     console.log("Response:", explanation);
 
     return { explanation };
+}
+
+export async function chatNutritionalProfile(foodItem: string): Promise<NutritionalProfileResponse> {
+    const systemPromptContent = nutritionalProfileSystemPrompt();
+    console.log('=== NUTRITIONAL PROFILE SYSTEM PROMPT ===');
+    console.log(systemPromptContent);
+    console.log('=== END SYSTEM PROMPT ===');
+    
+    const messages = [{
+        role: 'system',
+        content: systemPromptContent
+    }, {
+        role: 'user',
+        content: `Provide detailed nutritional information for: ${foodItem}`
+    }];
+
+    const start = process.hrtime.bigint();
+    const completion = await openai.chat.completions.create({
+        model: MODEL_VERSION,
+        messages: messages,
+        response_format: zodResponseFormat(NutritionalProfileResponseSchema, "nutritional_profile"),
+        temperature: temperature(),
+    });
+    const elapsed = Number(process.hrtime.bigint() - start) / 1000000;
+
+    const parsedContent = JSON.parse(completion.choices[0].message.content);
+
+    // Debug log
+    console.log(`nutritional profile completions.create [${elapsed}ms]`)
+    console.log("Food item:", foodItem);
+    console.log("Response:", parsedContent);
+    return NutritionalProfileResponseSchema.parse(parsedContent);
 }

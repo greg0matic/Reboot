@@ -290,3 +290,34 @@ export const BadgeExplanationResponseSchema = z.object({
 });
 
 export type BadgeExplanationResponse = z.infer<typeof BadgeExplanationResponseSchema>;
+
+export const NutritionalProfileRequestSchema = z.object({
+  chatId: z.string(),
+  foodItem: z.string(),
+});
+
+export type NutritionalProfileRequest = z.infer<typeof NutritionalProfileRequestSchema>;
+
+export const NutritionalProfileResponseSchema = z.object({
+  nutritional_profile: z.object({
+    serving_size: z.object({
+      portion_size: z.string().describe("Common serving description such as '1 cup' or '1 avocado'."),
+      measured_size: z.string().describe("Measured equivalent such as '240 ml' or '150 g'.")
+    }),
+    standard_macros: z.array(
+      z.object({
+        label: StandardMacroLabelEnum,
+        value: z.string(),
+      })
+    ).length(11).describe("Standard macronutrient breakdown with exactly 11 items in order: Calories, Protein, Total Fat, Saturated Fat, Polyunsaturated Fat, Monounsaturated Fat, Total Carbs, Fiber, Net Carbs, Total Sugars, Added Sugars"),
+    macronutrient_details: z.array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+        daily_value: z.string()
+      })
+    ).describe("Material amino acids, vitamins, minerals.")
+  }).describe("Contains serving size plus two tables: one with standard macros and one with macro highlights.")
+});
+
+export type NutritionalProfileResponse = z.infer<typeof NutritionalProfileResponseSchema>;
