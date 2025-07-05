@@ -16,7 +16,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
     const [badgeExplanation, setBadgeExplanation] = useState<BadgeExplanationResponse | null>(null);
     const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
-    
+
 
 
     const snapshotData = snapshot;
@@ -55,57 +55,55 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
         }
     };
 
-        
+
 
 
     return (
         <>
             {badgeExplanation && (
                 <div className={cn(
-                    "rounded-lg p-3 mb-2 text-xs text-gray-700 relative",
+                    "rounded-lg p-3 mb-2 text-xs text-gray-700",
                     (() => {
                         const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
                         const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
-
                         return isNegativeBadge
                             ? "bg-red-50 border border-red-200"
                             : "bg-blue-50 border border-blue-200";
                     })()
                 )}>
-                    <button
-                        onClick={() => {
-                            setBadgeExplanation(null);
-                            setClickedBadge(null);
-                        }}
-                        className={cn(
-                            "absolute top-2 right-2 p-1 rounded transition-colors",
-                            (() => {
-                                const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
-                                const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
-
-                                return isNegativeBadge
-                                    ? "hover:bg-red-100"
-                                    : "hover:bg-blue-100";
-                            })()
-                        )}
-                    >
-                        <img
-                            src="/close_icon.png"
-                            alt="Close"
-                            className="w-4 h-4"
-                        />
-                    </button>
-                    <div className="pr-6">
-                        <div className="font-bold text-sm mb-2">{badgeExplanation.title}</div>
-                        <ul className="list-disc ml-4 mt-2 space-y-1">
-                            {badgeExplanation.explanation_points.map((point, index) => (
-                                <li key={index} className="mb-1">
-                                    <span className="font-bold">{point.point_title}:</span> {point.description}
-                                </li>
-                            ))}
-                        </ul>
-                        <div className="mt-3 text-gray-700">{badgeExplanation.takeaway}</div>
+                    <div className="flex justify-between items-start mb-2">
+                        <div className="font-bold text-sm">{badgeExplanation.title}</div>
+                        <button
+                            onClick={() => {
+                                setBadgeExplanation(null);
+                                setClickedBadge(null);
+                            }}
+                            className={cn(
+                                "p-1 rounded transition-colors flex-shrink-0 ml-2",
+                                (() => {
+                                    const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                    const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+                                    return isNegativeBadge
+                                        ? "hover:bg-red-100"
+                                        : "hover:bg-blue-100";
+                                })()
+                            )}
+                        >
+                            <img
+                                src="/close_icon.png"
+                                alt="Close"
+                                className="w-4 h-4"
+                            />
+                        </button>
                     </div>
+                    <ul className="list-disc ml-4 mt-2 space-y-1">
+                        {badgeExplanation.explanation_points.map((point, index) => (
+                            <li key={index} className="mb-1">
+                                <span className="font-bold">{point.point_title}:</span> {point.description}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="mt-3 text-gray-700">{badgeExplanation.takeaway}</div>
                 </div>
             )}
 
@@ -139,9 +137,9 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                 </div>
             )}
 
-            
 
-            
+
+
 
 
             {/* Nutrient Efficiency Cards */}
@@ -164,9 +162,9 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                 </div>
             )}
 
-            
 
-            
+
+
 
         </>
     )
