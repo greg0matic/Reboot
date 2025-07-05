@@ -72,31 +72,6 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
         <>
             <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
 
-            {snapshotData.badges.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-2">
-                    {snapshotData.badges.map((badge, index) => {
-                        const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
-                        const isNegative = negativeBadges.includes(badge);
-
-                        return (
-                            <button
-                                key={index}
-                                onClick={() => handleBadgeClick(badge)}
-                                disabled={isLoadingBadgeExplanation}
-                                className={cn(
-                                    "inline-flex px-2 py-1 rounded-lg shadow-sm transition-colors duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 hover:text-black",
-                                    isNegative
-                                        ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
-                                        : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
-                                )}
-                            >
-                                {badge}
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
-
             {snapshotData.coaching_insight && (
                 <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
             )}
