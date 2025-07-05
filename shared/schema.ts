@@ -55,6 +55,7 @@ const MealMetricsSchema = z.object({
         ])
     ).max(5).describe("Up to 5 highlight tags summarizing key attributes.").optional()
 }).required();
+export type MealMetrics = z.infer<typeof MealMetricsSchema>;
 
 const MealClassificationItemSchema = z.object({
     component_name: z.string()
