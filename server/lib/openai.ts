@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import {zodResponseFormat} from "openai/helpers/zod";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
-import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponseSchema, NutritionalProfileResponse, NutritionalProfileResponseSchema} from "../../shared/schema";
+import {MealComponent, MealComponentSchema, MealResponse, MealResponseSchema, SnapshotResponse, SnapshotResponseSchema, BadgeExplanationResponse, BadgeExplanationResponseSchema, NutritionalProfileResponse, NutritionalProfileResponseSchema} from "../../shared/schema";
 import {inspect} from "util"
 import {mealSuggestionSystemPrompt, systemPrompt, snapshotSystemPrompt, nutritionalProfileSystemPrompt, badgeExplanationSystemPrompt, temperature} from "./prompt";
 
@@ -92,7 +92,7 @@ export async function chatSnapshot(foodItem: string): Promise<SnapshotResponse> 
     return SnapshotResponseSchema.parse(parsedContent);
 }
 
-export async function explainBadge(foodItem: string, badge: string): Promise<{ explanation: string }> {
+export async function explainBadge(foodItem: string, badge: string): Promise<BadgeExplanationResponse> {
     const systemPromptContent = badgeExplanationSystemPrompt();
     console.log('=== BADGE EXPLANATION SYSTEM PROMPT ===');
     console.log(systemPromptContent);
@@ -110,18 +110,19 @@ export async function explainBadge(foodItem: string, badge: string): Promise<{ e
     const completion = await openai.chat.completions.create({
         model: MODEL_VERSION,
         messages: messages,
+        response_format: zodResponseFormat(BadgeExplanationResponseSchema, "badge_explanation"),
         temperature: temperature(),
     });
     const elapsed = Number(process.hrtime.bigint() - start) / 1000000;
 
-    const explanation = completion.choices[0].message.content || "";
+    const parsedContent = JSON.parse(completion.choices[0].message.content);
 
     // Debug log
     console.log(`badge explanation completions.create [${elapsed}ms]`)
     console.log("Food item:", foodItem, "Badge:", badge);
-    console.log("Response:", explanation);
-
-    return { explanation };
+    console.log("Response:", parsedContent);
+    
+    return BadgeExplanationResponseSchema.parse(parsedContent);
 }
 
 export async function chatNutritionalProfile(foodItem: string): Promise<NutritionalProfileResponse> {

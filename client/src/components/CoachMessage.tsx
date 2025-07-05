@@ -58,7 +58,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
     const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
     const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
-    const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [badgeExplanation, setBadgeExplanation] = useState<BadgeExplanationResponse | null>(null);
     const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
     const [nutritionalProfileData, setNutritionalProfileData] = useState<NutritionalProfileResponse | null>(null);
@@ -128,7 +128,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
             }
 
             const data: BadgeExplanationResponse = await response.json();
-            setBadgeExplanation(data.explanation);
+            setBadgeExplanation(data);
         } catch (error) {
             console.error('Error fetching badge explanation:', error);
         } finally {
@@ -562,10 +562,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         className="w-4 h-4"
                                     />
                                 </button>
-                                <div
-                                    className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
-                                    dangerouslySetInnerHTML={{__html: renderMarkdown(badgeExplanation)}}
-                                />
+                                <div className="pr-6">
+                                    <div className="font-bold text-sm mb-2">{badgeExplanation.title}</div>
+                                    <ul className="list-disc ml-4 mt-2 space-y-1">
+                                        {badgeExplanation.explanation_points.map((point, index) => (
+                                            <li key={index} className="mb-1">
+                                                <span className="font-bold">{point.point_title}:</span> {point.description}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <div className="mt-3 text-gray-700">{badgeExplanation.takeaway}</div>
+                                </div>
                             </div>
                         )}
 

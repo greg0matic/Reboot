@@ -3,20 +3,7 @@ import {cn} from '@/lib/utils';
 import {BadgeExplanationRequest, BadgeExplanationResponse, SnapshotResponse} from "../../../shared/schema";
 import {LoadingAnimation} from './ui/LoadingAnimation';
 
-// Simple markdown renderer for badge explanations
-function renderMarkdown(text: string) {
-    return text
-        // Remove multiple consecutive newlines (blank lines)
-        .replace(/\n\s*\n/g, '\n')
-        // Bold text
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        // Bullet points
-        .replace(/^- (.*$)/gim, '<li>$1</li>')
-        // Wrap consecutive list items in ul tags
-        .replace(/(<li>.*?<\/li>(?:\s*<li>.*?<\/li>)*)/gs, '<ul>$1</ul>')
-        // Line breaks (only single newlines now)
-        .replace(/\n/g, '<br/>');
-}
+
 
 interface SnapshotProps {
     snapshot: SnapshotResponse;
@@ -26,7 +13,7 @@ interface SnapshotProps {
 }
 
 export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps) {
-    const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [badgeExplanation, setBadgeExplanation] = useState<BadgeExplanationResponse | null>(null);
     const [clickedBadge, setClickedBadge] = useState<string | null>(null);
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
     
@@ -60,7 +47,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
             }
 
             const data: BadgeExplanationResponse = await response.json();
-            setBadgeExplanation(data.explanation);
+            setBadgeExplanation(data);
         } catch (error) {
             console.error('Error fetching badge explanation:', error);
         } finally {
@@ -108,10 +95,17 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                             className="w-4 h-4"
                         />
                     </button>
-                    <div
-                        className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
-                        dangerouslySetInnerHTML={{__html: renderMarkdown(badgeExplanation)}}
-                    />
+                    <div className="pr-6">
+                        <div className="font-bold text-sm mb-2">{badgeExplanation.title}</div>
+                        <ul className="list-disc ml-4 mt-2 space-y-1">
+                            {badgeExplanation.explanation_points.map((point, index) => (
+                                <li key={index} className="mb-1">
+                                    <span className="font-bold">{point.point_title}:</span> {point.description}
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="mt-3 text-gray-700">{badgeExplanation.takeaway}</div>
+                    </div>
                 </div>
             )}
 

@@ -230,7 +230,14 @@ export const BadgeExplanationRequestSchema = z.object({
 export type BadgeExplanationRequest = z.infer<typeof BadgeExplanationRequestSchema>;
 
 export const BadgeExplanationResponseSchema = z.object({
-  explanation: z.string().describe("Formatted explanation of why the food has this badge"),
+  title: z.string().describe("Bold, memorable line that summarizes the insight"),
+  explanation_points: z.array(
+    z.object({
+      point_title: z.string().describe("Bolded title for the explanation point"),
+      description: z.string().describe("The explanation text for that point")
+    })
+  ).describe("Array of explanation points about why the food earns the badge"),
+  takeaway: z.string().describe("Mental model that helps the user manage the food more intelligently")
 });
 
 export type BadgeExplanationResponse = z.infer<typeof BadgeExplanationResponseSchema>;
