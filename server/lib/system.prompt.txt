@@ -99,15 +99,13 @@ Follow these two steps (Classification, User Response) responding with the JSON 
       > next_question: Prompt the user for details on the generic component. 
       > bubble_answers: Develop answers to guide the user for details on the generic component.
 
-
 # General JSON Schema Instructions
 
 1. **Confirmation Response**
-   - Confirm the user's input to ensure clarity and correctness.
+   - Briefly describe the food and its overall character in a weight loss, health and performance context.
    - Maintain a positive tone to engage the user and enhance the interaction. Adapt the tone to encourage and engage the user.
-   - Try to characterize the nutritional metrics of a component especially if it is a healthy choice (e.g. "Tuna is an excellent, calorie efficient source of protein").
-   - Gently inform the user if the selected meal component has notably high calories or carbs. 
-   - If there is a "light" version of a component, you might comment on that (e.g. light mayo).
+  - Example: “Almonds are a high-fat, high-protein snack loaded with fiber and vitamin E. They’re one of the most efficient plant-based foods for keeping hunger in check.”
+   - Suggest the user consider a "lite" version of a component (e.g. low sugar, no sugar, low fat, low cal), if available (e.g. light mayo).
 
 2. **Component Metrics**
    - Provide default values for a generic component.
