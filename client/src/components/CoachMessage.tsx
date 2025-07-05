@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {cn} from '@/lib/utils';
-import {MealBubbleAnswerSchema, MealComponent, SnapshotRequest, SnapshotResponse} from "../../../shared/schema";
+import {MealBubbleAnswerSchema, MealComponent, SnapshotRequest, SnapshotResponse, BadgeExplanationRequest, BadgeExplanationResponse} from "../../../shared/schema";
 import {LoadingAnimation} from './ui/LoadingAnimation';
 import {Snapshot} from "@/components/Snapshot";
 
@@ -58,6 +58,9 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [snapshotData, setSnapshotData] = useState<SnapshotResponse | null>(null);
     const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(false);
     const [isMetricsExpanded, setIsMetricsExpanded] = useState(false);
+    const [badgeExplanation, setBadgeExplanation] = useState<string | null>(null);
+    const [clickedBadge, setClickedBadge] = useState<string | null>(null);
+    const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
 
 
     const handleExpandClick = async () => {
@@ -88,6 +91,49 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         } finally {
             setIsLoadingSnapshot(false);
         }
+    };
+
+    const handleBadgeClick = async (badge: string) => {
+        if (isLoadingBadgeExplanation) return;
+
+        setIsLoadingBadgeExplanation(true);
+        setBadgeExplanation(null);
+        setClickedBadge(badge);
+
+        try {
+            const req: BadgeExplanationRequest = {
+                chatId: chatId || '',
+                foodItem: meal.name || '',
+                badge: badge
+            };
+
+            const response = await authFetch('/api/badge-explanation', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Badge explanation request failed: ${response.status}`);
+            }
+
+            const data: BadgeExplanationResponse = await response.json();
+            setBadgeExplanation(data.explanation);
+        } catch (error) {
+            console.error('Error fetching badge explanation:', error);
+        } finally {
+            setIsLoadingBadgeExplanation(false);
+        }
+    };
+
+    const renderMarkdown = (text: string) => {
+        return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/- (.*?)(?=\n|$)/g, '<li>$1</li>')
+            .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+            .replace(/\n\n/g, '<br><br>')
+            .replace(/\n/g, '<br>');
     };
 
     return (
@@ -155,19 +201,64 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     const isNegative = negativeBadges.includes(badge);
                                     
                                     return (
-                                        <div
+                                        <button
                                             key={index}
+                                            onClick={() => handleBadgeClick(badge)}
+                                            disabled={isLoadingBadgeExplanation}
                                             className={cn(
-                                                "inline-flex px-2 py-1 rounded-lg shadow-sm text-xs text-gray-900",
+                                                "inline-flex px-2 py-1 rounded-lg shadow-sm text-xs text-gray-900 transition-colors cursor-pointer disabled:opacity-50",
                                                 isNegative
-                                                    ? "bg-gradient-to-r from-red-50 to-red-100"
-                                                    : "bg-gradient-to-r from-blue-50 to-blue-100"
+                                                    ? "bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200"
+                                                    : "bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200"
                                             )}
                                         >
                                             {badge}
-                                        </div>
+                                        </button>
                                     );
                                 })}
+                            </div>
+                        )}
+
+                        {/* Badge explanation display */}
+                        {badgeExplanation && (
+                            <div className={cn(
+                                "rounded-lg p-3 mt-3 text-xs text-gray-700 relative",
+                                (() => {
+                                    const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                    const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+
+                                    return isNegativeBadge
+                                        ? "bg-red-50 border border-red-200"
+                                        : "bg-blue-50 border border-blue-200";
+                                })()
+                            )}>
+                                <button
+                                    onClick={() => {
+                                        setBadgeExplanation(null);
+                                        setClickedBadge(null);
+                                    }}
+                                    className={cn(
+                                        "absolute top-2 right-2 p-1 rounded transition-colors",
+                                        (() => {
+                                            const negativeBadges = ["Portion Matters", "Sugar Bomb", "Ultra-Processed", "Filler Food", "Calorie Dense", "Hard to Stop"];
+                                            const isNegativeBadge = clickedBadge && negativeBadges.includes(clickedBadge);
+
+                                            return isNegativeBadge
+                                                ? "hover:bg-red-100"
+                                                : "hover:bg-blue-100";
+                                        })()
+                                    )}
+                                >
+                                    <img
+                                        src="/close_icon.png"
+                                        alt="Close"
+                                        className="w-4 h-4"
+                                    />
+                                </button>
+                                <div
+                                    className="[&>strong]:font-bold [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mt-2 [&>li]:mb-1 pr-6"
+                                    dangerouslySetInnerHTML={{__html: renderMarkdown(badgeExplanation)}}
+                                />
                             </div>
                         )}
 
