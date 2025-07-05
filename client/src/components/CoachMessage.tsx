@@ -177,26 +177,6 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         </div>
 
-                        {/* Expand button at bottom middle */}
-                        <div className="flex justify-center mt-3">
-                            <button
-                                onClick={() => {
-                                    if (!snapshotData && !isLoadingSnapshot) {
-                                        handleExpandClick();
-                                    }
-                                    setIsMetricsExpanded(!isMetricsExpanded);
-                                }}
-                                disabled={isLoadingSnapshot}
-                                className="p-1 rounded transition-colors disabled:opacity-50"
-                            >
-                                <img
-                                    src="/expand.png"
-                                    alt="Expand"
-                                    className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
-                                />
-                            </button>
-                        </div>
-
                         {/* Badges display below meal metrics */}
                         {meal.badges && meal.badges.length > 0 && (
                             <div className="mt-3 flex flex-wrap gap-1">
@@ -272,6 +252,26 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                 {message.user_response.confirmation_response}
                             </div>
                         )}
+
+                        {/* Expand button at bottom middle */}
+                        <div className="flex justify-center mt-3">
+                            <button
+                                onClick={() => {
+                                    if (!snapshotData && !isLoadingSnapshot) {
+                                        handleExpandClick();
+                                    }
+                                    setIsMetricsExpanded(!isMetricsExpanded);
+                                }}
+                                disabled={isLoadingSnapshot}
+                                className="p-1 rounded transition-colors disabled:opacity-50"
+                            >
+                                <img
+                                    src="/expand.png"
+                                    alt="Expand"
+                                    className={`w-6 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                />
+                            </button>
+                        </div>
 
                         {isMetricsExpanded && (
                             <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
