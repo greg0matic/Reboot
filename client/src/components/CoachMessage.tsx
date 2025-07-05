@@ -63,10 +63,17 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
     const [isLoadingBadgeExplanation, setIsLoadingBadgeExplanation] = useState(false);
     const [nutritionalProfileData, setNutritionalProfileData] = useState<NutritionalProfileResponse | null>(null);
     const [isLoadingNutritionalProfile, setIsLoadingNutritionalProfile] = useState(false);
+    const [isSnapshotExpanded, setIsSnapshotExpanded] = useState(false);
 
 
     const handleExpandClick = async () => {
-        if (!authFetch || !chatId || !meal.name || isLoadingSnapshot) return;
+        if (snapshotData) {
+            // If data exists, just toggle visibility
+            setIsSnapshotExpanded(!isSnapshotExpanded);
+            return;
+        }
+
+        if (isLoadingSnapshot) return;
 
         setIsLoadingSnapshot(true);
 
@@ -88,6 +95,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
             const data: SnapshotResponse = await response.json();
             setSnapshotData(data);
+            setIsSnapshotExpanded(true);
         } catch (error) {
             console.error('Error fetching snapshot:', error);
         } finally {
@@ -227,7 +235,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     alt={nutritionalProfileData ? "Collapse" : "Expand"}
                                     className={`w-4 h-auto transition-transform ${nutritionalProfileData ? 'rotate-180' : ''}`}
                                 />
-                                {isLoadingNutritionalProfile ? 'Loading...' : (nutritionalProfileData ? 'Show Less' : 'Full Nutritional Profile')}
+                                {isLoadingNutritionalProfile ? 'Thinking...' : (nutritionalProfileData ? 'Show Less' : 'Full Nutritional Profile')}
                             </button>
                         </div>
 
@@ -568,38 +576,34 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             </div>
                         )}
 
-                        {/* Expand button at bottom right */}
-                        <div className="flex justify-end">
+                        {/* Show more / Show less button */}
+                        <div className="flex justify-end mt-2">
                             <button
-                                onClick={() => {
-                                    if (!snapshotData && !isLoadingSnapshot) {
-                                        handleExpandClick();
-                                    }
-                                    setIsMetricsExpanded(!isMetricsExpanded);
-                                }}
+                                onClick={handleExpandClick}
                                 disabled={isLoadingSnapshot}
                                 className="py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
                             >
                                 <img
                                     src="/expand.png"
-                                    alt={isMetricsExpanded ? "Collapse" : "Expand"}
-                                    className={`w-4 h-auto transition-transform ${isMetricsExpanded ? 'rotate-180' : ''}`}
+                                    alt={isSnapshotExpanded ? "Collapse" : "Expand"}
+                                    className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
                                 />
-                                {isMetricsExpanded ? 'Show Less' : 'More'}
+                                {isLoadingSnapshot ? 'Thinking...' : (isSnapshotExpanded ? 'Show Less' : 'Show More')}
                             </button>
                         </div>
 
-                        {isMetricsExpanded && (
+                        {(isLoadingSnapshot || isSnapshotExpanded) && (
                             <div className="mt-1 bg-transparent rounded-lg p-0 text-xs">
                                 {isLoadingSnapshot && (
                                     <LoadingAnimation
-                                        phases={['Researching', 'Thinking', 'Writing']}
-                                        totalDuration={8000}
-                                        textColor="text-blue-600"
+                                        phases={['Thinking']}
+                                        totalDuration={5000}
+                                        textColor="text-gray-500"
+                                        className="text-xs mb-2 italic"
                                     />
                                 )}
 
-                                {snapshotData && <Snapshot snapshot={snapshotData} chatId={chatId} authFetch={authFetch}
+                                {snapshotData && isSnapshotExpanded && <Snapshot snapshot={snapshotData} chatId={chatId} authFetch={authFetch}
                                                            mealName={meal.name}/>}
                             </div>
                         )}

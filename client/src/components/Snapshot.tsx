@@ -75,7 +75,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
         <>
             {isLoadingBadgeExplanation && (
                 <LoadingAnimation
-                    phases={['Researching', 'Thinking', 'Writing']}
+                    phases={['Thinking']}
                     totalDuration={5000}
                     textColor="text-gray-500"
                     className="text-xs mb-2 italic"
