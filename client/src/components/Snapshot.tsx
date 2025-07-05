@@ -123,7 +123,6 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
 
             {snapshotData.notes_table.length > 0 && (
                 <div className="mt-2">
-                    <div className="text-xs font-medium text-gray-700 mb-2">Key Considerations:</div>
                     <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                         <table className="w-full text-xs">
                             <tbody>
