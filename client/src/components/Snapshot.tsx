@@ -70,12 +70,6 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
 
     return (
         <>
-            <div className="text-gray-700 mb-1 py-2">{snapshotData.snapshot}</div>
-
-            {snapshotData.coaching_insight && (
-                <div className="text-xs text-gray-600 italic mb-2">{snapshotData.coaching_insight}</div>
-            )}
-
             {isLoadingBadgeExplanation && (
                 <LoadingAnimation
                     phases={['Researching', 'Thinking', 'Writing']}
