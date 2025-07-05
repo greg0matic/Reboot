@@ -1,0 +1,120 @@
+chunk-276SZO74.js?v=aa4727ff:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+Snapshot.tsx:75 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at Snapshot (Snapshot.tsx:75:34)
+    at renderWithHooks (chunk-276SZO74.js?v=aa4727ff:11548:26)
+    at mountIndeterminateComponent (chunk-276SZO74.js?v=aa4727ff:14926:21)
+    at beginWork (chunk-276SZO74.js?v=aa4727ff:15914:22)
+    at HTMLUnknownElement.callCallback2 (chunk-276SZO74.js?v=aa4727ff:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-276SZO74.js?v=aa4727ff:3699:24)
+    at invokeGuardedCallback (chunk-276SZO74.js?v=aa4727ff:3733:39)
+    at beginWork$1 (chunk-276SZO74.js?v=aa4727ff:19765:15)
+    at performUnitOfWork (chunk-276SZO74.js?v=aa4727ff:19198:20)
+    at workLoopSync (chunk-276SZO74.js?v=aa4727ff:19137:13)
+Snapshot @ Snapshot.tsx:75
+renderWithHooks @ chunk-276SZO74.js?v=aa4727ff:11548
+mountIndeterminateComponent @ chunk-276SZO74.js?v=aa4727ff:14926
+beginWork @ chunk-276SZO74.js?v=aa4727ff:15914
+callCallback2 @ chunk-276SZO74.js?v=aa4727ff:3674
+invokeGuardedCallbackDev @ chunk-276SZO74.js?v=aa4727ff:3699
+invokeGuardedCallback @ chunk-276SZO74.js?v=aa4727ff:3733
+beginWork$1 @ chunk-276SZO74.js?v=aa4727ff:19765
+performUnitOfWork @ chunk-276SZO74.js?v=aa4727ff:19198
+workLoopSync @ chunk-276SZO74.js?v=aa4727ff:19137
+renderRootSync @ chunk-276SZO74.js?v=aa4727ff:19116
+performConcurrentWorkOnRoot @ chunk-276SZO74.js?v=aa4727ff:18678
+workLoop @ chunk-276SZO74.js?v=aa4727ff:197
+flushWork @ chunk-276SZO74.js?v=aa4727ff:176
+performWorkUntilDeadline @ chunk-276SZO74.js?v=aa4727ff:384
+Snapshot.tsx:75 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at Snapshot (Snapshot.tsx:75:34)
+    at renderWithHooks (chunk-276SZO74.js?v=aa4727ff:11548:26)
+    at mountIndeterminateComponent (chunk-276SZO74.js?v=aa4727ff:14926:21)
+    at beginWork (chunk-276SZO74.js?v=aa4727ff:15914:22)
+    at HTMLUnknownElement.callCallback2 (chunk-276SZO74.js?v=aa4727ff:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-276SZO74.js?v=aa4727ff:3699:24)
+    at invokeGuardedCallback (chunk-276SZO74.js?v=aa4727ff:3733:39)
+    at beginWork$1 (chunk-276SZO74.js?v=aa4727ff:19765:15)
+    at performUnitOfWork (chunk-276SZO74.js?v=aa4727ff:19198:20)
+    at workLoopSync (chunk-276SZO74.js?v=aa4727ff:19137:13)
+Snapshot @ Snapshot.tsx:75
+renderWithHooks @ chunk-276SZO74.js?v=aa4727ff:11548
+mountIndeterminateComponent @ chunk-276SZO74.js?v=aa4727ff:14926
+beginWork @ chunk-276SZO74.js?v=aa4727ff:15914
+callCallback2 @ chunk-276SZO74.js?v=aa4727ff:3674
+invokeGuardedCallbackDev @ chunk-276SZO74.js?v=aa4727ff:3699
+invokeGuardedCallback @ chunk-276SZO74.js?v=aa4727ff:3733
+beginWork$1 @ chunk-276SZO74.js?v=aa4727ff:19765
+performUnitOfWork @ chunk-276SZO74.js?v=aa4727ff:19198
+workLoopSync @ chunk-276SZO74.js?v=aa4727ff:19137
+renderRootSync @ chunk-276SZO74.js?v=aa4727ff:19116
+recoverFromConcurrentError @ chunk-276SZO74.js?v=aa4727ff:18736
+performConcurrentWorkOnRoot @ chunk-276SZO74.js?v=aa4727ff:18684
+workLoop @ chunk-276SZO74.js?v=aa4727ff:197
+flushWork @ chunk-276SZO74.js?v=aa4727ff:176
+performWorkUntilDeadline @ chunk-276SZO74.js?v=aa4727ff:384
+chunk-276SZO74.js?v=aa4727ff:14032 The above error occurred in the <Snapshot> component:
+
+    at Snapshot (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/src/components/Snapshot.tsx:24:28)
+    at div
+    at div
+    at div
+    at div
+    at CoachMessage (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/src/components/CoachMessage.tsx:56:32)
+    at div
+    at div
+    at div
+    at ChatInterface (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/src/components/ChatInterface.tsx:32:33)
+    at Home (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/src/pages/Home.tsx:21:32)
+    at RenderedRoute (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=aa4727ff:5374:26)
+    at Routes (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=aa4727ff:6104:3)
+    at AppRoutes (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/src/main.tsx:52:20)
+    at Router (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=aa4727ff:6047:13)
+    at HashRouter (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=aa4727ff:8245:23)
+    at QueryClientProvider (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=aa4727ff:2844:3)
+    at ChatProvider (https://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev/src/contexts/ChatContext.tsx:21:32)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-276SZO74.js?v=aa4727ff:14032
+update.callback @ chunk-276SZO74.js?v=aa4727ff:14052
+callCallback @ chunk-276SZO74.js?v=aa4727ff:11248
+commitUpdateQueue @ chunk-276SZO74.js?v=aa4727ff:11265
+commitLayoutEffectOnFiber @ chunk-276SZO74.js?v=aa4727ff:17093
+commitLayoutMountEffects_complete @ chunk-276SZO74.js?v=aa4727ff:17980
+commitLayoutEffects_begin @ chunk-276SZO74.js?v=aa4727ff:17969
+commitLayoutEffects @ chunk-276SZO74.js?v=aa4727ff:17920
+commitRootImpl @ chunk-276SZO74.js?v=aa4727ff:19353
+commitRoot @ chunk-276SZO74.js?v=aa4727ff:19277
+finishConcurrentRender @ chunk-276SZO74.js?v=aa4727ff:18760
+performConcurrentWorkOnRoot @ chunk-276SZO74.js?v=aa4727ff:18718
+workLoop @ chunk-276SZO74.js?v=aa4727ff:197
+flushWork @ chunk-276SZO74.js?v=aa4727ff:176
+performWorkUntilDeadline @ chunk-276SZO74.js?v=aa4727ff:384
+chunk-276SZO74.js?v=aa4727ff:19413 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at Snapshot (Snapshot.tsx:75:34)
+    at renderWithHooks (chunk-276SZO74.js?v=aa4727ff:11548:26)
+    at mountIndeterminateComponent (chunk-276SZO74.js?v=aa4727ff:14926:21)
+    at beginWork (chunk-276SZO74.js?v=aa4727ff:15914:22)
+    at beginWork$1 (chunk-276SZO74.js?v=aa4727ff:19753:22)
+    at performUnitOfWork (chunk-276SZO74.js?v=aa4727ff:19198:20)
+    at workLoopSync (chunk-276SZO74.js?v=aa4727ff:19137:13)
+    at renderRootSync (chunk-276SZO74.js?v=aa4727ff:19116:15)
+    at recoverFromConcurrentError (chunk-276SZO74.js?v=aa4727ff:18736:28)
+    at performConcurrentWorkOnRoot (chunk-276SZO74.js?v=aa4727ff:18684:30)
+Snapshot @ Snapshot.tsx:75
+renderWithHooks @ chunk-276SZO74.js?v=aa4727ff:11548
+mountIndeterminateComponent @ chunk-276SZO74.js?v=aa4727ff:14926
+beginWork @ chunk-276SZO74.js?v=aa4727ff:15914
+beginWork$1 @ chunk-276SZO74.js?v=aa4727ff:19753
+performUnitOfWork @ chunk-276SZO74.js?v=aa4727ff:19198
+workLoopSync @ chunk-276SZO74.js?v=aa4727ff:19137
+renderRootSync @ chunk-276SZO74.js?v=aa4727ff:19116
+recoverFromConcurrentError @ chunk-276SZO74.js?v=aa4727ff:18736
+performConcurrentWorkOnRoot @ chunk-276SZO74.js?v=aa4727ff:18684
+workLoop @ chunk-276SZO74.js?v=aa4727ff:197
+flushWork @ chunk-276SZO74.js?v=aa4727ff:176
+performWorkUntilDeadline @ chunk-276SZO74.js?v=aa4727ff:384
+client:536 WebSocket connection to 'wss://a63cf724-62d6-4f2f-9b6e-3094b26040bc-00-2mzz0wo3d579t.spock.replit.dev:24678/?token=a3ucQSV4wf11' failed: 
+setupWebSocket @ client:536
+(anonymous) @ client:531
+client:560 [vite] server connection lost. Polling for restart...
