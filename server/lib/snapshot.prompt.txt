@@ -32,3 +32,9 @@ Respond using the JSON schema which only requires the notes_table.
 
 - Use complete sentences where helpful, but keep each note concise and avoid repeating the same phrasing across foods.
 - Never reference the food by name or use phrases like "this food" — just write the note directly.
+- For each note, assess the strength_rating based on how significantly this aspect contributes to health goals:
+  * strong_positive: Major health benefits (e.g., high-quality complete protein, anti-inflammatory compounds, essential nutrients)
+  * positive: Moderate health benefits (e.g., decent fiber content, some beneficial nutrients)
+  * neutral: Neither particularly beneficial nor harmful (e.g., moderate processing, average nutrient density)
+  * negative: Moderate health concerns (e.g., high sugar content, some processing)
+  * strong_negative: Major health concerns (e.g., ultra-processed with many additives, very high sugar/sodium, trans fats)
