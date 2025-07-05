@@ -228,14 +228,14 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                             <button
                                 onClick={handleNutritionalProfileClick}
                                 disabled={isLoadingNutritionalProfile}
-                                className="py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
+                                className="py-0 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
                             >
                                 <img
                                     src="/expand.png"
                                     alt={nutritionalProfileData ? "Collapse" : "Expand"}
                                     className={`w-4 h-auto transition-transform ${nutritionalProfileData ? 'rotate-180' : ''}`}
                                 />
-                                {isLoadingNutritionalProfile ? 'Thinking...' : (nutritionalProfileData ? 'Show Less' : 'Full Nutritional Profile')}
+                                {isLoadingNutritionalProfile ? 'Thinking...' : (nutritionalProfileData ? 'Show Less' : 'Full Profile')}
                             </button>
                         </div>
 
@@ -584,11 +584,11 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                         )}
 
                         {/* Show more / Show less button */}
-                        <div className="flex justify-end mt-2">
+                        <div className="flex justify-end mt-0">
                             <button
                                 onClick={handleExpandClick}
                                 disabled={isLoadingSnapshot}
-                                className="py-2 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
+                                className="py-0 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
                             >
                                 <img
                                     src="/expand.png"
