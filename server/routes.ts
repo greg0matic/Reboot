@@ -311,6 +311,53 @@ export function registerRoutes(app: Express): void {
             ...sum
         });
 
+        // Generate meal notes using already deduplicated components
+        let mealNotesJson = null;
+        try {
+            // Extract meal components from the already processed result
+            const mealComponents: MealComponent[] = [];
+
+            result.forEach(row => {
+                if (row.role !== 'assistant') return;
+
+                let mealComponent: MealComponent;
+                try {
+                    mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
+                } catch {
+                    return;
+                }
+
+                const componentName = mealComponent.user_response.component_metrics.name;
+                if (seen.has(componentName)) {
+                    mealComponents.push(mealComponent);
+                }
+            });
+
+            if (mealComponents.length > 0) {
+                const mealNotes = await chatMealNotes(mealComponents, sum);
+                mealNotesJson = JSON.stringify(mealNotes);
+
+                // Store meal notes in memory table with unique key
+                const memoryKey = `meal_notes_${chatId}_${body.mealType}_${body.date.getTime()}`;
+
+                // Try to insert, if conflict then update
+                try {
+                    await db.insert(memoryTable).values({
+                        userId: memoryKey, // Using userId field as key since it's the primary key
+                        memory: mealNotesJson
+                    });
+                } catch (conflictError) {
+                    // Update existing record
+                    await db.update(memoryTable)
+                        .set({ memory: mealNotesJson })
+                        .where(eq(memoryTable.userId, memoryKey));
+                }
+            }
+        } catch (error) {
+            console.error('Error generating meal notes:', error);
+            // Don't fail the consume operation if notes generation fails
+        }
+
         res.json({
             chatId: chatId,
         });
@@ -584,23 +631,23 @@ export function registerRoutes(app: Express): void {
 
             messages.forEach(row => {
                 if (row.role !== 'assistant') return;
-                
+
                 let mealComponent: MealComponent;
                 try {
                     mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
                 } catch {
                     return;
                 }
-                
+
                 const componentName = mealComponent.user_response.component_metrics.name;
                 if (seen.has(componentName)) {
                     return;
                 }
                 seen.add(componentName);
-                
+
                 // Add to components array
                 mealComponents.push(mealComponent);
-                
+
                 // Add to aggregated metrics
                 const metrics = mealComponent.user_response.component_metrics.nutritional_metrics;
                 aggregatedMetrics.calories += metrics.calories;
@@ -615,7 +662,7 @@ export function registerRoutes(app: Express): void {
 
             // Generate meal notes using OpenAI
             const mealNotes = await chatMealNotes(mealComponents, aggregatedMetrics);
-            
+
             res.json(mealNotes);
         } catch (error) {
             console.error('Meal notes error:', error);
