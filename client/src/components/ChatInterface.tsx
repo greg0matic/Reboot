@@ -211,10 +211,22 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             });
 
             if (!notesResponse.ok) {
+                const errorText = await notesResponse.text();
+                console.error('Meal notes error response:', errorText);
                 throw new Error(`Failed to generate meal notes: ${notesResponse.status}`);
             }
 
-            const notes = await notesResponse.json() as MealNotesResponse;
+            const responseText = await notesResponse.text();
+            console.log('Meal notes response text:', responseText);
+            
+            let notes: MealNotesResponse;
+            try {
+                notes = JSON.parse(responseText) as MealNotesResponse;
+            } catch (parseError) {
+                console.error('JSON parse error:', parseError);
+                console.error('Response text that failed to parse:', responseText);
+                throw new Error('Failed to parse meal notes response');
+            }
             setMealNotes(notes);
             setIsLogDialogOpen(true);
         } catch (error) {
