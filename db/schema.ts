@@ -69,5 +69,5 @@ export const weighTable = pgTable('weigh', {
 
 export const memoryTable = pgTable('memory', {
   userId: uuid('user_id').primaryKey().notNull(),
-  memory: text("memory").notNull(),
+  notes: text("notes").notNull(),
 }).enableRLS();

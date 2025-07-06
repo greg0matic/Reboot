@@ -346,12 +346,12 @@ export function registerRoutes(app: Express): void {
                 try {
                     await db.insert(memoryTable).values({
                         userId: memoryKey, // Using userId field as key since it's the primary key
-                        memory: mealNotesJson
+                        notes: mealNotesJson
                     });
                 } catch (conflictError) {
                     // Update existing record
                     await db.update(memoryTable)
-                        .set({ memory: mealNotesJson })
+                        .set({ notes: mealNotesJson })
                         .where(eq(memoryTable.userId, memoryKey));
                 }
             }

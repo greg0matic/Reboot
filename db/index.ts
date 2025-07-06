@@ -18,5 +18,5 @@ export async function getMemoryByUserId(userId: string) {
       .where(eq(schema.memoryTable.userId, userId));
 
   // If userId is primary key, result will have max one item
-  return result.length > 0 ? result[0].memory : '';
+  return result.length > 0 ? result[0].notes : '';
 }
