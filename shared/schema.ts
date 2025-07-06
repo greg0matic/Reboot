@@ -259,6 +259,12 @@ export const MealNotesResponseSchema = z.object({
 
 export type MealNotesResponse = z.infer<typeof MealNotesResponseSchema>;
 
+export const MealNotesRequestSchema = z.object({
+  chatId: z.string(),
+});
+
+export type MealNotesRequest = z.infer<typeof MealNotesRequestSchema>;
+
 export const NutritionalProfileRequestSchema = z.object({
   chatId: z.string(),
   foodItem: z.string(),
