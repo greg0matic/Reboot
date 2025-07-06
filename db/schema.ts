@@ -70,4 +70,7 @@ export const memoryTable = pgTable('memory', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: text('user_id').notNull(),
   notes: text("notes").notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+  timezone: text("timezone").notNull(),
+  mealType: mealTypeEnum("meal_type").notNull(),
 }).enableRLS();
