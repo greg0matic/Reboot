@@ -1,0 +1,12 @@
+{
+  "day_rating": 1–5,
+  "top_line_metrics": {
+    "calories": number,
+    "fat_g": number,
+    "protein_g": number,
+    "carbs_g": number
+  },
+  "positives": [string],
+  "negatives": [string],
+  "insight_summary": string
+}
