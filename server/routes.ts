@@ -342,18 +342,11 @@ export function registerRoutes(app: Express): void {
                 // Store meal notes in memory table with unique key
                 const memoryKey = `meal_notes_${chatId}_${body.mealType}_${body.date.getTime()}`;
 
-                // Try to insert, if conflict then update (same pattern as consumed table)
-                try {
-                    await db.insert(memoryTable).values({
-                        userId: memoryKey,
-                        notes: mealNotesJson
-                    });
-                } catch (conflictError) {
-                    // Update existing record
-                    await db.update(memoryTable)
-                        .set({ notes: mealNotesJson })
-                        .where(eq(memoryTable.userId, memoryKey));
-                }
+                // Simple insert, exactly like consumed table
+                await db.insert(memoryTable).values({
+                    userId: memoryKey,
+                    notes: mealNotesJson
+                });
             }
         } catch (error) {
             console.error('Error generating meal notes:', error);
