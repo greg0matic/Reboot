@@ -254,7 +254,11 @@ export const MealNotesResponseSchema = z.object({
   }),
   positives: z.array(z.string()).describe("Array of positive aspects of the meal"),
   negatives: z.array(z.string()).describe("Array of concerning aspects of the meal"),
-  insight_summary: z.string().describe("1-2 sentence summary for assistant reflection or discussion")
+  insight_summary: z.string().describe("1-2 sentence summary for assistant reflection or discussion"),
+  improvement_suggestions: z.array(z.object({
+    suggestion: z.string().describe("A short, specific change to the meal"),
+    reason: z.string().describe("Why the change would help (e.g., reduce calories, cut sugar, increase fullness)")
+  })).describe("Array of 2-3 actionable suggestions that would improve the meal's nutritional profile")
 });
 
 export type MealNotesResponse = z.infer<typeof MealNotesResponseSchema>;
