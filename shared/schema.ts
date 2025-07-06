@@ -207,7 +207,8 @@ export const SnapshotResponseSchema = z.object({
         "Organic Options"
       ]),
       notes: z.string(),
-      is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance.")
+      is_positive: z.boolean().describe("Whether this consideration is particularly positive for health, longevity, or performance."),
+      strength_rating: z.enum(['strong_positive', 'positive', 'neutral', 'negative', 'strong_negative']).describe("How strong of a positive or negative effect this has.")
     })
   ).length(7).describe("Table listing 7 fixed notes in order: Macronutrient Role, Processing, Glycemic Impact, Calories, HELP Nutrients, Sustainability, Organic Options.")
 });

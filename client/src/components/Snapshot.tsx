@@ -118,13 +118,34 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                                         {item.category}
                                     </td>
                                     <td className="px-3 py-2 text-gray-600 relative">
-                                        <div className={item.is_positive ? "pr-8" : ""}>
+                                        <div className="pr-8">
                                             {item.notes}
                                         </div>
-                                        {item.is_positive && (
+                                        {item.strength_rating === 'strong_positive' && (
+                                            <img
+                                                src="/check_positive.png"
+                                                alt="Strong Positive"
+                                                className="absolute top-2 right-2 w-6 h-6"
+                                            />
+                                        )}
+                                        {item.strength_rating === 'positive' && (
                                             <img
                                                 src="/check_positive.png"
                                                 alt="Positive"
+                                                className="absolute top-2 right-2 w-6 h-6 opacity-40"
+                                            />
+                                        )}
+                                        {item.strength_rating === 'negative' && (
+                                            <img
+                                                src="/check_negative.png"
+                                                alt="Negative"
+                                                className="absolute top-2 right-2 w-6 h-6 opacity-40"
+                                            />
+                                        )}
+                                        {item.strength_rating === 'strong_negative' && (
+                                            <img
+                                                src="/check_negative.png"
+                                                alt="Strong Negative"
                                                 className="absolute top-2 right-2 w-6 h-6"
                                             />
                                         )}

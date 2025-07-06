@@ -25,10 +25,20 @@ Respond using the JSON schema which only requires the notes_table.
 
   2. Processing – Note the degree of processing. Call out any added fats, sugars, preservatives, or chemicals.
   3. Glycemic Impact – Report GI and GL (approximate or range) and explain why (e.g. presence of fiber, starch type, ripeness).
-  4. Calories – Comment on calorie density in the context of how filling, efficient, or indulgent it is.
-  5. HELP Nutrients – Highlight any standout nutrients among those essential for Health, Longevity, and Performance (Protein, Leucine, Omega-3s, Magnesium, Potassium, Choline, Creatine, Vitamin D, Vitamin K2, Zinc).
+  4. Calories
+     – Comment on calorie density in the context of how filling, efficient, or indulgent it is.
+     - Report on Calorie Density = Calories / Grams of Food (Optimal range for weight loss: < 1.5 cal/g) and Protein Efficiency = Calories / Grams of Protein (Optimal range: < 7.5 cal/g protein).
+  5. HELP Nutrients – Highlight any standout nutrients among those essential for Health, Longevity, and Performance  (Protein, Leucine, Omega-3s, Magnesium, Potassium, Choline, Creatine, Vitamin D, Vitamin K2, Zinc).
   6. Sustainability – Briefly note environmental considerations: water use, emissions, transport, or farming methods.
   7. Organic Options – Indicate whether organic versions are available and whether choosing organic offers meaningful benefits (e.g. pesticide reduction, nutrient differences).
 
 - Use complete sentences where helpful, but keep each note concise and avoid repeating the same phrasing across foods.
 - Never reference the food by name or use phrases like "this food" — just write the note directly.
+
+- For the Macros, GI, Calories and HELP Nutrient notes, assess the strength_rating based on how significantly this aspect contributes to weight loss, health and performance goals:
+  * strong_positive: Major health benefits (e.g., high-quality complete protein, anti-inflammatory compounds, essential nutrients)
+  * positive: Moderate health benefits (e.g., decent fiber content, some beneficial nutrients)
+  * neutral: Neither particularly beneficial nor harmful (e.g., moderate processing, average nutrient density)
+  * negative: Moderate health concerns (e.g., high sugar content, some processing)
+  * strong_negative: Major health concerns (e.g., ultra-processed with many additives, very high sugar/sodium, trans fats)
+  - For Processing, Sustainability and Organic Notes, assess the strength_rating based on degree (e.g. minimally processed or no processing is strong_positive)
