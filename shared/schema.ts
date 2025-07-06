@@ -243,6 +243,21 @@ export const BadgeExplanationResponseSchema = z.object({
 
 export type BadgeExplanationResponse = z.infer<typeof BadgeExplanationResponseSchema>;
 
+export const MealNotesResponseSchema = z.object({
+  day_rating: z.number().int().min(1).max(5).describe("Rating from 1-5 based on overall balance, quality, quantity, and alignment with healthy eating principles"),
+  top_line_metrics: z.object({
+    calories: z.number().describe("Total calories from all meal components"),
+    fat_g: z.number().describe("Total grams of fat from all meal components"),
+    protein_g: z.number().describe("Total grams of protein from all meal components"),
+    carbs_g: z.number().describe("Total grams of carbohydrates from all meal components")
+  }),
+  positives: z.array(z.string()).describe("Array of positive aspects of the meal"),
+  negatives: z.array(z.string()).describe("Array of concerning aspects of the meal"),
+  insight_summary: z.string().describe("1-2 sentence summary for assistant reflection or discussion")
+});
+
+export type MealNotesResponse = z.infer<typeof MealNotesResponseSchema>;
+
 export const NutritionalProfileRequestSchema = z.object({
   chatId: z.string(),
   foodItem: z.string(),
