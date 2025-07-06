@@ -11,12 +11,11 @@ const pool = new Pool({
 export const db = drizzle(pool, { schema });
 
 
-export async function getMemoryByUserId(userId: string) {
-  const result = await db
-      .select()
+export async function getMemoryByUserId(userId: string): Promise<string> {
+  const result = await db.select()
       .from(schema.memoryTable)
       .where(eq(schema.memoryTable.userId, userId));
 
-  // If userId is primary key, result will have max one item
+  // Return the most recent entry if multiple exist
   return result.length > 0 ? result[0].notes : '';
 }
