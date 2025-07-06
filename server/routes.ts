@@ -316,6 +316,7 @@ export function registerRoutes(app: Express): void {
         try {
             // Extract meal components from the already processed result
             const mealComponents: MealComponent[] = [];
+            const mealSeen = new Set<string>();
 
             result.forEach(row => {
                 if (row.role !== 'assistant') return;
@@ -328,7 +329,8 @@ export function registerRoutes(app: Express): void {
                 }
 
                 const componentName = mealComponent.user_response.component_metrics.name;
-                if (seen.has(componentName)) {
+                if (!mealSeen.has(componentName)) {
+                    mealSeen.add(componentName);
                     mealComponents.push(mealComponent);
                 }
             });
