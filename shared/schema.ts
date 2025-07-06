@@ -244,6 +244,7 @@ export const BadgeExplanationResponseSchema = z.object({
 export type BadgeExplanationResponse = z.infer<typeof BadgeExplanationResponseSchema>;
 
 export const MealNotesResponseSchema = z.object({
+  meal_name: z.string().describe("Short, descriptive name that summarizes the meal in 7–12 words"),
   day_rating: z.number().int().min(1).max(5).describe("Rating from 1-5 based on overall balance, quality, quantity, and alignment with healthy eating principles"),
   top_line_metrics: z.object({
     calories: z.number().describe("Total calories from all meal components"),
@@ -257,6 +258,12 @@ export const MealNotesResponseSchema = z.object({
 });
 
 export type MealNotesResponse = z.infer<typeof MealNotesResponseSchema>;
+
+export const MealNotesRequestSchema = z.object({
+  chatId: z.string(),
+});
+
+export type MealNotesRequest = z.infer<typeof MealNotesRequestSchema>;
 
 export const NutritionalProfileRequestSchema = z.object({
   chatId: z.string(),
