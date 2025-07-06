@@ -345,7 +345,7 @@ export function registerRoutes(app: Express): void {
                 // Try to insert, if conflict then update
                 try {
                     await db.insert(memoryTable).values({
-                        userId: memoryKey, // Using userId field as key since it's the primary key
+                        userId: memoryKey,
                         notes: mealNotesJson
                     });
                 } catch (conflictError) {
