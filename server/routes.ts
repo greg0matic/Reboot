@@ -344,8 +344,11 @@ export function registerRoutes(app: Express): void {
 
                 // Simple insert, exactly like consumed table
                 await db.insert(memoryTable).values({
-                    userId: memoryKey,
-                    notes: mealNotesJson
+                    userId: req.user.sub,
+                    notes: JSON.stringify({
+                        memory_key: memoryKey,
+                        meal_notes: JSON.parse(mealNotesJson)
+                    })
                 });
             }
         } catch (error) {
