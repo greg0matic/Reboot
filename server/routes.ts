@@ -342,10 +342,18 @@ export function registerRoutes(app: Express): void {
                 // Store meal notes in memory table with unique key
                 const memoryKey = `meal_notes_${chatId}_${body.mealType}_${body.date.getTime()}`;
 
+                // Include meal_type in the notes structure
+                const notesWithMealType = JSON.stringify({
+                    ...JSON.parse(mealNotesJson),
+                    meal_type: body.mealType
+                });
+
                 // Simple insert, exactly like consumed table
                 await db.insert(memoryTable).values({
                     userId: req.user.sub,
-                    notes: mealNotesJson
+                    notes: notesWithMealType,
+                    createdAt: body.date,
+                    timezone: body.timezone
                 });
             }
         } catch (error) {
