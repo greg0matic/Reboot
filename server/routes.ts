@@ -665,7 +665,8 @@ export function registerRoutes(app: Express): void {
 
             // Generate meal notes using OpenAI
             const mealNotes = await chatMealNotes(mealComponents, aggregatedMetrics);
-
+            
+            console.log('Generated meal notes:', JSON.stringify(mealNotes, null, 2));
             res.json(mealNotes);
         } catch (error) {
             console.error('Meal notes error:', error);
