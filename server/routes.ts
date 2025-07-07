@@ -611,7 +611,7 @@ export function registerRoutes(app: Express): void {
     });
 
     // Meal notes endpoint
-    app.post('/api/meal-notes', authenticateJWT, async (req, res) => {
+    app.post('/api/chat/meal-notes', authenticateJWT, async (req, res) => {
         try {
             const requestData = MealNotesRequestSchema.parse(req.body);
             const { chatId } = requestData;
