@@ -434,12 +434,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                            <div>Calories: <span className="font-medium">{mealNotes.top_line_metrics.calories}</span></div>
-                            <div>Protein: <span className="font-medium">{mealNotes.top_line_metrics.protein_g}g</span></div>
-                            <div>Fat: <span className="font-medium">{mealNotes.top_line_metrics.fat_g}g</span></div>
-                            <div>Carbs: <span className="font-medium">{mealNotes.top_line_metrics.carbs_g}g</span></div>
-                        </div>
+                        
 
                         {mealNotes.positives.length > 0 && (
                             <div>
