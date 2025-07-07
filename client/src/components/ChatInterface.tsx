@@ -482,36 +482,20 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             <span className="text-gray-700">{mealNotes.insight_summary}</span>
                         </div>
 
-                        <div className="space-y-3">
-                            <Calendar
-                                mode="single"
-                                selected={selectedDateState}
-                                onSelect={setSelectedDateState}
-                                className="rounded-md border bg-white"
-                            />
-
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => handleLogMeal(LogTimeType.today)}
-                                    className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-md text-sm"
-                                    disabled={isLoading}
-                                >
-                                    {isLoading ? 'Saving...' : 'Log Today'}
-                                </button>
-                                <button
-                                    onClick={() => handleLogMeal(LogTimeType.calendar)}
-                                    className="flex-1 px-4 py-2 bg-green-500 text-white rounded-md text-sm"
-                                    disabled={isLoading}
-                                >
-                                    {isLoading ? 'Saving...' : 'Log Selected Date'}
-                                </button>
-                                <button
-                                    onClick={() => setIsLogDialogOpen(false)}
-                                    className="px-4 py-2 bg-gray-400 text-white rounded-md text-sm"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={handleConfirmLog}
+                                className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-md text-sm"
+                                disabled={isLoading}
+                            >
+                                {isLoading ? 'Saving...' : 'Log'}
+                            </button>
+                            <button
+                                onClick={() => setIsLogDialogOpen(false)}
+                                className="px-4 py-2 bg-gray-400 text-white rounded-md text-sm"
+                            >
+                                Cancel
+                            </button>
                         </div>
                     </div>
                 </div>
