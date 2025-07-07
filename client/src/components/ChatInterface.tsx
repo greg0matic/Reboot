@@ -454,7 +454,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                         </tr>
                                     )}
                                     {mealNotes.negatives.length > 0 && (
-                                        <tr className="bg-gray-50">
+                                        <tr style={{backgroundColor: '#F3F4F6'}}>
                                             <td className="px-3 py-2 text-gray-600">
                                                 <div className="font-medium text-gray-700 mb-1">Areas for Improvement</div>
                                                 <div className="space-y-1">
@@ -476,7 +476,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     <table className="w-full text-xs">
                                         <tbody>
                                             {mealNotes.improvement_suggestions.map((suggestion, i) => (
-                                                <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                <tr key={i} className="bg-white" style={i % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                     <td className="px-3 py-2 text-gray-600">
                                                         <div className="font-medium text-gray-700 mb-1">{suggestion.suggestion}</div>
                                                         <div>{suggestion.reason}</div>
