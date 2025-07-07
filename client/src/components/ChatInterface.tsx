@@ -434,7 +434,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             </div>
                         </div>
 
-                        <div className="text-xs text-gray-600 mb-2">
+                        <div className="text-xs text-gray-600 mt-1 mb-2">
                             {mealNotes.insight_summary}
                         </div>
 
