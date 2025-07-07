@@ -303,7 +303,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                     sections.push(
                                                         <tr key={`basic-${item.label}`}
-                                                            className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                            className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                             <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                 {item.label}
                                                             </td>
@@ -344,7 +344,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                         sections.push(
                                                             <tr key="total-fat"
-                                                                className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                                 <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                     {totalFat.label}
                                                                 </td>
@@ -360,7 +360,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                     subFats.forEach(item => {
                                                         sections.push(
                                                             <tr key={`fat-${item.label}`}
-                                                                className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                                 <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
                                                                     {item.label}
                                                                 </td>
@@ -402,7 +402,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                         sections.push(
                                                             <tr key="total-carbs"
-                                                                className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                                className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                             <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                                 {totalCarbs.label}
                                                             </td>
@@ -445,7 +445,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
 
                                                     sections.push(
                                                         <tr key={`carb-${item.label}`}
-                                                            className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                            className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                             <td className={`px-3 py-2 border-r border-gray-200 w-1/2 pl-6 ${isEmphasized ? 'font-medium text-gray-700' : 'text-gray-600'}`}>
                                                                 {item.label}
                                                             </td>
@@ -463,7 +463,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 // Section header
                                                 sections.push(
                                                     <tr key="vitamins-minerals-header"
-                                                        className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                        className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                         <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/2">
                                                             Vitamins & Minerals
                                                         </td>
@@ -478,7 +478,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                                 vitaminMineralItems.forEach(item => {
                                                     sections.push(
                                                         <tr key={`vitamin-${item.label}`}
-                                                            className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                            className={rowIndex % 2 === 0 ? "bg-white" : ""} style={rowIndex % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
                                                             <td className="px-3 py-2 text-gray-600 border-r border-gray-200 w-1/2 pl-6">
                                                                 {item.label}
                                                             </td>
