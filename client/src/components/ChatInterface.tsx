@@ -410,11 +410,11 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     }}/>
                 </div>
                 <button 
-                    onClick={handleLogClick}
-                    disabled={isLoadingNotes}
+                    onClick={isLogDialogOpen ? handleConfirmLog : handleLogClick}
+                    disabled={isLoadingNotes || (isLogDialogOpen && isLoading)}
                     className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
                 >
-                    {isLoadingNotes ? '...' : 'Log'}
+                    {isLoadingNotes ? '...' : (isLogDialogOpen && isLoading) ? 'Saving...' : 'Log'}
                 </button>
             </div>
 
