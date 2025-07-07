@@ -421,7 +421,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             {/* Expanded Meal Notes Section */}
             {isLogDialogOpen && mealNotes && (
                 <div className="px-4 pb-2 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
-                    <div className="space-y-4">
+                    <div className="space-y-2">
                         <div>
                             <h3 className="font-semibold text-sm text-gray-900">{mealNotes.meal_name}</h3>
                             <div className="flex items-center gap-2 mt-0.5 mb-0">
@@ -434,7 +434,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             </div>
                         </div>
 
-                        <div className="text-xs text-gray-600 mt-1 mb-2">
+                        <div className="text-xs text-gray-600 mb-2">
                             {mealNotes.insight_summary}
                         </div>
 
@@ -477,7 +477,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
                         {mealNotes.improvement_suggestions.length > 0 && (
                             <div className="mt-4">
-                                <h4 className="font-medium text-gray-700 mb-2">Improvement Suggestions</h4>
+                                <h4 className="font-medium text-gray-700 mb-2">Suggestions</h4>
                                 <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                     <table className="w-full text-xs">
                                         <tbody>
