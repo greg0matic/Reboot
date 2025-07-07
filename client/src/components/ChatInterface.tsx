@@ -436,48 +436,64 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
                         
 
-                        {mealNotes.positives.length > 0 && (
-                            <div>
-                                <h4 className="font-medium text-green-700 mb-2">✓ Positives</h4>
-                                <ul className="text-sm space-y-1">
-                                    {mealNotes.positives.map((positive, i) => (
-                                        <li key={i} className="text-green-600">• {positive}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-
-                        {mealNotes.negatives.length > 0 && (
-                            <div>
-                                <h4 className="font-medium text-red-700 mb-2">⚠ Areas for Improvement</h4>
-                                <ul className="text-sm space-y-1">
-                                    {mealNotes.negatives.map((negative, i) => (
-                                        <li key={i} className="text-red-600">• {negative}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                        <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                            <table className="w-full text-xs">
+                                <tbody>
+                                    {mealNotes.positives.length > 0 && (
+                                        <tr className="bg-white">
+                                            <td className="px-3 py-2 text-gray-600">
+                                                <div className="font-medium text-gray-700 mb-1">Positives</div>
+                                                <div className="space-y-1">
+                                                    {mealNotes.positives.map((positive, i) => (
+                                                        <div key={i}>• {positive}</div>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                    {mealNotes.negatives.length > 0 && (
+                                        <tr className="bg-gray-50">
+                                            <td className="px-3 py-2 text-gray-600">
+                                                <div className="font-medium text-gray-700 mb-1">Areas for Improvement</div>
+                                                <div className="space-y-1">
+                                                    {mealNotes.negatives.map((negative, i) => (
+                                                        <div key={i}>• {negative}</div>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                    <tr className={(mealNotes.positives.length + mealNotes.negatives.length) % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                        <td className="px-3 py-2 text-gray-600">
+                                            <div className="font-medium text-gray-700 mb-1">Summary</div>
+                                            <div>{mealNotes.insight_summary}</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
                         {mealNotes.improvement_suggestions.length > 0 && (
-                            <div>
-                                <h4 className="font-medium text-blue-700 mb-2">💡 Improvement Suggestions</h4>
-                                <div className="text-sm space-y-2">
-                                    {mealNotes.improvement_suggestions.map((suggestion, i) => (
-                                        <div key={i} className="bg-blue-50 p-2 rounded">
-                                            <div className="font-medium text-blue-800">{suggestion.suggestion}</div>
-                                            <div className="text-blue-600 text-xs mt-1">{suggestion.reason}</div>
-                                        </div>
-                                    ))}
+                            <div className="mt-4">
+                                <h4 className="font-medium text-gray-700 mb-2">Improvement Suggestions</h4>
+                                <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                    <table className="w-full text-xs">
+                                        <tbody>
+                                            {mealNotes.improvement_suggestions.map((suggestion, i) => (
+                                                <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                    <td className="px-3 py-2 text-gray-600">
+                                                        <div className="font-medium text-gray-700 mb-1">{suggestion.suggestion}</div>
+                                                        <div>{suggestion.reason}</div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         )}
 
-                        <div className="bg-gray-50 p-3 rounded text-sm">
-                            <span className="font-medium">Summary: </span>
-                            <span className="text-gray-700">{mealNotes.insight_summary}</span>
-                        </div>
-
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 mt-4">
                             <button
                                 onClick={handleConfirmLog}
                                 className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-md text-sm"
