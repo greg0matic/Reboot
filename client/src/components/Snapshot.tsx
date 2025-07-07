@@ -113,7 +113,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                         <table className="w-full text-xs">
                             <tbody>
                             {snapshotData.notes_table.map((item, index) => (
-                                <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-[#F3F4F6]"}>
                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                         {item.category}
                                     </td>
