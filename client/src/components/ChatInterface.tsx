@@ -400,7 +400,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
     return (
         <div className="flex flex-col h-[100vh] bg-white">
-            <div className="bg-blue_component h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0">
+            <div className="h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0" style={{backgroundColor: '#F0F8FF'}}>
                 <div className="flex-1 cursor-pointer" onClick={() => navigate("/")}>
                     <NutritionMetrics metrics={{
                         calories: metrics.calories,
