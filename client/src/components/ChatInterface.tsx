@@ -447,7 +447,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                                 <div className="font-medium text-gray-700 mb-1">Positives</div>
                                                 <div className="space-y-1">
                                                     {mealNotes.positives.map((positive, i) => (
-                                                        <div key={i}>• {positive}</div>
+                                                        <div key={i} className="flex">
+                                                            <span className="mr-2 flex-shrink-0">•</span>
+                                                            <span>{positive}</span>
+                                                        </div>
                                                     ))}
                                                 </div>
                                             </td>
@@ -459,7 +462,10 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                                 <div className="font-medium text-gray-700 mb-1">Areas for Improvement</div>
                                                 <div className="space-y-1">
                                                     {mealNotes.negatives.map((negative, i) => (
-                                                        <div key={i}>• {negative}</div>
+                                                        <div key={i} className="flex">
+                                                            <span className="mr-2 flex-shrink-0">•</span>
+                                                            <span>{negative}</span>
+                                                        </div>
                                                     ))}
                                                 </div>
                                             </td>
