@@ -420,11 +420,11 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
             {/* Expanded Meal Notes Section */}
             {isLogDialogOpen && mealNotes && (
-                <div className="px-4 pb-4 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
+                <div className="px-4 pb-2 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
                     <div className="space-y-4">
                         <div>
                             <h3 className="font-semibold text-sm text-gray-900">{mealNotes.meal_name}</h3>
-                            <div className="flex items-center gap-2 mt-0.5 mb-1">
+                            <div className="flex items-center gap-2 mt-0.5 mb-0">
                                 {/* <span className="text-sm text-gray-600 font-bold">Rating:</span> */}
                                 <div className="flex">
                                     {Array.from({length: 5}, (_, i) => (
@@ -434,7 +434,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             </div>
                         </div>
 
-                        <div className="text-xs text-gray-600 mb-4">
+                        <div className="text-xs text-gray-600 mb-2">
                             {mealNotes.insight_summary}
                         </div>
 
