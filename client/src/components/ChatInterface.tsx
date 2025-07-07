@@ -426,9 +426,9 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             <h3 className="font-semibold text-sm text-gray-900">{mealNotes.meal_name}</h3>
                             <div className="flex items-center gap-2 mt-0.5 mb-0">
                                 {/* <span className="text-sm text-gray-600 font-bold">Rating:</span> */}
-                                <div className="flex">
+                                <div className="flex leading-none">
                                     {Array.from({length: 5}, (_, i) => (
-                                        <span key={i} className={`text-3xl ${i < mealNotes.day_rating ? "text-yellow-400" : "text-gray-300"}`}>★</span>
+                                        <span key={i} className={`text-3xl leading-none ${i < mealNotes.day_rating ? "text-yellow-400" : "text-gray-300"}`}>★</span>
                                     ))}
                                 </div>
                             </div>
