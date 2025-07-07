@@ -414,7 +414,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     disabled={isLoadingNotes || (isLogDialogOpen && isLoading)}
                     className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
                 >
-                    {isLoadingNotes ? '...' : (isLogDialogOpen && isLoading) ? 'Saving...' : 'Log'}
+                    {isLoadingNotes ? '...' : (isLogDialogOpen && isLoading) ? 'Saving' : 'Log'}
                 </button>
             </div>
 
@@ -428,7 +428,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 {/* <span className="text-sm text-gray-600 font-bold">Rating:</span> */}
                                 <div className="flex leading-none">
                                     {Array.from({length: 5}, (_, i) => (
-                                        <span key={i} className={`text-3xl leading-none ${i < mealNotes.day_rating ? "text-yellow-400" : "text-gray-300"}`}>★</span>
+                                        <span key={i} className={`text-3xl leading-none ${i < mealNotes.day_rating ? "text-[#3B6BF9]" : "text-gray-300"}`}>★</span>
                                     ))}
                                 </div>
                             </div>
@@ -507,7 +507,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                 disabled={isLoading}
                                 className="h-12 px-6 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
                             >
-                                {isLoading ? 'Saving...' : 'Log'}
+                                {isLoading ? 'Saving' : 'Log'}
                             </button>
                         </div>
                     </div>
