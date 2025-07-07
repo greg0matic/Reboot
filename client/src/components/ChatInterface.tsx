@@ -410,25 +410,25 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     }}/>
                 </div>
                 <button 
-                    onClick={handleLogClick}
-                    disabled={isLoadingNotes}
+                    onClick={isLogDialogOpen ? handleConfirmLog : handleLogClick}
+                    disabled={isLoadingNotes || (isLogDialogOpen && isLoading)}
                     className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
                 >
-                    {isLoadingNotes ? '...' : 'Log'}
+                    {isLoadingNotes ? '...' : (isLogDialogOpen && isLoading) ? 'Saving' : 'Log'}
                 </button>
             </div>
 
             {/* Expanded Meal Notes Section */}
             {isLogDialogOpen && mealNotes && (
                 <div className="px-4 pb-2 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
-                    <div className="space-y-4">
+                    <div className="space-y-2">
                         <div>
                             <h3 className="font-semibold text-sm text-gray-900">{mealNotes.meal_name}</h3>
                             <div className="flex items-center gap-2 mt-0.5 mb-0">
                                 {/* <span className="text-sm text-gray-600 font-bold">Rating:</span> */}
-                                <div className="flex">
+                                <div className="flex leading-none">
                                     {Array.from({length: 5}, (_, i) => (
-                                        <span key={i} className={`text-3xl ${i < mealNotes.day_rating ? "text-yellow-400" : "text-gray-300"}`}>★</span>
+                                        <span key={i} className={`text-3xl leading-none ${i < mealNotes.day_rating ? "text-[#3B6BF9]" : "text-gray-300"}`}>★</span>
                                     ))}
                                 </div>
                             </div>
@@ -477,7 +477,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
                         {mealNotes.improvement_suggestions.length > 0 && (
                             <div className="mt-4">
-                                <h4 className="font-medium text-gray-700 mb-2">Improvement Suggestions</h4>
+                                <h4 className="font-medium text-gray-700 mb-2">Suggestions</h4>
                                 <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
                                     <table className="w-full text-xs">
                                         <tbody>
@@ -495,19 +495,19 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                             </div>
                         )}
 
-                        <div className="flex gap-2 mt-4">
-                            <button
-                                onClick={handleConfirmLog}
-                                className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-md text-sm"
-                                disabled={isLoading}
-                            >
-                                {isLoading ? 'Saving...' : 'Log'}
-                            </button>
+                        <div className="flex justify-end gap-2 mt-4">
                             <button
                                 onClick={() => setIsLogDialogOpen(false)}
-                                className="px-4 py-2 bg-gray-400 text-white rounded-md text-sm"
+                                className="h-12 px-6 bg-gray-400 text-white rounded-xl shadow-sm hover:bg-gray-500 active:bg-gray-600 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
                             >
                                 Cancel
+                            </button>
+                            <button
+                                onClick={handleConfirmLog}
+                                disabled={isLoading}
+                                className="h-12 px-6 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
+                            >
+                                {isLoading ? 'Saving' : 'Log'}
                             </button>
                         </div>
                     </div>

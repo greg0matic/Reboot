@@ -593,7 +593,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                     alt={isSnapshotExpanded ? "Collapse" : "Expand"}
                                     className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
                                 />
-                                {isLoadingSnapshot ? 'Thinking...' : (isSnapshotExpanded ? 'Show Less' : 'Show More')}
+                                {isLoadingSnapshot ? 'Thinking...' : (isSnapshotExpanded ? 'Less' : 'More')}
                             </button>
                         </div>
 
