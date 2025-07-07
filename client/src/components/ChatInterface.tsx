@@ -498,14 +498,14 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         <div className="flex gap-2 mt-4">
                             <button
                                 onClick={handleConfirmLog}
-                                className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-md text-sm"
                                 disabled={isLoading}
+                                className="h-12 px-6 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
                             >
                                 {isLoading ? 'Saving...' : 'Log'}
                             </button>
                             <button
                                 onClick={() => setIsLogDialogOpen(false)}
-                                className="px-4 py-2 bg-gray-400 text-white rounded-md text-sm"
+                                className="h-12 px-6 bg-gray-400 text-white rounded-xl shadow-sm hover:bg-gray-500 active:bg-gray-600 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
                             >
                                 Cancel
                             </button>
