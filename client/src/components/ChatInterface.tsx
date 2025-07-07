@@ -420,7 +420,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
             {/* Expanded Meal Notes Section */}
             {isLogDialogOpen && mealNotes && (
-                <div className="bg-blue_component px-4 pb-4 shadow-sm border-b border-gray-200">
+                <div className="px-4 pb-4 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
                     <div className="space-y-4">
                         <div>
                             <h3 className="font-semibold text-lg text-gray-900">{mealNotes.meal_name}</h3>
