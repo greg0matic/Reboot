@@ -423,7 +423,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                 <div className="px-4 pb-4 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
                     <div className="space-y-4">
                         <div>
-                            <h3 className="font-semibold text-lg text-gray-900">{mealNotes.meal_name}</h3>
+                            <h3 className="font-semibold text-sm text-gray-900">{mealNotes.meal_name}</h3>
                             <div className="flex items-center gap-2 mt-1">
                                 <span className="text-sm text-gray-600">Rating:</span>
                                 <div className="flex">
