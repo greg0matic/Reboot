@@ -231,7 +231,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                 className="py-0 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
                             >
                                 <img
-                                    src="/expand.png"
+                                    src={`${import.meta.env.BASE_URL}expand.png`}
                                     alt={nutritionalProfileData ? "Collapse" : "Expand"}
                                     className={`w-4 h-auto transition-transform ${nutritionalProfileData ? 'rotate-180' : ''}`}
                                 />
@@ -557,7 +557,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                         )}
                                     >
                                         <img
-                                            src="/close_icon.png"
+                                            src={`${import.meta.env.BASE_URL}close_icon.png`}
                                             alt="Close"
                                             className="w-4 h-4"
                                         />
@@ -589,7 +589,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
                                 className="py-0 text-xs text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-1 disabled:opacity-50"
                             >
                                 <img
-                                    src="/expand.png"
+                                    src={`${import.meta.env.BASE_URL}expand.png`}
                                     alt={isSnapshotExpanded ? "Collapse" : "Expand"}
                                     className={`w-4 h-auto transition-transform ${isSnapshotExpanded ? 'rotate-180' : ''}`}
                                 />
