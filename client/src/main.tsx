@@ -51,13 +51,14 @@ function AppRoutes() {
     }, [])
 
     const isCordova = window.location.host === 'localhost' && window.location.port === '';
+    const isWeb = window.location.host === 'storage.googleapis.com';
     async function authFetch(url: string, options: any) {
         const opts = options || {};
         const headers = opts.headers || {};
         headers['Authorization'] = `Bearer ${session?.access_token}`;
         opts.headers = headers;
         let base = '';
-        if (isCordova) {
+        if (isCordova || isWeb) {
             base = "https://us-central1-memo-io1.cloudfunctions.net/al";
         }
         const response = await fetch(`${base}${url}`, opts);

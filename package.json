@@ -12,7 +12,8 @@
     "dev_db:generate": "drizzle-kit generate --config=drizzle-dev.config.ts",
     "dev_db:push": "drizzle-kit push --config=drizzle-dev.config.ts",
     "dev_postgres": "podman run --rm -it -e POSTGRES_USER=base -e POSTGRES_PASSWORD=base -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 docker.io/library/postgres:15",
-    "gcf": "sh scripts/gcf.sh"
+    "gcf": "sh scripts/gcf.sh",
+    "deploy_web": "sh scripts/deploy_web.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.33.1",
