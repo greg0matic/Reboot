@@ -8,4 +8,11 @@
     <content src="index.html" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
+    
+    <!-- These are required on iOS to set the scheme and host in
+    the wkview. -->
+    <preference name="scheme" value="app" />
+    <preference name="hostname" value="localhost" />
+    
+
 </widget>
