@@ -3,6 +3,7 @@ import {cn} from '@/lib/utils';
 import {NutritionMetrics} from '@/components/NutritionMetrics';
 import {MessageCircle} from 'lucide-react';
 import {useToast} from '@/hooks/use-toast';
+import {IOSTopBar} from '@/components/ui/IOSTopBar';
 import backButton from '../assets/noun-back-button-2916775.png';
 import {
     ChatConsumeRequest,
@@ -400,8 +401,13 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
     return (
         <div className="flex flex-col h-[100vh] bg-white">
+            <IOSTopBar 
+                onBack={() => navigate('/')} 
+                title={`Add ${mealType.charAt(0).toUpperCase() + mealType.slice(1)}`}
+                floating={false}
+            />
             <div className="h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0" style={{backgroundColor: '#F0F8FF'}}>
-                <div className="flex-1 cursor-pointer" onClick={() => navigate("/")}>
+                <div className="flex-1">
                     <NutritionMetrics metrics={{
                         calories: metrics.calories,
                         fat_g: metrics.fat,
