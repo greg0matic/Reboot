@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { NutritionWeekResponse } from '../../../shared/schema';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, Legend, ComposedChart, LabelList } from 'recharts';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
@@ -56,6 +57,7 @@ interface ChartData {
 }
 
 export default function TrackingPage({authFetch}) {
+  const navigate = useNavigate();
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const now = new Date();
     // Set to start of day 7 days ago in local time
@@ -82,10 +84,6 @@ export default function TrackingPage({authFetch}) {
     newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
     console.log(`Navigating to ${direction} week:`, newDate.toISOString());
     setCurrentWeekStart(newDate);
-  };
-
-  const navigate = (path: string) => {
-    window.location.href = path;
   };
 
   // Helper function to create date range for a week
