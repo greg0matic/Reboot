@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="com.fp.al" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>Al</name>
-    <description>Sample Apache Cordova App</description>
-    <author email="dev@cordova.apache.org" href="https://cordova.apache.org">
-        Apache Cordova Team
+    <name>RebootYou</name>
+    <description>Reboot your Personal OS</description>
+    <author email="support@rebootlabs.com" href="https://cordova.apache.org">
+        RebootLabs Team
     </author>
     <content src="index.html" />
     <allow-intent href="http://*/*" />
