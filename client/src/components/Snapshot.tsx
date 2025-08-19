@@ -90,7 +90,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                             )}
                         >
                             <img
-                                src="/close_icon.png"
+                                src={`${import.meta.env.BASE_URL}close_icon.png`}
                                 alt="Close"
                                 className="w-4 h-4"
                             />
@@ -113,7 +113,7 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                         <table className="w-full text-xs">
                             <tbody>
                             {snapshotData.notes_table.map((item, index) => (
-                                <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-[#F3F4F6]"}>
                                     <td className="px-3 py-2 font-medium text-gray-700 border-r border-gray-200 w-1/3">
                                         {item.category}
                                     </td>
@@ -123,28 +123,28 @@ export function Snapshot({snapshot, chatId, mealName, authFetch}: SnapshotProps)
                                         </div>
                                         {item.strength_rating === 'strong_positive' && (
                                             <img
-                                                src="/check_positive.png"
+                                                src={`${import.meta.env.BASE_URL}check_positive.png`}
                                                 alt="Strong Positive"
                                                 className="absolute top-2 right-2 w-6 h-6"
                                             />
                                         )}
                                         {item.strength_rating === 'positive' && (
                                             <img
-                                                src="/check_positive.png"
+                                                src={`${import.meta.env.BASE_URL}check_positive.png`}
                                                 alt="Positive"
                                                 className="absolute top-2 right-2 w-6 h-6 opacity-40"
                                             />
                                         )}
                                         {item.strength_rating === 'negative' && (
                                             <img
-                                                src="/check_negative.png"
+                                                src={`${import.meta.env.BASE_URL}check_negative.png`}
                                                 alt="Negative"
                                                 className="absolute top-2 right-2 w-6 h-6 opacity-40"
                                             />
                                         )}
                                         {item.strength_rating === 'strong_negative' && (
                                             <img
-                                                src="/check_negative.png"
+                                                src={`${import.meta.env.BASE_URL}check_negative.png`}
                                                 alt="Strong Negative"
                                                 className="absolute top-2 right-2 w-6 h-6"
                                             />

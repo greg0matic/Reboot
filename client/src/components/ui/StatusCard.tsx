@@ -130,7 +130,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center">
               <img 
-                src={isLocallyChecked ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                src={isLocallyChecked ? `${import.meta.env.BASE_URL}checked_icon.png` : `${import.meta.env.BASE_URL}unchecked_black_icon.png`}
                 alt={isLocallyChecked ? "Checked" : "Unchecked"}
                 className="w-8 h-8"
               />
@@ -156,7 +156,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center">
               <img 
-                src={isLocallyChecked ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                src={isLocallyChecked ? `${import.meta.env.BASE_URL}checked_icon.png` : `${import.meta.env.BASE_URL}unchecked_black_icon.png`}
                 alt={isLocallyChecked ? "Checked" : "Unchecked"}
                 className="w-8 h-8"
               />
@@ -165,7 +165,7 @@ export function StatusCard({ mealType, title, isOpen, onToggle, children, authFe
               </span>
             </div>
             <img 
-              src="/close_icon.png" 
+              src={`${import.meta.env.BASE_URL}close_icon.png`} 
               alt="Close"
               className="w-8 h-8"
             />

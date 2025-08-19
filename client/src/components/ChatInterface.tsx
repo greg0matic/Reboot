@@ -567,7 +567,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-0.5"
                                   >
                                     <img 
-                                      src="/microphone_black.png"
+                                      src={`${import.meta.env.BASE_URL}microphone_black.png`}
                                       alt="Start Recording" 
                                       className="h-auto w-4"
                                     />
@@ -578,7 +578,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-1 rounded-lg disabled:opacity-50"
                                   >
                                     <img 
-                                      src="/up_arrow.png" 
+                                      src={`${import.meta.env.BASE_URL}up_arrow.png`} 
                                       alt="Send" 
                                       className="h-auto w-8"
                                     />
@@ -594,7 +594,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-1.5"
                                   >
                                     <img 
-                                      src="/erase.png"
+                                      src={`${import.meta.env.BASE_URL}erase.png`}
                                       alt="Erase" 
                                       className="h-5 w-5"
                                     />
@@ -607,7 +607,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-1.5"
                                   >
                                     <img 
-                                      src="/accept.png"
+                                      src={`${import.meta.env.BASE_URL}accept.png`}
                                       alt="Accept" 
                                       className="h-5 w-5"
                                     />

@@ -42,14 +42,14 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
       ]);
 
-      const weights = await weightResponse.json();
-      const meals = await mealsResponse.json();
+      const weights = weightResponse.ok ? await weightResponse.json() : [];
+      const meals = mealsResponse.ok ? await mealsResponse.json() : [];
 
-      const hasWeight = weights && weights.length > 0;
-      const hasBreakfast = meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
-      const hasLunch = meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
-      const hasDinner = meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
-      const hasSnacks = meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
+      const hasWeight = weights && Array.isArray(weights) && weights.length > 0;
+      const hasBreakfast = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
+      const hasLunch = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
+      const hasDinner = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
+      const hasSnacks = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
 
       return hasWeight && hasBreakfast && hasLunch && hasDinner && hasSnacks;
     };
@@ -107,10 +107,10 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             console.log('Consumed meals response data:', consumedMealsData);
             setMealResponses(consumedMealsData);
             setConsumedMeals({
-              breakfast: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
-              lunch: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
-              dinner: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'DINNER'),
-              snackdessert: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT')
+              breakfast: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
+              lunch: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
+              dinner: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'DINNER'),
+              snackdessert: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT')
             });
           } catch (error) {
             console.error('Error parsing meals response:', error);
@@ -135,17 +135,17 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         <div className="mb-0">
           <div className="relative flex justify-center">
             {/* <img
-              src="/menu_icon.png"
+              src={`${import.meta.env.BASE_URL}menu_icon.png`}
               alt="Menu"
               className="absolute left-0 w-8 h-8 mt-[6px]"
             /> */}
             <img
-              src="/reboot_logo.png"
+              src={`${import.meta.env.BASE_URL}reboot_logo.png`}
               alt="Reboot Logo"
               className="w-[72px] h-[72px] mt-[6px]"
             />
             <img
-              src="/tracking_icon.png"
+              src={`${import.meta.env.BASE_URL}tracking_icon.png`}
               alt="Tracking"
               className="absolute right-0 w-[54px] h-[36px] mt-[6px] cursor-pointer"
               onClick={() => navigate('/tracking')}
@@ -156,7 +156,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         {/* Date Navigation and Selector */}
         <div className="flex items-center justify-between">
           <img
-            src="/left_play.png"
+            src={`${import.meta.env.BASE_URL}left_play.png`}
             alt="Previous Week"
             className="w-8 cursor-pointer"
             onClick={() => {
@@ -169,7 +169,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             }}
           />
           <img
-            src="/right_play.png"
+            src={`${import.meta.env.BASE_URL}right_play.png`}
             alt="Next Week"
             className="w-8 cursor-pointer"
             onClick={() => {
@@ -206,7 +206,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
                 <div className="text-sm font-semibold">{dayName}</div>
                 <div className="text-xl font-bold">{dayNum}</div>
                 <img 
-                  src={dateChecks[date.toDateString()] ? "/all_checked.png" : "/all_not_checked.png"}
+                  src={dateChecks[date.toDateString()] ? `${import.meta.env.BASE_URL}all_checked.png` : `${import.meta.env.BASE_URL}all_not_checked.png`}
                   alt={dateChecks[date.toDateString()] ? "checked" : "unchecked"}
                   className="w-4 h-4 mt-1"
                 />
@@ -283,7 +283,7 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             <div className="px-3 flex items-center justify-between w-full h-full">
               <div className="flex items-center">
                 <img 
-                  src={weightLoggedToday && consumedMeals.breakfast && consumedMeals.lunch && consumedMeals.dinner && consumedMeals.snackdessert ? "/checked_icon.png" : "/unchecked_black_icon.png"}
+                  src={weightLoggedToday && consumedMeals.breakfast && consumedMeals.lunch && consumedMeals.dinner && consumedMeals.snackdessert ? `${import.meta.env.BASE_URL}checked_icon.png` : `${import.meta.env.BASE_URL}unchecked_black_icon.png`}
                   alt={weightLoggedToday && consumedMeals.breakfast && consumedMeals.lunch && consumedMeals.dinner && consumedMeals.snackdessert ? "Checked" : "Unchecked"}
                   className="w-8 h-8"
                 />
