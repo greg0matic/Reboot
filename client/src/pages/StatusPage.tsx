@@ -42,14 +42,14 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
         authFetch(`/api/consumed?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`)
       ]);
 
-      const weights = await weightResponse.json();
-      const meals = await mealsResponse.json();
+      const weights = weightResponse.ok ? await weightResponse.json() : [];
+      const meals = mealsResponse.ok ? await mealsResponse.json() : [];
 
-      const hasWeight = weights && weights.length > 0;
-      const hasBreakfast = meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
-      const hasLunch = meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
-      const hasDinner = meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
-      const hasSnacks = meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
+      const hasWeight = weights && Array.isArray(weights) && weights.length > 0;
+      const hasBreakfast = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST');
+      const hasLunch = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'LUNCH');
+      const hasDinner = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'DINNER');
+      const hasSnacks = Array.isArray(meals) && meals.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT');
 
       return hasWeight && hasBreakfast && hasLunch && hasDinner && hasSnacks;
     };
@@ -107,10 +107,10 @@ export default function StatusPage({ handleSendMessage, onBack, authFetch}: Stat
             console.log('Consumed meals response data:', consumedMealsData);
             setMealResponses(consumedMealsData);
             setConsumedMeals({
-              breakfast: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
-              lunch: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
-              dinner: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'DINNER'),
-              snackdessert: consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT')
+              breakfast: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'BREAKFAST'),
+              lunch: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'LUNCH'),
+              dinner: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'DINNER'),
+              snackdessert: Array.isArray(consumedMealsData) && consumedMealsData.some(meal => meal.mealType.toUpperCase() === 'SNACKDESSERT')
             });
           } catch (error) {
             console.error('Error parsing meals response:', error);
