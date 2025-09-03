@@ -9,6 +9,7 @@ import { ScalingArrow } from '@/components/ScalingArrow';
 import { NutritionTooltip } from '@/components/ui/NutritionTooltip';
 import { IOSTopBar } from '@/components/ui/IOSTopBar';
 import backButton from '@/assets/noun-back-button-2916775.png';
+import {isIOS} from "@/lib/utils";
 
 // Helper function to detect if user is in a metric region
 const useMetricSystem = (): boolean => {
@@ -290,11 +291,11 @@ export default function TrackingPage({authFetch}) {
 
   return (
     <div style={containerStyle} className="flex flex-col min-h-screen overflow-hidden">
-      <IOSTopBar 
+      {isIOS() && <IOSTopBar
         onBack={() => navigate('/')} 
         title="Nutrition Tracking"
         floating={false}
-      />
+      />}
       <div className="flex flex-col flex-1 pl-4 pr-4 pb-1 gap-0 overflow-hidden">
         <div className="flex flex-col gap-4 shrink-0 h-[7vh]">
           <div className="flex items-center justify-center gap-3 p-2">
