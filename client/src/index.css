@@ -20,7 +20,7 @@ html, body, #root {
 
 .app-safe-area {
   flex-shrink: 0;
-  height: max(env(safe-area-inset-top, 0px), 48px);
+  height: env(safe-area-inset-top, 0px);
   background-color: white;
 }
 
