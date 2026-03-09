@@ -186,7 +186,7 @@ export function CoachMessage({message, handleOptionClick, isLoading, authFetch, 
         <div className="flex justify-start gap-2">
             <div className="flex flex-col items-start w-[95%]">
                 {metrics && meal.portion_size && meal.portion_size !== '0' && (
-                    <div className="bg-[#f0f8ff] rounded-none px-4 pt-1 pb-2 shadow-sm w-[100vw] -ml-4 -mr-4">
+                    <div className="bg-[#f0f8ff] rounded-none px-4 pt-1 pb-2 shadow-sm w-full">
                         <div className="mb-1">
                             <div className="flex flex-col">
                                 <div className="flex justify-between items-center">

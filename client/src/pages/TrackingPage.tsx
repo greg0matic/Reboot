@@ -77,7 +77,7 @@ export default function TrackingPage({authFetch}) {
 
   const containerStyle = {
     backgroundColor: 'white',
-    minHeight: '100vh'
+    minHeight: '100%'
   };
 
   const navigateWeek = (direction: 'prev' | 'next') => {

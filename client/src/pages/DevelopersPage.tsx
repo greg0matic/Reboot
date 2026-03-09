@@ -99,7 +99,7 @@ export default function DevelopersPage({ setCurrentScreen }: DevelopersPageProps
           <h1 className="text-3xl font-bold text-black">Developers</h1>
         </div>
 
-        <ScrollArea className="h-[calc(100vh-180px)]">
+        <ScrollArea className="h-[calc(100%-180px)]">
           <div className="space-y-4">
             <div className="bg-white/80 backdrop-blur-sm shadow-lg rounded-lg p-4">
               <h2 className="text-xl font-semibold mb-2">Developer Controls</h2>
