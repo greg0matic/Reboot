@@ -400,7 +400,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     };
 
     return (
-        <div className="flex flex-col h-[100vh] bg-white">
+        <div className="flex flex-col h-full bg-white">
             {isIOS() && <IOSTopBar
                 onBack={() => navigate('/')} 
                 title={`Add ${mealType.charAt(0).toUpperCase() + mealType.slice(1)}`}

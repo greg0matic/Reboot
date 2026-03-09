@@ -19,6 +19,7 @@ import {createClient} from '@supabase/supabase-js'
 import {Auth} from '@supabase/auth-ui-react'
 import {ThemeSupa} from '@supabase/auth-ui-shared'
 import {ChatProvider} from "@/contexts/ChatContext";
+import {AppShell} from "@/components/AppShell";
 
 const supabaseUrl = 'https://liihzcjloeyojdzhyfjw.supabase.co';
 const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaWh6Y2psb2V5b2pkemh5Zmp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzk5NzI5NzYsImV4cCI6MjA1NTU0ODk3Nn0._ezMJS1sfWemMGwu4SEzRxSnS2ZPHIHKcUwxnhqcYiY';
@@ -68,18 +69,20 @@ function AppRoutes() {
         return response;
     }
 
-    return (<Routes>
-        <Route index element={<StatusPage authFetch={authFetch}/>}/>
-        <Route path="/meal/:mealType/:chatId" element={<Home authFetch={authFetch}/>}/>
-        <Route path="/meals" element={<MyMealsPage/>}/>
-        <Route path="/tracking" element={<TrackingPage authFetch={authFetch}/>}/>
-        <Route path="/goals" element={<GoalsPage/>}/>
-        <Route path="/nutrition" element={<NutritionPage/>}/>
-        <Route path="/exercise" element={<ExercisePage/>}/>
-        <Route path="/developers" element={<DevelopersPage/>}/>
-        <Route path="/plan" element={<PlanPage/>}/>
-        <Route path="/auth" element={<Auth supabaseClient={supabase} appearance={{theme: ThemeSupa}}/>}/>
-    </Routes>);
+    return (<AppShell>
+        <Routes>
+            <Route index element={<StatusPage authFetch={authFetch}/>}/>
+            <Route path="/meal/:mealType/:chatId" element={<Home authFetch={authFetch}/>}/>
+            <Route path="/meals" element={<MyMealsPage/>}/>
+            <Route path="/tracking" element={<TrackingPage authFetch={authFetch}/>}/>
+            <Route path="/goals" element={<GoalsPage/>}/>
+            <Route path="/nutrition" element={<NutritionPage/>}/>
+            <Route path="/exercise" element={<ExercisePage/>}/>
+            <Route path="/developers" element={<DevelopersPage/>}/>
+            <Route path="/plan" element={<PlanPage/>}/>
+            <Route path="/auth" element={<Auth supabaseClient={supabase} appearance={{theme: ThemeSupa}}/>}/>
+        </Routes>
+    </AppShell>);
 }
 
 // Hash routing is required in cordova
