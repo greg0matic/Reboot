@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.fp.al" version="1.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.fp.al" version="1.0.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>RebootYou</name>
     <description>Reboot your Personal OS</description>
     <author email="support@rebootlabs.com" href="https://cordova.apache.org">
@@ -20,5 +20,7 @@
         <preference name="android-minSdkVersion" value="23" />
         <preference name="android-compileSdkVersion" value="36" />
         <preference name="android-buildToolsVersion" value="36.0.0" />
+        
+        <preference name="StatusBarOverlaysWebView" value="true" />
     </platform>
 </widget>

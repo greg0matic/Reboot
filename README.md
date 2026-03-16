@@ -21,3 +21,5 @@ adamadam
 ```
 KEYSTORE_PASSWORD=xyz npm run build:android
 ```
+
+Bump version in `cordova/config.xml`
