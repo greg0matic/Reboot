@@ -1,12 +1,15 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { NutritionWeekResponse } from '../../../shared/schema';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, Legend, ComposedChart, LabelList } from 'recharts';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { ScalingArrow } from '@/components/ScalingArrow';
 import { NutritionTooltip } from '@/components/ui/NutritionTooltip';
+import { IOSTopBar } from '@/components/ui/IOSTopBar';
 import backButton from '@/assets/noun-back-button-2916775.png';
+import {isIOS} from "@/lib/utils";
 
 // Helper function to detect if user is in a metric region
 const useMetricSystem = (): boolean => {
@@ -55,6 +58,7 @@ interface ChartData {
 }
 
 export default function TrackingPage({authFetch}) {
+  const navigate = useNavigate();
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const now = new Date();
     // Set to start of day 7 days ago in local time
@@ -73,7 +77,7 @@ export default function TrackingPage({authFetch}) {
 
   const containerStyle = {
     backgroundColor: 'white',
-    minHeight: '100vh'
+    minHeight: '100%'
   };
 
   const navigateWeek = (direction: 'prev' | 'next') => {
@@ -81,10 +85,6 @@ export default function TrackingPage({authFetch}) {
     newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
     console.log(`Navigating to ${direction} week:`, newDate.toISOString());
     setCurrentWeekStart(newDate);
-  };
-
-  const navigate = (path: string) => {
-    window.location.href = path;
   };
 
   // Helper function to create date range for a week
@@ -291,6 +291,11 @@ export default function TrackingPage({authFetch}) {
 
   return (
     <div style={containerStyle} className="flex flex-col min-h-screen overflow-hidden">
+      {isIOS() && <IOSTopBar
+        onBack={() => navigate('/')} 
+        title="Nutrition Tracking"
+        floating={false}
+      />}
       <div className="flex flex-col flex-1 pl-4 pr-4 pb-1 gap-0 overflow-hidden">
         <div className="flex flex-col gap-4 shrink-0 h-[7vh]">
           <div className="flex items-center justify-center gap-3 p-2">

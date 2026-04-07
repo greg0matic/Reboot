@@ -66,8 +66,10 @@ export const weighTable = pgTable('weigh', {
   weight_kg: real('weight_kg').notNull(),
 }).enableRLS();
 
-
 export const memoryTable = pgTable('memory', {
-  userId: uuid('user_id').primaryKey().notNull(),
-  memory: text("memory").notNull(),
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').notNull(),
+  notes: text("notes").notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+  timezone: text("timezone").notNull(),
 }).enableRLS();

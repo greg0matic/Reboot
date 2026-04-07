@@ -30,3 +30,23 @@ export function mealSuggestionSystemPrompt(mealType: string, memory: string) {
         memory: memory,
     });
 }
+
+export function snapshotSystemPrompt() {
+    const filepath = resolve(__dirname, "snapshot.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}
+
+export function nutritionalProfileSystemPrompt() {
+    const filepath = resolve(__dirname, "nutritional_profile.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}
+
+export function badgeExplanationSystemPrompt() {
+    const filepath = resolve(__dirname, "badge_explanation.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}
+
+export function mealNotesSystemPrompt() {
+    const filepath = resolve(__dirname, "meal_notes.prompt.txt");
+    return readFileSync(filepath, 'utf8');
+}

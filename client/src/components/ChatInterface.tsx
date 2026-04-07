@@ -1,8 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {cn} from '@/lib/utils';
+import {cn, isIOS} from '@/lib/utils';
 import {NutritionMetrics} from '@/components/NutritionMetrics';
 import {MessageCircle} from 'lucide-react';
 import {useToast} from '@/hooks/use-toast';
+import {IOSTopBar} from '@/components/ui/IOSTopBar';
 import backButton from '../assets/noun-back-button-2916775.png';
 import {
     ChatConsumeRequest,
@@ -18,6 +19,7 @@ import {TypingIndicator} from "@/components/ui/TypingIndicator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
 import {useChatCache} from "@/contexts/ChatContext";
+import { MealNotesRequest, MealNotesResponse } from "../../../shared/schema";
 
 enum LogTimeType {
     today,
@@ -52,6 +54,8 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     const [isLogDialogOpen, setIsLogDialogOpen] = useState(false);
     const [selectedDateState, setSelectedDateState] = useState<Date | null>(selectedDate);
     const [createChat, getChat] = useChatCache();
+    const [mealNotes, setMealNotes] = useState<MealNotesResponse | null>(null);
+    const [isLoadingNotes, setIsLoadingNotes] = useState(false);
 
     useEffect(() => {
         setIsLoading(true);
@@ -149,7 +153,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
 
         setIsLoading(true);
         setInput('');
-        
+
         // Reset textarea height when input is cleared
         setTimeout(() => {
             const textarea = document.querySelector('textarea');
@@ -187,6 +191,53 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
     };
 
     const handleLogClick = async () => {
+        if (isLoading || isLoadingNotes) {
+            console.log('Already loading, skipping request');
+            return;
+        }
+
+        console.log('Starting meal notes generation...');
+        setIsLoadingNotes(true);
+
+        try {
+            // Generate meal notes first
+            const notesReq: MealNotesRequest = {
+                chatId: chatId,
+            };
+
+            const notesResponse = await authFetch('/api/chat/meal-notes', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(notesReq),
+            });
+
+            if (!notesResponse.ok) {
+                const errorText = await notesResponse.text();
+                console.error('Meal notes error response:', errorText);
+                throw new Error(`Failed to generate meal notes: ${notesResponse.status}`);
+            }
+
+            const responseText = await notesResponse.text();
+            console.log('Meal notes response text:', responseText);
+
+            let notes: MealNotesResponse;
+            try {
+                notes = JSON.parse(responseText) as MealNotesResponse;
+            } catch (parseError) {
+                console.error('JSON parse error:', parseError);
+                console.error('Response text that failed to parse:', responseText);
+                throw new Error('Failed to parse meal notes response');
+            }
+            setMealNotes(notes);
+            setIsLogDialogOpen(true);
+        } catch (error) {
+            console.error('Error generating meal notes:', error);
+        } finally {
+            setIsLoadingNotes(false);
+        }
+    };
+
+    const handleConfirmLog = async () => {
         if (isLoading) {
             console.log('Already loading, skipping request');
             return;
@@ -226,6 +277,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
         } finally {
             console.log('Resetting loading state');
             setIsLoading(false);
+            setIsLogDialogOpen(false);
         }
     };
 
@@ -286,10 +338,76 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
             },
         }
     };
+
+    const handleLogMeal = async (logTimeType: LogTimeType) => {
+        if (isLoading) {
+            console.log('Already loading, skipping request');
+            return;
+        }
+
+        console.log('Starting log request...');
+        setIsLoading(true);
+
+        try {
+            let dateToLog: Date | null = null;
+
+            if (logTimeType === LogTimeType.today) {
+                dateToLog = new Date();
+            } else if (logTimeType === LogTimeType.yesterday) {
+                const today = new Date();
+                dateToLog = new Date(today.setDate(today.getDate() - 1));
+            } else if (logTimeType === LogTimeType.calendar && selectedDateState) {
+                dateToLog = selectedDateState;
+            }
+
+            if (!dateToLog) {
+                console.error('No date selected for logging.');
+                return;
+            }
+
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            console.log('Preparing request with timezone:', timezone);
+
+            const req: ChatConsumeRequest = {
+                chatId: chatId,
+                mealType: mealType,
+                date: dateToLog,
+                timezone: timezone,
+            };
+
+            console.log('Sending request:', req);
+            const response = await authFetch('/api/chat/consume', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(req),
+            });
+
+            console.log('Received response:', response.status);
+            if (!response.ok) {
+                throw new Error(`Failed to log meal: ${response.status}`);
+            }
+
+            // Convert dateToLog to proper Date object before passing
+            const dateToPass = dateToLog instanceof Date ? dateToLog : new Date(dateToLog);
+            navigate("/", { state: { selectedDate: dateToPass } });
+        } catch (error) {
+            console.error('Error logging meal:', error);
+        } finally {
+            console.log('Resetting loading state');
+            setIsLoading(false);
+            setIsLogDialogOpen(false);
+        }
+    };
+
     return (
-        <div className="flex flex-col h-[100vh] bg-white">
-            <div className="bg-blue_component h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0">
-                <div className="flex-1 cursor-pointer" onClick={() => navigate("/")}>
+        <div className="flex flex-col h-full bg-white">
+            {isIOS() && <IOSTopBar
+                onBack={() => navigate('/')} 
+                title={`Add ${mealType.charAt(0).toUpperCase() + mealType.slice(1)}`}
+                floating={false}
+            />}
+            <div className="h-[70px] px-4 pt-0 shadow-sm flex items-center gap-4 flex-shrink-0" style={{backgroundColor: '#F0F8FF'}}>
+                <div className="flex-1">
                     <NutritionMetrics metrics={{
                         calories: metrics.calories,
                         fat_g: metrics.fat,
@@ -298,16 +416,113 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                     }}/>
                 </div>
                 <button 
-                    onClick={handleLogClick}
-                    className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                    onClick={isLogDialogOpen ? handleConfirmLog : handleLogClick}
+                    disabled={isLoadingNotes || (isLogDialogOpen && isLoading)}
+                    className="h-12 w-16 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
                 >
-                    Log
+                    {isLoadingNotes ? '...' : (isLogDialogOpen && isLoading) ? 'Saving' : 'Log'}
                 </button>
             </div>
 
+            {/* Expanded Meal Notes Section */}
+            {isLogDialogOpen && mealNotes && (
+                <div className="px-4 pb-2 shadow-sm border-b border-gray-200" style={{backgroundColor: '#F0F8FF'}}>
+                    <div className="space-y-2">
+                        <div>
+                            <h3 className="font-semibold text-sm text-gray-900">{mealNotes.meal_name}</h3>
+                            <div className="flex items-center gap-2 mt-0.5 mb-0">
+                                {/* <span className="text-sm text-gray-600 font-bold">Rating:</span> */}
+                                <div className="flex leading-none">
+                                    {Array.from({length: 5}, (_, i) => (
+                                        <span key={i} className={`text-3xl leading-none ${i < mealNotes.day_rating ? "text-[#3B6BF9]" : "text-gray-300"}`}>★</span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="text-xs text-gray-600 mb-2">
+                            {mealNotes.insight_summary}
+                        </div>
+
+                        <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                            <table className="w-full text-xs">
+                                <tbody>
+                                    {mealNotes.positives.length > 0 && (
+                                        <tr className="bg-white">
+                                            <td className="px-3 py-2 text-gray-600">
+                                                <div className="font-medium text-gray-700 mb-1">Positives</div>
+                                                <div className="space-y-1">
+                                                    {mealNotes.positives.map((positive, i) => (
+                                                        <div key={i} className="flex">
+                                                            <span className="mr-2 flex-shrink-0">•</span>
+                                                            <span>{positive}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                    {mealNotes.negatives.length > 0 && (
+                                        <tr style={{backgroundColor: '#F3F4F6'}}>
+                                            <td className="px-3 py-2 text-gray-600">
+                                                <div className="font-medium text-gray-700 mb-1">Areas for Improvement</div>
+                                                <div className="space-y-1">
+                                                    {mealNotes.negatives.map((negative, i) => (
+                                                        <div key={i} className="flex">
+                                                            <span className="mr-2 flex-shrink-0">•</span>
+                                                            <span>{negative}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {mealNotes.improvement_suggestions.length > 0 && (
+                            <div className="mt-4">
+                                <h4 className="font-medium text-gray-700 mb-2">Suggestions</h4>
+                                <div className="bg-white rounded-lg overflow-hidden border border-gray-200">
+                                    <table className="w-full text-xs">
+                                        <tbody>
+                                            {mealNotes.improvement_suggestions.map((suggestion, i) => (
+                                                <tr key={i} className="bg-white" style={i % 2 === 1 ? {backgroundColor: '#F3F4F6'} : {}}>
+                                                    <td className="px-3 py-2 text-gray-600">
+                                                        <div className="font-medium text-gray-700 mb-1">{suggestion.suggestion}</div>
+                                                        <div>{suggestion.reason}</div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex justify-end gap-2 mt-4">
+                            <button
+                                onClick={() => setIsLogDialogOpen(false)}
+                                className="h-12 px-6 bg-gray-400 text-white rounded-xl shadow-sm hover:bg-gray-500 active:bg-gray-600 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleConfirmLog}
+                                disabled={isLoading}
+                                className="h-12 px-6 bg-black text-white rounded-xl shadow-sm hover:bg-gray-800 active:bg-gray-900 transform hover:scale-[0.98] active:scale-[0.97] transition-all duration-200 text-base font-semibold disabled:opacity-50"
+                            >
+                                {isLoading ? 'Saving' : 'Log'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="flex-1 overflow-y-auto">
                 <div className="h-full px-4 py-2 space-y-2">
-                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading}/>}
+                    {!isLoading && messages.length === 0 && <CoachMessage message={initialCoachMessage} handleOptionClick={handleOptionClick} isLoading={isLoading} authFetch={authFetch} chatId={chatId}/>}
                     {messages.map((message, i) => {
                         if (message.role === 'user') {
                             return (
@@ -316,7 +531,9 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                         }
                         return <CoachMessage key={i} message={message.mealComponent}
                                            handleOptionClick={handleOptionClick}
-                                           isLoading={isLoading}/>
+                                           isLoading={isLoading}
+                                           authFetch={authFetch}
+                                           chatId={chatId}/>
                     })}
                     {isLoading && <TypingIndicator className=''/>}
                     <div ref={messagesEndRef}/>
@@ -356,7 +573,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-0.5"
                                   >
                                     <img 
-                                      src="/microphone_black.png"
+                                      src={`${import.meta.env.BASE_URL}microphone_black.png`}
                                       alt="Start Recording" 
                                       className="h-auto w-4"
                                     />
@@ -367,7 +584,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-1 rounded-lg disabled:opacity-50"
                                   >
                                     <img 
-                                      src="/up_arrow.png" 
+                                      src={`${import.meta.env.BASE_URL}up_arrow.png`} 
                                       alt="Send" 
                                       className="h-auto w-8"
                                     />
@@ -383,7 +600,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-1.5"
                                   >
                                     <img 
-                                      src="/erase.png"
+                                      src={`${import.meta.env.BASE_URL}erase.png`}
                                       alt="Erase" 
                                       className="h-5 w-5"
                                     />
@@ -396,7 +613,7 @@ export function ChatInterface({mealType, authFetch, chatId, selectedDate}: ChatI
                                     className="p-1.5"
                                   >
                                     <img 
-                                      src="/accept.png"
+                                      src={`${import.meta.env.BASE_URL}accept.png`}
                                       alt="Accept" 
                                       className="h-5 w-5"
                                     />

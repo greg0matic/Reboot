@@ -13,3 +13,13 @@ npm run build:android
 ../../../tools/Android/sdk/platform-tools/adb install \
     cordova/platforms/android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Android Release
+
+adamadam
+
+```
+KEYSTORE_PASSWORD=xyz npm run build:android
+```
+
+Bump version in `cordova/config.xml`

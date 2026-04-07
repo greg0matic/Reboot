@@ -3,11 +3,11 @@ import {createServer, type Server} from "http";
 import path from 'path';
 import {fileURLToPath} from 'url';
 import pg from 'pg';
-import {chatMeal, chatMealSuggestion} from "./lib/openai";
+import {chatMeal, chatMealSuggestion, chatSnapshot, explainBadge, chatNutritionalProfile, chatMealNotes} from "./lib/openai";
 import {ChatCompletionMessageParam} from "openai/src/resources/chat/completions";
 import {
     ChatConsumeRequest,
-    ChatConsumeRequestSchema, MealChatMessage,
+    ChatConsumeRequestSchema,
     ChatPostRequest,
     ChatPostRequestSchema,
     MealComponent,
@@ -16,8 +16,14 @@ import {
     NewChatRequest,
     NewChatRequestSchema, NewChatResponse,
     NutritionWeekResponse,
+    SnapshotRequest,
+    SnapshotRequestSchema, BadgeExplanationRequestSchema,
     WeighRequest,
-    WeighRequestSchema
+    WeighRequestSchema,
+    MealNotesResponse,
+    MealNotesResponseSchema,
+    MealNotesRequest,
+    MealNotesRequestSchema
 } from "../shared/schema";
 import {initialMealMessage} from "./lib/prompt";
 import {db, getMemoryByUserId} from "../db";
@@ -34,6 +40,7 @@ import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import { spawn } from 'child_process';
 import fs from 'fs';
 import multer from 'multer';
+import {explainBadge} from "./lib/openai";
 
 
 const {Pool} = pg;
@@ -304,6 +311,56 @@ export function registerRoutes(app: Express): void {
             ...sum
         });
 
+        // Generate meal notes using already deduplicated components
+        let mealNotesJson = null;
+        try {
+            // Extract meal components from the already processed result
+            const mealComponents: MealComponent[] = [];
+            const mealSeen = new Set<string>();
+
+            result.forEach(row => {
+                if (row.role !== 'assistant') return;
+
+                let mealComponent: MealComponent;
+                try {
+                    mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
+                } catch {
+                    return;
+                }
+
+                const componentName = mealComponent.user_response.component_metrics.name;
+                if (!mealSeen.has(componentName)) {
+                    mealSeen.add(componentName);
+                    mealComponents.push(mealComponent);
+                }
+            });
+
+            if (mealComponents.length > 0) {
+                const mealNotes = await chatMealNotes(mealComponents, sum);
+                mealNotesJson = JSON.stringify(mealNotes);
+
+                // Store meal notes in memory table with unique key
+                const memoryKey = `meal_notes_${chatId}_${body.mealType}_${body.date.getTime()}`;
+
+                // Include meal_type in the notes structure
+                const notesWithMealType = JSON.stringify({
+                    ...JSON.parse(mealNotesJson),
+                    meal_type: body.mealType
+                });
+
+                // Simple insert, exactly like consumed table
+                await db.insert(memoryTable).values({
+                    userId: req.user.sub,
+                    notes: notesWithMealType,
+                    createdAt: body.date,
+                    timezone: body.timezone
+                });
+            }
+        } catch (error) {
+            console.error('Error generating meal notes:', error);
+            // Don't fail the consume operation if notes generation fails
+        }
+
         res.json({
             chatId: chatId,
         });
@@ -506,6 +563,115 @@ export function registerRoutes(app: Express): void {
         const memory = await getMemoryByUserId(req.user.sub);
         let response = await chatMealSuggestion(body.mealType, memory);
         res.json(response);
+    });
+
+    app.post('/api/snapshot', authenticateJWT, async (req, res) => {
+        let body: SnapshotRequest;
+        try {
+            body = SnapshotRequestSchema.parse(req.body);
+        } catch (error) {
+            res.status(400).json({ error: 'Invalid request body' });
+            return;
+        }
+
+        try {
+            const response = await chatSnapshot(body.foodItem);
+            res.json(response);
+        } catch (error) {
+            console.error('Snapshot API error:', error);
+            res.status(500).json({ error: 'Failed to generate food snapshot' });
+        }
+    });
+
+    app.post('/api/nutritional-profile', authenticateJWT, async (req, res) => {
+        try {
+            const requestData = req.body as NutritionalProfileRequest;
+            console.log('Nutritional profile request:', requestData);
+
+            const nutritionalProfile = await chatNutritionalProfile(requestData.foodItem);
+
+            const response: NutritionalProfileResponse = nutritionalProfile;
+            res.json(response);
+        } catch (error) {
+            console.error('Error generating nutritional profile:', error);
+            res.status(500).json({ error: 'Failed to generate nutritional profile' });
+        }
+    });
+
+    // Badge explanation endpoint
+    app.post('/api/badge-explanation', authenticateJWT, async (req, res) => {
+        try {
+            const requestData = BadgeExplanationRequestSchema.parse(req.body);
+            const explanation = await explainBadge(requestData.foodItem, requestData.badge);
+            res.json(explanation);
+        } catch (error) {
+            console.error('Badge explanation error:', error);
+            res.status(500).json({ error: 'Failed to generate badge explanation' });
+        }
+    });
+
+    // Meal notes endpoint
+    app.post('/api/chat/meal-notes', authenticateJWT, async (req, res) => {
+        try {
+            const requestData = MealNotesRequestSchema.parse(req.body);
+            const { chatId } = requestData;
+
+            // Get all messages from the chat
+            const messages = await db.select()
+                .from(messageTable)
+                .where(eq(messageTable.chatId, chatId))
+                .orderBy(desc(messageTable.messageIndex));
+
+            // Extract and deduplicate meal components (same logic as consume endpoint)
+            const mealComponents: MealComponent[] = [];
+            const aggregatedMetrics = {
+                calories: 0,
+                fat_g: 0,
+                protein_g: 0,
+                carbs_g: 0,
+            };
+            const seen = new Set<string>();
+
+            messages.forEach(row => {
+                if (row.role !== 'assistant') return;
+
+                let mealComponent: MealComponent;
+                try {
+                    mealComponent = MealComponentSchema.parse(JSON.parse(row.content));
+                } catch {
+                    return;
+                }
+
+                const componentName = mealComponent.user_response.component_metrics.name;
+                if (seen.has(componentName)) {
+                    return;
+                }
+                seen.add(componentName);
+
+                // Add to components array
+                mealComponents.push(mealComponent);
+
+                // Add to aggregated metrics
+                const metrics = mealComponent.user_response.component_metrics.nutritional_metrics;
+                aggregatedMetrics.calories += metrics.calories;
+                aggregatedMetrics.fat_g += metrics.fat_g;
+                aggregatedMetrics.protein_g += metrics.protein_g;
+                aggregatedMetrics.carbs_g += metrics.carbs_g;
+            });
+
+            if (mealComponents.length === 0) {
+                return res.status(400).json({ error: 'No meal components found in chat' });
+            }
+
+            // Generate meal notes using OpenAI
+            const mealNotes = await chatMealNotes(mealComponents, aggregatedMetrics);
+            
+            console.log('Generated meal notes:', JSON.stringify(mealNotes, null, 2));
+            res.json(mealNotes);
+        } catch (error) {
+            console.error('Meal notes error:', error);
+            res.status(500).json({ error: 'Failed to generate meal notes' });
+        }
     });
 
 
