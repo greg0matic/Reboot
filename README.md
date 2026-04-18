@@ -16,6 +16,10 @@ npm run build:android
 
 ## Android Release
 
+adamadam
+
 ```
 KEYSTORE_PASSWORD=xyz npm run build:android
 ```
+
+Bump version in `cordova/config.xml`

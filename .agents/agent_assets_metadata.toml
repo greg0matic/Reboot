@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Guw5yxXn-MuyjBPR9LgHz"
+uri = "file://attached_assets/chat-transcript-2026-04-18.md"
+type = "text"
+title = "Reboot Chat Transcript - April 18, 2026"
