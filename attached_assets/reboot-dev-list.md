@@ -71,6 +71,26 @@ Concepts under active exploration. Conceptually important, design not yet settle
 - Open: shared timeline (feed-style) vs digest-only? User example of "meal that might help someone else" implies the former eventually
 - Privacy is paramount — raw chat must never cross user boundaries
 
+### Interaction grammar (user ↔ coach)
+- The constrained vocabulary each side uses to communicate. Borrows interaction patterns from social media (likes, reactions, bubbles, notifications) but explicitly **not** the attention-economy psychology (no public counts, no comparative metrics).
+- **Working model — four channels each side:**
+
+  | | User → Coach | Coach → User |
+  |---|---|---|
+  | 1 | Chat | Chat |
+  | 2 | Notes | Bubbles (replies + branches) |
+  | 3 | Thumbs up / Thumbs down | Acknowledgment ("noted" / ✓) |
+  | 4 | Bubble taps | Notifications (out-of-app reach) |
+
+- **Bubble symmetry**: same UI primitive, different intent. Coach bubbles are *invitations to continue* (replies); user bubbles are *invitations to redirect* (branches).
+- **Decided**: thumbs are symmetric (up + down). Both signals matter for coach training.
+- **Open: Love / ❤️ as a separate primitive?** Distinct from thumbs-up. Thumbs is "this is good/right" (functional); Love is emotional warmth. Possibly belongs to user only, possibly to both, possibly nowhere.
+- **Open: Coach reactions on user messages** (richer than acknowledgment — coach can ❤️ or react to a user note). Held back; ship acknowledgment first because warmth-from-the-coach risks feeling sycophantic if overused.
+- **Open: Asymmetric friction on dislike?** Like is one tap; dislike could require a half-second more (small icon, soft confirm). Not yet decided — symmetric thumbs is the working assumption.
+- **Healthy asymmetries** (intentional, not gaps): user has more expressive range (chat + notes); coach has more reach (notifications + narration). User signals train; coach signals guide and acknowledge.
+- This grammar **precedes** Like and Notes graduating to Active Development — commit the grammar, then build into it.
+- **Related brainstorms**: 2026-04-19
+
 ### TrackingPage redesign
 - **Working hypothesis (incremental)**: keep the existing 6 tiles, move the chart to a secondary position, add coach narration in the freed space. One step at a time — no big-bang rewrite.
 - **Two real changes**: (1) demote the chart, (2) introduce the coach voice on this page
@@ -136,3 +156,5 @@ Concepts under active exploration. Conceptually important, design not yet settle
 - No new UI concepts — borrow from phone interactions users already know
 - Mirror principle: who speaks first matters
 - Two-layer memory (raw / surfaceable) doubles as visibility layer for sharing
+- **Both-ends design**: work the foundational layer (what the system needs to do and how) and the UI layer in parallel; meet in the middle and check that they fit.
+- Borrow interaction *grammar* from social media; do not borrow its *psychology* (no attention economy, no public metrics, no comparative dynamics).
