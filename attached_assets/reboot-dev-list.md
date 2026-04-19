@@ -71,6 +71,16 @@ Concepts under active exploration. Conceptually important, design not yet settle
 - Open: shared timeline (feed-style) vs digest-only? User example of "meal that might help someone else" implies the former eventually
 - Privacy is paramount — raw chat must never cross user boundaries
 
+### TrackingPage redesign
+- **Working hypothesis (incremental)**: keep the existing 6 tiles, move the chart to a secondary position, add coach narration in the freed space. One step at a time — no big-bang rewrite.
+- **Two real changes**: (1) demote the chart, (2) introduce the coach voice on this page
+- **Direction of travel** (not committed): voice (narration) → glance (tiles) → depth (tap a tile, or swipe to chart)
+- **Open: chart in secondary position via swipe-horizontal or scroll-vertical?** Swipe enforces a hard boundary between "today at a glance" and "trends over time"; scroll invites dashboard-creep. Lean swipe.
+- **Open: coach narration above the tiles, or in place of the chart slot?** Lean above — voice first signals AI-as-primary, tiles become supporting evidence.
+- **Future-state discipline (not yet a rule)**: cap on tile count, with a written rule for how new tiles earn their place. Protects the design from drifting back into overload.
+- Tile pruning, tap-to-detail per tile, and the tile-discipline rule are deferred — earned only after the two real changes prove themselves
+- **Related brainstorms**: 2026-04-19
+
 ---
 
 ## 4. Roadmap
@@ -84,9 +94,7 @@ Concepts under active exploration. Conceptually important, design not yet settle
 
 ### TrackingPage AI narration
 - Replace static cards with coach-spoken summary
-
-### TrackingPage UX redesign
-- Once narration exists, page can shed structured-card weight
+- Now folded into the TrackingPage redesign in Lab — narration is one of the two real changes there
 
 ### Favorites
 - Durable curation, distinct from Like
