@@ -131,3 +131,49 @@ User-added free text on logged items. Captures context structured fields can't (
 - Like surfacing model: silent / reflective / active — leaning silent + periodic-reflective
 - Share architecture: per-item vs per-relationship
 - Notes audience: visible to partner when sharing? (default no)
+
+---
+
+## Continued — TrackingPage layout
+
+Reviewed mobile patterns: hero metric, stories paging, coach narration as page, bento grid, today journal, segmented time tabs.
+
+**Decision (incremental)**: keep the existing 6 tiles, demote the chart to a secondary position, use the freed space for coach narration. Two real changes only — tile pruning and tap-to-detail are deferred.
+
+**Open**:
+- Chart secondary position via swipe-horizontal vs scroll-vertical (lean swipe — enforces a hard "today vs trends" boundary)
+- Coach narration above the tiles vs in the chart's old slot (lean above — voice-first signals AI-as-primary)
+
+Captured in Lab as "TrackingPage redesign."
+
+---
+
+## Continued — Interaction grammar (user ↔ coach)
+
+Framed as a constrained social-media-like interaction model. Borrows the *grammar* (likes, reactions, bubbles, notifications) but not the *psychology* (no public counts, no attention economy).
+
+**Four channels each side**:
+
+| | User → Coach | Coach → User |
+|---|---|---|
+| 1 | Chat | Chat |
+| 2 | Notes | Bubbles (replies + branches) |
+| 3 | Thumbs up / Thumbs down | Acknowledgment ("noted" / ✓) |
+| 4 | Bubble taps | Notifications |
+
+**Bubble symmetry**: same UI primitive, different intent. Coach bubbles are *invitations to continue*; user bubbles are *invitations to redirect*.
+
+**Decisions**:
+- Thumbs are symmetric (up + down). Both signals matter.
+- Acknowledgment ships before coach reactions — warmth from the coach risks sycophancy if overused.
+
+**Open**:
+- Love (❤️) as a separate primitive from thumbs? Thumbs is functional ("right/wrong"), Love is emotional.
+- Coach reactions on user messages — held back, ship acknowledgment first.
+- Asymmetric friction on dislike (like = one tap, dislike = one tap + half-second)?
+
+**Healthy asymmetries**: user has more expressive range; coach has more reach. User signals train; coach signals guide and acknowledge. Total symmetry would feel like the coach is your peer.
+
+**Working principle added**: both-ends design — foundational layer and UI layer worked in parallel, meeting in the middle.
+
+Captured in Lab as "Interaction grammar."
