@@ -5,9 +5,10 @@ A living document tracking what we're building, considering, and parking. Update
 Categories, in order of commitment:
 
 1. **Active Development** — currently being built
-2. **Actively Considering** — strong candidates, semantics being thought through
-3. **Roadmap** — agreed-on direction, not yet under active thought
-4. **Backlog / Ideas** — captured so we don't lose them, unranked
+2. **Actively Considering** — strong candidates, semantics being thought through, close to ready
+3. **Lab** — concepts under exploration; need design work before they can become candidates
+4. **Roadmap** — agreed-on direction and reasonably scoped, not yet under active thought
+5. **Backlog / Ideas** — captured so we don't lose them, unranked
 
 ---
 
@@ -44,25 +45,45 @@ Categories, in order of commitment:
 
 ---
 
-## 3. Roadmap
+## 3. Lab
 
-### Activities tracking
-- Logging non-meal events that affect health (workouts, sleep, mood, etc.)
+Concepts under active exploration. Conceptually important, design not yet settled. Goal here is elegance — think it through before scoping.
 
 ### Memory system
 - Two-layer: raw observations vs surfaceable coach-facing entries
-- Structured memory table with kind/confidence/recency
-- Prevents prompt-bloat as history grows
+- Episodic + semantic split
+- Structured memory table with kind/confidence/recency/last-surfaced
+- The surfaceable layer doubles as the visibility layer for sharing
+- Open: how does the rollup/extraction job run? What promotes raw → surfaceable?
+- Open: how does decay work? When does the coach "forget"?
+
+### Topic generation engine
+- Coach proactively raises observations, not just reactive
+- Unclear: trigger model (time-based? pattern-detected? user-state?)
+- Unclear: how to avoid feeling pushy or surveillance-y
+- Tied tightly to Memory — depends on surfaceable layer existing
+
+### Partner / sharing
+- Relationship object, mutual consent
+- Visibility layer: raw vs surfaceable (same engine as memory)
+- Per-item share vs per-relationship subscription — architectural fork
+- Audience model: partner, friend (system share sheet), doctor (PDF), public?
+- Open: shared timeline (feed-style) vs digest-only? User example of "meal that might help someone else" implies the former eventually
+- Privacy is paramount — raw chat must never cross user boundaries
+
+---
+
+## 4. Roadmap
+
+### Activities tracking
+- Logging non-meal events that affect health (workouts, sleep, mood, etc.)
 
 ### Daily Recap / coaching narration
 - Coach narrates the day back to the user
 - Pull-to-refresh on TrackingPage as the natural trigger
 
 ### TrackingPage AI narration
-- Replace static cards with coach-spoken-summary
-
-### Topic generation engine
-- Coach proactively raises observations, not just reactive
+- Replace static cards with coach-spoken summary
 
 ### TrackingPage UX redesign
 - Once narration exists, page can shed structured-card weight
@@ -71,14 +92,9 @@ Categories, in order of commitment:
 - Durable curation, distinct from Like
 - Pointers to underlying objects (meal, coach message, moment)
 
-### Partner / sharing
-- Relationship object, mutual consent
-- Visibility layer: raw vs surfaceable (same engine as memory)
-- Per-item share vs per-relationship subscription — design fork
-
 ---
 
-## 4. Backlog / Ideas
+## 5. Backlog / Ideas
 
 ### Reactions (richer than Like)
 - iMessage-style tapback: 👍 ❤️ ❓ 😂 😢
