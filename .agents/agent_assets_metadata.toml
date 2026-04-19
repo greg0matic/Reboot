@@ -6,3 +6,9 @@ id = "Guw5yxXn-MuyjBPR9LgHz"
 uri = "file://attached_assets/chat-transcript-2026-04-18.md"
 type = "text"
 title = "Reboot Chat Transcript - April 18, 2026"
+
+[[outputs]]
+id = "Tq0w3N18ZKnoqHWaMhHKu"
+uri = "file://attached_assets/atelier-sketch-2026-04-19.md"
+type = "text"
+title = "Atelier Sketch — AI-native planning workspace + MCP setup guide"
