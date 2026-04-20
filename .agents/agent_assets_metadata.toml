@@ -12,3 +12,9 @@ id = "Tq0w3N18ZKnoqHWaMhHKu"
 uri = "file://attached_assets/atelier-sketch-2026-04-19.md"
 type = "text"
 title = "Atelier Sketch — AI-native planning workspace + MCP setup guide"
+
+[[outputs]]
+id = "v-VciMzzaDdCUKH94vUXl"
+uri = "file://attached_assets/chocolatey-agent-brief-2026-04-19.md"
+type = "text"
+title = "Chocolatey — Agent Bootstrap Brief"
