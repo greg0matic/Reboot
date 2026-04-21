@@ -18,3 +18,9 @@ id = "v-VciMzzaDdCUKH94vUXl"
 uri = "file://attached_assets/chocolatey-agent-brief-2026-04-19.md"
 type = "text"
 title = "Chocolatey — Agent Bootstrap Brief"
+
+[[outputs]]
+id = "O1iu5pJ4D2NupLcDfLuDW"
+uri = "file://attached_assets/chocolatey-bootstrap-2026-04-19.md"
+type = "text"
+title = "Chocolatey — Bootstrap Brief & Sketch (consolidated)"
