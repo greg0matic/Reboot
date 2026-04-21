@@ -24,3 +24,9 @@ id = "O1iu5pJ4D2NupLcDfLuDW"
 uri = "file://attached_assets/chocolatey-bootstrap-2026-04-19.md"
 type = "text"
 title = "Chocolatey — Bootstrap Brief & Sketch (consolidated)"
+
+[[outputs]]
+id = "8_xcU9vMwLCglqLWfZs-r"
+uri = "file://attached_assets/reboot-brainstorms/2026-04-18-memory-architecture.md"
+type = "text"
+title = "Reboot brainstorm — Memory architecture (2026-04-18)"
