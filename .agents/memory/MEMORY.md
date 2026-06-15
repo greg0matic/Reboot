@@ -1,0 +1,1 @@
+- [Production build assets](production-build-assets.md) — esbuild bundles JS only; `.prompt.txt` and `.ejs` files must be copied into `dist/` by the build script or production crashes with ENOENT.
